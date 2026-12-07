@@ -633,7 +633,7 @@
         }
     }
     svgFormattingWhitespace.forEach(node => node.remove());
-    const APP_VERSION = '1.46.55';
+    const APP_VERSION = '1.46.56';
     // Shared configuration. Scene coordinates are SVG user units; event times are seconds.
     const SCENE_WIDTH = 1920;
     const SCENE_HEIGHT = 1080;
@@ -1104,24 +1104,7 @@
             scaledHeadGroup
         );
     }
-    function createMary(context) {
-        const drawStyledPath = createStyledPathDrawer('none', 1.4, true);
-        // Figure-local gradient palette and body layer.
-        const bodyGroup = createBodyPartGroup(context, 'body', 480, 330);
-        const defs = createSvgElement('defs', {}, bodyGroup);
-        for (const [id, colors] of [
-            ['maryRobeGradient', ['#244b69', '#497fa3', '#315b7c']],
-            ['maryFaceGradient', ['#c48e69', '#efc49c', '#d6a17b']],
-            ['maryVeilGradient', ['#8aa8b9', '#d5dfdb', '#a5bdc9']]
-        ]) {
-            createFigureGradient(defs, id, colors, '15%', '65%');
-        }
-        drawStyledPath(
-            bodyGroup,
-            'M 445 423 Q 438 433 435 443 Q 449 449 468 444 L 474 431 M 492 430 L 492 444 Q 511 449 525 442 L 514 429',
-            '#66533e',
-            '#514334'
-        );
+    function createMaryClothing(context, drawStyledPath, bodyGroup) {
         // Robe hem and fabric layers; preserve paint order.
         const hem = createBodyPartGroup(context, 'robeHem', 480, 350, bodyGroup);
         drawStyledPath(
@@ -1215,6 +1198,27 @@
         );
         context.bodyParts.robeLight = { element: shine, pivotX: 480, pivotY: 330 };
         shine.setAttribute('opacity', '.13');
+    }
+
+    function createMary(context) {
+        const drawStyledPath = createStyledPathDrawer('none', 1.4, true);
+        // Figure-local gradient palette and body layer.
+        const bodyGroup = createBodyPartGroup(context, 'body', 480, 330);
+        const defs = createSvgElement('defs', {}, bodyGroup);
+        for (const [id, colors] of [
+            ['maryRobeGradient', ['#244b69', '#497fa3', '#315b7c']],
+            ['maryFaceGradient', ['#c48e69', '#efc49c', '#d6a17b']],
+            ['maryVeilGradient', ['#8aa8b9', '#d5dfdb', '#a5bdc9']]
+        ]) {
+            createFigureGradient(defs, id, colors, '15%', '65%');
+        }
+        drawStyledPath(
+            bodyGroup,
+            'M 445 423 Q 438 433 435 443 Q 449 449 468 444 L 474 431 M 492 430 L 492 444 Q 511 449 525 442 L 514 429',
+            '#66533e',
+            '#514334'
+        );
+        createMaryClothing(context, drawStyledPath, bodyGroup);
         const leftArmGroup = createBodyPartGroup(context, 'maryLeft', 450, 269, bodyGroup);
         drawStyledPath(
             leftArmGroup,
@@ -1395,27 +1399,7 @@
         faceLine(scaledHeadGroup, 'M 477 229 Q 484 231 491 228', '#d3a37e', 1.3);
         faceLine(scaledHeadGroup, 'M 464 212 q 3 2 6 1 M 496 211 q 3 1 5 -1', '#b78b6a', .8);
     }
-    function createJoseph(context) {
-        const drawStyledPath = createStyledPathDrawer('none', 1.4, true);
-        // Figure-local gradient palette and body layer.
-        const bodyGroup = createBodyPartGroup(context, 'body', 480, 330);
-        const defs = createSvgElement('defs', {}, bodyGroup);
-        for (const [id, colors] of [
-            ['josephRobeGradient', ['#865a3e', '#b18154', '#9d704a']],
-            ['josephFaceGradient', ['#c48e69', '#efc49c', '#d6a17b']],
-            ['josephUnusedGradient', ['#8aa8b9', '#d5dfdb', '#a5bdc9']]
-        ]) {
-            createFigureGradient(defs, id, colors, '15%', '65%');
-        }
-        for (const [id, colors] of [['josephPanelGradient', ['#a77b50', '#8e603f', '#a4774d']], ['josephFoldGradient', ['#a4774d', '#8c6042', '#a77b50']]]) {
-            createFigureGradient(defs, id, colors, '0%', '15%');
-        }
-        drawStyledPath(
-            bodyGroup,
-            'M 445 423 Q 438 433 435 443 Q 449 449 468 444 L 474 431 M 492 430 L 492 444 Q 511 449 525 442 L 514 429',
-            '#66533e',
-            '#514334'
-        );
+    function createJosephClothing(context, drawStyledPath, bodyGroup) {
         // Robe hem and fabric layers; preserve paint order.
         const hem = createBodyPartGroup(context, 'robeHem', 480, 350, bodyGroup);
         drawStyledPath(
@@ -1543,6 +1527,9 @@
         cw.setAttribute('opacity', '.24');
         drawStyledPath(bodyGroup, 'M 449 327 Q 480 335 513 325 L 514 334 Q 481 344 448 336 Z', '#715039', '#533c2b', 1.2);
         faceLine(bodyGroup, 'M 454 330 Q 480 338 508 329', '#b18b61', 1.3);
+    }
+
+    function createJosephStaff(context, drawStyledPath) {
         // Fixed staff and grip: sleeve, palm, shaft, then overlapping fingers.
         const staff = createSvgElement('g', {}, context.rootElement);
         drawStyledPath(
@@ -1621,6 +1608,31 @@
             '#a77b60',
             .85
         );
+    }
+
+    function createJoseph(context) {
+        const drawStyledPath = createStyledPathDrawer('none', 1.4, true);
+        // Figure-local gradient palette and body layer.
+        const bodyGroup = createBodyPartGroup(context, 'body', 480, 330);
+        const defs = createSvgElement('defs', {}, bodyGroup);
+        for (const [id, colors] of [
+            ['josephRobeGradient', ['#865a3e', '#b18154', '#9d704a']],
+            ['josephFaceGradient', ['#c48e69', '#efc49c', '#d6a17b']],
+            ['josephUnusedGradient', ['#8aa8b9', '#d5dfdb', '#a5bdc9']]
+        ]) {
+            createFigureGradient(defs, id, colors, '15%', '65%');
+        }
+        for (const [id, colors] of [['josephPanelGradient', ['#a77b50', '#8e603f', '#a4774d']], ['josephFoldGradient', ['#a4774d', '#8c6042', '#a77b50']]]) {
+            createFigureGradient(defs, id, colors, '0%', '15%');
+        }
+        drawStyledPath(
+            bodyGroup,
+            'M 445 423 Q 438 433 435 443 Q 449 449 468 444 L 474 431 M 492 430 L 492 444 Q 511 449 525 442 L 514 429',
+            '#66533e',
+            '#514334'
+        );
+        createJosephClothing(context, drawStyledPath, bodyGroup);
+        createJosephStaff(context, drawStyledPath);
         createJosephHead(context, drawStyledPath);
         // Upper arm layer; pivot at the shoulder.
         const armGroup = createBodyPartGroup(context, 'arm', 505, 265, bodyGroup);
@@ -1725,38 +1737,7 @@
         drawStyledPath(headGroup, 'M 477 224 Q 484 219 490 223 Q 497 219 504 225 Q 498 229 490 227 Q 483 230 477 224 Z', '#594536');
         faceLine(headGroup, 'M 483 231 Q 490 233 497 230', '#b98b6b', 1.1);
     }
-    function createShepherd(context) {
-        const drawStyledPath = createStyledPathDrawer('none', 1.3, true);
-        // Figure-local gradient palette and body layer.
-        const bodyGroup = createBodyPartGroup(context, 'body', 480, 330);
-        const defs = createSvgElement('defs', {}, bodyGroup);
-        for (const [id, cs] of [
-            ['shepherdClothGradient', ['#55583f', '#858363', '#69694e']],
-            ['shepherdCapeGradient', ['#64503b', '#9a805b', '#766346']],
-            ['shepherdSkinGradient', ['#b98561', '#e6ba91', '#c89670']]
-        ]) {
-            createFigureGradient(defs, id, cs, '10%', '70%');
-        }
-        // Legs behind the tunic; use distance-driven inverse kinematics.
-        for (let i = 0; i < 2; i++) {
-            createArticulatedLeg(context, i, 474 + i * 12, 340, 55, 55, i ? '#76654c' : '#514b3b', false);
-            const n = context.bodyParts['leg' + i].element;
-            context.rootElement.insertBefore(n, bodyGroup);
-            for (const k of ['leg', 'knee', 'foot']) {
-                const p = context.bodyParts[k + i].element.querySelector('path');
-                p.setAttribute('stroke', '#554936');
-                p.setAttribute('stroke-width', '1.4');
-            }
-            const foot = context.bodyParts['foot' + i].element;
-            foot.replaceChildren();
-            const x = 474 + i * 12;
-            drawStyledPath(
-                foot,
-                `M ${x - 7} 440 Q ${x + 5} 438 ${x + 7} 444 L ${x + 18} 447 Q ${x + 22} 451 ${x + 16} 453 H ${x - 8} Z`,
-                '#544332',
-                '#40352e'
-            );
-        }
+    function createShepherdClothing(context, drawStyledPath, bodyGroup) {
         // Robe hem and fabric layers; preserve paint order.
         const hem = createBodyPartGroup(context, 'robeHem', 480, 350, bodyGroup);
         drawStyledPath(
@@ -1848,6 +1829,41 @@
         }
         createSvgEllipse(bodyGroup, 480, 258, 4, 3, '#b69a62');
         faceLine(bodyGroup, 'M 476 259 Q 480 264 484 259', '#71563c', 1.3);
+    }
+
+    function createShepherd(context) {
+        const drawStyledPath = createStyledPathDrawer('none', 1.3, true);
+        // Figure-local gradient palette and body layer.
+        const bodyGroup = createBodyPartGroup(context, 'body', 480, 330);
+        const defs = createSvgElement('defs', {}, bodyGroup);
+        for (const [id, cs] of [
+            ['shepherdClothGradient', ['#55583f', '#858363', '#69694e']],
+            ['shepherdCapeGradient', ['#64503b', '#9a805b', '#766346']],
+            ['shepherdSkinGradient', ['#b98561', '#e6ba91', '#c89670']]
+        ]) {
+            createFigureGradient(defs, id, cs, '10%', '70%');
+        }
+        // Legs behind the tunic; use distance-driven inverse kinematics.
+        for (let i = 0; i < 2; i++) {
+            createArticulatedLeg(context, i, 474 + i * 12, 340, 55, 55, i ? '#76654c' : '#514b3b', false);
+            const n = context.bodyParts['leg' + i].element;
+            context.rootElement.insertBefore(n, bodyGroup);
+            for (const k of ['leg', 'knee', 'foot']) {
+                const p = context.bodyParts[k + i].element.querySelector('path');
+                p.setAttribute('stroke', '#554936');
+                p.setAttribute('stroke-width', '1.4');
+            }
+            const foot = context.bodyParts['foot' + i].element;
+            foot.replaceChildren();
+            const x = 474 + i * 12;
+            drawStyledPath(
+                foot,
+                `M ${x - 7} 440 Q ${x + 5} 438 ${x + 7} 444 L ${x + 18} 447 Q ${x + 22} 451 ${x + 16} 453 H ${x - 8} Z`,
+                '#544332',
+                '#40352e'
+            );
+        }
+        createShepherdClothing(context, drawStyledPath, bodyGroup);
         const farArmGroup = createBodyPartGroup(context, 'herdFarArm', 447, 265);
         // Continuous sleeve: relaxed arm hangs beside the body, with a soft elbow curve.
         drawStyledPath(
@@ -4328,13 +4344,7 @@
         );
     }
     const angels = [];
-    function createAngel(x, y, direction, col, period) {
-        const root = createSvgElement('g', {}, $('angelLayer')), isGoldenAngel = direction === 1, robeTrimColor = isGoldenAngel ? '#ad905c' : '#8799ad', robeShadowColor = isGoldenAngel ? '#b4a080' : '#8195ad', robeHighlightColor = isGoldenAngel ? '#f5e7c8' : '#dce7ed', angelOutlineColor = isGoldenAngel ? '#82745e' : '#687b8c';
-        const halo = createSvgElement(
-            'circle',
-            { cx: 0, cy: -25, r: 88, fill: 'url(#angelHaloGradient)', opacity: .25 },
-            root
-        ), wings = [], feathers = [];
+    function createAngelWings(root, wings, feathers) {
         for (let d of [-1, 1]) {
             const wingGroup = createSvgElement('g', { transform: '' }, root);
             wings.push(wingGroup);
@@ -4404,43 +4414,9 @@
                 createSvgElement('path', { d, fill, opacity: .9 }, mirroredWingGroup);
             }
         }
-        const robe = createSvgElement('path', { fill: col, stroke: angelOutlineColor, 'stroke-width': 1.5 }, root), folds = createSvgElement('g', {}, root);
-        createSvgElement(
-            'path',
-            { d: 'M -12 3 Q -7 32 -29 79 Q -17 76 -9 79 Q -4 45 -2 12 Z', fill: robeShadowColor, opacity: .55 },
-            folds
-        );
-        createSvgElement(
-            'path',
-            { d: 'M 7 4 Q 10 37 27 79 L 15 77 Q 5 44 2 15 Z', fill: robeHighlightColor, opacity: .65 },
-            folds
-        );
-        createSvgElement(
-            'path',
-            {
-                d: 'M -9 19 Q -13 49 -23 73 M 9 19 Q 13 48 22 73 M 0 23 Q -4 49 1 77',
-                fill: 'none',
-                stroke: robeShadowColor,
-                'stroke-width': 1.15,
-                'stroke-linecap': 'round'
-            },
-            folds
-        );
-        createSvgElement(
-            'path',
-            { d: 'M -32 77 Q -15 83 0 77 Q 16 73 30 79', fill: 'none', stroke: robeTrimColor, 'stroke-width': 2 },
-            folds
-        );
-        createSvgElement(
-            'path',
-            { d: 'M -7 -16 L -7 -5 Q 0 1 7 -5 L 7 -16 Z', fill: '#d7ad8c', stroke: '#9a795f', 'stroke-width': .8 },
-            root
-        );
-        createSvgElement(
-            'path',
-            { d: 'M -14 -7 Q 0 5 14 -7 M -16 17 Q 0 22 16 17', fill: 'none', stroke: robeTrimColor, 'stroke-width': 2 },
-            root
-        );
+    }
+
+    function createAngelHead(root, isGoldenAngel) {
         const head = createSvgElement('g', {}, root);
         createSvgElement(
             'ellipse',
@@ -4506,6 +4482,10 @@
             },
             head
         );
+        return { head, eyes };
+    }
+
+    function createAngelArms(root, isGoldenAngel, col, angelOutlineColor, robeShadowColor, robeTrimColor) {
         const arms = createSvgElement('g', {}, root);
         for (let d of [-1, 1]) {
             const arm = createSvgElement('g', { transform: `scale(${d} 1)` }, arms);
@@ -4541,6 +4521,61 @@
                 arm
             );
         }
+        return arms;
+    }
+
+    function createAngelClothing(root, col, angelOutlineColor, robeShadowColor, robeHighlightColor, robeTrimColor) {
+        const robe = createSvgElement('path', { fill: col, stroke: angelOutlineColor, 'stroke-width': 1.5 }, root), folds = createSvgElement('g', {}, root);
+        createSvgElement(
+            'path',
+            { d: 'M -12 3 Q -7 32 -29 79 Q -17 76 -9 79 Q -4 45 -2 12 Z', fill: robeShadowColor, opacity: .55 },
+            folds
+        );
+        createSvgElement(
+            'path',
+            { d: 'M 7 4 Q 10 37 27 79 L 15 77 Q 5 44 2 15 Z', fill: robeHighlightColor, opacity: .65 },
+            folds
+        );
+        createSvgElement(
+            'path',
+            {
+                d: 'M -9 19 Q -13 49 -23 73 M 9 19 Q 13 48 22 73 M 0 23 Q -4 49 1 77',
+                fill: 'none',
+                stroke: robeShadowColor,
+                'stroke-width': 1.15,
+                'stroke-linecap': 'round'
+            },
+            folds
+        );
+        createSvgElement(
+            'path',
+            { d: 'M -32 77 Q -15 83 0 77 Q 16 73 30 79', fill: 'none', stroke: robeTrimColor, 'stroke-width': 2 },
+            folds
+        );
+        createSvgElement(
+            'path',
+            { d: 'M -7 -16 L -7 -5 Q 0 1 7 -5 L 7 -16 Z', fill: '#d7ad8c', stroke: '#9a795f', 'stroke-width': .8 },
+            root
+        );
+        createSvgElement(
+            'path',
+            { d: 'M -14 -7 Q 0 5 14 -7 M -16 17 Q 0 22 16 17', fill: 'none', stroke: robeTrimColor, 'stroke-width': 2 },
+            root
+        );
+        return { robe, folds };
+    }
+
+    function createAngel(x, y, direction, col, period) {
+        const root = createSvgElement('g', {}, $('angelLayer')), isGoldenAngel = direction === 1, robeTrimColor = isGoldenAngel ? '#ad905c' : '#8799ad', robeShadowColor = isGoldenAngel ? '#b4a080' : '#8195ad', robeHighlightColor = isGoldenAngel ? '#f5e7c8' : '#dce7ed', angelOutlineColor = isGoldenAngel ? '#82745e' : '#687b8c';
+        const halo = createSvgElement(
+            'circle',
+            { cx: 0, cy: -25, r: 88, fill: 'url(#angelHaloGradient)', opacity: .25 },
+            root
+        ), wings = [], feathers = [];
+        createAngelWings(root, wings, feathers);
+        const { robe, folds } = createAngelClothing(root, col, angelOutlineColor, robeShadowColor, robeHighlightColor, robeTrimColor);
+        const { head, eyes } = createAngelHead(root, isGoldenAngel);
+        const arms = createAngelArms(root, isGoldenAngel, col, angelOutlineColor, robeShadowColor, robeTrimColor);
         angels.push({
             root,
             halo,
