@@ -686,7 +686,7 @@
         }
     }
     svgFormattingWhitespace.forEach(node => node.remove());
-    const APP_VERSION = '1.46.110';
+    const APP_VERSION = '1.46.111';
     // Dynamic randomness: native by default; opt in with ?seed=123 before loading.
     // Fixed artwork streams retain their independent seeds.
     function createSeededRandom(seed) {
@@ -4103,6 +4103,7 @@
     // ============================================================================
     // Bethlehem architecture and window lights
     // ============================================================================
+    /** @param {string} [stroke] - SVG stroke paint. */
     function createTownPath(pathData, fill, stroke = COLORS.landscape.defaultOutline, strokeWidth = 3) {
         return createSvgElement(
             'path',
@@ -4942,6 +4943,7 @@
         const wool = sheepIndex ? COLORS.grazingSheep.woolVariantOne : COLORS.grazingSheep.woolVariantZero;
         const shade = sheepIndex ? COLORS.grazingSheep.shadeVariantOne : COLORS.grazingSheep.shadeVariantZero;
         const face = sheepIndex ? COLORS.grazingSheep.faceVariantOne : COLORS.grazingSheep.faceVariantZero;
+        /** @param {string} [stroke] - SVG stroke paint. */
         function drawSheepPath(parent, d, fill, stroke = COLORS.grazingSheep.defaultOutline, width = 1.6) {
             return createSvgElement(
                 'path',
@@ -5099,6 +5101,7 @@
         const wool = isLamb ? COLORS.walkingSheep.lambWool : sheepIndex % 2 ? COLORS.walkingSheep.adultWoolOdd : COLORS.walkingSheep.adultWoolEven;
         const shade = isLamb ? COLORS.walkingSheep.lambShade : sheepIndex % 2 ? COLORS.walkingSheep.adultShadeOdd : COLORS.walkingSheep.adultShadeEven;
         const face = isLamb ? COLORS.walkingSheep.lambFace : sheepIndex % 2 ? COLORS.walkingSheep.adultFaceOdd : COLORS.walkingSheep.adultFaceEven;
+        /** @param {string} [stroke] - SVG stroke paint. */
         function drawSheepPath(parent, d, fill, stroke = COLORS.walkingSheep.defaultOutline, width = 1.6) {
             return createSvgElement(
                 'path',
@@ -5496,6 +5499,7 @@
         { stroke: COLORS.manger.outline, 'stroke-width': 1.5, 'stroke-linejoin': 'round' },
         $('holyFamilyLayer')
     );
+    /** @param {string} [st] - SVG stroke paint. */
     const mp = (d, f, st = COLORS.manger.defaultWoodOutline, w = 1.5) => createSvgElement(
         'path',
         { d, fill: f, stroke: st, 'stroke-width': w, 'stroke-linecap': 'round' },
