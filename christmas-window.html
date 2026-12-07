@@ -307,7 +307,6 @@
                     <a href="#settings-3"><span aria-hidden="true" class="nav-icon">☁</span>Himmel und Wetter</a>
                     <a href="#settings-4"><span aria-hidden="true" class="nav-icon">✦</span>Ereignisse</a>
                     <a href="#settings-6"><span aria-hidden="true" class="nav-icon">⚙</span>System</a>
-                    <a href="#settings-5"><span aria-hidden="true" class="nav-icon">▥</span>Performance</a>
                 </nav>
             <!-- SECTION: Scene viewport; SVG layer order is significant -->
             <div class="preview-workspace">
@@ -740,7 +739,7 @@
                             <option value="20">Sparsam · max. 20 FPS</option>
                             <option value="0">Unbegrenzt</option>
                         </select></label>
-                        <label><input type="checkbox" id="perfOn" checked> Diagnose anzeigen</label>
+                        <label><input type="checkbox" id="perfOn" checked> Performancemessung aktivieren</label>
                         <div id="perfStats">
                             <div class="perf-grid">
                                 <div class="perf-card"><small>Szenenupdates · FPS</small><strong data-perf="UPDATE_FPS">–</strong></div>
@@ -976,7 +975,7 @@
         }
     }
     svgFormattingWhitespace.forEach(node => node.remove());
-    const APP_VERSION = '1.47.8';
+    const APP_VERSION = '1.47.8.2';
     // Dynamic randomness: native by default; opt in with ?seed=123 before loading.
     // Fixed artwork streams retain their independent seeds.
     function createSeededRandom(seed) {
@@ -8719,23 +8718,34 @@
         let animationFrameCount = 0;
         let longTaskCount = 0;
         let longTaskDurationMs = 0;
+        let measurementEnabled = false;
         let isLongTaskObserverAvailable = false;
-        try {
-            if (typeof PerformanceObserver !== 'undefined' && PerformanceObserver.supportedEntryTypes?.includes('longtask')) {
-                new PerformanceObserver(list => {
-                    if ($(DOM_ID.PERF_ON).checked && !document.hidden) {
-                        for (const e of list.getEntries()) {
-                            longTaskCount++;
-                            longTaskDurationMs += e.duration;
-                        }
-                    }
-                }).observe({ entryTypes: ['longtask'] });
-                isLongTaskObserverAvailable = true;
-            }
+        /** @type {PerformanceObserver | null} */
+        let longTaskObserver = null;
+        function stopLongTaskObservation() {
+            longTaskObserver?.disconnect();
+            longTaskObserver = null;
+            isLongTaskObserverAvailable = false;
         }
-        catch (error) {
-            // Long-task observation is optional; unsupported browsers keep basic diagnostics.
-            console.warn('Long-task diagnostics unavailable.', error);
+        function startLongTaskObservation() {
+            try {
+                if (typeof PerformanceObserver !== 'undefined' && PerformanceObserver.supportedEntryTypes?.includes('longtask')) {
+                    longTaskObserver = new PerformanceObserver((list, observer) => {
+                        if (measurementEnabled && observer === longTaskObserver && !document.hidden) {
+                            for (const entry of list.getEntries()) {
+                                longTaskCount++;
+                                longTaskDurationMs += entry.duration;
+                            }
+                        }
+                    });
+                    longTaskObserver.observe({ entryTypes: ['longtask'] });
+                    isLongTaskObserverAvailable = true;
+                }
+            }
+            catch (error) {
+                stopLongTaskObservation();
+                console.warn('Long-task diagnostics unavailable.', error);
+            }
         }
         // Track active, paused and interrupted wall-clock time.
         let activeSeconds = 0;
@@ -8750,14 +8760,14 @@
             const elapsedWallSeconds = Math.max(0, (nowMs - lastClockTickMs) / MILLISECONDS_PER_SECOND);
             lastClockTickMs = nowMs;
             if (document.hidden || elapsedWallSeconds > PERFORMANCE_LONG_GAP_SECONDS) {
-                if (elapsedWallSeconds > PERFORMANCE_LONG_GAP_SECONDS) {
+                if (measurementEnabled && elapsedWallSeconds > PERFORMANCE_LONG_GAP_SECONDS) {
                     sampleStartTimeMs = nowMs;
                     lastSampleFrameTimeMs = sampleFrameCount = sampleCpuTotalMs = sampleCpuMaxMs = 0;
                     sampleFrameIntervalsMs = [];
                     animationFrameCount = longTaskCount = longTaskDurationMs = 0;
                     animationScheduler.resetCounts();
                 }
-                if ($(DOM_ID.PERF_ON).checked) {
+                if (measurementEnabled) {
                     interruptedSeconds += elapsedWallSeconds;
                     if (elapsedWallSeconds > PERFORMANCE_LONG_GAP_SECONDS) {
                         longGapCount++;
@@ -8765,7 +8775,7 @@
                 }
                 return 0;
             }
-            if ($(DOM_ID.PERF_ON).checked) {
+            if (measurementEnabled) {
                 if (simulationClock.playing) {
                     activeSeconds += elapsedWallSeconds;
                 }
@@ -8786,11 +8796,8 @@
         function resetPerformanceMetrics() {
             activeSeconds = pausedSeconds = interruptedSeconds = longGapCount = pauseCount = 0;
             initialMeteorCount = meteorState.meteorCount;
-            lastClockTickMs = performance.now();
             animationFrameCount = longTaskCount = longTaskDurationMs = 0;
             animationScheduler.resetCounts();
-            animationScheduler.invalidate();
-            frameDeadline.reset();
             sampleStartTimeMs = performance.now();
             sampleFrameCount = 0;
             sampleCpuTotalMs = 0;
@@ -8799,21 +8806,32 @@
             sampleFrameIntervalsMs = [];
             sampleRows = [];
             performanceRingHead = 0;
-            renderPerformanceDashboard(null);
+            if (measurementEnabled) renderPerformanceDashboard(null);
         }
         // Diagnostic controls remain private to the performance monitor.
         function handlePerformanceToggle() {
-            $(DOM_ID.PERF_STATS).style.display = $(DOM_ID.PERF_ON).checked ? '' : 'none';
+            measurementEnabled = $(DOM_ID.PERF_ON).checked;
+            stopLongTaskObservation();
+            animationScheduler.setMeasurementEnabled(measurementEnabled);
+            $(DOM_ID.PERF_STATS).style.display = measurementEnabled ? '' : 'none';
+            $(DOM_ID.PERF_RESET).disabled = !measurementEnabled;
+            $(DOM_ID.PERF_EXPORT).disabled = !measurementEnabled;
             resetPerformanceMetrics();
+            if (measurementEnabled) startLongTaskObservation();
         }
         function bindControls() {
-            $(DOM_ID.PERF_PROFILE).onchange = resetPerformanceMetrics;
+            $(DOM_ID.PERF_PROFILE).onchange = () => {
+                animationScheduler.invalidate();
+                frameDeadline.reset();
+                if (measurementEnabled) resetPerformanceMetrics();
+            };
             $(DOM_ID.PERF_RESET).onclick = resetPerformanceMetrics;
             $(DOM_ID.PERF_ON).onchange = handlePerformanceToggle;
             $(DOM_ID.PERF_EXPORT).onclick = exportPerformanceCsv;
+            handlePerformanceToggle();
         }
         function recordPerformanceSample(nowMs, cpuDurationMs) {
-            if (!$(DOM_ID.PERF_ON).checked) {
+            if (!measurementEnabled) {
                 return;
             }
             sampleFrameCount++;
@@ -9018,11 +9036,12 @@
         }
         // The animation loop reports lifecycle events without accessing counters.
         function countFrame() {
-            if (!document.hidden && $(DOM_ID.PERF_ON).checked) {
+            if (!document.hidden && measurementEnabled) {
                 animationFrameCount++;
             }
         }
         function suspendSampling(now) {
+            if (!measurementEnabled) return;
             animationFrameCount = longTaskCount = longTaskDurationMs = 0;
             lastSampleFrameTimeMs = 0;
             sampleStartTimeMs = now;
@@ -9030,13 +9049,14 @@
             sampleFrameIntervalsMs = [];
         }
         function countPause() {
-            if ($(DOM_ID.PERF_ON).checked) {
+            if (measurementEnabled) {
                 pauseCount++;
             }
         }
         return Object.freeze({
             updateClock: updateSimulationClock, record: recordPerformanceSample,
-            countFrame, suspendSampling, countPause, bindControls
+            countFrame, suspendSampling, countPause, bindControls,
+            get enabled() { return measurementEnabled; }
         });
     })();
     const frameDeadline = (() => {
@@ -9071,6 +9091,7 @@
         const nextUpdateDeadlinesMs = {};
         const subsystemUpdateCounts = {};
         let forceRenderUpdate = true;
+        let measurementEnabled = true;
         function consumeScheduledUpdate(subsystemKey, nowMs, frameRateCapHz) {
             let updateRateHz = Math.min(frameRateCapHz || DEFAULT_UPDATE_RATE_HZ, subsystemUpdateRatesHz[subsystemKey]);
             if (frameRateCapHz === STANDARD_PROFILE_FPS && (subsystemKey === SUBSYSTEM.WIND || subsystemKey === SUBSYSTEM.CLOUD)) {
@@ -9086,10 +9107,12 @@
             return true;
         }
         function countUpdate(subsystemKey) {
+            if (!measurementEnabled) return;
             subsystemUpdateCounts[subsystemKey] = (subsystemUpdateCounts[subsystemKey] || 0) + 1;
         }
         return Object.freeze({
             consumeScheduledUpdate, countUpdate,
+            setMeasurementEnabled(enabled) { measurementEnabled = enabled; },
             count(subsystemKey) { return subsystemUpdateCounts[subsystemKey] || 0; },
             resetCounts() { for (const subsystemKey in subsystemUpdateCounts) subsystemUpdateCounts[subsystemKey] = 0; },
             invalidate() { forceRenderUpdate = true; },
@@ -9343,7 +9366,7 @@
         update(statusUpdateDue, rate) {
             if (statusUpdateDue) {
                 $(DOM_ID.WINDOW_RATE_TEXT).value = rate.toFixed(1) + '×';
-                $(DOM_ID.WINDOW_INFO).textContent = herdState.herdWaitSeconds > 0 ? 'Nächste Gruppe in ' + Math.ceil(herdState.herdWaitSeconds) + ' s' : 'Hirte mit ' + (herdState.wanderingHerd.length - 1) + ' Schafen' + (herdState.wanderingHerd.some(a => a.lamb) ? ' (mit Lamm)' : '');
+                if (performanceMonitor.enabled) $(DOM_ID.WINDOW_INFO).textContent = herdState.herdWaitSeconds > 0 ? 'Nächste Gruppe in ' + Math.ceil(herdState.herdWaitSeconds) + ' s' : 'Hirte mit ' + (herdState.wanderingHerd.length - 1) + ' Schafen' + (herdState.wanderingHerd.some(a => a.lamb) ? ' (mit Lamm)' : '');
             }
         },
     });
@@ -9381,7 +9404,7 @@
             requestAnimationFrame(animationFrame);
             return;
         }
-        const frameCpuStartMs = performance.now();
+        const frameCpuStartMs = performanceMonitor.enabled ? performance.now() : 0;
         let deltaSeconds = simulationClock.consumeFrameDelta(nowMs);
         {
             const rate = +$(DOM_ID.WINDOW_RATE).value;
@@ -9416,7 +9439,7 @@
             frameStatusSystem.update(statusUpdateDue, rate);
             animationScheduler.completeFrame();
         }
-        performanceMonitor.record(nowMs, performance.now() - frameCpuStartMs);
+        if (performanceMonitor.enabled) performanceMonitor.record(nowMs, performance.now() - frameCpuStartMs);
         requestAnimationFrame(animationFrame);
     }
     // SECTION: Playback controls and application startup
@@ -9477,14 +9500,9 @@
         function selectCategory(link, moveFocus = false) {
             const target = link.getAttribute('href');
             links.forEach(item => item.setAttribute('aria-current', String(item === link)));
-            if (target === '#settings-5') {
-                setPanelVisibility('diagnostics', true);
-                diagnostics.scrollIntoView({block:'nearest'});
-            } else {
-                setPanelVisibility('settings', true);
-                sections.forEach(section => section.toggleAttribute('hidden', '#' + section.id !== target));
-                settings.scrollIntoView({block:'nearest'});
-            }
+            setPanelVisibility('settings', true);
+            sections.forEach(section => section.toggleAttribute('hidden', '#' + section.id !== target));
+            settings.scrollIntoView({block:'nearest'});
             if (moveFocus) {
                 const heading = document.querySelector(target + ' h2');
                 if (heading instanceof HTMLElement) heading.focus({preventScroll:true});
