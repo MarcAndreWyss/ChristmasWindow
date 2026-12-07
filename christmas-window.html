@@ -636,7 +636,7 @@
         }
     }
     svgFormattingWhitespace.forEach(node => node.remove());
-    const APP_VERSION = '1.46.68';
+    const APP_VERSION = '1.46.69';
     // Central artwork palette, grouped by scene responsibility.
     // Keep independent paint roles separate even when their values match.
     // Gradient stops are ordered from the first SVG stop to the last.
@@ -1666,6 +1666,36 @@
     const STANDARD_WEATHER_RATE_HZ = 15;
     const FRAME_TOLERANCE_MS = .5;
     // Tunable meteor, wind, dust and herd parameters; geometry stays in drawing code.
+    // Figure and animal motion parameters (scene units, seconds and degrees).
+    const WALK_STRIDE_LENGTH = 48;
+    const WALK_CYCLE_SECONDS = 1.3;
+    const WALK_STANCE_FRACTION = .65;
+    const WALK_LIFT_HEIGHT = 18;
+    const SHEEP_LEG_LIFT_FACTOR = .72;
+    const CARAVAN_SPEED = 8;
+    const CARAVAN_ROUTE_LENGTH = 2500;
+    const CARAVAN_CYCLE_SECONDS = 312.5;
+    const CAMEL_GAIT_PERIOD_SECONDS = 2.1;
+    const CAMEL_STANCE_FRACTION = .72;
+    const CAMEL_PHASE_OFFSET = .19;
+    const CAMEL_BOB_AMPLITUDE = .32;
+    const KING_SWAY_DEGREES = 1.7;
+    const KING_HEAD_SWAY_DEGREES = 1.4;
+    const INFANT_SLEEP_CYCLE_SECONDS = 36;
+    const INFANT_STIR_DELAY_SECONDS = 5;
+    const INFANT_STIR_DELAY_RANGE_SECONDS = 12;
+    const INFANT_STIR_DURATION_SECONDS = 7;
+    const INFANT_WAKE_DURATION_SECONDS = 4;
+    const ANGEL_FLOAT_AMPLITUDE = 8;
+    const ANGEL_WING_SWAY_RIGHT_DEGREES = 1.7;
+    const ANGEL_WING_SWAY_LEFT_DEGREES = 2.5;
+    const ANGEL_WING_SECONDARY_SWAY_DEGREES = 1.2;
+    const ANGEL_CLOTH_SWAY_AMPLITUDE = 7;
+    const ANGEL_BLINK_MIN_SECONDS = 3;
+    const ANGEL_BLINK_RANGE_SECONDS = 7;
+    const SHEPHERD_STRIDE_LENGTH = 48;
+    const SHEPHERD_STANCE_FRACTION = .65;
+    const SHEPHERD_STEP_LIFT = 7;
     const METEOR_DURATION_SECONDS = 2.5;
     const METEOR_BRIGHTNESS_MIN = .8;
     const METEOR_BRIGHTNESS_RANGE = .2;
@@ -1888,10 +1918,10 @@
         legRig.split.setAttribute('d', `M ${h(2, 0)} L ${h(2, 3)}`);
     }
     function updateWalkingGait(context, timeSeconds, strideScale) {
-        const stride = 48 * strideScale, cycle = timeSeconds / 1.3;
+        const stride = WALK_STRIDE_LENGTH * strideScale, cycle = timeSeconds / WALK_CYCLE_SECONDS;
         for (let r of context.legRigs) {
             const offset = r.isAnimal ? [0, .5, .75, .25][r.legIndex] : r.legIndex * .5;
-            const p = (cycle + offset) % 1, stance = .65;
+            const p = (cycle + offset) % 1, stance = WALK_STANCE_FRACTION;
             let x, z;
             if (p < stance) {
                 x = stride * (.5 - p / stance);
@@ -1900,10 +1930,10 @@
             else {
                 const u = (p - stance) / (1 - stance);
                 x = stride * (-.5 + u * u * (3 - 2 * u));
-                z = 18 * strideScale * Math.sin(Math.PI * u);
+                z = WALK_LIFT_HEIGHT * strideScale * Math.sin(Math.PI * u);
             }
             if (r.usesDeformableSheepLeg) {
-                z *= .72;
+                z *= SHEEP_LEG_LIFT_FACTOR;
             }
             const y = r.upperLegLength + r.lowerLegLength - 3 - z;
             const d = Math.min(r.upperLegLength + r.lowerLegLength - .1, Math.hypot(x, y));
@@ -2983,16 +3013,16 @@
         faceLine(grip, 'M 548 322 l 5 2 M 548 326 l 5 2', COLORS.shepherdBody.fingerLines, .9);
     }
     function updateShepherdPose(actor, poseTimeSeconds, isWalking) {
-        const phase = (actor.travel ?? 0) / (48 / .65 * actor.scale) * 2 * Math.PI, s = isWalking ? Math.sin(phase) : 0;
+        const phase = (actor.travel ?? 0) / (SHEPHERD_STRIDE_LENGTH / SHEPHERD_STANCE_FRACTION * actor.scale) * 2 * Math.PI, s = isWalking ? Math.sin(phase) : 0;
         for (const r of actor.legRigs) {
-            const p = (((actor.travel ?? 0) / actor.scale / (48 / .65) + r.legIndex * .5) % 1 + 1) % 1, u = Math.max(0, (p - .65) / .35);
-            const x = isWalking ? (p < .65 ? 24 - p * (48 / .65) : -24 + 48 * u * u * (3 - 2 * u)) : 0;
-            const z = isWalking && p > .65 ? 7 * Math.sin(Math.PI * u) ** 2 : 0;
+            const p = (((actor.travel ?? 0) / actor.scale / (SHEPHERD_STRIDE_LENGTH / SHEPHERD_STANCE_FRACTION) + r.legIndex * .5) % 1 + 1) % 1, u = Math.max(0, (p - SHEPHERD_STANCE_FRACTION) / .35);
+            const x = isWalking ? (p < SHEPHERD_STANCE_FRACTION ? 24 - p * (SHEPHERD_STRIDE_LENGTH / SHEPHERD_STANCE_FRACTION) : -24 + SHEPHERD_STRIDE_LENGTH * u * u * (3 - 2 * u)) : 0;
+            const z = isWalking && p > SHEPHERD_STANCE_FRACTION ? SHEPHERD_STEP_LIFT * Math.sin(Math.PI * u) ** 2 : 0;
             const y = 107 - z;
             const d = Math.min(109.9, Math.hypot(x, y));
             const knee = Math.acos((d * d - 6050) / 6050);
             const hip = Math.atan2(-x, y) - Math.atan2(Math.sin(knee), 1 + Math.cos(knee));
-            const foot = isWalking ? (p < .12 ? -9 * (1 - p / .12) : p > .52 && p < .65 ? 12 * (p - .52) / .13 : p > .65 ? 12 * Math.cos(Math.PI * u) : 0) : 0;
+            const foot = isWalking ? (p < .12 ? -9 * (1 - p / .12) : p > .52 && p < SHEPHERD_STANCE_FRACTION ? 12 * (p - .52) / .13 : p > SHEPHERD_STANCE_FRACTION ? 12 * Math.cos(Math.PI * u) : 0) : 0;
             transformBodyPart(actor, 'leg' + r.legIndex, radiansToDegrees(hip));
             transformBodyPart(actor, 'knee' + r.legIndex, radiansToDegrees(knee));
             transformBodyPart(actor, 'foot' + r.legIndex, foot - radiansToDegrees(hip + knee));
@@ -3010,9 +3040,9 @@
         transformBodyPart(actor, 'herdCape', 3 * Math.sin(phase - .6) + getWindStrengthAtPosition(actor.x || 0) * 2);
         transformBodyPart(actor, 'herdFarArm', -7 * s);
         // Keep the hand, staff and lantern aligned; small staff swing around the grip.
-        const stride = 48 / .65, p = ((actor.travel ?? 0) / actor.scale / stride) % 1, u = Math.max(0, (p - .65) / .35);
-        const dx = isWalking ? (p < .65 ? 24 - p * stride : -24 + 48 * u * u * (3 - 2 * u)) : 0;
-        const lift = isWalking && p > .65 ? 8 * Math.sin(Math.PI * u) : 0;
+        const stride = SHEPHERD_STRIDE_LENGTH / SHEPHERD_STANCE_FRACTION, p = ((actor.travel ?? 0) / actor.scale / stride) % 1, u = Math.max(0, (p - SHEPHERD_STANCE_FRACTION) / .35);
+        const dx = isWalking ? (p < SHEPHERD_STANCE_FRACTION ? 24 - p * stride : -24 + SHEPHERD_STRIDE_LENGTH * u * u * (3 - 2 * u)) : 0;
+        const lift = isWalking && p > SHEPHERD_STANCE_FRACTION ? 8 * Math.sin(Math.PI * u) : 0;
         const armAngle = -dx * .40, ar = degreesToRadians(armAngle), gx = 510 + 38 * Math.cos(ar) - 61 * Math.sin(ar), gy = 265 + 38 * Math.sin(ar) + 61 * Math.cos(ar);
         const tx = gx - 548, ty = gy - 326;
         const angle = radiansToDegrees(Math.asin(clamp((tx - dx) / 120, -.8, .8)));
@@ -3582,21 +3612,21 @@
     // Distant caravan animation
     // ============================================================================
     function updateCaravanPose(t, i) {
-        const cycle = Math.floor(t * 8 / 2500), u = t - cycle * 312.5;
+        const cycle = Math.floor(t * CARAVAN_SPEED / CARAVAN_ROUTE_LENGTH), u = t - cycle * CARAVAN_CYCLE_SECONDS;
         const a = .031 * u + cycle * 1.71, b = .025 * u + cycle * 2.13;
         const g1 = 100 + 24 * Math.sin(a + .4) + 7 * Math.sin(b + 1.2);
         const g2 = 112 + 25 * Math.sin(b + 2.4) + 8 * Math.sin(a + 2.1);
         const d1 = 24 * .031 * Math.cos(a + .4) + 7 * .025 * Math.cos(b + 1.2);
         const d2 = 25 * .025 * Math.cos(b + 2.4) + 8 * .031 * Math.cos(a + 2.1);
         const offset = i === 0 ? 0 : i === 1 ? g1 : g1 + g2;
-        const speed = 8 - (i === 0 ? 0 : i === 1 ? d1 : d1 + d2);
+        const speed = CARAVAN_SPEED - (i === 0 ? 0 : i === 1 ? d1 : d1 + d2);
         const lateral = [-5, 6, 0][i] + 3 * Math.sin(u * .045 + i * 2.1 + cycle);
-        return { x: 2050 - u * 8 + offset, speed, lateral, travel: u * 8 - offset };
+        return { x: 2050 - u * CARAVAN_SPEED + offset, speed, lateral, travel: u * CARAVAN_SPEED - offset };
     }
-    function updateCamelGait(camelGroup, camelIndex, timeSeconds, scale, sceneX, travel = timeSeconds * 8) {
-        const period = 2.1, duty = .72, stride = 8 * period * duty / scale;
-        const phase = travel / (8 * period) + camelIndex * .19;
-        const bob = .32 * Math.cos(4 * Math.PI * phase);
+    function updateCamelGait(camelGroup, camelIndex, timeSeconds, scale, sceneX, travel = timeSeconds * CARAVAN_SPEED) {
+        const period = CAMEL_GAIT_PERIOD_SECONDS, duty = CAMEL_STANCE_FRACTION, stride = CARAVAN_SPEED * period * duty / scale;
+        const phase = travel / (CARAVAN_SPEED * period) + camelIndex * CAMEL_PHASE_OFFSET;
+        const bob = CAMEL_BOB_AMPLITUDE * Math.cos(4 * Math.PI * phase);
         let cached = camelTransformCache.get(camelGroup);
         if (!cached) {
             cached = { body: camelGroup.querySelector('[data-camel-body]'), legs: [...camelGroup.querySelectorAll('[data-camel-leg]')].map(leg => ({ leg, j: +leg.dataset.camelLeg, front: +leg.dataset.front, phase: Number(leg.dataset.phase) })) };
@@ -3608,8 +3638,8 @@
             cached.head = camelGroup.querySelector('[data-king-head]');
         }
         if (cached.king) {
-            cached.king.setAttribute('transform', `rotate(${1.7 * Math.sin(2 * Math.PI * phase)} 0 -24)`);
-            cached.head.setAttribute('transform', `rotate(${1.4 * Math.sin(timeSeconds * .7 + camelIndex)} 0 -44)`);
+            cached.king.setAttribute('transform', `rotate(${KING_SWAY_DEGREES * Math.sin(2 * Math.PI * phase)} 0 -24)`);
+            cached.head.setAttribute('transform', `rotate(${KING_HEAD_SWAY_DEGREES * Math.sin(timeSeconds * .7 + camelIndex)} 0 -44)`);
         }
         const ground = q => 735 + 23 * Math.sin(q / 320) - 30 * Math.exp(-Math.pow((q - 1450) / 350, 2));
         const baseGround = ground(sceneX);
@@ -5678,16 +5708,16 @@
     function updateAngelsAndDust() {
         const t = simulationTimeSeconds;
         for (let a of angels) {
-            const q = t + a.seed, bob = $('enableAngelFloating').checked ? 8 * Math.sin(q * 2 * Math.PI / a.period) : 0;
+            const q = t + a.seed, bob = $('enableAngelFloating').checked ? ANGEL_FLOAT_AMPLITUDE * Math.sin(q * 2 * Math.PI / a.period) : 0;
             setDisplayIfChanged(a.root, $('showAngels').checked ? '' : 'none');
             if (!$('showAngels').checked) {
                 continue;
             }
             a.root.setAttribute('transform', `translate(${a.x} ${a.y + bob}) scale(${a.direction * .82} .82)`);
-            const flap = $('enableAngelWingMovement').checked ? (a.direction === 1 ? 1.7 : 2.5) * Math.sin(q * .55) + 1.2 * Math.sin(q * .29) : 0;
+            const flap = $('enableAngelWingMovement').checked ? (a.direction === 1 ? ANGEL_WING_SWAY_RIGHT_DEGREES : ANGEL_WING_SWAY_LEFT_DEGREES) * Math.sin(q * .55) + ANGEL_WING_SECONDARY_SWAY_DEGREES * Math.sin(q * .29) : 0;
             a.wings.forEach((w, i) => w.setAttribute('transform', `rotate(${(i ? 1 : -1) * flap} ${i ? 12 : -12} -5)`));
             a.feathers.forEach((f, i) => f.setAttribute('transform', `rotate(${(i ? 1 : -1) * flap * .25} ${i ? 12 : -12} -5) skewX(${(i ? 1 : -1) * flap * .35})`));
-            const sway = $('enableAngelClothMovement').checked ? 7 * Math.sin(q * 1.1) + getWindStrengthAtPosition(a.x) * 5 * a.direction : 0;
+            const sway = $('enableAngelClothMovement').checked ? ANGEL_CLOTH_SWAY_AMPLITUDE * Math.sin(q * 1.1) + getWindStrengthAtPosition(a.x) * 5 * a.direction : 0;
             a.robe.setAttribute('d', `M -15 -8
                 Q -20 -5 -20 5
                 Q -15 19 -17 30
@@ -5702,7 +5732,7 @@
             a.head.setAttribute('transform', `rotate(${4 + 4 * Math.sin(q * .33) - 9 * interactionController.envelope('star', 2, 8) + 5 * interactionController.envelope('child', 2, 8)} 0 -10)`);
             if (t >= a.next) {
                 a.blink = t;
-                a.next = t + 3 + Math.random() * 7;
+                a.next = t + ANGEL_BLINK_MIN_SECONDS + Math.random() * ANGEL_BLINK_RANGE_SECONDS;
             }
             a.eyes.setAttribute('transform', `translate(0 -33) scale(1 ${1 - .9 * Math.exp(-Math.pow((t - a.blink - .12) / .08, 2))}) translate(0 33)`);
             a.halo.setAttribute('opacity', $('enableAngelLighting').checked ? .22 + .045 * Math.sin(q * .5) : 0);
@@ -5991,12 +6021,12 @@
     })();
     // Independent infant sleep rhythm; continuous envelopes avoid sudden jumps.
     function updateBabyPose(t) {
-        const cycle = Math.floor(t / 36), u = t - cycle * 36, hash = Math.sin((cycle + 1) * 127.1) * 43758.5453, r = hash - Math.floor(hash), start = 5 + 12 * r;
+        const cycle = Math.floor(t / INFANT_SLEEP_CYCLE_SECONDS), u = t - cycle * INFANT_SLEEP_CYCLE_SECONDS, hash = Math.sin((cycle + 1) * 127.1) * 43758.5453, r = hash - Math.floor(hash), start = INFANT_STIR_DELAY_SECONDS + INFANT_STIR_DELAY_RANGE_SECONDS * r;
         const env = (delay, len) => {
             const x = (u - start - delay) / len;
             return x > 0 && x < 1 ? Math.sin(Math.PI * x) ** 2 : 0;
         };
-        const stir = env(0, 7), wake = cycle % 3 === 1 ? env(2, 4) : 0;
+        const stir = env(0, INFANT_STIR_DURATION_SECONDS), wake = cycle % 3 === 1 ? env(2, INFANT_WAKE_DURATION_SECONDS) : 0;
         return { stir, wake, turn: (cycle % 2 ? 1 : -1) * 9 * env(0, 8), mary: env(1, 8), jose: env(2, 8) };
     }
     function updateInteractionPose(actor, poseTimeSeconds) {
