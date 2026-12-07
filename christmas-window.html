@@ -533,7 +533,7 @@
         }
     }
     svgFormattingWhitespace.forEach(node => node.remove());
-    const APP_VERSION = '1.46.41';
+    const APP_VERSION = '1.46.42';
     // Shared configuration. Scene coordinates are SVG user units; event times are seconds.
     const SCENE_WIDTH = 1920;
     const SCENE_HEIGHT = 1080;
@@ -678,7 +678,7 @@
         }
     }
     let rigs = [];
-    function leg(i, x, y, l1, l2, c, animal) { const upper = createBodyPartGroup('leg' + i, x, y); createSvgPath(upper, `M${x - 12} ${y - 8} Q${x + 14} ${y - 8} ${x + 12} ${y + 12} L${x + 8} ${y + l1} H${x - 8}Z`, c); const lower = createBodyPartGroup('knee' + i, x, y + l1, upper); createSvgPath(lower, `M${x - 8} ${y + l1 - 6} H${x + 8} L${x + 6} ${y + l1 + l2} H${x - 6}Z`, c); const foot = createBodyPartGroup('foot' + i, x, y + l1 + l2, lower); createSvgPath(foot, `M${x - 7} ${y + l1 + l2 - 8} H${x + 7} L${x + (animal ? 10 : 22)} ${y + l1 + l2 + 3} H${x - 9}Z`, '#40352e'); rigs.push({ i, x, y, l1, l2, animal }); }
+    function createArticulatedLeg(legIndex, x, y, upperLegLength, lowerLegLength, fillColor, isAnimal) { const upper = createBodyPartGroup('leg' + legIndex, x, y); createSvgPath(upper, `M${x - 12} ${y - 8} Q${x + 14} ${y - 8} ${x + 12} ${y + 12} L${x + 8} ${y + upperLegLength} H${x - 8}Z`, fillColor); const lower = createBodyPartGroup('knee' + legIndex, x, y + upperLegLength, upper); createSvgPath(lower, `M${x - 8} ${y + upperLegLength - 6} H${x + 8} L${x + 6} ${y + upperLegLength + lowerLegLength} H${x - 6}Z`, fillColor); const foot = createBodyPartGroup('foot' + legIndex, x, y + upperLegLength + lowerLegLength, lower); createSvgPath(foot, `M${x - 7} ${y + upperLegLength + lowerLegLength - 8} H${x + 7} L${x + (isAnimal ? 10 : 22)} ${y + upperLegLength + lowerLegLength + 3} H${x - 9}Z`, '#40352e'); rigs.push({ i: legIndex, x, y, l1: upperLegLength, l2: lowerLegLength, animal: isAnimal }); }
     function drawSheepLeg(r, hip, knee, footAngle) {
         const { x, y, l1, l2 } = r, a = hip, b = hip + knee;
         const A = [x, y], B = [x - l1 * Math.sin(a), y + l1 * Math.cos(a)], C = [B[0] - l2 * Math.sin(b), B[1] + l2 * Math.cos(b)];
@@ -697,8 +697,8 @@
         r.hoof.setAttribute('d', `M${h(-5.5, -6)} Q${h(0, -8)} ${h(5.5, -6)} L${h(8, 0)} Q${h(8, 3)} ${h(5, 3)} L${h(-6, 3)} Q${h(-8, 2)} ${h(-7, 0)} Z`);
         r.split.setAttribute('d', `M${h(2, 0)} L${h(2, 3)}`);
     }
-    function gait(t, k, travel, position = null) {
-        const stride = 48 * k, cycle = t / 1.3;
+    function updateWalkingGait(timeSeconds, strideScale, travel, position = null) {
+        const stride = 48 * strideScale, cycle = timeSeconds / 1.3;
         for (let r of rigs) {
             const offset = r.animal ? [0, .5, .75, .25][r.i] : r.i * .5;
             const p = (cycle + offset) % 1, stance = .65;
@@ -710,7 +710,7 @@
             else {
                 const u = (p - stance) / (1 - stance);
                 x = stride * (-.5 + u * u * (3 - 2 * u));
-                z = 18 * k * Math.sin(Math.PI * u);
+                z = 18 * strideScale * Math.sin(Math.PI * u);
             }
             if (r.sheep142) {
                 z *= .72;
@@ -730,11 +730,11 @@
             transformBodyPart('foot' + r.i, -(hip + knee) * deg);
         }
     }
-    function animal(f) {
-        const wool = f === 'Schaf', don = f === 'Esel', c = wool ? '#e7d8b6' : don ? '#8e929d' : '#a66a37';
+    function buildAnimalFigure(actorType) {
+        const wool = actorType === 'Schaf', don = actorType === 'Esel', c = wool ? '#e7d8b6' : don ? '#8e929d' : '#a66a37';
         for (let i = 0; i < 4; i++) {
             const x = [365, 395, 535, 565][i];
-            leg(i, x, 340, 53, 53, wool ? (i % 2 ? '#d8c8ab' : '#b9a78e') : (i % 2 ? c : '#81766b'), true);
+            createArticulatedLeg(i, x, 340, 53, 53, wool ? (i % 2 ? '#d8c8ab' : '#b9a78e') : (i % 2 ? c : '#81766b'), true);
         }
         const b = createBodyPartGroup('body', 465, 330);
         createSvgEllipse(b, 465, 320, 125, 70, c);
@@ -763,7 +763,7 @@
             const x = 590 + i * 27, p = createBodyPartGroup('ear' + i, x, 231, h);
             createSvgPath(p, don ? `M${x - 8} 238 Q${x - 24} 166 ${x + 1} 171 Q${x + 19} 205 ${x + 8} 239Z` : `M${x} 241 Q${x - 36} 205 ${x - 35} 235 Q${x - 18} 253 ${x} 248Z`, c);
         }
-        if (f === 'Ochse') {
+        if (actorType === 'Ochse') {
             createSvgPath(h, 'M581 237 Q553 222 560 193 Q575 216 596 220Z', '#e7cf9d');
             createSvgPath(h, 'M622 225 Q648 212 651 190 Q662 222 637 239Z', '#e7cf9d');
         }
@@ -980,7 +980,7 @@
         }
         // Legs behind the tunic; use distance-driven inverse kinematics.
         for (let i = 0; i < 2; i++) {
-            leg(i, 474 + i * 12, 340, 55, 55, i ? '#76654c' : '#514b3b', false);
+            createArticulatedLeg(i, 474 + i * 12, 340, 55, 55, i ? '#76654c' : '#514b3b', false);
             const n = parts['leg' + i].n;
             groupParent.insertBefore(n, b);
             for (const k of ['leg', 'knee', 'foot']) {
@@ -1076,30 +1076,30 @@
         P(grip, 'M541 320 Q548 317 554 321 L556 329 Q551 335 545 331Z', 'url(#shepherdSkinGradient)', '#986d50');
         faceLine(grip, 'M548 322l5 2 M548 326l5 2', '#a47656', .9);
     }
-    function updateShepherdPose(a, q, walk) {
-        const phase = (a.travel ?? 0) / (48 / .65 * a.scale) * 2 * Math.PI, s = walk ? Math.sin(phase) : 0;
+    function updateShepherdPose(actor, poseTimeSeconds, isWalking) {
+        const phase = (actor.travel ?? 0) / (48 / .65 * actor.scale) * 2 * Math.PI, s = isWalking ? Math.sin(phase) : 0;
         for (const r of rigs) {
-            const p = (((a.travel ?? 0) / a.scale / (48 / .65) + r.i * .5) % 1 + 1) % 1, u = Math.max(0, (p - .65) / .35);
-            const x = walk ? (p < .65 ? 24 - p * (48 / .65) : -24 + 48 * u * u * (3 - 2 * u)) : 0;
-            const z = walk && p > .65 ? 7 * Math.sin(Math.PI * u) ** 2 : 0;
+            const p = (((actor.travel ?? 0) / actor.scale / (48 / .65) + r.i * .5) % 1 + 1) % 1, u = Math.max(0, (p - .65) / .35);
+            const x = isWalking ? (p < .65 ? 24 - p * (48 / .65) : -24 + 48 * u * u * (3 - 2 * u)) : 0;
+            const z = isWalking && p > .65 ? 7 * Math.sin(Math.PI * u) ** 2 : 0;
             const y = 107 - z;
             const d = Math.min(109.9, Math.hypot(x, y));
             const knee = Math.acos((d * d - 6050) / 6050);
             const hip = Math.atan2(-x, y) - Math.atan2(Math.sin(knee), 1 + Math.cos(knee));
-            const foot = walk ? (p < .12 ? -9 * (1 - p / .12) : p > .52 && p < .65 ? 12 * (p - .52) / .13 : p > .65 ? 12 * Math.cos(Math.PI * u) : 0) : 0;
+            const foot = isWalking ? (p < .12 ? -9 * (1 - p / .12) : p > .52 && p < .65 ? 12 * (p - .52) / .13 : p > .65 ? 12 * Math.cos(Math.PI * u) : 0) : 0;
             transformBodyPart('leg' + r.i, hip * 180 / Math.PI);
             transformBodyPart('knee' + r.i, knee * 180 / Math.PI);
             transformBodyPart('foot' + r.i, foot - (hip + knee) * 180 / Math.PI);
         }
         transformBodyPart('body');
-        transformBodyPart('head', 2 * Math.sin(q * .45) - 5 * Math.pow(Math.max(0, Math.sin(q * .19)), 8), 0, 0, .90, .90);
+        transformBodyPart('head', 2 * Math.sin(poseTimeSeconds * .45) - 5 * Math.pow(Math.max(0, Math.sin(poseTimeSeconds * .19)), 8), 0, 0, .90, .90);
         transformBodyPart('robeHem', 2.5 * s);
-        transformBodyPart('herdCape', 3 * Math.sin(phase - .6) + getWindStrengthAtPosition(a.x || 0) * 2);
+        transformBodyPart('herdCape', 3 * Math.sin(phase - .6) + getWindStrengthAtPosition(actor.x || 0) * 2);
         transformBodyPart('herdFarArm', -7 * s);
         // Keep the hand, staff and lantern aligned; small staff swing around the grip.
-        const stride = 48 / .65, p = ((a.travel ?? 0) / a.scale / stride) % 1, u = Math.max(0, (p - .65) / .35);
-        const dx = walk ? (p < .65 ? 24 - p * stride : -24 + 48 * u * u * (3 - 2 * u)) : 0;
-        const lift = walk && p > .65 ? 8 * Math.sin(Math.PI * u) : 0;
+        const stride = 48 / .65, p = ((actor.travel ?? 0) / actor.scale / stride) % 1, u = Math.max(0, (p - .65) / .35);
+        const dx = isWalking ? (p < .65 ? 24 - p * stride : -24 + 48 * u * u * (3 - 2 * u)) : 0;
+        const lift = isWalking && p > .65 ? 8 * Math.sin(Math.PI * u) : 0;
         const armAngle = -dx * .40, ar = armAngle * Math.PI / 180, gx = 510 + 38 * Math.cos(ar) - 61 * Math.sin(ar), gy = 265 + 38 * Math.sin(ar) + 61 * Math.cos(ar);
         const tx = gx - 548, ty = gy - 326;
         const angle = Math.asin(Math.max(-.8, Math.min(.8, (tx - dx) / 120))) * 180 / Math.PI;
@@ -1109,20 +1109,20 @@
         transformBodyPart('herdGrip', 0, tx, ty);
         transformBodyPart('herdLantern', -angle * .5, tx, ty);
     }
-    function human(f) {
-        if (f === 'Hirte') {
+    function buildHumanFigure(actorType) {
+        if (actorType === 'Hirte') {
             createShepherd();
             return;
         }
-        if (f === 'Josef') {
+        if (actorType === 'Josef') {
             createJoseph();
             return;
         }
-        if (f === 'Maria') {
+        if (actorType === 'Maria') {
             createMary();
             return;
         }
-        const baby = f === 'Jesuskind', mary = f === 'Maria', robe = mary ? '#367db2' : f === 'Josef' ? '#a65a36' : '#8b8550';
+        const baby = actorType === 'Jesuskind', mary = actorType === 'Maria', robe = mary ? '#367db2' : actorType === 'Josef' ? '#a65a36' : '#8b8550';
         if (baby) {
             const P = createStyledPathDrawer('#79634e', 1.5, false);
             const b = createBodyPartGroup('body', 480, 345);
@@ -1189,11 +1189,11 @@
         }
         for (let i = 0; i < 2; i++) {
             const x = 460 + i * 40;
-            leg(i, x, 350, 48, 48, '#756044', false);
+            createArticulatedLeg(i, x, 350, 48, 48, '#756044', false);
         }
         const b = createBodyPartGroup('body', 480, 330);
         createSvgPath(b, 'M450 245 Q480 230 510 245 L545 423 Q480 446 415 423Z', robe);
-        const jose = f === 'Josef', shade = mary ? '#245580' : jose ? '#713d2b' : '#595c3c', light = mary ? '#78a7c9' : jose ? '#ca9162' : '#aaa477', trim = mary ? '#c9ac6c' : jose ? '#a27b51' : '#77704b';
+        const jose = actorType === 'Josef', shade = mary ? '#245580' : jose ? '#713d2b' : '#595c3c', light = mary ? '#78a7c9' : jose ? '#ca9162' : '#aaa477', trim = mary ? '#c9ac6c' : jose ? '#a27b51' : '#77704b';
         const hem = createBodyPartGroup('robeHem', 480, 350, b);
         createSvgPath(hem, 'M437 350 Q480 361 523 350 L545 423 Q480 446 415 423Z', robe);
         createSvgPath(hem, 'M455 350 Q469 383 443 429 L463 433 Q484 388 475 354Z', shade);
@@ -1214,7 +1214,7 @@
         const shine = createSvgElement('path', { d: 'M450 251 Q446 302 431 373 L439 371 Q455 305 458 253Z', fill: '#ffe0a0', opacity: .13, stroke: 'none' }, b);
         parts.robeLight = { n: shine, x: 480, y: 330 };
         const h = createBodyPartGroup('head', 480, 245);
-        if (f !== 'Hirte') {
+        if (actorType !== 'Hirte') {
             const halo = createBodyPartGroup('saintNimbus', 480, 205, h);
             createSvgCircle(halo, 480, 205, 57, '#c89b42');
         }
@@ -1224,7 +1224,7 @@
             faceLine(h, 'M447 210 Q436 171 478 162 Q519 166 518 213', '#e4e4d1', 3);
             faceLine(h, 'M450 213 Q442 183 461 171', '#83a9c3', 2);
         }
-        if (f === 'Josef') {
+        if (actorType === 'Josef') {
             createSvgPath(h, 'M450 218 Q480 260 510 218 Q510 260 480 265 Q450 260 450 218Z', '#65452e');
         }
         const e = createBodyPartGroup('eye', 484, 205, h);
@@ -1237,13 +1237,13 @@
         }
         faceLine(h, 'M466 197 Q473 193 480 197 M490 196 Q496 193 501 196', '#79533c', 1.8);
         faceLine(h, 'M485 205 Q486 213 490 216 Q486 219 482 217', '#a87554', 1.6);
-        faceLine(h, f === 'Josef' ? 'M479 229 Q486 232 493 228' : 'M478 226 Q485 230 492 225', f === 'Josef' ? '#d0a17b' : '#96584b', 1.8);
+        faceLine(h, actorType === 'Josef' ? 'M479 229 Q486 232 493 228' : 'M478 226 Q485 230 492 225', actorType === 'Josef' ? '#d0a17b' : '#96584b', 1.8);
         const a = createBodyPartGroup('arm', 505, 265);
         createSvgPath(a, 'M493 260 Q516 250 526 272 L548 319 530 330 505 295Z', robe);
         faceLine(a, 'M503 266 Q517 282 528 309', light, 3);
         faceLine(a, 'M529 320 L543 313', trim, 3);
         createSvgEllipse(a, 541, 325, 12, 10, '#e5b68c');
-        if (f === 'Hirte') {
+        if (actorType === 'Hirte') {
             createSvgPath(a, 'M553 440V240 Q553 220 570 225 Q585 230 578 244', 'none');
         }
     }
@@ -1251,14 +1251,14 @@
     // ============================================================================
     // Actor construction and scene state
     // ============================================================================
-    function createActor(f, x, y, scale, dir, parent) {
+    function createActor(actorType, x, y, scale, direction, parent) {
         const save = parts, sr = rigs, sp = groupParent;
         const root = createSvgElement('g', { stroke: '#30251e', 'stroke-width': 3, 'stroke-linejoin': 'round' }, parent);
         parts = {};
         rigs = [];
         groupParent = root;
-        (['Esel', 'Ochse', 'Schaf'].includes(f) ? animal : human)(f);
-        if (f === 'Schaf') {
+        (['Esel', 'Ochse', 'Schaf'].includes(actorType) ? buildAnimalFigure : buildHumanFigure)(actorType);
+        if (actorType === 'Schaf') {
             const palettes = [['#d8c8ab', '#b9a78e'], ['#d3c3a7', '#b5a38b'], ['#dfceb3', '#c0ad95']];
             const colors = palettes[Math.floor(Math.random() * palettes.length)];
             for (let i = 0; i < 4; i++) {
@@ -1267,7 +1267,7 @@
                 }
             }
         }
-        const a = { actorType: f, x, y, scale, dir, root, parts, rigs, seed: Math.random() * 20 };
+        const a = { actorType: actorType, x, y, scale, dir: direction, root, parts, rigs, seed: Math.random() * 20 };
         parts = save;
         rigs = sr;
         groupParent = sp;
@@ -1521,31 +1521,31 @@
     // ============================================================================
     // Bethlehem architecture and window lights
     // ============================================================================
-    function townPath(d, fill, stroke = '#46534e', sw = 3) { return createSvgElement('path', { d, fill, stroke, 'stroke-width': sw, 'stroke-linejoin': 'round' }, town); }
+    function createTownPath(pathData, fill, stroke = '#46534e', strokeWidth = 3) { return createSvgElement('path', { d: pathData, fill, stroke, 'stroke-width': strokeWidth, 'stroke-linejoin': 'round' }, town); }
     // Continuous terrain, stepped retaining walls and a road connecting to the main path.
-    townPath('M0 710 C350 690 680 730 900 690 S1090 590 1175 560 C1250 520 1320 485 1400 465 S1600 470 1732 530 L1920 610 V1080 H0Z', '#7b8270');
-    townPath('M0 750 C450 730 760 790 1040 700 S1280 610 1400 580 S1650 610 1920 670 V1080 H0Z', '#6d7968');
-    townPath('M1090 605 Q1140 567 1180 522 Q1210 507 1240 500 L1270 455 Q1300 438 1340 438 L1390 427 Q1440 420 1485 437 Q1530 443 1570 467 Q1615 488 1650 515 Q1690 540 1735 551 Q1780 566 1820 580 L1820 650 Q1690 610 1570 594 Q1440 578 1320 598 Q1190 624 1090 650Z', '#7b8270', 'none', 0);
+    createTownPath('M0 710 C350 690 680 730 900 690 S1090 590 1175 560 C1250 520 1320 485 1400 465 S1600 470 1732 530 L1920 610 V1080 H0Z', '#7b8270');
+    createTownPath('M0 750 C450 730 760 790 1040 700 S1280 610 1400 580 S1650 610 1920 670 V1080 H0Z', '#6d7968');
+    createTownPath('M1090 605 Q1140 567 1180 522 Q1210 507 1240 500 L1270 455 Q1300 438 1340 438 L1390 427 Q1440 420 1485 437 Q1530 443 1570 467 Q1615 488 1650 515 Q1690 540 1735 551 Q1780 566 1820 580 L1820 650 Q1690 610 1570 594 Q1440 578 1320 598 Q1190 624 1090 650Z', '#7b8270', 'none', 0);
     for (let i = 0; i < 3; i++) {
         $('terrainLayer').appendChild(town.firstElementChild);
     }
     const road = 'M1437 548 L1453 548 C1453 580 1482 590 1528 608 C1600 636 1620 660 1575 695 C1535 727 1405 745 1450 778 Q1470 794 1510 800 L1500 829 Q1445 815 1421 792 C1360 741 1508 709 1552 676 C1583 652 1559 640 1518 622 C1465 600 1437 585 1437 548 Z';
-    townPath(road, '#a99b78', 'none', 0);
+    createTownPath(road, '#a99b78', 'none', 0);
     // Irregular hillside settlement with registered, animated window lights.
     let cityRandomSeed = 13291;
     function nextCityRandom() { cityRandomSeed = advanceRandomSeed(cityRandomSeed); return randomSeedToUnitInterval(cityRandomSeed); }
     const cityDefs = createSvgElement('defs', {}, town);
-    function cityP(g, d, fill, stroke = 'none', sw = 1) { return createSvgElement('path', { d, fill, stroke, 'stroke-width': sw, 'stroke-linejoin': 'round', 'stroke-linecap': 'round' }, g); }
+    function createCityPath(parent, pathData, fill, stroke = 'none', strokeWidth = 1) { return createSvgElement('path', { d: pathData, fill, stroke, 'stroke-width': strokeWidth, 'stroke-linejoin': 'round', 'stroke-linecap': 'round' }, parent); }
     function masonry(g, id, d, x, y, w, h, colors) {
         const clip = createSvgElement('clipPath', { id }, cityDefs);
-        cityP(clip, d, 'white');
+        createCityPath(clip, d, 'white');
         const layer = createSvgElement('g', { 'clip-path': `url(#${id})` }, g);
         for (let yy = y + 3; yy < y + h; yy += 8 + nextCityRandom() * 4) {
             for (let xx = x - 8; xx < x + w;) {
                 const ww = 9 + nextCityRandom() * 17, hh = 5 + nextCityRandom() * 4;
                 if (nextCityRandom() < .65) {
                     const j = nextCityRandom() * 2;
-                    const n = cityP(layer, `M${xx} ${yy + j}l${ww - 3} -1 2 ${hh - 2} -${ww - 1} 1Z`, colors[Math.floor(nextCityRandom() * colors.length)], '#756b5c', .55);
+                    const n = createCityPath(layer, `M${xx} ${yy + j}l${ww - 3} -1 2 ${hh - 2} -${ww - 1} 1Z`, colors[Math.floor(nextCityRandom() * colors.length)], '#756b5c', .55);
                     n.setAttribute('opacity', .25 + nextCityRandom() * .35);
                 }
                 xx += ww;
@@ -1554,7 +1554,7 @@
     }
     function cityWindow(g, x, y, w, h, lit, arch) {
         const d = arch ? `M${x - w / 2} ${y + h / 2}v-${h * .65}q${w / 2} -${h * .7} ${w} 0v${h * .65}Z` : `M${x - w / 2} ${y - h / 2}h${w}v${h}h-${w}Z`;
-        cityP(g, d, '#514c46', '#c1b297', 1.3);
+        createCityPath(g, d, '#514c46', '#c1b297', 1.3);
         if (lit) {
             createLamp(g, x, y + 1, Math.min(w * .43, h * .34));
             const l = sceneLamps[sceneLamps.length - 1];
@@ -1562,51 +1562,51 @@
             l.halo.setAttribute('fill', '#ffd080');
             l.town = true;
         }
-        cityP(g, `M${x - w / 2 - 1} ${y + h / 2 + 1}h${w + 2}`, 'none', '#8c806d', 1.5);
+        createCityPath(g, `M${x - w / 2 - 1} ${y + h / 2 + 1}h${w + 2}`, 'none', '#8c806d', 1.5);
     }
-    function house(x, y, w, h, i, roof, windows) {
+    function createCityHouse(x, y, width, height, houseIndex, roof, windows) {
         const g = createSvgElement('g', {}, town);
         // Each house sits on a shallow stone platform, with a darker retaining face.
-        const dep = 12 + i % 3 * 5, rise = 7 + i % 4 * 2, bottom = y + 12 + (i % 3) * 3;
-        cityP(g, `M${x - 5} ${y - 1}L${x + dep - 5} ${y - rise - 1}L${x + w + dep + 5} ${y - rise}L${x + w + 5} ${y + 3}Z`, '#9b917d', '#777264', .8);
-        cityP(g, `M${x - 5} ${y - 1}L${x + w + 5} ${y + 3}L${x + w + 5} ${bottom}L${x - 5} ${bottom - 2}Z`, '#918775', '#746e60', 1);
-        cityP(g, `M${x + w + 5} ${y + 3}L${x + w + dep + 5} ${y - rise}L${x + w + dep + 5} ${bottom - rise}L${x + w + 5} ${bottom}Z`, '#777568', '#68665b', .8);
-        cityP(g, `M${x - 3} ${y + 5}L${x + w + 3} ${y + 8} M${x + w * .3} ${y + 6}v7 M${x + w * .72} ${y + 7}v7`, 'none', '#776e60', .8).setAttribute('opacity', .65);
-        cityP(g, `M${x} ${y + 1}L${x + w} ${y + 2}`, 'none', '#514e44', 2.5).setAttribute('opacity', .55);
-        const t = y - h, depth = 12 + i % 3 * 5, dy = 7 + i % 4 * 2, c = ['#a99b83', '#b5a58a', '#999184', '#a99e8e', '#b3a48d'][i % 5], lean = i % 3 - 1;
-        const d = `M${x} ${y}L${x + lean} ${t}Q${x + w * .45} ${t - 2} ${x + w} ${t + 1}L${x + w - 1} ${y + 1}Z`;
-        cityP(g, `M${x + w} ${t + 1}l${depth} -${dy}v${h - 1}l-${depth + 1} ${dy + 1}Z`, '#77766e', '#656359', 1.3);
-        cityP(g, d, c, '#70695d', 1.4);
-        masonry(g, 'cityStoneClip_' + i, d, x, t, w, h, ['#d1c2a5', '#887e6e', '#b8aa90']);
-        cityP(g, `M${x} ${t}l${depth} -${dy} ${w} 1 -${depth} ${dy}Z`, '#938773', '#71695c', 1.2);
+        const dep = 12 + houseIndex % 3 * 5, rise = 7 + houseIndex % 4 * 2, bottom = y + 12 + (houseIndex % 3) * 3;
+        createCityPath(g, `M${x - 5} ${y - 1}L${x + dep - 5} ${y - rise - 1}L${x + width + dep + 5} ${y - rise}L${x + width + 5} ${y + 3}Z`, '#9b917d', '#777264', .8);
+        createCityPath(g, `M${x - 5} ${y - 1}L${x + width + 5} ${y + 3}L${x + width + 5} ${bottom}L${x - 5} ${bottom - 2}Z`, '#918775', '#746e60', 1);
+        createCityPath(g, `M${x + width + 5} ${y + 3}L${x + width + dep + 5} ${y - rise}L${x + width + dep + 5} ${bottom - rise}L${x + width + 5} ${bottom}Z`, '#777568', '#68665b', .8);
+        createCityPath(g, `M${x - 3} ${y + 5}L${x + width + 3} ${y + 8} M${x + width * .3} ${y + 6}v7 M${x + width * .72} ${y + 7}v7`, 'none', '#776e60', .8).setAttribute('opacity', .65);
+        createCityPath(g, `M${x} ${y + 1}L${x + width} ${y + 2}`, 'none', '#514e44', 2.5).setAttribute('opacity', .55);
+        const t = y - height, depth = 12 + houseIndex % 3 * 5, dy = 7 + houseIndex % 4 * 2, c = ['#a99b83', '#b5a58a', '#999184', '#a99e8e', '#b3a48d'][houseIndex % 5], lean = houseIndex % 3 - 1;
+        const d = `M${x} ${y}L${x + lean} ${t}Q${x + width * .45} ${t - 2} ${x + width} ${t + 1}L${x + width - 1} ${y + 1}Z`;
+        createCityPath(g, `M${x + width} ${t + 1}l${depth} -${dy}v${height - 1}l-${depth + 1} ${dy + 1}Z`, '#77766e', '#656359', 1.3);
+        createCityPath(g, d, c, '#70695d', 1.4);
+        masonry(g, 'cityStoneClip_' + houseIndex, d, x, t, width, height, ['#d1c2a5', '#887e6e', '#b8aa90']);
+        createCityPath(g, `M${x} ${t}l${depth} -${dy} ${width} 1 -${depth} ${dy}Z`, '#938773', '#71695c', 1.2);
         if (roof === 'dome') {
-            cityP(g, `M${x + 5} ${t - 1}Q${x + 8} ${t - h * .39} ${x + w * .5} ${t - h * .42}Q${x + w - 5} ${t - h * .38} ${x + w - 3} ${t - 1}Z`, '#a89a83', '#71695c', 1.3);
-            cityP(g, `M${x + w * .5} ${t - h * .42}Q${x + w * .75} ${t - h * .32} ${x + w * .78} ${t - 1}`, 'none', '#827968', 1.1);
+            createCityPath(g, `M${x + 5} ${t - 1}Q${x + 8} ${t - height * .39} ${x + width * .5} ${t - height * .42}Q${x + width - 5} ${t - height * .38} ${x + width - 3} ${t - 1}Z`, '#a89a83', '#71695c', 1.3);
+            createCityPath(g, `M${x + width * .5} ${t - height * .42}Q${x + width * .75} ${t - height * .32} ${x + width * .78} ${t - 1}`, 'none', '#827968', 1.1);
         }
         else {
-            cityP(g, `M${x - 2} ${t + 2}l1 -7 ${w + 2} 1 1 6Z`, '#a49780', '#746b5d', 1.2);
+            createCityPath(g, `M${x - 2} ${t + 2}l1 -7 ${width + 2} 1 1 6Z`, '#a49780', '#746b5d', 1.2);
             if (roof === 'terrace') {
-                cityP(g, `M${x + 2} ${t - 5}v-6h${w * .3}v5m${w * .4} 0v-5h${w * .23}v6`, 'none', '#a99b83', 3);
+                createCityPath(g, `M${x + 2} ${t - 5}v-6h${width * .3}v5m${width * .4} 0v-5h${width * .23}v6`, 'none', '#a99b83', 3);
             }
         }
         for (let [fx, fy, ww, hh, lit, arch] of windows) {
-            cityWindow(g, x + w * fx, t + h * fy, ww, hh, lit, arch);
+            cityWindow(g, x + width * fx, t + height * fy, ww, hh, lit, arch);
         }
-        if (i % 3 !== 1) {
-            const dx = x + w * (i % 2 ? .7 : .28);
-            cityP(g, `M${dx - 7} ${y}v-15q7 -12 14 0v15Z`, '#686052', '#9b8b73', 1);
+        if (houseIndex % 3 !== 1) {
+            const dx = x + width * (houseIndex % 2 ? .7 : .28);
+            createCityPath(g, `M${dx - 7} ${y}v-15q7 -12 14 0v15Z`, '#686052', '#9b8b73', 1);
         }
     }
     const W = (x, y, w, h, l = true, a = true) => [x, y, w, h, l, a];
     // Back-to-front painter order, with gaps and overlapping terraces.
-    [[1280, 460, 62, 72, 'flat', [W(.3, .35, 8, 12), W(.73, .52, 7, 9, false, false)]], [1340, 445, 83, 91, 'terrace', [W(.25, .31, 10, 15), W(.7, .42, 9, 13)]], [1430, 438, 55, 88, 'dome', [W(.5, .38, 11, 17)]], [1490, 455, 89, 79, 'flat', [W(.22, .3, 8, 12), W(.65, .35, 9, 13), W(.83, .65, 7, 10, false)]], [1580, 482, 64, 78, 'terrace', [W(.32, .38, 10, 14), W(.72, .48, 8, 11)]], [1194, 525, 65, 64, 'flat', [W(.3, .33, 9, 13), W(.7, .45, 8, 10, false)]], [1250, 512, 78, 92, 'dome', [W(.25, .32, 10, 15), W(.72, .42, 11, 15)]], [1320, 522, 65, 61, 'flat', [W(.32, .32, 9, 12), W(.73, .42, 8, 10)]], [1390, 510, 80, 87, 'terrace', [W(.22, .29, 10, 14), W(.62, .38, 9, 12), W(.83, .63, 7, 9, false)]], [1475, 518, 65, 67, 'flat', [W(.32, .34, 9, 13), W(.72, .43, 8, 11)]], [1535, 530, 81, 86, 'dome', [W(.25, .3, 10, 14), W(.65, .43, 9, 12)]], [1620, 548, 57, 58, 'flat', [W(.3, .34, 9, 13), W(.73, .46, 7, 10)]], [1288, 550, 51, 48, 'flat', [W(.5, .35, 8, 11)]], [1500, 548, 49, 43, 'flat', [W(.5, .36, 8, 11)]]].forEach(([x, y, w, h, r, ws], i) => house(x, y, w, h, i, r, ws));
+    [[1280, 460, 62, 72, 'flat', [W(.3, .35, 8, 12), W(.73, .52, 7, 9, false, false)]], [1340, 445, 83, 91, 'terrace', [W(.25, .31, 10, 15), W(.7, .42, 9, 13)]], [1430, 438, 55, 88, 'dome', [W(.5, .38, 11, 17)]], [1490, 455, 89, 79, 'flat', [W(.22, .3, 8, 12), W(.65, .35, 9, 13), W(.83, .65, 7, 10, false)]], [1580, 482, 64, 78, 'terrace', [W(.32, .38, 10, 14), W(.72, .48, 8, 11)]], [1194, 525, 65, 64, 'flat', [W(.3, .33, 9, 13), W(.7, .45, 8, 10, false)]], [1250, 512, 78, 92, 'dome', [W(.25, .32, 10, 15), W(.72, .42, 11, 15)]], [1320, 522, 65, 61, 'flat', [W(.32, .32, 9, 12), W(.73, .42, 8, 10)]], [1390, 510, 80, 87, 'terrace', [W(.22, .29, 10, 14), W(.62, .38, 9, 12), W(.83, .63, 7, 9, false)]], [1475, 518, 65, 67, 'flat', [W(.32, .34, 9, 13), W(.72, .43, 8, 11)]], [1535, 530, 81, 86, 'dome', [W(.25, .3, 10, 14), W(.65, .43, 9, 12)]], [1620, 548, 57, 58, 'flat', [W(.3, .34, 9, 13), W(.73, .46, 7, 10)]], [1288, 550, 51, 48, 'flat', [W(.5, .35, 8, 11)]], [1500, 548, 49, 43, 'flat', [W(.5, .36, 8, 11)]]].forEach(([x, y, w, h, r, ws], i) => createCityHouse(x, y, w, h, i, r, ws));
     const townWallGroup = createSvgElement('g', {}, town);
     const wd = 'M1175 535Q1210 530 1240 535L1241 525 1290 522 1292 535Q1340 538 1370 525L1409 525 1410 515 1480 515 1482 530 1535 534 1537 543 1595 544 1597 552 1665 555 1695 550 1698 565Q1640 577 1580 567T1480 555L1400 555Q1310 568 1255 575L1175 580Z';
-    cityP(townWallGroup, wd, '#9b917d', '#716b5d', 1.8);
+    createCityPath(townWallGroup, wd, '#9b917d', '#716b5d', 1.8);
     masonry(townWallGroup, 'cityWallClip', wd, 1175, 515, 525, 65, ['#c1b49a', '#817866', '#aa9d84']);
-    cityP(town, 'M1420 559V533Q1445 501 1470 533V557Z', '#a29277', '#716354', 2);
-    cityP(town, 'M1428 559V534Q1445 511 1462 534V559Z', '#514e46');
-    cityP(town, 'M1437 548H1453L1455 562H1435Z', '#a99b78');
+    createCityPath(town, 'M1420 559V533Q1445 501 1470 533V557Z', '#a29277', '#716354', 2);
+    createCityPath(town, 'M1428 559V534Q1445 511 1462 534V559Z', '#514e46');
+    createCityPath(town, 'M1437 548H1453L1455 562H1435Z', '#a99b78');
     createLamp(town, 1445, 532, 5);
     for (let i = 0; i < 130; i++) {
         const x = 260 + (i * 73) % 565, y = 916 + (i * 37) % 78;
@@ -1916,8 +1916,8 @@
         P(b, 'M389 304Q410 277 450 280Q489 268 527 286Q550 293 558 312Q527 300 499 308Q470 294 441 308Q411 298 389 316Z', '#f4e7cc', 'none').setAttribute('opacity', '.48');
         P(b, 'M390 331Q405 317 425 325M436 339Q453 324 472 331M487 320Q510 307 531 321M512 348Q539 338 550 326', 'none', shade, 4).setAttribute('opacity', '.18');
         let seed = 135 + index * 73;
-        function rnd() { seed = advanceRandomSeed(seed); return randomSeedToUnitInterval(seed); }
-        drawFleece(P, b, rnd, 383, 273, 185, 106, '#f5e9d1', shade, 145);
+        function nextRandom() { seed = advanceRandomSeed(seed); return randomSeedToUnitInterval(seed); }
+        drawFleece(P, b, nextRandom, 383, 273, 185, 106, '#f5e9d1', shade, 145);
         // Neck is a continuous deforming silhouette, anchored inside the shoulder.
         const neck = P(b, '', wool, 'none');
         const clipId = 'grazingSheepNeckClip_' + index;
@@ -2001,8 +2001,8 @@
         P(b, 'M389 304Q410 277 450 280Q489 268 527 286Q550 293 558 312Q527 300 499 308Q470 294 441 308Q411 298 389 316Z', '#f4e7cc', 'none').setAttribute('opacity', '.48');
         P(b, 'M390 331Q405 317 425 325M436 339Q453 324 472 331M487 320Q510 307 531 321M512 348Q539 338 550 326', 'none', shade, 4).setAttribute('opacity', '.18');
         let seed = 135 + index * 73;
-        function rnd() { seed = advanceRandomSeed(seed); return randomSeedToUnitInterval(seed); }
-        drawFleece(P, b, rnd, 383, 273, 185, 106, '#f5e9d1', shade, 145);
+        function nextRandom() { seed = advanceRandomSeed(seed); return randomSeedToUnitInterval(seed); }
+        drawFleece(P, b, nextRandom, 383, 273, 185, 106, '#f5e9d1', shade, 145);
         // Neck is a continuous deforming silhouette, anchored inside the shoulder.
         const neck = P(b, '', wool, 'none');
         const clipId = 'walkingSheepNeckClip_' + index;
@@ -2258,33 +2258,33 @@
         createSvgEllipse($('shadowLayer'), a.x, a.y, 75 * a.scale, 9, '#392e22');
     }
     createShepherdGroup();
-    function renderActor(a, x, walk) {
+    function renderActor(actor, x, isWalking) {
         const save = parts, sr = rigs;
-        parts = a.parts;
-        rigs = a.rigs;
+        parts = actor.parts;
+        rigs = actor.rigs;
         for (let n in parts) {
             transformBodyPart(n);
         }
-        const q = simulationTimeSeconds + a.seed;
+        const q = simulationTimeSeconds + actor.seed;
         transformBodyPart('body', 0, 0, 0, 1 + .008 * Math.sin(q * 1.5), 1 + .012 * Math.sin(q * 1.5));
         transformBodyPart('head', 3 * Math.sin(q * .45));
-        transformBodyPart('eye', 0, 0, 0, 1, a.actorType === 'Jesuskind' ? 1 : 1 - .9 * Math.exp(-Math.pow(((q % 7) - .2) / .09, 2)));
-        if (a.actorType === 'Esel' || a.actorType === 'Schaf') {
+        transformBodyPart('eye', 0, 0, 0, 1, actor.actorType === 'Jesuskind' ? 1 : 1 - .9 * Math.exp(-Math.pow(((q % 7) - .2) / .09, 2)));
+        if (actor.actorType === 'Esel' || actor.actorType === 'Schaf') {
             transformBodyPart('ear0', 12 * Math.sin(q * 1.4));
             transformBodyPart('ear1', 8 * Math.sin(q * 1.4 + 1));
         }
-        if (a.actorType === 'Schaf') {
+        if (actor.actorType === 'Schaf') {
             transformBodyPart('jaw', 0, 0, 1.2 * Math.sin(q * 4) * Math.max(0, Math.sin(q * .23)));
         }
-        if (a.actorType === 'Ochse') {
+        if (actor.actorType === 'Ochse') {
             const phase = q % 26, env = Math.min(1, Math.max(0, (phase - 2) / 2), Math.max(0, (16 - phase) / 2)), chew = q * 4.4, swallow = Math.exp(-((phase - 17) ** 2) / .18);
             transformBodyPart('jaw', .8 * env * Math.sin(chew), 2.1 * env * Math.sin(chew), .9 * env * (1 - Math.cos(chew)));
             transformBodyPart('head', 1.8 * Math.sin(q * .32), 0, -1.5 * swallow);
             transformBodyPart('nostrils', 0, 0, 0, 1 + .018 * Math.sin(q * 1.5), 1);
             transformBodyPart('body', 0, 0, 0, 1 + .005 * Math.sin(q * 1.5), 1 + .012 * Math.sin(q * 1.5));
         }
-        if (a.actorType === 'Esel') {
-            const cycle = Math.floor(q / 18), hash = Math.sin(cycle * 127.1 + a.seed * 31.7) * 43758.5453, u = hash - Math.floor(hash), local = q - cycle * 18, start = 3 + u * 7, duration = 1.4 + u * .8;
+        if (actor.actorType === 'Esel') {
+            const cycle = Math.floor(q / 18), hash = Math.sin(cycle * 127.1 + actor.seed * 31.7) * 43758.5453, u = hash - Math.floor(hash), local = q - cycle * 18, start = 3 + u * 7, duration = 1.4 + u * .8;
             const swing = (lag) => {
                 const p = (local - start - lag) / duration;
                 if (p <= 0 || p >= 1) {
@@ -2299,7 +2299,7 @@
         else {
             transformBodyPart('tail', 9 * Math.sin(q * 2) * Math.max(0, Math.sin(q * .31)));
         }
-        if (a.actorType === 'Ochse') {
+        if (actor.actorType === 'Ochse') {
             transformBodyPart('ear0', 7 * Math.sin(q * 1.7) * Math.max(0, Math.sin(q * .31)));
             transformBodyPart('ear1', 5 * Math.sin(q * 1.3) * Math.max(0, Math.sin(q * .27 + 2)));
             const p = q % 23;
@@ -2308,33 +2308,33 @@
             transformBodyPart('tailMid', 12 * swing(.12));
             transformBodyPart('tailTuft', 17 * swing(.23));
         }
-        if (a.resting) {
+        if (actor.resting) {
             transformBodyPart('head', -9 * Math.max(0, Math.sin(q * .17)));
             transformBodyPart('eye', 0, 0, 0, 1, .12 + .88 * Math.max(0, Math.sin(q * .12)));
         }
-        if (a.actorType === 'Esel') {
+        if (actor.actorType === 'Esel') {
             transformBodyPart('body', .6 * Math.sin(q * .4), 0, 0, 1, 1 + .012 * Math.sin(q * 1.5));
         }
-        if (a.actorType === 'Jesuskind') {
+        if (actor.actorType === 'Jesuskind') {
             transformBodyPart('arm', 8 * Math.sin(q));
         }
         if (parts.robeLight) {
             parts.robeLight.n.setAttribute('opacity', .10 + .045 * Math.sin(simulationTimeSeconds * .4));
         }
-        transformBodyPart('robeHem', (a.actorType === 'Hirte' && walk ? 2.8 * Math.sin((a.travel ?? 0) / (48 / .65 * a.scale) * 2 * Math.PI) : .5 * Math.sin(q * .8)) + getWindStrengthAtPosition(x) * (a.actorType === 'Hirte' ? 5 : .9) * a.dir);
-        if (walk) {
-            const distance = a.travel ?? (1850 - shepherdPositionX);
-            gait(distance / (48 / .65 * a.scale) * 1.3, 1, false, 0);
-            if (a.actorType === 'Schaf') {
-                const rest = a.headRest || 0;
+        transformBodyPart('robeHem', (actor.actorType === 'Hirte' && isWalking ? 2.8 * Math.sin((actor.travel ?? 0) / (48 / .65 * actor.scale) * 2 * Math.PI) : .5 * Math.sin(q * .8)) + getWindStrengthAtPosition(x) * (actor.actorType === 'Hirte' ? 5 : .9) * actor.dir);
+        if (isWalking) {
+            const distance = actor.travel ?? (1850 - shepherdPositionX);
+            updateWalkingGait(distance / (48 / .65 * actor.scale) * 1.3, 1, false, 0);
+            if (actor.actorType === 'Schaf') {
+                const rest = actor.headRest || 0;
                 transformBodyPart('head', 2.2 * Math.sin(q * .45) + rest * (8 + 2 * Math.sin(q * 1.3)));
             }
         }
-        if (a.actorType === 'Hirte') {
-            updateShepherdPose(a, q, walk);
+        if (actor.actorType === 'Hirte') {
+            updateShepherdPose(actor, q, isWalking);
         }
-        updateInteractionPose(a, q);
-        setCachedSvgAttribute(a.root, 'transform', `translate(${x} ${a.y}) scale(${a.scale * a.dir} ${a.scale}) translate(-480 -450)`);
+        updateInteractionPose(actor, q);
+        setCachedSvgAttribute(actor.root, 'transform', `translate(${x} ${actor.y}) scale(${actor.scale * actor.dir} ${actor.scale}) translate(-480 -450)`);
         parts = save;
         rigs = sr;
     }
@@ -2517,8 +2517,8 @@
         createSvgElement('ellipse', { cx: 9, cy: 5, rx: 3.5, ry: 2.7, fill: '#503925', stroke: '#a27c50', 'stroke-width': 1 }, g);
     }
     const angels = [];
-    function createAngel(x, y, dir, col, period) {
-        const root = createSvgElement('g', {}, $('angelLayer')), gold = dir === 1, trim = gold ? '#ad905c' : '#8799ad', shade = gold ? '#b4a080' : '#8195ad', light = gold ? '#f5e7c8' : '#dce7ed', outline = gold ? '#82745e' : '#687b8c';
+    function createAngel(x, y, direction, col, period) {
+        const root = createSvgElement('g', {}, $('angelLayer')), gold = direction === 1, trim = gold ? '#ad905c' : '#8799ad', shade = gold ? '#b4a080' : '#8195ad', light = gold ? '#f5e7c8' : '#dce7ed', outline = gold ? '#82745e' : '#687b8c';
         const halo = createSvgElement('circle', { cx: 0, cy: -25, r: 88, fill: 'url(#angelHaloGradient)', opacity: .25 }, root), wings = [], feathers = [];
         for (let d of [-1, 1]) {
             const w = createSvgElement('g', { transform: '' }, root);
@@ -2588,7 +2588,7 @@
             createSvgElement('path', { d: gold ? 'M6 15L10 7' : 'M39 8L42 17', fill: 'none', stroke: trim, 'stroke-width': 2 }, arm);
             createSvgElement('path', { d: gold ? 'M6 15Q1 12 1 5L1 -1Q3 -3 4 1L5 6Q9 5 10 7Z' : 'M39 8Q43 5 46 3Q49 2 48 5L45 8L52 6Q54 7 52 9L47 13Q45 17 42 17Z', fill: '#dfb694', stroke: '#a47d62', 'stroke-width': .8 }, arm);
         }
-        angels.push({ root, halo, wings, feathers, robe, folds, head, eyes, arms, x, y, dir, period, seed: Math.random() * 30, next: 3 + Math.random() * 5, blink: -10 });
+        angels.push({ root, halo, wings, feathers, robe, folds, head, eyes, arms, x, y, dir: direction, period, seed: Math.random() * 30, next: 3 + Math.random() * 5, blink: -10 });
     }
     createAngel(365, 255, 1, '#e5d1a5', 9);
     createAngel(715, 235, -1, '#b6c9df', 13);
@@ -2828,60 +2828,60 @@
     })();
     // Independent infant sleep rhythm; continuous envelopes avoid sudden jumps.
     function updateBabyPose(t) { const cycle = Math.floor(t / 36), u = t - cycle * 36, hash = Math.sin((cycle + 1) * 127.1) * 43758.5453, r = hash - Math.floor(hash), start = 5 + 12 * r; const env = (delay, len) => { const x = (u - start - delay) / len; return x > 0 && x < 1 ? Math.sin(Math.PI * x) ** 2 : 0; }; const stir = env(0, 7), wake = cycle % 3 === 1 ? env(2, 4) : 0; return { stir, wake, turn: (cycle % 2 ? 1 : -1) * 9 * env(0, 8), mary: env(1, 8), jose: env(2, 8) }; }
-    function updateInteractionPose(a, q) {
+    function updateInteractionPose(actor, poseTimeSeconds) {
         const c = interactionController.envelope('child'), m = interactionController.envelope('child', 1, 8), j = interactionController.envelope('child', 2, 8), f = interactionController.envelope('family', 0, 10), l = interactionController.envelope('lamb', 0, 10), st = interactionController.envelope('star', 1, 9);
-        if (a === stationaryActors[2]) {
+        if (actor === stationaryActors[2]) {
             const reaction = $('enableAutomaticInteractions').checked ? updateBabyPose(simulationTimeSeconds).mary : 0;
-            transformBodyPart('head', 3 * Math.sin(q * .45) + 10 * Math.max(m, reaction) - 7 * f);
+            transformBodyPart('head', 3 * Math.sin(poseTimeSeconds * .45) + 10 * Math.max(m, reaction) - 7 * f);
             const reach = Math.max(m, reaction);
-            transformBodyPart('arm', -2 - 17 * reach + 1.4 * Math.sin(q * .6));
-            transformBodyPart('maryFore', -28 * reach + 1.8 * Math.sin(q * .6 - .25));
-            transformBodyPart('maryHand', -8 * reach + 1.2 * Math.sin(q * .6 - .5));
-            transformBodyPart('maryLeft', 1.3 * Math.sin(q * .6 + .4));
-            transformBodyPart('maryClothFolds', .18 * Math.sin(q * .6) + .45 * reach, .4 * reach, 0, 1 + .003 * reach, 1);
+            transformBodyPart('arm', -2 - 17 * reach + 1.4 * Math.sin(poseTimeSeconds * .6));
+            transformBodyPart('maryFore', -28 * reach + 1.8 * Math.sin(poseTimeSeconds * .6 - .25));
+            transformBodyPart('maryHand', -8 * reach + 1.2 * Math.sin(poseTimeSeconds * .6 - .5));
+            transformBodyPart('maryLeft', 1.3 * Math.sin(poseTimeSeconds * .6 + .4));
+            transformBodyPart('maryClothFolds', .18 * Math.sin(poseTimeSeconds * .6) + .45 * reach, .4 * reach, 0, 1 + .003 * reach, 1);
         }
-        if (a === stationaryActors[3]) {
+        if (actor === stationaryActors[3]) {
             const reach = Math.max(j, $('enableAutomaticInteractions').checked ? updateBabyPose(simulationTimeSeconds).jose : 0);
-            transformBodyPart('head', 3 * Math.sin(q * .45) + 9 * reach - 8 * f);
-            transformBodyPart('arm', -2 - 14 * reach + 1.2 * Math.sin(q * .6));
-            transformBodyPart('joseFore', -22 * reach + 1.4 * Math.sin(q * .6 - .25));
+            transformBodyPart('head', 3 * Math.sin(poseTimeSeconds * .45) + 9 * reach - 8 * f);
+            transformBodyPart('arm', -2 - 14 * reach + 1.2 * Math.sin(poseTimeSeconds * .6));
+            transformBodyPart('joseFore', -22 * reach + 1.4 * Math.sin(poseTimeSeconds * .6 - .25));
             transformBodyPart('joseHand', -6 * reach);
-            transformBodyPart('joseClothFolds', .2 * Math.sin(q * .6) + .4 * reach);
+            transformBodyPart('joseClothFolds', .2 * Math.sin(poseTimeSeconds * .6) + .4 * reach);
         }
-        if (a === stationaryActors[4]) {
+        if (actor === stationaryActors[4]) {
             parts.babyNimbus.n.setAttribute('opacity', $('showSaints').checked ? (.88 + .10 * Math.sin(simulationTimeSeconds * 2 * Math.PI / 16)) : 0);
             const p = updateBabyPose(simulationTimeSeconds);
             const stir = Math.max(c, p.stir), wake = Math.max(p.wake, .75 * c);
-            transformBodyPart('body', 0, 0, -1.5 * stir, 1 + .012 * Math.sin(q * 1.8), 1 + .045 * Math.sin(q * 1.8) + .035 * stir * Math.sin(q * 4));
+            transformBodyPart('body', 0, 0, -1.5 * stir, 1 + .012 * Math.sin(poseTimeSeconds * 1.8), 1 + .045 * Math.sin(poseTimeSeconds * 1.8) + .035 * stir * Math.sin(poseTimeSeconds * 4));
             transformBodyPart('head', p.turn + 5 * c, 0, -2 * stir);
-            transformBodyPart('arm', stir * (12 + 9 * Math.sin(q * 3)), 0, -5 * stir);
-            transformBodyPart('babyFingers', 8 * stir * Math.sin(q * 5));
+            transformBodyPart('arm', stir * (12 + 9 * Math.sin(poseTimeSeconds * 3)), 0, -5 * stir);
+            transformBodyPart('babyFingers', 8 * stir * Math.sin(poseTimeSeconds * 5));
             transformBodyPart('babyMouth', 0, 0, 0, 1, 1 + .5 * stir);
-            parts.babyMouth.n.lastElementChild.setAttribute('opacity', Math.max(0, stir * Math.sin(q * 2)));
+            parts.babyMouth.n.lastElementChild.setAttribute('opacity', Math.max(0, stir * Math.sin(poseTimeSeconds * 2)));
             parts.eye.n.setAttribute('opacity', 1 - wake);
             parts.babyOpen.n.setAttribute('opacity', wake);
             transformBodyPart('babyOpen', 0, 0, 0, 1, Math.max(.1, wake));
         }
-        if (a === stationaryActors[0]) {
-            transformBodyPart('ear0', 12 * Math.sin(q * 1.4) + 18 * j);
-            transformBodyPart('head', 3 * Math.sin(q * .45) + 5 * j);
+        if (actor === stationaryActors[0]) {
+            transformBodyPart('ear0', 12 * Math.sin(poseTimeSeconds * 1.4) + 18 * j);
+            transformBodyPart('head', 3 * Math.sin(poseTimeSeconds * .45) + 5 * j);
         }
-        if (a === stationaryActors[1]) {
-            transformBodyPart('head', 3 * Math.sin(q * .45) - 8 * j);
-            transformBodyPart('jaw', 0, 0, 2 * Math.sin(q * 4) * Math.max(0, Math.sin(q * .23)) * (1 - j));
+        if (actor === stationaryActors[1]) {
+            transformBodyPart('head', 3 * Math.sin(poseTimeSeconds * .45) - 8 * j);
+            transformBodyPart('jaw', 0, 0, 2 * Math.sin(poseTimeSeconds * 4) * Math.max(0, Math.sin(poseTimeSeconds * .23)) * (1 - j));
         }
-        if (a === stationaryActors[5]) {
-            const awake = Math.max(l, Math.pow(Math.max(0, Math.sin(q * .075)), 8) * .8), blink = 1 - .9 * Math.exp(-Math.pow(((q % 8) - .3) / .11, 2));
-            transformBodyPart('body', 0, 0, 0, 1, 1 + .012 * Math.sin(q * 1.35));
+        if (actor === stationaryActors[5]) {
+            const awake = Math.max(l, Math.pow(Math.max(0, Math.sin(poseTimeSeconds * .075)), 8) * .8), blink = 1 - .9 * Math.exp(-Math.pow(((poseTimeSeconds % 8) - .3) / .11, 2));
+            transformBodyPart('body', 0, 0, 0, 1, 1 + .012 * Math.sin(poseTimeSeconds * 1.35));
             transformBodyPart('head', 5 - 16 * awake, 0, -2 * awake);
             for (let n of ['eyeNear', 'eyeFar']) {
                 transformBodyPart(n, 0, 0, 0, 1, (.09 + .91 * awake) * blink);
             }
-            transformBodyPart('ear0', 5 * Math.sin(q * 8) * Math.pow(Math.max(0, Math.sin(q * .31)), 18));
-            transformBodyPart('ear1', 3 * Math.sin(q * 7) * Math.pow(Math.max(0, Math.sin(q * .23 + 1)), 20));
+            transformBodyPart('ear0', 5 * Math.sin(poseTimeSeconds * 8) * Math.pow(Math.max(0, Math.sin(poseTimeSeconds * .31)), 18));
+            transformBodyPart('ear1', 3 * Math.sin(poseTimeSeconds * 7) * Math.pow(Math.max(0, Math.sin(poseTimeSeconds * .23 + 1)), 20));
         }
-        if (a.actorType === 'Hirte') {
-            transformBodyPart('head', 3 * Math.sin(q * .45) - 12 * st + 7 * interactionController.envelope('sheep', 1, 7));
+        if (actor.actorType === 'Hirte') {
+            transformBodyPart('head', 3 * Math.sin(poseTimeSeconds * .45) - 12 * st + 7 * interactionController.envelope('sheep', 1, 7));
         }
     }
     $('startTestEvent').onclick = () => interactionController.start($('interactionSelection').value, true);
