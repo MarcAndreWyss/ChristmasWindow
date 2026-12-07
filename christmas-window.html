@@ -636,7 +636,7 @@
         }
     }
     svgFormattingWhitespace.forEach(node => node.remove());
-    const APP_VERSION = '1.46.71';
+    const APP_VERSION = '1.46.72';
     // Central artwork palette, grouped by scene responsibility.
     // Keep independent paint roles separate even when their values match.
     // Gradient stops are ordered from the first SVG stop to the last.
@@ -1665,6 +1665,25 @@
     const STANDARD_PROFILE_FPS = 30;
     const STANDARD_WEATHER_RATE_HZ = 15;
     const FRAME_TOLERANCE_MS = .5;
+    // Performance diagnostics, bitmap accounting and fixed particle pools.
+    const PERFORMANCE_LONG_GAP_SECONDS = 1;
+    const PERFORMANCE_INTERVAL_PERCENTILE = .95;
+    const BYTES_PER_MIB = 1048576;
+    const RGBA_BYTES_PER_PIXEL = 4;
+    const ILLUMINATED_DUST_PARTICLE_COUNT = 30;
+    const DUST_DEVIL_PARTICLE_COUNT = 32;
+    const subsystemUpdateRates = Object.freeze({
+        walk: 60,
+        camel: 60,
+        meteor: 60,
+        rest: 30,
+        angel: 30,
+        light: 30,
+        wind: 20,
+        cloud: 30,
+        star: 10,
+        status: 2
+    });
     // Tunable meteor, wind, dust and herd parameters; geometry stays in drawing code.
     // Figure and animal motion parameters (scene units, seconds and degrees).
     const WALK_STRIDE_LENGTH = 48;
@@ -5754,7 +5773,7 @@
             state = advanceRandomSeed(state);
             return randomSeedToUnitInterval(state);
         };
-        return Array.from({ length: 30 }, () => ({
+        return Array.from({ length: ILLUMINATED_DUST_PARTICLE_COUNT }, () => ({
             n: createSvgElement(
                 'circle',
                 { r: 1.1 + rnd() * 2.3, fill: rnd() < .33 ? COLORS.angelLighting.dustMoteLight : 'url(#dustMoteGradient)', opacity: 0 },
@@ -6683,7 +6702,7 @@
         createSvgElement('stop', { offset: 1, 'stop-color': dark, 'stop-opacity': 0 }, g);
     });
     const dustDevilBase = createSvgElement('ellipse', { rx: 34, ry: 11, fill: 'url(#dustSandGradient_0)' }, dustDevilGroup);
-    const dustDevilParticles = Array.from({ length: 32 }, (_, i) => createSvgElement(
+    const dustDevilParticles = Array.from({ length: DUST_DEVIL_PARTICLE_COUNT }, (_, i) => createSvgElement(
         'ellipse',
         { rx: (4 + i % 4) * 1.28, ry: (2 + i % 3) * 1.28, fill: 'url(#dustSandGradient_1)', opacity: 0 },
         dustDevilGroup
@@ -7179,7 +7198,7 @@
                     }
                 }
                 if (generation === bitmapCacheGeneration) {
-                    status.textContent = `Bitmap-Cache aktiv: ${bitmapCacheEntries.length} Ebenen (2×, ca. ${Math.round(pixels * 4 / 1048576)} MiB RGBA)`;
+                    status.textContent = `Bitmap-Cache aktiv: ${bitmapCacheEntries.length} Ebenen (2×, ca. ${Math.round(pixels * RGBA_BYTES_PER_PIXEL / BYTES_PER_MIB)} MiB RGBA)`;
                 }
             }
             catch (e) {
@@ -7227,8 +7246,8 @@
         function updateSimulationClock(now) {
             const elapsed = Math.max(0, (now - lastClockTickMs) / MILLISECONDS_PER_SECOND);
             lastClockTickMs = now;
-            if (document.hidden || elapsed > 1) {
-                if (elapsed > 1) {
+            if (document.hidden || elapsed > PERFORMANCE_LONG_GAP_SECONDS) {
+                if (elapsed > PERFORMANCE_LONG_GAP_SECONDS) {
                     sampleStartTimeMs = now;
                     lastSampleFrameTimeMs = sampleFrameCount = sampleCpuTotalMs = sampleCpuMaxMs = 0;
                     sampleFrameIntervalsMs = [];
@@ -7239,7 +7258,7 @@
                 }
                 if ($('perfOn').checked) {
                     interruptedSeconds += elapsed;
-                    if (elapsed > 1) {
+                    if (elapsed > PERFORMANCE_LONG_GAP_SECONDS) {
                         longGapCount++;
                     }
                 }
@@ -7297,7 +7316,7 @@
             if (span < PERFORMANCE_SAMPLE_INTERVAL_MS) {
                 return;
             }
-            const fps = sampleFrameCount * MILLISECONDS_PER_SECOND / span, mean = sampleCpuTotalMs / sampleFrameCount, sorted = sampleFrameIntervalsMs.slice().sort((a, b) => a - b), p95 = sorted[Math.max(0, Math.ceil(sorted.length * .95) - 1)] || 0, nodes = $('windowSvg').getElementsByTagName('*').length, mem = /** @type {Performance & {memory?: {usedJSHeapSize: number}}} */ (performance).memory?.usedJSHeapSize;
+            const fps = sampleFrameCount * MILLISECONDS_PER_SECOND / span, mean = sampleCpuTotalMs / sampleFrameCount, sorted = sampleFrameIntervalsMs.slice().sort((a, b) => a - b), p95 = sorted[Math.max(0, Math.ceil(sorted.length * PERFORMANCE_INTERVAL_PERCENTILE) - 1)] || 0, nodes = $('windowSvg').getElementsByTagName('*').length, mem = /** @type {Performance & {memory?: {usedJSHeapSize: number}}} */ (performance).memory?.usedJSHeapSize;
             const row = [
                 new Date().toISOString(),
                 $('perfProfile').value,
@@ -7306,7 +7325,7 @@
                 sampleCpuMaxMs.toFixed(2),
                 p95.toFixed(1),
                 nodes,
-                mem ? (mem / 1048576).toFixed(1) : '',
+                mem ? (mem / BYTES_PER_MIB).toFixed(1) : '',
                 sceneLamps.length,
                 lightingSvgDefinitions.querySelectorAll('filter[id^=actorLightFilter_]').length,
                 herdGroupCount,
@@ -7390,18 +7409,7 @@
         return x + padding >= leftBoundary && x - padding <= RIGHT_WINDOW_END;
     }
     // Wall-clock scheduling; simulation time remains independent of render frequency.
-    const nextUpdateTimes = {}, subsystemUpdateCounts = {}, subsystemUpdateRates = Object.freeze({
-        walk: 60,
-        camel: 60,
-        meteor: 60,
-        rest: 30,
-        angel: 30,
-        light: 30,
-        wind: 20,
-        cloud: 30,
-        star: 10,
-        status: 2
-    });
+    const nextUpdateTimes = {}, subsystemUpdateCounts = {};
     let forceRenderUpdate = true, accumulatedWindDeltaSeconds = 0;
     function isUpdateDue(subsystemKey, nowMs, frameRateCap) {
         let updateRateHz = Math.min(frameRateCap || DEFAULT_UPDATE_RATE_HZ, subsystemUpdateRates[subsystemKey]);
