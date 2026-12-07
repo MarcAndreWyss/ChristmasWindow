@@ -616,7 +616,7 @@
         }
     }
     svgFormattingWhitespace.forEach(node => node.remove());
-    const APP_VERSION = '1.46.50';
+    const APP_VERSION = '1.46.51';
     // Shared configuration. Scene coordinates are SVG user units; event times are seconds.
     const SCENE_WIDTH = 1920;
     const SCENE_HEIGHT = 1080;
@@ -724,6 +724,18 @@
             return createSvgElement('path', attributes, parent);
         };
     }
+    // Mathematical helpers: preserve operation order to avoid rounding changes.
+    function radiansToDegrees(angleRadians) {
+        return angleRadians * 180 / Math.PI;
+    }
+    function degreesToRadians(angleDegrees) {
+        return angleDegrees * Math.PI / 180;
+    }
+    function clamp(value, minimum, maximum) {
+        return Math.max(minimum, Math.min(maximum, value));
+    }
+    // The gait uses a precomputed conversion factor, unlike radiansToDegrees.
+    const DEGREES_PER_RADIAN = 180 / Math.PI;
     // Advance a deterministic 32-bit random stream without sharing its state.
     function advanceRandomSeed(seed) {
         return (Math.imul(seed, 1664525) + 1013904223) >>> 0;
@@ -847,7 +859,7 @@
             const y = r.upperLegLength + r.lowerLegLength - 3 - z;
             const d = Math.min(r.upperLegLength + r.lowerLegLength - .1, Math.hypot(x, y));
             const bend = (r.isAnimal && r.legIndex < 2) ? 1 : -1;
-            const knee = bend * Math.acos(Math.max(-1, Math.min(1, (d * d - r.upperLegLength * r.upperLegLength - r.lowerLegLength * r.lowerLegLength) / (2 * r.upperLegLength * r.lowerLegLength))));
+            const knee = bend * Math.acos(clamp((d * d - r.upperLegLength * r.upperLegLength - r.lowerLegLength * r.lowerLegLength) / (2 * r.upperLegLength * r.lowerLegLength), -1, 1));
             const hip = Math.atan2(-x, y) - Math.atan2(r.lowerLegLength * Math.sin(knee), r.upperLegLength + r.lowerLegLength * Math.cos(knee));
             if (r.usesDeformableSheepLeg) {
                 drawSheepLeg(
@@ -858,10 +870,9 @@
                 );
                 continue;
             }
-            const deg = 180 / Math.PI;
-            transformBodyPart(context, 'leg' + r.legIndex, hip * deg);
-            transformBodyPart(context, 'knee' + r.legIndex, knee * deg);
-            transformBodyPart(context, 'foot' + r.legIndex, -(hip + knee) * deg);
+            transformBodyPart(context, 'leg' + r.legIndex, hip * DEGREES_PER_RADIAN);
+            transformBodyPart(context, 'knee' + r.legIndex, knee * DEGREES_PER_RADIAN);
+            transformBodyPart(context, 'foot' + r.legIndex, -(hip + knee) * DEGREES_PER_RADIAN);
         }
     }
     function buildAnimalFigure(context, actorType) {
@@ -1908,9 +1919,9 @@
             const knee = Math.acos((d * d - 6050) / 6050);
             const hip = Math.atan2(-x, y) - Math.atan2(Math.sin(knee), 1 + Math.cos(knee));
             const foot = isWalking ? (p < .12 ? -9 * (1 - p / .12) : p > .52 && p < .65 ? 12 * (p - .52) / .13 : p > .65 ? 12 * Math.cos(Math.PI * u) : 0) : 0;
-            transformBodyPart(actor, 'leg' + r.legIndex, hip * 180 / Math.PI);
-            transformBodyPart(actor, 'knee' + r.legIndex, knee * 180 / Math.PI);
-            transformBodyPart(actor, 'foot' + r.legIndex, foot - (hip + knee) * 180 / Math.PI);
+            transformBodyPart(actor, 'leg' + r.legIndex, radiansToDegrees(hip));
+            transformBodyPart(actor, 'knee' + r.legIndex, radiansToDegrees(knee));
+            transformBodyPart(actor, 'foot' + r.legIndex, foot - radiansToDegrees(hip + knee));
         }
         transformBodyPart(actor, 'body');
         transformBodyPart(actor, 
@@ -1928,12 +1939,12 @@
         const stride = 48 / .65, p = ((actor.travel ?? 0) / actor.scale / stride) % 1, u = Math.max(0, (p - .65) / .35);
         const dx = isWalking ? (p < .65 ? 24 - p * stride : -24 + 48 * u * u * (3 - 2 * u)) : 0;
         const lift = isWalking && p > .65 ? 8 * Math.sin(Math.PI * u) : 0;
-        const armAngle = -dx * .40, ar = armAngle * Math.PI / 180, gx = 510 + 38 * Math.cos(ar) - 61 * Math.sin(ar), gy = 265 + 38 * Math.sin(ar) + 61 * Math.cos(ar);
+        const armAngle = -dx * .40, ar = degreesToRadians(armAngle), gx = 510 + 38 * Math.cos(ar) - 61 * Math.sin(ar), gy = 265 + 38 * Math.sin(ar) + 61 * Math.cos(ar);
         const tx = gx - 548, ty = gy - 326;
-        const angle = Math.asin(Math.max(-.8, Math.min(.8, (tx - dx) / 120))) * 180 / Math.PI;
+        const angle = radiansToDegrees(Math.asin(clamp((tx - dx) / 120, -.8, .8)));
         transformBodyPart(actor, 'arm', armAngle);
         const tipX = dx - tx, tipY = 120 - ty - lift, length = Math.hypot(tipX, tipY);
-        transformBodyPart(actor, 'herdStaff', -Math.atan2(tipX, tipY) * 180 / Math.PI, tx, ty, 1, length / 120);
+        transformBodyPart(actor, 'herdStaff', radiansToDegrees(-Math.atan2(tipX, tipY)), tx, ty, 1, length / 120);
         transformBodyPart(actor, 'herdGrip', 0, tx, ty);
         transformBodyPart(actor, 'herdLantern', -angle * .5, tx, ty);
     }
@@ -2304,7 +2315,7 @@
             meteorDY = left ? 65 + Math.random() * 20 : 95 + Math.random() * 40;
             meteorPositionY = left ? 42 + Math.random() * 12 : 45 + Math.random() * 75;
             meteorPositionX = left ? (dir > 0 ? 245 : 425) : (1028 + (dir > 0 ? 185 : 519));
-            meteorAngle = Math.atan2(meteorDY, meteorDX) * 180 / Math.PI;
+            meteorAngle = radiansToDegrees(Math.atan2(meteorDY, meteorDX));
             meteorLength = left ? 65 + Math.random() * 15 : 135 + Math.random() * 30;
             meteorBrightness = .8 + Math.random() * .2;
             meteorTail.setAttribute('d', `M-${meteorLength} 0L0 0`);
@@ -3464,7 +3475,7 @@
         P(h, 'M 32.17 15.59 Q 30.61 16.5 29.83 18.32 Q 31.65 17.67 32.17 15.59 Z', '#605247', 'none');
         P(h, 'M 27 18.5 Q 27.2 20 27 22', 'none', '#756456', .7);
         a.poseGraze = function(t) {
-            const x = 580 + 20 * t, y = 300 + 98 * t, ang = -8 + 70 * t, rad = ang * Math.PI / 180;
+            const x = 580 + 20 * t, y = 300 + 98 * t, ang = -8 + 70 * t, rad = degreesToRadians(ang);
             const pt = (u, v) => [x + 1.25 * (u * Math.cos(rad) - v * Math.sin(rad)), y + 1.25 * (u * Math.sin(rad) + v * Math.cos(rad))].join(' ');
             const top = pt(-8, -15), bottom = pt(-10, 15);
             neck.setAttribute('d', `M 510 280 Q 535 267 550 ${285 + 15 * t} Q ${579 + 16 * t} ${275 + 47 * t} ${top} Q ${pt(0, 0)} ${bottom} Q ${575 - 3 * t} ${353 + 42 * t} 546 369 Q 525 382 511 350 Z`);
@@ -3626,7 +3637,7 @@
         P(h, 'M 21.37 15.87 Q 23.45 16.26 25.14 18.73 Q 22.8 18.34 21.37 15.87 Z', '#605247', 'none');
         P(h, 'M 32.17 15.59 Q 30.61 16.5 29.83 18.32 Q 31.65 17.67 32.17 15.59 Z', '#605247', 'none');
         P(h, 'M 27 18.5 Q 27.2 20 27 22', 'none', '#756456', .7);
-        const x = 580, y = 300, ang = -8, rad = ang * Math.PI / 180;
+        const x = 580, y = 300, ang = -8, rad = degreesToRadians(ang);
         const pt = (u, v) => [x + 1.25 * (u * Math.cos(rad) - v * Math.sin(rad)), y + 1.25 * (u * Math.sin(rad) + v * Math.cos(rad))].join(' ');
         const top = pt(-8, -15), bottom = pt(-10, 15);
         neck.setAttribute('d', `M 510 280 Q 535 267 550 285 Q 579 275 ${top} Q ${pt(0, 0)} ${bottom} Q 575 353 546 369 Q 525 382 511 350 Z`);
@@ -3671,7 +3682,7 @@
             for (let a of grazingAnimals) {
                 renderActor(a, a.x, false);
                 const q = simulationTimeSeconds + a.seed;
-                const graze = Math.max(0, Math.min(1, (Math.sin(q * .22) + .55) * 1.5));
+                const graze = clamp((Math.sin(q * .22) + .55) * 1.5, 0, 1);
                 transformBodyPart(a, 'body');
                 a.poseGraze(graze * graze * (3 - 2 * graze));
                 const blink = Math.pow(Math.max(0, Math.cos(q * 1.1)), 180);
@@ -4598,7 +4609,7 @@
     // Local lighting and contact shadows
     // ============================================================================
     function smoothShadow(u) {
-        u = Math.max(0, Math.min(1, u));
+        u = clamp(u, 0, 1);
         return u * u * (3 - 2 * u);
     }
     function getLampInfluence(lampX) {
@@ -4670,7 +4681,7 @@
         const l = a.light128;
         const dist = Math.hypot(x - lampX, (a.y - 35) - lampY);
         const flicker = getLightFlicker();
-        const influence = family ? 0 : getLampInfluence(lampX) * Math.max(0, Math.min(1, power)) * (1 - smoothShadow((dist - 70) / 280));
+        const influence = family ? 0 : getLampInfluence(lampX) * clamp(power, 0, 1) * (1 - smoothShadow((dist - 70) / 280));
         const warm = family ? power * (.18 + .04 * Math.sin(simulationTimeSeconds * 2 * Math.PI / 15)) * Math.exp(-Math.abs(x - 535) / 450) : influence * flicker * (leader ? .22 : .30);
         const cool = family ? 0 : .055;
         if (enabled && (updateMatrix || l.filterEnabled !== true)) {
@@ -6195,25 +6206,26 @@
         }
         return points.reverse();
     })();
-    function getRoadY(x) {
-        const p = sampledRoadRoute;
-        if (x <= p[0].x) {
-            return p[0].y;
+    // Scene-space X maps to the painted road Y; outside the route use its endpoints.
+    function getRoadY(sceneX) {
+        const routePoints = sampledRoadRoute;
+        if (sceneX <= routePoints[0].x) {
+            return routePoints[0].y;
         }
-        if (x >= p[p.length - 1].x) {
-            return p[p.length - 1].y;
+        if (sceneX >= routePoints[routePoints.length - 1].x) {
+            return routePoints[routePoints.length - 1].y;
         }
-        let lo = 0, hi = p.length - 1;
-        while (hi - lo > 1) {
-            const m = (lo + hi) >> 1;
-            if (p[m].x < x) {
-                lo = m;
+        let lowerIndex = 0, upperIndex = routePoints.length - 1;
+        while (upperIndex - lowerIndex > 1) {
+            const middleIndex = (lowerIndex + upperIndex) >> 1;
+            if (routePoints[middleIndex].x < sceneX) {
+                lowerIndex = middleIndex;
             }
             else {
-                hi = m;
+                upperIndex = middleIndex;
             }
         }
-        return p[lo].y + (p[hi].y - p[lo].y) * (x - p[lo].x) / (p[hi].x - p[lo].x);
+        return routePoints[lowerIndex].y + (routePoints[upperIndex].y - routePoints[lowerIndex].y) * (sceneX - routePoints[lowerIndex].x) / (routePoints[upperIndex].x - routePoints[lowerIndex].x);
     }
     // ============================================================================
     // Main animation loop
