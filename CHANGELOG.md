@@ -12,3 +12,7 @@
 - Sechs neue Testmodule, gemeinsame Browser-Hilfsfunktionen und Test-Runner.
 - Installationsanleitung, Entwicklungsrichtlinien, Architekturübersicht und Testbericht.
 - Offen: historischer Animationsvergleich, Compiler-API-Audit, visuelle Regression, Langzeitmessung.
+
+## V1.48.14.8
+- Engelsanimation: fünf UI-Werte als typisierter Snapshot am Aufrufort; Bewegungsformeln unverändert.
+- Gezielter Quellvergleich gegen V1.48.14.7 ergänzt.

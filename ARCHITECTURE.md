@@ -10,4 +10,6 @@ Tests und Referenz liegen ausserhalb der HTML-Datei und werden im Betrieb nicht 
 
 Bewusste Entscheidungen: Offline-Einzeldatei, SVG-Zeichenreihenfolge, Zufallsreihenfolge, positionsbasierte Hot-Path-Parameter und ausgewählte Geometrieliterale beibehalten. DOM-IDs, Ereignissemantik und CSV-Schema sind stabile Schnittstellen.
 
-Offene technische Schulden: updateSky, updateAngelPoses, updateActorLighting und updateWind lesen UI-Werte direkt. collectPerformanceRow liest live Simulationszustand und DOM-Ressourcen. Eine Entkopplung ist optional und muss auf Verhaltens- und Performancefolgen geprüft werden.
+Offene technische Schulden: updateSky, updateActorLighting und updateWind lesen UI-Werte direkt. collectPerformanceRow liest live Simulationszustand und DOM-Ressourcen. Eine Entkopplung ist optional und muss auf Verhaltens- und Performancefolgen geprüft werden.
+
+V1.48.14.8: updateAngelPoses erhält fünf typisierte Einstellungen von updateAngelsAndDust. Wind und Interaktionszustand bleiben indirekte Abhängigkeiten.

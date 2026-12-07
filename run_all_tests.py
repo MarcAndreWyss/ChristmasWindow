@@ -1,7 +1,7 @@
 from pathlib import Path
 import subprocess,sys
 root=Path(__file__).resolve().parent
-names=['typescript','colors','animationslabor','interactions','browser','performance']
+names=['typescript','angel_settings','angel_browser','colors','animationslabor','interactions','browser','performance']
 failed=[]
 for name in names:
     print('\n=== '+name+' ===',flush=True)

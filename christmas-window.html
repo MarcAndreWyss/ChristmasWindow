@@ -1228,7 +1228,7 @@
  *
  * TECHNICAL DEBT
  * DOM_ID centralizes identifiers, but animation subsystems still read controls
- * directly (updateSky, updateAngelPoses, updateActorLighting, updateWind).
+ * directly (updateSky, updateActorLighting, updateWind).
  * collectPerformanceRow reads live simulation state and DOM resources directly.
  * Consider explicit input and diagnostic snapshots only after behavior and
  * performance impact can be measured; neither dependency is a proven defect.
@@ -1366,7 +1366,7 @@
         }
     }
     svgFormattingWhitespace.forEach(node => node.remove());
-    const APP_VERSION = '1.48.14.7';
+    const APP_VERSION = '1.48.14.8';
     // SUBSECTION: Internationalization — presentation only, never CSV or SVG geometry.
     let uiLocale = {language: 'en', decimalSeparator: '.'};
     const GERMAN_MESSAGES = Object.freeze({
@@ -8567,24 +8567,26 @@
     let isIlluminatedDustVisible = false;
 
     // SECTION: Angel animation and illuminated dust
+    /** @typedef {{visible: boolean, floatingEnabled: boolean, wingMovementEnabled: boolean, clothMovementEnabled: boolean, lightingEnabled: boolean}} AngelAnimationSettings */
     /**
      * Updates angel transforms and visibility.
      * @param {number} timeSeconds - Simulation seconds.
+     * @param {AngelAnimationSettings} settings - Current animation controls.
      * @returns {void}
      */
-    function updateAngelPoses(timeSeconds) {
+    function updateAngelPoses(timeSeconds, settings) {
         for (let angel of angels) {
             const phaseTimeSeconds = timeSeconds + angel.seed;
-            const floatOffsetY = $(DOM_ID.ENABLE_ANGEL_FLOATING).checked ? ANGEL_FLOAT_AMPLITUDE * Math.sin(phaseTimeSeconds * 2 * Math.PI / angel.period) : 0;
-            setDisplayIfChanged(angel.root, $(DOM_ID.SHOW_ANGELS).checked ? '' : 'none');
-            if (!$(DOM_ID.SHOW_ANGELS).checked) {
+            const floatOffsetY = settings.floatingEnabled ? ANGEL_FLOAT_AMPLITUDE * Math.sin(phaseTimeSeconds * 2 * Math.PI / angel.period) : 0;
+            setDisplayIfChanged(angel.root, settings.visible ? '' : 'none');
+            if (!settings.visible) {
                 continue;
             }
             angel.root.setAttribute('transform', `translate(${angel.x} ${angel.y + floatOffsetY}) scale(${angel.direction * .82} .82)`);
-            const wingAngleDegrees = $(DOM_ID.ENABLE_ANGEL_WING_MOVEMENT).checked ? (angel.direction === 1 ? ANGEL_WING_SWAY_RIGHT_DEGREES : ANGEL_WING_SWAY_LEFT_DEGREES) * Math.sin(phaseTimeSeconds * ANGEL_WING_PRIMARY_RATE) + ANGEL_WING_SECONDARY_SWAY_DEGREES * Math.sin(phaseTimeSeconds * ANGEL_WING_SECONDARY_RATE) : 0;
+            const wingAngleDegrees = settings.wingMovementEnabled ? (angel.direction === 1 ? ANGEL_WING_SWAY_RIGHT_DEGREES : ANGEL_WING_SWAY_LEFT_DEGREES) * Math.sin(phaseTimeSeconds * ANGEL_WING_PRIMARY_RATE) + ANGEL_WING_SECONDARY_SWAY_DEGREES * Math.sin(phaseTimeSeconds * ANGEL_WING_SECONDARY_RATE) : 0;
             angel.wings.forEach((wing, i) => wing.setAttribute('transform', `rotate(${(i ? 1 : -1) * wingAngleDegrees} ${i ? 12 : -12} -5)`));
             angel.feathers.forEach((feather, i) => feather.setAttribute('transform', `rotate(${(i ? 1 : -1) * wingAngleDegrees * ANGEL_FEATHER_ROTATION_FACTOR} ${i ? 12 : -12} -5) skewX(${(i ? 1 : -1) * wingAngleDegrees * ANGEL_FEATHER_SKEW_FACTOR})`));
-            const clothOffset = $(DOM_ID.ENABLE_ANGEL_CLOTH_MOVEMENT).checked ? ANGEL_CLOTH_SWAY_AMPLITUDE * Math.sin(phaseTimeSeconds * ANGEL_CLOTH_SWAY_RATE) + getWindStrengthAtPosition(angel.x) * ANGEL_CLOTH_WIND_AMPLITUDE * angel.direction : 0;
+            const clothOffset = settings.clothMovementEnabled ? ANGEL_CLOTH_SWAY_AMPLITUDE * Math.sin(phaseTimeSeconds * ANGEL_CLOTH_SWAY_RATE) + getWindStrengthAtPosition(angel.x) * ANGEL_CLOTH_WIND_AMPLITUDE * angel.direction : 0;
             angel.robe.setAttribute('d', `M -15 -8
                 Q -20 -5 -20 5
                 Q -15 19 -17 30
@@ -8602,7 +8604,7 @@
                 angel.next = timeSeconds + ANGEL_BLINK_MIN_SECONDS + nextSceneRandom() * ANGEL_BLINK_RANGE_SECONDS;
             }
             angel.eyes.setAttribute('transform', `translate(0 -33) scale(1 ${1 - .9 * Math.exp(-Math.pow((timeSeconds - angel.blink - ANGEL_BLINK_CENTER_SECONDS) / ANGEL_BLINK_WIDTH_SECONDS, 2))}) translate(0 33)`);
-            angel.halo.setAttribute('opacity', String($(DOM_ID.ENABLE_ANGEL_LIGHTING).checked ? ANGEL_HALO_BASE + ANGEL_HALO_PULSE_AMPLITUDE * Math.sin(phaseTimeSeconds * ANGEL_HALO_PULSE_RATE) : 0));
+            angel.halo.setAttribute('opacity', String(settings.lightingEnabled ? ANGEL_HALO_BASE + ANGEL_HALO_PULSE_AMPLITUDE * Math.sin(phaseTimeSeconds * ANGEL_HALO_PULSE_RATE) : 0));
         }
     }
     /**
@@ -8651,7 +8653,13 @@
      */
     function updateAngelsAndDust() {
         const timeSeconds = simulationClock.timeSeconds;
-        updateAngelPoses(timeSeconds);
+        updateAngelPoses(timeSeconds, {
+            floatingEnabled: $(DOM_ID.ENABLE_ANGEL_FLOATING).checked,
+            visible: $(DOM_ID.SHOW_ANGELS).checked,
+            wingMovementEnabled: $(DOM_ID.ENABLE_ANGEL_WING_MOVEMENT).checked,
+            clothMovementEnabled: $(DOM_ID.ENABLE_ANGEL_CLOTH_MOVEMENT).checked,
+            lightingEnabled: $(DOM_ID.ENABLE_ANGEL_LIGHTING).checked,
+        });
         updateSaintNimbusVisibility();
         updateIlluminatedDust(timeSeconds);
     }

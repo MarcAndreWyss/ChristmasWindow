@@ -1,4 +1,4 @@
-# Weihnachtsfenster V1.48.14.7
+# Weihnachtsfenster V1.48.14.8
 
 Die HTML-Datei ist eigenständig lauffähig. Python, Node.js und Chromium sind nur für die Entwicklung erforderlich.
 
