@@ -686,7 +686,7 @@
         }
     }
     svgFormattingWhitespace.forEach(node => node.remove());
-    const APP_VERSION = '1.46.108';
+    const APP_VERSION = '1.46.109';
     // Dynamic randomness: native by default; opt in with ?seed=123 before loading.
     // Fixed artwork streams retain their independent seeds.
     function createSeededRandom(seed) {
@@ -6451,35 +6451,38 @@
             c.opacity = opacity;
         }
     }
-    let actorLightingFilterSerial = 0;
-    function initializeActorLighting(actor) {
-        const defs = $('windowSvg').querySelector('defs');
-        const id = 'actorLightFilter_' + (++actorLightingFilterSerial);
-        const filter = createSvgElement(
-            'filter',
-            { id, x: '-30%', y: '-30%', width: '160%', height: '160%', 'color-interpolation-filters': 'sRGB' },
-            defs
-        );
-        const matrix = createSvgElement(
-            'feColorMatrix',
-            { type: 'matrix', values: '1 0 0 0 0 0 1 0 0 0 0 0 1 0 0 0 0 0 1 0' },
-            filter
-        );
-        const shadow = createSvgElement(
-            'ellipse',
-            { fill: 'url(#contactShadowGradient)', stroke: 'none', cy: 0, rx: 30, ry: 6, opacity: 0 },
-            actor.root.parentNode
-        );
-        actor.root.parentNode.insertBefore(shadow, actor.root);
-        const cast = createSvgElement('ellipse', {
-            fill: COLORS.localLighting.castShadow,
-            stroke: 'none',
-            opacity: 0
-        }, actor.root.parentNode);
-        actor.root.parentNode.insertBefore(cast, actor.root);
-        actor.lightingResources = { filter, matrix, shadow, cast, id };
-
-    }
+    // Keep resource state private to its owning operation.
+    const initializeActorLighting = (() => {
+        let actorLightingFilterSerial = 0;
+        return function initializeActorLighting(actor) {
+            const defs = $('windowSvg').querySelector('defs');
+            const id = 'actorLightFilter_' + (++actorLightingFilterSerial);
+            const filter = createSvgElement(
+                'filter',
+                { id, x: '-30%', y: '-30%', width: '160%', height: '160%', 'color-interpolation-filters': 'sRGB' },
+                defs
+            );
+            const matrix = createSvgElement(
+                'feColorMatrix',
+                { type: 'matrix', values: '1 0 0 0 0 0 1 0 0 0 0 0 1 0 0 0 0 0 1 0' },
+                filter
+            );
+            const shadow = createSvgElement(
+                'ellipse',
+                { fill: 'url(#contactShadowGradient)', stroke: 'none', cy: 0, rx: 30, ry: 6, opacity: 0 },
+                actor.root.parentNode
+            );
+            actor.root.parentNode.insertBefore(shadow, actor.root);
+            const cast = createSvgElement('ellipse', {
+                fill: COLORS.localLighting.castShadow,
+                stroke: 'none',
+                opacity: 0
+            }, actor.root.parentNode);
+            actor.root.parentNode.insertBefore(cast, actor.root);
+            actor.lightingResources = { filter, matrix, shadow, cast, id };
+    
+        };
+    })();
     function updateActorColorMatrix(lighting, enabled, updateMatrix, warm, cool) {
         if (enabled && (updateMatrix || lighting.filterEnabled !== true)) {
             const formatCoefficient = v => v.toFixed(3);
@@ -6561,63 +6564,70 @@
         updateActorLightingFilter(actor, lighting, enabled);
         updateActorShadows(actor, lighting, enabled, sceneX, isFamily, lampX, warm, influence, flicker);
     }
-    let lanternGroundGlow = null;
-    function updateLanternGroundGlow() {
-        const group = $('distantWalkingLayer');
-        let glow = lanternGroundGlow;
-        if (!glow || glow.parentNode !== group) {
-            glow = group.querySelector('[data-lantern-ground]');
-        }
-        if (!glow) {
-            glow = createSvgElement(
-                'ellipse',
-                { 'data-lantern-ground': '1', rx: 112, ry: 36, fill: 'url(#lanternGroundGradient)', stroke: 'none' },
-                group
+    // Keep resource state private to its owning operation.
+    const updateLanternGroundGlow = (() => {
+        let lanternGroundGlow = null;
+        return function updateLanternGroundGlow() {
+            const group = $('distantWalkingLayer');
+            let glow = lanternGroundGlow;
+            if (!glow || glow.parentNode !== group) {
+                glow = group.querySelector('[data-lantern-ground]');
+            }
+            if (!glow) {
+                glow = createSvgElement(
+                    'ellipse',
+                    { 'data-lantern-ground': '1', rx: 112, ry: 36, fill: 'url(#lanternGroundGradient)', stroke: 'none' },
+                    group
+                );
+                group.insertBefore(glow, group.firstChild);
+            }
+            lanternGroundGlow = glow;
+            setCachedSvgAttribute(glow, 'cx', herdQueries.shepherdPositionX - SHEPHERD_LAMP_OFFSET_X);
+            setCachedSvgAttribute(glow, 'cy', herdQueries.shepherdY + 1);
+            setCachedSvgAttribute(
+                glow,
+                'opacity',
+                $('enableLocalLighting').checked && $('lightsOn').checked && herdQueries.isShepherdNotHidden ? calculateLampInfluence(herdQueries.shepherdPositionX - SHEPHERD_LAMP_OFFSET_X) * Math.min(GROUND_GLOW_MAX, +$('lightRate').value * (GROUND_GLOW_BASE + GROUND_GLOW_PULSE_AMPLITUDE * Math.sin(simulationClock.timeSeconds * GROUND_GLOW_PULSE_RATE))) : 0
             );
-            group.insertBefore(glow, group.firstChild);
-        }
-        lanternGroundGlow = glow;
-        setCachedSvgAttribute(glow, 'cx', herdQueries.shepherdPositionX - SHEPHERD_LAMP_OFFSET_X);
-        setCachedSvgAttribute(glow, 'cy', herdQueries.shepherdY + 1);
-        setCachedSvgAttribute(
-            glow,
-            'opacity',
-            $('enableLocalLighting').checked && $('lightsOn').checked && herdQueries.isShepherdNotHidden ? calculateLampInfluence(herdQueries.shepherdPositionX - SHEPHERD_LAMP_OFFSET_X) * Math.min(GROUND_GLOW_MAX, +$('lightRate').value * (GROUND_GLOW_BASE + GROUND_GLOW_PULSE_AMPLITUDE * Math.sin(simulationClock.timeSeconds * GROUND_GLOW_PULSE_RATE))) : 0
+        };
+    })();
+    // Create shared lighting definitions in their original SVG insertion order.
+    function initializeLightingDefinitions() {
+        const lightingSvgDefinitions = $('windowSvg').querySelector('defs');
+        const contactShadowGradient = createSvgElement('radialGradient', { id: 'contactShadowGradient' }, lightingSvgDefinitions);
+        createSvgElement(
+            'stop',
+            { offset: 0, 'stop-color': COLORS.localLighting.shadowGradient, 'stop-opacity': .8 },
+            contactShadowGradient
+        );
+        createSvgElement(
+            'stop',
+            { offset: .55, 'stop-color': COLORS.localLighting.shadowGradient, 'stop-opacity': .48 },
+            contactShadowGradient
+        );
+        createSvgElement(
+            'stop',
+            { offset: 1, 'stop-color': COLORS.localLighting.shadowGradient, 'stop-opacity': 0 },
+            contactShadowGradient
+        );
+        const groundGlowGradient = createSvgElement('radialGradient', { id: 'lanternGroundGradient' }, lightingSvgDefinitions);
+        createSvgElement(
+            'stop',
+            { offset: 0, 'stop-color': COLORS.localLighting.lanternCenter, 'stop-opacity': .88 },
+            groundGlowGradient
+        );
+        createSvgElement(
+            'stop',
+            { offset: .42, 'stop-color': COLORS.localLighting.lanternOuterGlow, 'stop-opacity': .42 },
+            groundGlowGradient
+        );
+        createSvgElement(
+            'stop',
+            { offset: 1, 'stop-color': COLORS.localLighting.lanternOuterGlow, 'stop-opacity': 0 },
+            groundGlowGradient
         );
     }
-    const lightingSvgDefinitions = $('windowSvg').querySelector('defs');
-    const contactShadowGradient = createSvgElement('radialGradient', { id: 'contactShadowGradient' }, lightingSvgDefinitions);
-    createSvgElement(
-        'stop',
-        { offset: 0, 'stop-color': COLORS.localLighting.shadowGradient, 'stop-opacity': .8 },
-        contactShadowGradient
-    );
-    createSvgElement(
-        'stop',
-        { offset: .55, 'stop-color': COLORS.localLighting.shadowGradient, 'stop-opacity': .48 },
-        contactShadowGradient
-    );
-    createSvgElement(
-        'stop',
-        { offset: 1, 'stop-color': COLORS.localLighting.shadowGradient, 'stop-opacity': 0 },
-        contactShadowGradient
-    );
-    const groundGlowGradient = createSvgElement('radialGradient', { id: 'lanternGroundGradient' }, lightingSvgDefinitions);
-    createSvgElement(
-        'stop',
-        { offset: 0, 'stop-color': COLORS.localLighting.lanternCenter, 'stop-opacity': .88 },
-        groundGlowGradient
-    );
-    createSvgElement(
-        'stop',
-        { offset: .42, 'stop-color': COLORS.localLighting.lanternOuterGlow, 'stop-opacity': .42 },
-        groundGlowGradient
-    );
-    createSvgElement(
-        'stop',
-        { offset: 1, 'stop-color': COLORS.localLighting.lanternOuterGlow, 'stop-opacity': 0 },
-        groundGlowGradient
-    );
+    initializeLightingDefinitions();
     // Interaction state is private; rendering consumes envelopes and speed only.
     const interactionController = (() => {
         let activeInteraction = null;
