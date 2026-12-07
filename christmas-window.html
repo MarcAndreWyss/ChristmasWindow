@@ -230,47 +230,69 @@
         </header>
         <main id="windowMain">
             <aside>
-                <!-- Route and simulation speed -->
-                <h2>Doppelfenster</h2>
-                <label for="route">Wanderweg</label>
+            <h2>Doppelfenster</h2>
+            <div class="primary-actions">
+            <button type="button" id="windowPause">Pause</button>
+            <button type="button" id="windowFull">Vollbild</button>
+            </div>
+            <details class="control-group" open>
+            <summary>Allgemeine Einstellungen</summary>
+            <label for="route">Wanderweg</label>
                 <select id="route">
                     <option value="behind" selected>Zur Krippe – hinter den Stall</option>
                     <option value="right">Nur rechtes Fenster (Vergleich)</option>
                     <option value="both">Beide Fenster (Vergleich)</option>
                 </select>
-                <label for="windowRate">Tempo <output id="windowRateText" for="windowRate">1×</output></label>
+            <label for="windowRate">Tempo <output id="windowRateText" for="windowRate">1×</output></label>
                 <input id="windowRate" type="range" min="0.2" max="5" step="0.2" value="1">
-                <!-- Scene visibility and animation switches -->
-                <label><input type="checkbox" id="clouds" checked> Wolken</label>
-                <label><input type="checkbox" id="lightsOn" checked> Flackernde Lichter</label>
-                <label><input type="checkbox" id="starsOn" checked> Sterne</label>
-                <label><input type="checkbox" id="showAngels" checked> Engel</label>
-                <label><input type="checkbox" id="enableAngelFloating" checked> Engel: Schweben</label>
-                <label><input type="checkbox" id="enableAngelWingMovement" checked> Engel: Flügel</label>
-                <label><input type="checkbox" id="enableAngelClothMovement" checked> Engel: Gewänder</label>
-                <label><input type="checkbox" id="enableAngelLighting" checked> Engel: Lichtschein</label>
-                <label><input type="checkbox" id="showSaints" checked> Heiligenscheine</label>
-                <label><input type="checkbox" id="showIlluminatedDust" checked> Staub im Lichtstrahl</label>
-                <label><input type="checkbox" id="beamOn" checked> Lichtstrahl zur Krippe</label>
-                <label><input type="checkbox" id="enableLocalLighting" checked> Dynamisches Figurenlicht und Schatten</label>
-                <label><input type="checkbox" id="enableAutomaticInteractions" checked> Automatische Interaktionen</label>
-                <!-- Manual interaction diagnostics -->
-                <label>Ereignis testen <select id="interactionSelection">
+            <label for="lightRate">Lichtintensität <output id="lightText" for="lightRate">100%</output></label>
+                <input id="lightRate" type="range" min="0" max="1.5" step=".05" value="1">
+            <h3>Himmel und Beleuchtung</h3>
+            <label><input type="checkbox" id="clouds" checked> Wolken</label>
+            <label><input type="checkbox" id="starsOn" checked> Sterne</label>
+            <label><input type="checkbox" id="lightsOn" checked> Flackernde Lichter</label>
+            <label><input type="checkbox" id="showSaints" checked> Heiligenscheine</label>
+            <label><input type="checkbox" id="showIlluminatedDust" checked> Staub im Lichtstrahl</label>
+            <label><input type="checkbox" id="beamOn" checked> Lichtstrahl zur Krippe</label>
+            <label><input type="checkbox" id="enableLocalLighting" checked> Dynamisches Figurenlicht und Schatten</label>
+            <h3>Engel</h3>
+            <label><input type="checkbox" id="showAngels" checked> Engel</label>
+            <label><input type="checkbox" id="enableAngelFloating" checked> Engel: Schweben</label>
+            <label><input type="checkbox" id="enableAngelWingMovement" checked> Engel: Flügel</label>
+            <label><input type="checkbox" id="enableAngelClothMovement" checked> Engel: Gewänder</label>
+            <label><input type="checkbox" id="enableAngelLighting" checked> Engel: Lichtschein</label>
+            <h3>Wind und Verhalten</h3>
+            <label><input type="checkbox" id="enableWind" checked> Dynamischer Wind</label>
+            <label>Windstärke <input id="windStrength" type="range" min="0" max="1.5" step="0.1" value="1"></label>
+            <label><input type="checkbox" id="enableAutomaticInteractions" checked> Automatische Interaktionen</label>
+            </details>
+            <details class="control-group">
+            <summary>Entwicklerwerkzeuge</summary>
+            <h3>Wandergruppe und Ereignisse</h3>
+            <button type="button" id="windowReset">Neue Wandergruppe</button>
+            <label>Ereignis testen <select id="interactionSelection">
                     <option value="child">Jesuskind bewegt sich</option>
                     <option value="family">Maria und Josef</option>
                     <option value="lamb">Lamm erwacht</option>
                     <option value="sheep">Neugieriges Schaf</option>
                     <option value="star">Stern von Bethlehem</option>
                 </select></label>
-                <button type="button" id="startTestEvent">Ereignis starten</button>
-                <button type="button" id="stopTestEvent">Ereignis beenden</button>
-                <small id="interactionStatus" aria-live="polite">Ruhephase</small>
-                <!-- Lighting intensity -->
-                <label for="lightRate">Lichtintensität <output id="lightText" for="lightRate">100%</output></label>
-                <input id="lightRate" type="range" min="0" max="1.5" step=".05" value="1">
-                <!-- Performance diagnostics and frame-rate profile -->
-                <div class="control-panel">
-                    <strong>Performance</strong>
+            <button type="button" id="startTestEvent">Ereignis starten</button>
+            <button type="button" id="stopTestEvent">Ereignis beenden</button>
+            <small id="interactionStatus" aria-live="polite">Ruhephase</small>
+            <h3>Himmel</h3>
+            <button id="startTestMeteor">Sternschnuppe testen</button>
+            <h3>Wind und Staub</h3>
+            <label><input type="checkbox" id="enableSteadyWind"> Dauerwind (Test)</label>
+            <button id="startWindGust">Windstoss testen</button>
+            <button id="startDustDevil">Staubwirbel testen</button>
+            <small id="windStatus">Windstill</small>
+            <div class="control-panel"><b>Statische Grafikebenen (Bitmap-Cache)</b><label><input type="checkbox" id="enableBitmapCache"> Bitmap-Cache aktivieren</label><small id="bitmapCacheStatus">SVG-Original aktiv</small></div>
+            </details>
+            <details class="control-group">
+            <summary>Performance-Monitor</summary>
+            <div class="control-panel">
+                    
                     <label>Leistungsprofil<select id="perfProfile">
                     <option value="60">Hoch · max. 60 FPS</option>
                     <option value="30" selected>Standard · max. 30 FPS</option>
@@ -283,12 +305,9 @@
                     <button type="button" id="perfExport">Messwerte exportieren (CSV)</button>
                     <small>FPS = Szenenupdates, nicht garantierte Monitorbilder. CPU-Zeit ohne GPU/Rendering.</small>
                 </div>
-                <!-- Playback and presentation controls -->
-                <button type="button" id="windowPause">Pause</button>
-                <button type="button" id="windowReset">Neue Wandergruppe</button>
-                <button type="button" id="windowFull">Vollbild</button>
-                <p id="windowInfo"></p>
-                <small>188 / 704 / 136 / 704 / 188 Pixel · 1920 × 1080</small>
+            </details>
+            <p id="windowInfo"></p>
+            <small>188 / 704 / 136 / 704 / 188 Pixel · 1920 × 1080</small>
             </aside>
             <!-- Scene viewport; SVG layer order is significant -->
             <section id="windowStage">
@@ -668,7 +687,7 @@
         }
     }
     svgFormattingWhitespace.forEach(node => node.remove());
-    const APP_VERSION = '1.46.85';
+    const APP_VERSION = '1.46.86';
     // Internal actor identities; independent of German UI labels.
     const ACTOR_TYPE = Object.freeze({
         SHEPHERD: 'shepherd',
@@ -6856,10 +6875,6 @@
         nextWindTimeSeconds: simulationClock.timeSeconds + EVENT_TIMING.windInitial,
         cloudDrift: 0
     };
-    const windControls = document.createElement('div');
-    windControls.className = 'control-panel';
-    windControls.innerHTML = '<b>Wind und Staub</b><label><input type="checkbox" id="enableWind" checked> Dynamischer Wind</label><label>Windstärke <input id="windStrength" type="range" min="0" max="1.5" step="0.1" value="1"></label><label><input type="checkbox" id="enableSteadyWind"> Dauerwind (Test)</label><button id="startWindGust">Windstoss testen</button><button id="startDustDevil">Staubwirbel testen</button><small id="windStatus">Windstill</small>';
-    $('enableLocalLighting').closest('label').after(windControls);
     const treeCrowns = [...document.querySelectorAll('[data-tree-crown]')];
     const dustDevilGroup = createSvgElement('g', { 'pointer-events': 'none', display: 'none' }, $('windowSvg'));
     $('windowSvg').insertBefore(dustDevilGroup, $('distantWalkingLayer'));
@@ -7237,10 +7252,6 @@
         animalBeddingGroup
     ).setAttribute('opacity', [.7, .83, .88, .76][i]));
     // Optional native-resolution raster cache, preserving layer order.
-    const bitmapCacheControl = document.createElement('div');
-    bitmapCacheControl.className = 'control-panel';
-    bitmapCacheControl.innerHTML = '<b>Statische Grafikebenen (Bitmap-Cache)</b><label><input type="checkbox" id="enableBitmapCache"> Bitmap-Cache aktivieren</label><small id="bitmapCacheStatus">SVG-Original aktiv</small>';
-    $('perfOn').closest('label').after(bitmapCacheControl);
     // Bitmap cache owns its resources and asynchronous generation counter.
     const bitmapCache = (() => {
         const bitmapCacheEntries = [];
@@ -7645,7 +7656,6 @@
             controls.addEventListener(eventType, requestSceneUpdate);
         }
     }
-    bindSceneInvalidationEvents();
     function hasHerdExited(boundaryX) {
         for (let i = 1; i < herdState.wanderingHerd.length; i++) {
             if (!(herdState.wanderingHerd[i].positionX + HERD_EXIT_ACTOR_MARGIN < boundaryX - HERD_EXIT_BOUNDARY_MARGIN)) {
@@ -7965,93 +7975,15 @@
         $('route').onchange = createShepherdGroup;
         $('windowFull').onclick = toggleFullscreen;
     }
-    bindPlaybackControls();
-    // Queue the first frame; synchronous control grouping completes before it runs.
-    requestAnimationFrame(animationFrame);
-    // Group controls by moving DOM nodes to preserve listeners and state.
-    (function groupDeveloperControls() {
-        const aside = document.querySelector('aside');
-        const group = (title, open) => {
-            const details = document.createElement('details');
-            details.className = 'control-group';
-            details.open = open;
-            const summary = document.createElement('summary');
-            summary.textContent = title;
-            details.append(summary);
-            aside.append(details);
-            return details;
-        };
-        const general = group('Allgemeine Einstellungen', true), dev = group('Entwicklerwerkzeuge', false), perf = group('Performance-Monitor', false);
-        const actions = document.createElement('div');
-        actions.className = 'primary-actions';
-        actions.append($('windowPause'), $('windowFull'));
-        aside.insertBefore(actions, general);
-        const heading = (parent, title) => {
-            const headingElement = document.createElement('h3');
-            headingElement.textContent = title;
-            parent.append(headingElement);
-        };
-        const label = id => $(id).closest('label');
-        const pair = (parent, id) => {
-            const control = $(id);
-            parent.append(control.previousElementSibling, control);
-        };
-        pair(general, 'route');
-        pair(general, 'windowRate');
-        pair(general, 'lightRate');
-        heading(general, 'Himmel und Beleuchtung');
-        for (const id of [
-            'clouds',
-            'starsOn',
-            'lightsOn',
-            'showSaints',
-            'showIlluminatedDust',
-            'beamOn',
-            'enableLocalLighting'
-        ]) {
-            general.append(label(id));
-        }
-        heading(general, 'Engel');
-        for (const id of [
-            'showAngels',
-            'enableAngelFloating',
-            'enableAngelWingMovement',
-            'enableAngelClothMovement',
-            'enableAngelLighting'
-        ]) {
-            general.append(label(id));
-        }
-        heading(general, 'Wind und Verhalten');
-        for (const id of ['enableWind', 'windStrength', 'enableAutomaticInteractions']) {
-            general.append(label(id));
-        }
-        heading(dev, 'Wandergruppe und Ereignisse');
-        dev.append(
-            $('windowReset'),
-            label('interactionSelection'),
-            $('startTestEvent'),
-            $('stopTestEvent'),
-            $('interactionStatus')
-        );
-        heading(dev, 'Himmel');
-        const meteorButton = document.createElement('button');
-        meteorButton.textContent = 'Sternschnuppe testen';
-        meteorButton.onclick = triggerTestMeteor;
-        dev.append(meteorButton);
-        heading(dev, 'Wind und Staub');
-        dev.append(label('enableSteadyWind'), $('startWindGust'), $('startDustDevil'), $('windStatus'));
-        windControls.remove();
-        const oldPerf = $('perfProfile').closest('.control-panel');
-        perf.append(oldPerf);
-        oldPerf.querySelector('strong').remove();
-        // Cache experiment belongs to developer tools, not routine diagnostics.
-        dev.append(bitmapCacheControl);
-        aside.append($('windowInfo'));
-        const footer = Array.from(aside.children).find(control => control.tagName === 'SMALL' && control.textContent.includes('188 /'));
-        if (footer) {
-            aside.append(footer);
-        }
-    })();
+    // Scene resources above are initialized in painter order. Bind controls only
+    // after all subsystems exist, then schedule the first animation frame.
+    function initializeApplication() {
+        bindSceneInvalidationEvents();
+        bindPlaybackControls();
+        $('startTestMeteor').onclick = triggerTestMeteor;
+        requestAnimationFrame(animationFrame);
+    }
+    initializeApplication();
 })();
 </script>
     </body>
