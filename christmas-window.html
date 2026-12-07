@@ -5,7 +5,7 @@
         <meta name="viewport" content="width=device-width,initial-scale=1">
         <title>Adventsfenster – Animationslabor</title>
         <style>
-            /* Interface design tokens (not scene artwork). */
+            /* SECTION: Interface design tokens (not scene artwork). */
             :root {
                 --app-background: #101722;
                 --text-primary: #e9e4d8;
@@ -20,7 +20,7 @@
                 --stage-background: #000;
             }
 
-            /* Global styles and typography */
+            /* SECTION: Global styles and typography */
             * {
                 box-sizing: border-box;
             }
@@ -46,7 +46,7 @@
                 color: var(--text-secondary);
             }
 
-            /* Application layout and controls */
+            /* SECTION: Application layout and controls */
             main {
                 display: grid;
                 grid-template-columns: 300px 1fr;
@@ -119,14 +119,14 @@
                 max-height: 80vh;
             }
 
-            /* Responsive layout */
+            /* SECTION: Responsive layout */
             @media (max-width: 700px) {
                 main {
                     grid-template-columns: 1fr;
                 }
             }
 
-            /* Fullscreen and SVG stage */
+            /* SECTION: Fullscreen and SVG stage */
             /* Fullscreen rules intentionally override the normal sticky stage layout. */
             #windowStage:fullscreen {
                 background: var(--stage-background);
@@ -168,7 +168,7 @@
                 overflow: hidden;
             }
 
-            /* Developer control groups and diagnostics */
+            /* SECTION: Developer control groups and diagnostics */
             aside .control-group {
                 border: 1px solid var(--panel-border);
                 border-radius: 8px;
@@ -224,11 +224,13 @@
         </style>
     </head>
     <body>
+        <!-- SECTION: Application header -->
         <header>
             <h1>Animationslabor · Weihnachtskrippe</h1>
             <small id="applicationVersion">Animationslabor</small>
         </header>
         <main id="windowMain">
+            <!-- SECTION: Control panel -->
             <aside>
                 <h2>Doppelfenster</h2>
                 <div class="primary-actions">
@@ -308,7 +310,7 @@
                 <p id="windowInfo"></p>
                 <small>188 / 704 / 136 / 704 / 188 Pixel · 1920 × 1080</small>
             </aside>
-            <!-- Scene viewport; SVG layer order is significant -->
+            <!-- SECTION: Scene viewport; SVG layer order is significant -->
             <section id="windowStage">
                 <!-- SVG painter order (back to front):
                      Sky gradients, stars, meteor and clouds;
@@ -679,28 +681,34 @@
  * All application state lives inside initializeChristmasWindow; no build step
  * or external runtime library is required.
  *
- * SOURCE MAP (search for these identifiers; this is a thematic index):
- *   COLORS                         Artwork palette and static paint resolution
- *   Scene geometry                 Configuration, units and scheduling constants
- *   setCachedSvgAttribute          DOM writes and attribute caching
- *   createAnimalFigure             Animal artwork and joint construction
- *   createHumanFigure              Human artwork and joint construction
- *   simulationClock                Playback and simulation time
- *   createActor                    Actor construction and scene state
- *   updateSky / updateMeteors      Sky effects and wall-clock meteor scheduling
- *   updateCaravanPose              Distant caravan movement
- *   Bethlehem architecture         Buildings and window lights
- *   createShepherdGroup            Herd construction, reuse and movement
- *   updateAngelPoses               Angels and illuminated dust
- *   Local lighting                 Actor lighting and contact shadows
- *   interactionController          Automatic and manual character interactions
- *   createTerrainAndRoadTextures   Procedural terrain and road artwork
- *   startWindGust                  Wind and dust events
- *   bitmapCache                    Optional static layer rasterization
- *   performanceMonitor             Timing, diagnostics and CSV export
- *   animationScheduler             Subsystem update cadence
- *   runAnimationFrame              Frame orchestration
- *   initializeApplication          Control binding and first frame request
+ * SOURCE MAP (in file order; search for SECTION: followed by the title):
+ *   01. Startup and application identity
+ *   02. Artwork palette
+ *   03. Central configuration
+ *   04. SVG and DOM helpers, geometry and animal artwork
+ *   05. Human figures: Mary, Joseph, shepherd and infant
+ *   06. Simulation clock and herd state
+ *   07. Actor construction and scene state
+ *   08. Sky animation and meteor scheduling
+ *   09. Distant caravan animation
+ *   10. Bethlehem architecture and window lights
+ *   11. Foreground animal construction and poses
+ *   12. Lighting and ambient effects
+ *   13. Wandering herd lifecycle and object reuse
+ *   14. Stable architecture and angel construction
+ *   15. Angel animation and illuminated dust
+ *   16. Local lighting and contact shadows
+ *   17. Character interaction controller
+ *   18. Procedural landscape and road artwork
+ *   19. Wind and dust events
+ *   20. Stable floor, vessels and bedding
+ *   21. Bitmap cache
+ *   22. Performance monitoring
+ *   23. Frame scheduling and visibility culling
+ *   24. Main animation loop
+ *   25. Playback controls and application startup
+ * SUBSECTION: marks a configuration group or a nested implementation area.
+ * CSS and HTML precede this script; SVG layer order is documented at the viewport.
  *
  * STARTUP AND FRAME FLOW
  * The outer function executes immediately. It resolves palette references,
@@ -726,6 +734,7 @@
      * The scene is constructed in painter order; initialization order is significant.
      * Simulation time, wall-clock scheduling and render cadence are distinct.
      */
+    // SECTION: Startup and application identity
     // Remove formatting-only text nodes so scene traversal sees only meaningful content.
     const svgWhitespaceWalker = document.createTreeWalker(document.getElementById('windowSvg'), NodeFilter.SHOW_TEXT);
     const svgFormattingWhitespace = [];
@@ -735,7 +744,7 @@
         }
     }
     svgFormattingWhitespace.forEach(node => node.remove());
-    const APP_VERSION = '1.46.114';
+    const APP_VERSION = '1.46.115';
     // Dynamic randomness: native by default; opt in with ?seed=123 before loading.
     // Fixed artwork streams retain their independent seeds.
     function createSeededRandom(seed) {
@@ -774,6 +783,7 @@
     // Central artwork palette, grouped by scene responsibility.
     // Keep independent paint roles separate even when their values match.
     // Gradient stops are ordered from the first SVG stop to the last.
+    // SECTION: Artwork palette
     const COLORS = Object.freeze({
         // Static scene and shared paint roles
         staticScene: Object.freeze({
@@ -1778,10 +1788,11 @@
     }
 
 
+    // SECTION: Central configuration
     // Central configuration: technical settings first, artistic controls second.
     // Keep drawing geometry local; preserve independent controls for distinct effects.
 
-    // Scene geometry
+    // SUBSECTION: Scene geometry
     // SVG user units; derived window boundaries depend on the preceding dimensions.
     const SCENE_WIDTH = 1920;
     const SCENE_HEIGHT = 1080;
@@ -1792,7 +1803,7 @@
     const VISIBLE_SCENE_WIDTH = WINDOW_WIDTH * 2 + WINDOW_GAP;
     const RIGHT_WINDOW_END = SCENE_WIDTH - WINDOW_MARGIN;
 
-    // Time and frame scheduling
+    // SUBSECTION: Time and frame scheduling
     // Seconds, milliseconds and Hz as indicated by the names.
     const MILLISECONDS_PER_SECOND = 1000;
     const MAX_FRAME_DELTA_SECONDS = .15;
@@ -1825,7 +1836,7 @@
         [SUBSYSTEM.STATUS]: 2
     });
 
-    // Bitmap cache and performance diagnostics
+    // SUBSECTION: Bitmap cache and performance diagnostics
     // Pixel counts, raw RGBA bytes, sample intervals and dimensionless percentile.
     const BITMAP_SCALE = 2;
     const BITMAP_PIXEL_BUDGET = 24 * 1024 * 1024; // 96 MiB of raw RGBA pixels.
@@ -1837,12 +1848,12 @@
     const BYTES_PER_MIB = 1048576;
     const RGBA_BYTES_PER_PIXEL = 4;
 
-    // Particle pool capacities
+    // SUBSECTION: Particle pool capacities
     // Fixed counts allocated during scene construction.
     const ILLUMINATED_DUST_PARTICLE_COUNT = 30;
     const DUST_DEVIL_PARTICLE_COUNT = 32;
 
-    // Event scheduling
+    // SUBSECTION: Event scheduling
     // All timing values in seconds; ranges are added to minimum delays.
     const EVENT_TIMING = Object.freeze({
         meteorInitialMin: 20, meteorInitialRange: 25,
@@ -1855,7 +1866,7 @@
         herdRepeatMin: 8, herdRepeatRange: 18
     });
 
-    // Weather and sky motion
+    // SUBSECTION: Weather and sky motion
     // Scene positions in SVG units; angular rates in radians per second unless spatial.
     const METEOR_DURATION_SECONDS = 2.5;
     const METEOR_BRIGHTNESS_MIN = .8;
@@ -1873,7 +1884,7 @@
     const TREE_WIND_MAX_SKEW_DEGREES = 7;
     const DUST_TRIGGER_WIND_THRESHOLD = .35;
 
-    // Herd travel and walking
+    // SUBSECTION: Herd travel and walking
     // Distances in SVG units, speed in units per second, stance fractions dimensionless.
     const HERD_SPEED = 20;
     const WALK_STRIDE_LENGTH = 48;
@@ -1891,7 +1902,7 @@
     const HERD_ROUTE_MAX_OFFSET = 15;
     const HERD_ROUTE_REFERENCE_Y = 865;
 
-    // Caravan and camel gait
+    // SUBSECTION: Caravan and camel gait
     // Travel distances in SVG units, cycle times in seconds, sway angles in degrees.
     const CARAVAN_SPEED = 8;
     const CARAVAN_ROUTE_LENGTH = 2500;
@@ -1903,7 +1914,7 @@
     const KING_SWAY_DEGREES = 1.7;
     const KING_HEAD_SWAY_DEGREES = 1.4;
 
-    // Holy Family and resting animals
+    // SUBSECTION: Holy Family and resting animals
     // Joint rotations in degrees; jaw travel in SVG units; infant timing in seconds.
     const INFANT_SLEEP_CYCLE_SECONDS = 36;
     const INFANT_STIR_DELAY_SECONDS = 5;
@@ -1931,7 +1942,7 @@
     const LAMB_NEAR_EAR_SWAY_DEGREES = 5;
     const LAMB_FAR_EAR_SWAY_DEGREES = 3;
 
-    // Angel motion
+    // SUBSECTION: Angel motion
     // Displacements in SVG units, joint angles in degrees and blink timing in seconds.
     const ANGEL_FLOAT_AMPLITUDE = 8;
     const ANGEL_WING_SWAY_RIGHT_DEGREES = 1.7;
@@ -1947,7 +1958,7 @@
     const ANGEL_STAR_HEAD_TILT_DEGREES = 9;
     const ANGEL_CHILD_HEAD_TILT_DEGREES = 5;
 
-    // Lighting and atmospheric brightness
+    // SUBSECTION: Lighting and atmospheric brightness
     // Brightness and blend factors are dimensionless; sinusoidal rates use radians per second.
     const LAMP_FLICKER_BASE = .78;
     const LAMP_FLICKER_PRIMARY_AMPLITUDE = .13;
@@ -2004,6 +2015,7 @@
     const GROUND_GLOW_BASE = .78;
     const GROUND_GLOW_PULSE_AMPLITUDE = .055;
     const GROUND_GLOW_PULSE_RATE = 5.1;
+    // SECTION: SVG and DOM helpers, geometry and animal artwork
     document.getElementById('applicationVersion').textContent = `V${APP_VERSION} · Animationslabor`;
     // Attribute cache is private to the SVG writer.
     const setCachedSvgAttribute = (() => {
@@ -2369,9 +2381,7 @@
         );
     }
 
-    // ============================================================================
-    // Human figures: Mary, Joseph, shepherd and infant
-    // ============================================================================
+    // SECTION: Human figures: Mary, Joseph, shepherd and infant
     function createMaryHead(context, drawStyledPath) {
         // Head layer and neck pivot.
         const headGroup = createBodyPartGroup(context, 'head', 480, 245);
@@ -3659,6 +3669,7 @@
             createSvgPath(armGroup, 'M 553 440 V 240 Q 553 220 570 225 Q 585 230 578 244', 'none');
         }
     }
+    // SECTION: Simulation clock and herd state
     // Simulation time is independent of wall-clock scheduling and playback UI.
     const simulationClock = (() => {
         let playing = true;
@@ -3698,9 +3709,7 @@
         get firstFollowingActor() { return herdState.wanderingHerd[1]; }
     });
 
-    // ============================================================================
-    // Actor construction and scene state
-    // ============================================================================
+    // SECTION: Actor construction and scene state
     function createActor(actorType, x, y, scale, direction, parent) {
         const root = createSvgElement('g', {
             stroke: COLORS.fallbackFigures.actorOutline,
@@ -3793,9 +3802,7 @@
     const cloudShapes = [...$('highCloudLayer').children, ...$('lowCloudLayer').children];
     let cloudBoundingBoxes = [];
 
-    // ============================================================================
-    // Sky animation and meteor scheduling
-    // ============================================================================
+    // SECTION: Sky animation and meteor scheduling
     function updateSky(cloudUpdateDue, starUpdateDue) {
         if (cloudUpdateDue) {
             const offsets = [(simulationClock.timeSeconds * .32 + windState.cloudDrift * .30) % 2400 - 250, (simulationClock.timeSeconds * .72 + windState.cloudDrift * .65) % 2400 - 250];
@@ -4049,9 +4056,7 @@
     // Four distinct footfall phases, lateral-sequence walk.
     const camelTransformCache = new WeakMap();
 
-    // ============================================================================
-    // Distant caravan animation
-    // ============================================================================
+    // SECTION: Distant caravan animation
     function updateCaravanPose(timeSeconds, camelIndex) {
         const cycle = Math.floor(timeSeconds * CARAVAN_SPEED / CARAVAN_ROUTE_LENGTH);
         const cycleTimeSeconds = timeSeconds - cycle * CARAVAN_CYCLE_SECONDS;
@@ -4150,9 +4155,7 @@
     }
     const town = $('bethlehemLayer');
 
-    // ============================================================================
-    // Bethlehem architecture and window lights
-    // ============================================================================
+    // SECTION: Bethlehem architecture and window lights
     /** @param {string} [stroke] - SVG stroke paint. */
     function createTownPath(pathData, fill, stroke = COLORS.landscape.defaultOutline, strokeWidth = 3) {
         return createSvgElement(
@@ -4408,9 +4411,7 @@
         );
     }
 
-    // ============================================================================
-    // Foreground animal construction and poses
-    // ============================================================================
+    // SECTION: Foreground animal construction and poses
     function createOxHead(context, rootGroup, drawStyledPath, { horn, face, muzzle, coat }, fur) {
         const headRig = createBodyPartGroup(context, 'head', 495, 377, rootGroup);
         const headGroup = createSvgElement(
@@ -5318,9 +5319,7 @@
     }
     grazingAnimals.forEach(createGrazingSheep);
 
-    // ============================================================================
-    // Lighting and ambient effects
-    // ============================================================================
+    // SECTION: Lighting and ambient effects
     function updateAmbientEffects(lightUpdateDue, starUpdateDue, restPoseUpdateDue) {
         const intensity = +$('lightRate').value;
         const active = $('lightsOn').checked;
@@ -5371,9 +5370,7 @@
         return herdIndex + ':' + Number(isLamb);
     }
 
-    // ============================================================================
-    // Wandering herd lifecycle and object reuse
-    // ============================================================================
+    // SECTION: Wandering herd lifecycle and object reuse
     function recycleHerdActors(parent) {
         for (const a of herdState.wanderingHerd) {
             if (a.lightingResources) {
@@ -5741,6 +5738,7 @@
             `translate(${sceneX} ${actor.y}) scale(${actor.scale * actor.direction} ${actor.scale}) translate(-480 -450)`
         );
     }
+    // SECTION: Stable architecture and angel construction
     // Decorative architecture and independently animated angels.
     const stableStoneGroup = $('stableStoneLayer');
     const stableRoofGroup = $('stableRoofLayer');
@@ -6378,9 +6376,7 @@
     let lastIlluminatedDustUpdate = -Infinity;
     let isIlluminatedDustVisible = false;
 
-    // ============================================================================
-    // Angel animation and illuminated dust
-    // ============================================================================
+    // SECTION: Angel animation and illuminated dust
     function updateAngelPoses(timeSeconds) {
         for (let angel of angels) {
             const phaseTimeSeconds = timeSeconds + angel.seed;
@@ -6452,9 +6448,7 @@
         updateIlluminatedDust(timeSeconds);
     }
 
-    // ============================================================================
-    // Local lighting and contact shadows
-    // ============================================================================
+    // SECTION: Local lighting and contact shadows
     function smoothShadowProgress(progress) {
         progress = clamp(progress, 0, 1);
         return progress * progress * (3 - 2 * progress);
@@ -6682,6 +6676,7 @@
         );
     }
     initializeLightingDefinitions();
+    // SECTION: Character interaction controller
     // Interaction state is private; rendering consumes envelopes and speed only.
     const interactionController = (() => {
         let activeInteraction = null;
@@ -6694,9 +6689,7 @@
             [INTERACTION_TYPE.SHEEP]: 'Neugieriges Schaf',
             [INTERACTION_TYPE.STAR]: 'Stern von Bethlehem'
         };
-        // ============================================================================
-        // Random events and character interactions
-        // ============================================================================
+        // SUBSECTION: Random events and character interactions
         function isHerdInteractionVisible() {
             return herdQueries.isMoving && herdQueries.shepherdPositionX > 1080 && herdQueries.shepherdPositionX < 1690;
         }
@@ -6894,6 +6887,7 @@
     function startSelectedInteraction() {
         interactionController.startManual($('interactionSelection').value);
     }
+    // SECTION: Procedural landscape and road artwork
     // Fixed, seeded landscape details; never reparent moving actors.
     (() => {
         const svg = $('windowSvg');
@@ -7610,9 +7604,7 @@
         isDustDevilVisible: false
     };
 
-    // ============================================================================
-    // Wind and dust events
-    // ============================================================================
+    // SECTION: Wind and dust events
     function startWindGust() {
         windState.activeWindGust = {
             startTimeSeconds: simulationClock.timeSeconds,
@@ -7738,6 +7730,7 @@
         }
         $('windStatus').textContent = windStrength > .08 ? ($('enableSteadyWind').checked ? 'Dauerwind · ' : 'Windstoss · ') + Math.round(windStrength * 100) + ' %' : 'Windstill';
     }
+    // SECTION: Stable floor, vessels and bedding
     // Floor details are painted below the light and family actors.
     const stableFloorGroup = createSvgElement('g', { id: 'stableFloorLayer', 'pointer-events': 'none' }, $('windowSvg'));
     $('windowSvg').insertBefore(stableFloorGroup, $('stableStrawLayer'));
@@ -8033,14 +8026,13 @@
         [1.6, 1.6, 1.4, 1.1][i],
         animalBeddingGroup
     ).setAttribute('opacity', [.7, .83, .88, .76][i]));
+    // SECTION: Bitmap cache
     // Optional native-resolution raster cache, preserving layer order.
     // Bitmap cache owns its resources and asynchronous generation counter.
     const bitmapCache = (() => {
         const bitmapCacheEntries = [];
         let bitmapCacheGeneration = 0;
-        // ============================================================================
-        // Optional static bitmap cache
-        // ============================================================================
+        // SUBSECTION: Optional static bitmap cache
         // Cache only static layers, preserving their original paint order.
         function createBitmapSource(original, x, y, width, height, scale) {
             const svg = document.createElementNS(ns, 'svg');
@@ -8214,6 +8206,7 @@
     function bindBitmapCacheControls() {
         $('enableBitmapCache').onchange = bitmapCache.update;
     }
+    // SECTION: Performance monitoring
     // Private diagnostics state; frame pacing remains owned by the scheduler.
     const performanceMonitor = (() => {
         let animationFrameCount = 0;
@@ -8245,9 +8238,7 @@
         let lastClockTickMs = performance.now();
         let initialMeteorCount = 0;
         let pauseCount = 0;
-        // ============================================================================
-        // Simulation clock and performance diagnostics
-        // ============================================================================
+        // SUBSECTION: Simulation clock and performance diagnostics
         function updateSimulationClock(now) {
             const elapsed = Math.max(0, (now - lastClockTickMs) / MILLISECONDS_PER_SECOND);
             lastClockTickMs = now;
@@ -8451,9 +8442,7 @@
         return Object.freeze({ advance: advanceFrameDeadline, reset() { nextFrameDeadlineMs = 0; } });
     })();
 
-    // ============================================================================
-    // Frame scheduling and visibility culling
-    // ============================================================================
+    // SECTION: Frame scheduling and visibility culling
     // Conservative culling: padded bounds, no stall occlusion assumptions.
     function isWithinVisibleBounds(x, padding, leftBoundary = WINDOW_MARGIN) {
         return x + padding >= leftBoundary && x - padding <= RIGHT_WINDOW_END;
@@ -8540,9 +8529,7 @@
         return routePoints[lowerIndex].y + (routePoints[upperIndex].y - routePoints[lowerIndex].y) * (sceneX - routePoints[lowerIndex].x) / (routePoints[upperIndex].x - routePoints[lowerIndex].x);
     }
 
-    // ============================================================================
-    // Main animation loop
-    // ============================================================================
+    // SECTION: Main animation loop
     // Frame-stage modules are created once; cross-system state access is explicit.
     const windUpdateBuffer = (() => {
         let accumulatedDeltaSeconds = 0;
@@ -8793,6 +8780,7 @@
         performanceMonitor.record(nowMs, performance.now() - frameCpuStartMs);
         requestAnimationFrame(animationFrame);
     }
+    // SECTION: Playback controls and application startup
     // Playback commands coordinate simulation state and UI feedback.
     function togglePlayback() {
         simulationClock.toggle();
