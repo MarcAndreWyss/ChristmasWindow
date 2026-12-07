@@ -1,4 +1,4 @@
-# Weihnachtsfenster V1.48.14.12
+# Weihnachtsfenster V1.48.14.13
 
 Die HTML-Datei ist eigenständig lauffähig. Python, Node.js und Chromium sind nur für die Entwicklung erforderlich.
 
@@ -18,7 +18,7 @@ Node.js und Python müssen installiert sein. Unter Linux/macOS entsprechend `pyt
 
 - TypeScript: Syntax und strenge Compilerdiagnostik, keine Compiler-API-any-Prüfung.
 - Farben: exakter Vergleich der zentralen Palette und Hex-Literale, kein Pixelvergleich.
-- Animationslabor: konservativer Vergleich des gesamten Scripts ausser Versionsnummer und den beiden führenden Entwicklungs-/Architekturkommentarblöcken; beobachtete Bewegung und Prüfung auf ungültige SVG-Transformationen. Kein eigenständiges historisches Animationslabor, keine Prüfung jeder Figur. Bei beabsichtigten Codeänderungen schlägt der Quellvergleich fehl; Änderungen müssen geprüft werden, bevor die Referenz ersetzt oder der Test verfeinert wird.
+- Animationslabor: experimenteller Vergleich gerenderter SVG-Zustände mit festem Seed und virtueller Zeit gegen 14.5 und 14.12. Der Vergleich ist noch nicht reproduzierbar; siehe Testbericht.
 - Interaktionen: Routen, manuelle Ereignisse und Stop-Feedback, Wetterauslöser; keine vollständige semantische Zustandsprüfung.
 - Browser: Initialisierung, eindeutige IDs, Pause, Sprache, Profile, Schalter. HTML wird als Inhalt geladen, da die Testumgebung file:// blockiert. Kein Test lokaler Datei-Navigation oder persistenter Einstellungen.
 - Performance: Chromium-CDP-Messwerte für Heap, DOM-Knoten, Task- und Scriptzeit. Keine Grenzwerte, keine Aussage über Speicherlecks.

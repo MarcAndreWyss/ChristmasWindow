@@ -31,3 +31,6 @@ V1.48.14.11: Decouple interaction scheduling and Mary, Joseph and infant pose fu
 
 
 V1.48.14.12: Performanceprofil und Dashboard-Schalter werden explizit übergeben. Bitmap-Cache erhält Aktivierung und Fehler-Callback. Diagnostik bleibt an Live-Messwerte gekoppelt; SVG- und Feedback-DOM bleiben bewusst bestehen.
+
+## V1.48.14.13
+- Nur Versionsnummer im HTML geändert. Experimenteller verhaltensbasierter Regressionstest; Reproduzierbarkeit noch offen. Tatsächliche Ergebnisse im Testbericht.

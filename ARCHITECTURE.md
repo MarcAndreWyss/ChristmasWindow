@@ -24,3 +24,5 @@ Interaction scheduling and family pose functions now receive explicit automatic-
 
 
 V1.48.14.12: Performanceprofil und Dashboard-Schalter werden explizit übergeben. Bitmap-Cache erhält Aktivierung und Fehler-Callback. Diagnostik bleibt an Live-Messwerte gekoppelt; SVG- und Feedback-DOM bleiben bewusst bestehen.
+
+V1.48.14.13: Keine Architekturänderung. Experimenteller SVG-Zustandsvergleich noch nicht als Freigabenachweis geeignet.

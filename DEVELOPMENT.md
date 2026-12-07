@@ -17,3 +17,5 @@ Run test_interaction_settings.py to verify the four interaction functions have n
 
 
 V1.48.14.12: Performanceprofil und Dashboard-Schalter werden explizit übergeben. Bitmap-Cache erhält Aktivierung und Fehler-Callback. Diagnostik bleibt an Live-Messwerte gekoppelt; SVG- und Feedback-DOM bleiben bewusst bestehen.
+
+V1.48.14.13: Der neue SVG-Vergleich ist experimentell; fehlgeschlagene Vergleiche nicht durch Aktualisierung der Referenz unterdrücken.
