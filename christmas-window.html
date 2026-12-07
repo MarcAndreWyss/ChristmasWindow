@@ -686,7 +686,7 @@
         }
     }
     svgFormattingWhitespace.forEach(node => node.remove());
-    const APP_VERSION = '1.46.107';
+    const APP_VERSION = '1.46.108';
     // Dynamic randomness: native by default; opt in with ?seed=123 before loading.
     // Fixed artwork streams retain their independent seeds.
     function createSeededRandom(seed) {
@@ -8263,6 +8263,19 @@
             if (sampleDurationMs < PERFORMANCE_SAMPLE_INTERVAL_MS) {
                 return;
             }
+            const row = collectPerformanceRow(sampleDurationMs);
+            storePerformanceRow(row);
+            displayPerformanceRow(row, sampleDurationMs);
+            animationScheduler.resetCounts();
+            animationFrameCount = longTaskCount = longTaskDurationMs = 0;
+            sampleStartTimeMs = nowMs;
+            sampleFrameCount = 0;
+            sampleCpuTotalMs = 0;
+            sampleCpuMaxMs = 0;
+            sampleFrameIntervalsMs = [];
+        }
+        // Collect diagnostics only when a sampling interval completes.
+        function collectPerformanceRow(sampleDurationMs) {
             const fps = sampleFrameCount * MILLISECONDS_PER_SECOND / sampleDurationMs;
             const meanCpuMs = sampleCpuTotalMs / sampleFrameCount;
             const sortedFrameIntervals = sampleFrameIntervalsMs.slice().sort((leftInterval, rightInterval) => leftInterval - rightInterval);
@@ -8302,6 +8315,9 @@
                 sceneLamps.filter(lamp => !lamp.core.isConnected).length,
                 herdState.wanderingHerd.filter(actor => !actor.root.isConnected).length
             );
+            return row;
+        }
+        function storePerformanceRow(row) {
             if (sampleRows.length < PERFORMANCE_SAMPLE_LIMIT) {
                 sampleRows.push(row);
             }
@@ -8309,14 +8325,9 @@
                 sampleRows[performanceRingHead] = row;
                 performanceRingHead = (performanceRingHead + 1) % PERFORMANCE_SAMPLE_LIMIT;
             }
-            $('perfStats').textContent = `Szenenupdates: ${row[2]} FPS\nJS pro Update: ${row[3]} ms\nJS Maximum: ${row[4]} ms\nUpdateabstand P95: ${row[5]} ms\nSVG-Elemente: ${svgNodeCount}\nJS-Heap: ${usedHeapBytes ? row[7] + ' MB' : 'nicht verfügbar'}\nAusgabe: ${SCENE_WIDTH} × ${SCENE_HEIGHT} (SVG)\nLaternen: ${row[8]} · Figurenfilter: ${row[9]}\nWandergruppen: ${row[10]}\nMesspunkte: ${sampleRows.length}\nBrowser-rAF: ${row[12].toFixed(1)} Hz · Long Tasks: ${isLongTaskObserverAvailable ? row[13] : "n/a"}\nBitmap-Ebenen: ${row[19]}\nAktiv: ${activeSeconds.toFixed(1)} s · Pause: ${pausedSeconds.toFixed(1)} s · Unterbrechung: ${interruptedSeconds.toFixed(1)} s\nSternschnuppen: ${meteorState.meteorCount - initialMeteorCount} · ${meteorState.isMeteorActive ? "aktiv" : !$('starsOn').checked ? "deaktiviert" : "nächste in " + Math.ceil(Math.max(0, meteorState.nextMeteorTimeSeconds - meteorState.meteorClockSeconds)) + " s"} · Lange Lücken: ${longGapCount}\nGruppenupdates/s: ${Object.keys(subsystemUpdateRates).map(subsystemKey => subsystemKey + ': ' + (animationScheduler.count(subsystemKey) * MILLISECONDS_PER_SECOND / sampleDurationMs).toFixed(1)).join(' · ')}`;
-            animationScheduler.resetCounts();
-            animationFrameCount = longTaskCount = longTaskDurationMs = 0;
-            sampleStartTimeMs = nowMs;
-            sampleFrameCount = 0;
-            sampleCpuTotalMs = 0;
-            sampleCpuMaxMs = 0;
-            sampleFrameIntervalsMs = [];
+        }
+        function displayPerformanceRow(row, sampleDurationMs) {
+            $('perfStats').textContent = `Szenenupdates: ${row[2]} FPS\nJS pro Update: ${row[3]} ms\nJS Maximum: ${row[4]} ms\nUpdateabstand P95: ${row[5]} ms\nSVG-Elemente: ${row[6]}\nJS-Heap: ${row[7] !== '' ? row[7] + ' MB' : 'nicht verfügbar'}\nAusgabe: ${SCENE_WIDTH} × ${SCENE_HEIGHT} (SVG)\nLaternen: ${row[8]} · Figurenfilter: ${row[9]}\nWandergruppen: ${row[10]}\nMesspunkte: ${sampleRows.length}\nBrowser-rAF: ${row[12].toFixed(1)} Hz · Long Tasks: ${isLongTaskObserverAvailable ? row[13] : "n/a"}\nBitmap-Ebenen: ${row[19]}\nAktiv: ${activeSeconds.toFixed(1)} s · Pause: ${pausedSeconds.toFixed(1)} s · Unterbrechung: ${interruptedSeconds.toFixed(1)} s\nSternschnuppen: ${meteorState.meteorCount - initialMeteorCount} · ${meteorState.isMeteorActive ? "aktiv" : !$('starsOn').checked ? "deaktiviert" : "nächste in " + Math.ceil(Math.max(0, meteorState.nextMeteorTimeSeconds - meteorState.meteorClockSeconds)) + " s"} · Lange Lücken: ${longGapCount}\nGruppenupdates/s: ${Object.keys(subsystemUpdateRates).map(subsystemKey => subsystemKey + ': ' + (animationScheduler.count(subsystemKey) * MILLISECONDS_PER_SECOND / sampleDurationMs).toFixed(1)).join(' · ')}`;
         }
         // The export URL is temporary and revoked after the download is initiated.
         function exportPerformanceCsv() {
@@ -8498,6 +8509,26 @@
         },
     });
 
+    // Update route placement and render only actors within visible bounds.
+    function updateWalkingHerdActorPose(actor, useBothRoutes, useBehindRoute) {
+        const x = actor.actorType === ACTOR_TYPE.SHEPHERD ? herdState.shepherdPositionX : actor.positionX;
+        actor.y = calculateRoadYAtSceneX(x) + (actor.actorType === ACTOR_TYPE.SHEEP ? Math.max(-HERD_ROUTE_MAX_OFFSET, Math.min(HERD_ROUTE_MAX_OFFSET, actor.routeBaseY - HERD_ROUTE_REFERENCE_Y)) : 0);
+        const visibility = useBehindRoute && x < HERD_BEHIND_HIDE_X ? 'hidden' : '';
+        if (actor.root.style.visibility !== visibility) {
+            actor.root.style.visibility = visibility;
+        }
+        if (actor.root.style.visibility !== 'hidden' && isWithinVisibleBounds(x, 220 * actor.scale + 70, (useBothRoutes || useBehindRoute) ? WINDOW_MARGIN : RIGHT_WINDOW_START)) {
+            renderWalkingActor(actor, x);
+        }
+        else {
+            setCachedSvgAttribute(
+                actor.root,
+                'transform',
+                `translate(${x} ${actor.y}) scale(${actor.scale * actor.direction} ${actor.scale}) translate(-480 -450)`
+            );
+        }
+    }
+
     const herdSystem = Object.freeze({
         updateRouteLayers(useBothRoutes, useBehindRoute) {
             const walk = $('distantWalkingLayer');
@@ -8546,22 +8577,7 @@
                 }
             }
             for (const actor of herdState.wanderingHerd) {
-                const x = actor.actorType === ACTOR_TYPE.SHEPHERD ? herdState.shepherdPositionX : actor.positionX;
-                actor.y = calculateRoadYAtSceneX(x) + (actor.actorType === ACTOR_TYPE.SHEEP ? Math.max(-HERD_ROUTE_MAX_OFFSET, Math.min(HERD_ROUTE_MAX_OFFSET, actor.routeBaseY - HERD_ROUTE_REFERENCE_Y)) : 0);
-                const visibility = useBehindRoute && x < HERD_BEHIND_HIDE_X ? 'hidden' : '';
-                if (actor.root.style.visibility !== visibility) {
-                    actor.root.style.visibility = visibility;
-                }
-                if (actor.root.style.visibility !== 'hidden' && isWithinVisibleBounds(x, 220 * actor.scale + 70, (useBothRoutes || useBehindRoute) ? WINDOW_MARGIN : RIGHT_WINDOW_START)) {
-                    renderWalkingActor(actor, x);
-                }
-                else {
-                    setCachedSvgAttribute(
-                        actor.root,
-                        'transform',
-                        `translate(${x} ${actor.y}) scale(${actor.scale * actor.direction} ${actor.scale}) translate(-480 -450)`
-                    );
-                }
+                updateWalkingHerdActorPose(actor, useBothRoutes, useBehindRoute);
             }
         },
     });
