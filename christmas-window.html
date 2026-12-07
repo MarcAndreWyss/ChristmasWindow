@@ -1338,7 +1338,7 @@
         }
     }
     svgFormattingWhitespace.forEach(node => node.remove());
-    const APP_VERSION = '1.48.3';
+    const APP_VERSION = '1.48.3.1';
     // Dynamic randomness: native by default; opt in with ?seed=123 before loading.
     // Fixed artwork streams retain their independent seeds.
     /**
@@ -2849,6 +2849,7 @@
     // Skip redundant DOM writes. Weak keys allow detached SVG nodes to be collected.
     // Cached attributes must not be changed by another writer without invalidation.
     const setCachedSvgAttribute = (() => {
+        /** @type {WeakMap<Element, Record<string, string>>} */
         const svgAttributeCache = new WeakMap();
         /**
          * Writes an SVG attribute only when its serialized value changes.
@@ -2893,10 +2894,15 @@
             element.value = inputValue;
         }
     }
+    /** @type {WeakMap<Element, {packElement: Element, phaseRadians: number}[]>} */
     const actorTransformCache = new WeakMap();
     // UI lookup owns its cache; dynamic scene nodes are not retained.
     const $ = (() => {
         const uiElementCache = new Map();
+        /**
+         * Finds an element by ID; caches only connected workspace elements.
+         * @param {string} id - DOM identifier.
+         */
         const findElement = id => {
             const cachedElement = uiElementCache.get(id);
             if (cachedElement?.isConnected) {
@@ -2914,9 +2920,12 @@
     // Queue only the last transform per joint in a frame; flush before lighting updates.
     // Weak keys in the applied cache do not keep discarded joints alive.
     const poseBatch = (() => {
+        /** @type {Map<Element, string | null>} */
         const pendingPoseTransforms = new Map();
+        /** @type {WeakMap<Element, string>} */
         const appliedPoseTransforms = new WeakMap();
         let isPoseBatching = false;
+        /** Applies queued transforms once per joint and clears the queue. @returns {void} */
         function flushPoseTransforms() {
             for (const [n, raw] of pendingPoseTransforms) {
                 const v = raw === null ? "" : raw;
@@ -2930,8 +2939,15 @@
         return Object.freeze({
             get active() { return isPoseBatching; },
             begin() { isPoseBatching = true; },
+            /**
+             * Queues the latest transform; null represents the identity transform.
+             * @param {Element} element - Joint element.
+             * @param {string | null} transform - Serialized SVG transform.
+             */
             enqueue(element, transform) { pendingPoseTransforms.set(element, transform); },
+            /** @param {Element} element - Joint modified outside the batch. */
             invalidate(element) { appliedPoseTransforms.delete(element); },
+            /** @param {Element} element - Joint removed from the scene. */
             discard(element) {
                 pendingPoseTransforms.delete(element);
                 appliedPoseTransforms.delete(element);
@@ -2960,8 +2976,16 @@
         return element;
     }
     // Shared SVG path factories preserve each caller's stroke defaults and join style.
+    /**
+     * Creates a path drawing function with shared stroke defaults.
+     * @param {string} defaultStroke - Default stroke paint.
+     * @param {number} defaultWidth - Stroke width in SVG user units.
+     * @param {{roundedJoin?: boolean}} [options] - Whether to round joins.
+     * @returns {(parent: Element, d: string, fill: string, stroke?: string, width?: number) => SVGPathElement} Path drawer.
+     */
     function createStyledPathDrawer(defaultStroke, defaultWidth, { roundedJoin = true } = {}) {
         return (parent, d, fill, stroke = defaultStroke, width = defaultWidth) => {
+            /** @type {Record<string, string | number>} */
             const attributes = { d, fill, stroke, 'stroke-width': width, 'stroke-linecap': 'round' };
             if (roundedJoin) {
                 attributes['stroke-linejoin'] = 'round';
