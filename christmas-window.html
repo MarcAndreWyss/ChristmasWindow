@@ -686,7 +686,7 @@
         }
     }
     svgFormattingWhitespace.forEach(node => node.remove());
-    const APP_VERSION = '1.46.111';
+    const APP_VERSION = '1.46.112';
     // Dynamic randomness: native by default; opt in with ?seed=123 before loading.
     // Fixed artwork streams retain their independent seeds.
     function createSeededRandom(seed) {
@@ -714,6 +714,7 @@
         INFANT: 'infant'
     });
     // Interaction identities also match the static select option values.
+    /** @typedef {typeof INTERACTION_TYPE[keyof typeof INTERACTION_TYPE]} InteractionType */
     const INTERACTION_TYPE = Object.freeze({
         CHILD: 'child',
         FAMILY: 'family',
@@ -6684,6 +6685,8 @@
                 stopInteraction();
             }
             if (!activeInteraction && $('enableAutomaticInteractions').checked && simulationClock.timeSeconds >= nextInteractionTimeSeconds) {
+                // The sheep event is eligible only while the walking herd is visible.
+                /** @type {InteractionType[]} */
                 const choices = [INTERACTION_TYPE.CHILD, INTERACTION_TYPE.FAMILY, INTERACTION_TYPE.LAMB, INTERACTION_TYPE.STAR];
                 if (isHerdInteractionVisible()) {
                     choices.push(INTERACTION_TYPE.SHEEP);
