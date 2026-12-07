@@ -161,8 +161,7 @@
             .settings-navigation { grid-area: navigation; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; padding: 10px; background: var(--panel-background); border: 1px solid var(--panel-border); border-radius: var(--panel-radius); }
             .settings-navigation a { color: var(--text-primary); text-decoration: none; padding: 8px; border: 1px solid var(--panel-border); border-radius: 6px; }
             .settings-navigation a:hover { color: var(--accent-color); outline: 1px solid var(--accent-color); }
-            .settings-section { border-top: 1px solid var(--panel-border); padding: 16px 0; scroll-margin-top: 12px; }
-            .settings-section:target { border-top-color: var(--accent-color); }
+            .settings-section { padding: 0 0 16px; scroll-margin-top: 12px; }
             .settings-section label { margin: 10px 0 5px; }
             .settings-section h3 { font-size: 14px; color: var(--text-secondary); margin: 18px 0 6px; }
             /* Playback controls stay outside the fullscreen scene. */
@@ -288,7 +287,7 @@
                 <button type="button" data-panel="diagnostics" aria-controls="workspaceDiagnostics" aria-pressed="true">Leistung</button>
             </div>
             <h1>Weihnachtsfenster</h1>
-            <small id="applicationVersion">1.47.8</small>
+            <small id="applicationVersion">1.47.8.5</small>
         </header>
         <main id="windowMain">
                 <nav id="workspaceNavigation" class="settings-navigation" aria-label="Einstellungsbereiche">
@@ -690,6 +689,7 @@
                     <label><input type="checkbox" id="clouds" checked> Wolken</label>
                     <label><input type="checkbox" id="starsOn" checked> Sterne</label>
                     <label><input type="checkbox" id="enableWind" checked> Wind aktivieren</label>
+                    <label><input type="checkbox" id="enableSteadyWind"> Dauerwind</label>
                     <label>Windstärke <input id="windStrength" type="range" min="0" max="1.5" step="0.1" value="1"></label>
                 </section>
                 <section class="settings-section" id="settings-4" aria-labelledby="settings-heading-4">
@@ -705,19 +705,22 @@
                     </select></label>
                     <button type="button" id="startTestEvent">Ereignis starten</button>
                     <button type="button" id="stopTestEvent">Ereignis beenden</button>
-                    <small id="interactionStatus" aria-live="polite">Ruhephase</small>
+                    <small id="interactionFeedback" role="status" hidden></small>
                     <h3>Himmel</h3>
                     <button id="startTestMeteor">Sternschnuppe</button>
                     <h3>Wind und Staub</h3>
-                    <label><input type="checkbox" id="enableSteadyWind"> Dauerwind</label>
                     <button id="startWindGust">Windstoss</button>
                     <button id="startDustDevil">Staubwirbel</button>
-                    <small id="windStatus">Windstill</small>
                 </section>
                 <section class="settings-section" id="settings-6" aria-labelledby="settings-heading-6">
                     <h2 tabindex="-1" id="settings-heading-6">System</h2>
-                    <div class="control-panel"><b>Grafik-Zwischenspeicher</b><label><input type="checkbox" id="enableBitmapCache"> Zwischenspeicher aktivieren</label><small id="bitmapCacheStatus">SVG-Original aktiv</small></div>
-                    <small>1920 × 1080 · Fensterbreiten: 188 / 704 / 136 / 704 / 188 Pixel</small>
+                        <label>Leistungsprofil<select id="perfProfile">
+                            <option value="60">Hoch · max. 60 FPS</option>
+                            <option value="30" selected>Standard · max. 30 FPS</option>
+                            <option value="20">Sparsam · max. 20 FPS</option>
+                            <option value="0">Unbegrenzt</option>
+                        </select></label>
+                    <div class="control-panel"><b>Grafik-Zwischenspeicher</b><label><input type="checkbox" id="enableBitmapCache"> Zwischenspeicher aktivieren</label><small id="bitmapCacheFeedback" role="status" hidden></small></div>
                 </section>
             </aside>
             <aside id="workspaceDiagnostics" class="diagnostics-panel" aria-label="Leistungsübersicht">
@@ -725,12 +728,6 @@
                 <section class="settings-section" id="settings-5" aria-labelledby="settings-heading-5">
                     <h2 tabindex="-1" id="settings-heading-5">Leistung</h2>
                     <div class="control-panel">
-                        <label>Leistungsprofil<select id="perfProfile">
-                            <option value="60">Hoch · max. 60 FPS</option>
-                            <option value="30" selected>Standard · max. 30 FPS</option>
-                            <option value="20">Sparsam · max. 20 FPS</option>
-                            <option value="0">Unbegrenzt</option>
-                        </select></label>
                         <label><input type="checkbox" id="perfOn" checked> Leistungsmessung aktivieren</label>
                         <div id="perfStats">
                             <div class="perf-grid">
@@ -748,15 +745,14 @@
                                 <dl class="perf-detail-list">
                                     <dt>Wandergruppen</dt><dd data-perf-detail="HERD_COUNT" data-unit="">–</dd>
                                     <dt class="perf-status-label">Zusammensetzung</dt><dd id="windowInfo"></dd>
+                                    <dt>Interaktionen</dt><dd id="interactionStatus">–</dd>
+                                    <dt>Windzustand</dt><dd id="windStatus">–</dd>
                                     <dt>Sternschnuppen</dt><dd data-perf-detail="METEOR_COUNT" data-unit="">–</dd>
                                     <dt>Nächste Sternschnuppe</dt><dd data-perf-detail="METEOR_STATUS" data-unit="">–</dd>
                                 </dl>
                                 <h3>Leistung</h3>
                                 <dl class="perf-detail-list">
-                                    <dt>Szenenaktualisierungen</dt><dd data-perf-detail="UPDATE_FPS" data-unit=" FPS">–</dd>
-                                    <dt>JavaScript-Zeit pro Aktualisierung</dt><dd data-perf-detail="MEAN_CPU_MS" data-unit=" ms">–</dd>
                                     <dt>Maximale JavaScript-Zeit</dt><dd data-perf-detail="MAX_CPU_MS" data-unit=" ms">–</dd>
-                                    <dt>Aktualisierungsintervall (P95)</dt><dd data-perf-detail="INTERVAL_P95_MS" data-unit=" ms">–</dd>
                                     <dt>Browser-Bildfrequenz</dt><dd data-perf-detail="RAF_HZ" data-unit=" Hz">–</dd>
                                     <dt>Lang laufende Aufgaben</dt><dd data-perf-detail="LONG_TASK_COUNT" data-unit="">–</dd>
                                     <dt>Lange Unterbrechungen</dt><dd data-perf-detail="LONG_GAP_COUNT" data-unit="">–</dd>
@@ -764,11 +760,12 @@
                                 <h3>Darstellung und Ressourcen</h3>
                                 <dl class="perf-detail-list">
                                     <dt>SVG-Elemente</dt><dd data-perf-detail="SVG_NODE_COUNT" data-unit="">–</dd>
-                                    <dt>JavaScript-Speicher</dt><dd data-perf-detail="HEAP_MIB" data-unit=" MiB">–</dd>
                                     <dt>Auflösung</dt><dd data-perf-detail="RESOLUTION" data-unit="">–</dd>
                                     <dt>Darstellungsmodus</dt><dd data-perf-detail="MODE" data-unit="">–</dd>
                                     <dt>Laternen</dt><dd data-perf-detail="LAMP_COUNT" data-unit="">–</dd>
                                     <dt>Figurenfilter</dt><dd data-perf-detail="ACTOR_FILTER_COUNT" data-unit="">–</dd>
+                                    <dt>Grafik-Zwischenspeicher</dt><dd id="bitmapCacheStatus">–</dd>
+                                    <dt>Fensterbreiten</dt><dd data-perf-detail="WINDOW_WIDTHS" data-unit=" px">–</dd>
                                     <dt>Bitmap-Ebenen</dt><dd data-perf-detail="BITMAP_LAYER_COUNT" data-unit="">–</dd>
                                 </dl>
                                 <h3>Laufzeit</h3>
@@ -914,6 +911,7 @@
         BEAM_ON: 'beamOn',
         BETHLEHEM_LAYER: 'bethlehemLayer',
         BITMAP_CACHE_STATUS: 'bitmapCacheStatus',
+        BITMAP_CACHE_FEEDBACK: 'bitmapCacheFeedback',
         CARAVAN_LAYER: 'caravanLayer',
         CLOUD_LAYER: 'cloudLayer',
         CLOUDS: 'clouds',
@@ -937,6 +935,7 @@
         INNER_STAR_HALO: 'innerStarHalo',
         INTERACTION_SELECTION: 'interactionSelection',
         INTERACTION_STATUS: 'interactionStatus',
+        INTERACTION_FEEDBACK: 'interactionFeedback',
         INTERIOR_BEAM_LAYER: 'interiorBeamLayer',
         LEGACY_HILL_SHAPE: 'legacyHillShape',
         LIGHT_RATE: 'lightRate',
@@ -1002,7 +1001,7 @@
         }
     }
     svgFormattingWhitespace.forEach(node => node.remove());
-    const APP_VERSION = '1.47.8.4';
+    const APP_VERSION = '1.47.8.5';
     // Dynamic randomness: native by default; opt in with ?seed=123 before loading.
     // Fixed artwork streams retain their independent seeds.
     function createSeededRandom(seed) {
@@ -7211,7 +7210,9 @@
         function startInteraction(kind, isManual = false) {
             if (kind === INTERACTION_TYPE.SHEEP && !isHerdInteractionVisible()) {
                 if (isManual) {
-                    $(DOM_ID.INTERACTION_STATUS).textContent = 'Bitte warten, bis die Wandergruppe im rechten Fenster ist.';
+                    const feedback = $(DOM_ID.INTERACTION_FEEDBACK);
+                    feedback.textContent = 'Bitte warten, bis die Wandergruppe im rechten Fenster ist.';
+                    feedback.hidden = false;
                 }
                 return false;
             }
@@ -7222,13 +7223,13 @@
                 manual: isManual,
                 sheep: herdQueries.firstFollowingActor
             };
-            $(DOM_ID.INTERACTION_STATUS).textContent = interactionLabels[kind];
+            if (isManual) $(DOM_ID.INTERACTION_FEEDBACK).hidden = true;
             return true;
         }
         function stopInteraction() {
             activeInteraction = null;
             nextInteractionTimeSeconds = simulationClock.timeSeconds + EVENT_TIMING.interactionRepeatMinSeconds + nextSceneRandom() * EVENT_TIMING.interactionRepeatRangeSeconds;
-            $(DOM_ID.INTERACTION_STATUS).textContent = 'Ruhephase';
+
         }
         // A squared sine starts and ends at zero with zero slope, avoiding abrupt pose changes.
         function getInteractionEnvelope(kind, delaySeconds = 0, durationSeconds = INTERACTION_ENVELOPE_DURATION_SECONDS) {
@@ -7269,7 +7270,9 @@
         return Object.freeze({
             startManual(kind) { return startInteraction(kind, true); },
             stop: stopInteraction, update: updateInteractions,
-            envelope: getInteractionEnvelope, onHerdReplaced, get speedFactor() {
+            envelope: getInteractionEnvelope, onHerdReplaced,
+            get status() { return activeInteraction ? interactionLabels[activeInteraction.kind] : 'Ruhephase'; },
+            get speedFactor() {
                 return interactionSpeedFactor;
             }
         });
@@ -7398,7 +7401,10 @@
     // Manual interaction controls delegate to the interaction controller.
     function bindInteractionControls() {
         $(DOM_ID.START_TEST_EVENT).onclick = startSelectedInteraction;
-        $(DOM_ID.STOP_TEST_EVENT).onclick = interactionController.stop;
+        $(DOM_ID.STOP_TEST_EVENT).onclick = () => {
+            $(DOM_ID.INTERACTION_FEEDBACK).hidden = true;
+            interactionController.stop();
+        };
         $(DOM_ID.START_TEST_METEOR).onclick = triggerTestMeteor;
     }
     function startSelectedInteraction() {
@@ -8254,7 +8260,7 @@
                 ribbon.setAttribute('opacity', fade * (.22 + i * .06));
             });
         }
-        $(DOM_ID.WIND_STATUS).textContent = windStrength > WIND_STATUS_THRESHOLD ? ($(DOM_ID.ENABLE_STEADY_WIND).checked ? 'Dauerwind · ' : 'Windstoss · ') + Math.round(windStrength * 100) + ' %' : 'Windstill';
+
     }
     // SECTION: Stable floor, vessels and bedding
     // Floor details are painted below the light and family actors.
@@ -8665,17 +8671,19 @@
                 canvas.width = canvas.height = 0;
             }
         }
+        let cacheStatus = 'SVG-Original aktiv';
         async function updateBitmapCache() {
             // Invalidate pending asynchronous work before restoring the original SVG layers.
             const generation = ++bitmapCacheGeneration;
             const enabled = $(DOM_ID.ENABLE_BITMAP_CACHE).checked;
             clearBitmapCache();
-            const status = $(DOM_ID.BITMAP_CACHE_STATUS);
+            const feedback = $(DOM_ID.BITMAP_CACHE_FEEDBACK);
+            feedback.hidden = true;
             if (!enabled) {
-                status.textContent = 'SVG-Original aktiv';
+                cacheStatus = 'SVG-Original aktiv';
                 return;
             }
-            status.textContent = 'Zwischenspeicher wird erstellt …';
+            cacheStatus = 'Zwischenspeicher wird erstellt …';
             let cachedPixels = 0;
             const scale = BITMAP_SCALE;
             const budget = BITMAP_PIXEL_BUDGET;
@@ -8714,7 +8722,7 @@
                     cachedPixels += pixelCount;
                 }
                 if (generation === bitmapCacheGeneration) {
-                    status.textContent = `Bitmap-Zwischenspeicher aktiv: ${bitmapCacheEntries.length} Ebenen (2×, ca. ${Math.round(cachedPixels * RGBA_BYTES_PER_PIXEL / BYTES_PER_MIB)} MiB RGBA)`;
+                    cacheStatus = `Bitmap-Zwischenspeicher aktiv: ${bitmapCacheEntries.length} Ebenen (2×, ca. ${Math.round(cachedPixels * RGBA_BYTES_PER_PIXEL / BYTES_PER_MIB)} MiB RGBA)`;
                 }
             }
             catch (error) {
@@ -8723,12 +8731,14 @@
                 }
                 clearBitmapCache();
                 $(DOM_ID.ENABLE_BITMAP_CACHE).checked = false;
-                status.textContent = 'Zwischenspeicher nicht verfügbar – SVG aktiv';
+                cacheStatus = 'Zwischenspeicher nicht verfügbar – SVG aktiv';
+                feedback.textContent = cacheStatus;
+                feedback.hidden = false;
                 console.warn('Bitmap-Cache', error);
             }
         }
         return Object.freeze({
-            update: updateBitmapCache, get size() {
+            update: updateBitmapCache, get status() { return cacheStatus; }, get size() {
                 return bitmapCacheEntries.length;
             }
         });
@@ -8996,6 +9006,7 @@
                 INTERRUPTED_SECONDS: Number(values.INTERRUPTED_SECONDS).toFixed(1),
                 RESOLUTION: `${SCENE_WIDTH} × ${SCENE_HEIGHT}`,
                 MODE: 'SVG',
+                WINDOW_WIDTHS: [WINDOW_MARGIN, WINDOW_WIDTH, WINDOW_GAP, WINDOW_WIDTH, WINDOW_MARGIN].join(' / '),
                 SAMPLE_COUNT: sampleRows.length,
                 METEOR_STATUS: meteorState.isMeteorActive ? 'aktiv' : !$(DOM_ID.STARS_ON).checked ? 'deaktiviert' : `in ${Math.ceil(Math.max(0, meteorState.nextMeteorTimeSeconds - meteorState.meteorClockSeconds))} s`,
             };
@@ -9016,6 +9027,10 @@
                 element.textContent = formatMeasurement(value);
             }
             const details = row ? formatPerformanceRow(row) : {};
+            $(DOM_ID.INTERACTION_STATUS).textContent = interactionController.status;
+            const windStrength = getWindStrengthAtPosition(SCENE_WIDTH / 2);
+            $(DOM_ID.WIND_STATUS).textContent = windStrength > WIND_STATUS_THRESHOLD ? ($(DOM_ID.ENABLE_STEADY_WIND).checked ? 'Dauerwind · ' : 'Windstoss · ') + Math.round(windStrength * 100) + ' %' : 'Windstill';
+            $(DOM_ID.BITMAP_CACHE_STATUS).textContent = bitmapCache.status;
             for (const element of dashboard.querySelectorAll('[data-perf-detail]')) {
                 element.textContent = formatMeasurement(details[element.getAttribute('data-perf-detail')], element.getAttribute('data-unit') || '');
             }
@@ -9433,7 +9448,10 @@
         }
         catch (error) {
             console.error('Animation stopped after an unexpected frame error.', error);
-            $(DOM_ID.WINDOW_INFO).textContent = 'Animationsfehler – bitte Seite neu laden.';
+            const feedback = document.createElement('p');
+            feedback.setAttribute('role', 'alert');
+            feedback.textContent = 'Animationsfehler – bitte Seite neu laden.';
+            document.querySelector('.playback-panel').append(feedback);
         }
     }
     // Dependency order: interaction speed before herd movement, actor poses before
