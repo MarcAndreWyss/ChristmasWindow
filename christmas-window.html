@@ -668,7 +668,7 @@
         }
     }
     svgFormattingWhitespace.forEach(node => node.remove());
-    const APP_VERSION = '1.46.75';
+    const APP_VERSION = '1.46.76';
     // Central artwork palette, grouped by scene responsibility.
     // Keep independent paint roles separate even when their values match.
     // Gradient stops are ordered from the first SVG stop to the last.
@@ -6253,6 +6253,7 @@
             transformBodyPart(actor, 'head', 3 * Math.sin(poseTimeSeconds * .45) - 12 * st + 7 * interactionController.envelope('sheep', 1, 7));
         }
     }
+    // Manual interaction controls delegate to the interaction controller.
     $('startTestEvent').onclick = () => interactionController.start($('interactionSelection').value, true);
     $('stopTestEvent').onclick = interactionController.stop;
     // Fixed, seeded landscape details; never reparent moving actors.
@@ -6820,6 +6821,7 @@
         dustState.dustDurationSeconds = EVENT_TIMING.dustDurationMin + Math.random() * EVENT_TIMING.dustDurationRange;
         dustState.nextDustTimeSeconds = simulationTimeSeconds + EVENT_TIMING.dustRepeatMin + Math.random() * EVENT_TIMING.dustRepeatRange;
     }
+    // Weather controls coordinate checkbox state with weather commands.
     $('enableSteadyWind').onchange = () => {
         if ($('enableSteadyWind').checked) {
             $('enableWind').checked = true;
@@ -7278,6 +7280,7 @@
             }
         });
     })();
+    // Cache control delegates resource ownership to the bitmap subsystem.
     $('enableBitmapCache').onchange = bitmapCache.update;
     // Private diagnostics state; frame pacing remains owned by the scheduler.
     const performanceMonitor = (() => {
@@ -7356,6 +7359,7 @@
             performanceRingHead = 0;
             $('perfStats').textContent = 'Messung läuft …';
         }
+        // Diagnostic controls remain private to the performance monitor.
         $('perfProfile').onchange = resetPerformanceMetrics;
         $('perfReset').onclick = resetPerformanceMetrics;
         $('perfOn').onchange = () => {
@@ -7429,6 +7433,7 @@
             sampleCpuMaxMs = 0;
             sampleFrameIntervalsMs = [];
         }
+        // The export URL is temporary and revoked after the download is initiated.
         $('perfExport').onclick = () => {
             const csv = ['Zeit,Profil_FPS,Updates_FPS,JS_Mittel_ms,JS_Max_ms,Intervall_P95_ms,SVG_Elemente,JS_Heap_MB,Laternen,Figurenfilter,Wandergruppen,Version,RAF_Hz,LongTasks,LongTasks_ms,Screen_W,Screen_H,DPR,Vollbild,Bitmap_Ebenen,' + Object.keys(subsystemUpdateRates).join(',') + ',Aktiv_s,Pause_s,Unterbrechung_s,Lange_Luecken,Pausen,Sternschnuppen,Verwaiste_Laternen,Verwaiste_Gruppenfiguren', ...Array.from({ length: sampleRows.length }, (_, i) => sampleRows[(performanceRingHead + i) % sampleRows.length].join(','))].join('\n');
             const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv' }));
@@ -7485,15 +7490,18 @@
         subsystemUpdateCounts[subsystemKey] = (subsystemUpdateCounts[subsystemKey] || 0) + 1;
         return true;
     }
-    document.querySelector('aside').addEventListener('input', () => {
+    // Delegated control events invalidate the next scene update, including
+    // controls created or moved later during UI initialization.
+    function requestSceneUpdate() {
         forceRenderUpdate = true;
-    });
-    document.querySelector('aside').addEventListener('change', () => {
-        forceRenderUpdate = true;
-    });
-    document.querySelector('aside').addEventListener('click', () => {
-        forceRenderUpdate = true;
-    });
+    }
+    function bindSceneInvalidationEvents() {
+        const controls = document.querySelector('aside');
+        for (const eventType of ['input', 'change', 'click']) {
+            controls.addEventListener(eventType, requestSceneUpdate);
+        }
+    }
+    bindSceneInvalidationEvents();
     function hasHerdExited(boundaryX) {
         for (let i = 1; i < herdState.wanderingHerd.length; i++) {
             if (!(herdState.wanderingHerd[i].positionX + HERD_EXIT_ACTOR_MARGIN < boundaryX - HERD_EXIT_BOUNDARY_MARGIN)) {
@@ -7770,21 +7778,31 @@
         performanceMonitor.record(now, performance.now() - frameCpuStartMs);
         requestAnimationFrame(animationFrame);
     }
-    $('windowPause').onclick = () => {
+    // Playback commands coordinate simulation state and UI feedback.
+    function togglePlayback() {
         isPlaying = !isPlaying;
-        forceRenderUpdate = true;
+        requestSceneUpdate();
         if (!isPlaying) {
             performanceMonitor.countPause();
         }
         $('windowPause').textContent = isPlaying ? 'Pause' : 'Abspielen';
-    };
-    $('windowReset').onclick = () => {
+    }
+    function resetScene() {
         interactionController.stop();
         createShepherdGroup();
-        forceRenderUpdate = true;
-    };
-    $('route').onchange = createShepherdGroup;
-    $('windowFull').onclick = () => document.fullscreenElement ? document.exitFullscreen() : $('windowStage').requestFullscreen();
+        requestSceneUpdate();
+    }
+    function toggleFullscreen() {
+        return document.fullscreenElement ? document.exitFullscreen() : $('windowStage').requestFullscreen();
+    }
+    function bindPlaybackControls() {
+        $('windowPause').onclick = togglePlayback;
+        $('windowReset').onclick = resetScene;
+        $('route').onchange = createShepherdGroup;
+        $('windowFull').onclick = toggleFullscreen;
+    }
+    bindPlaybackControls();
+    // Queue the first frame; synchronous control grouping completes before it runs.
     requestAnimationFrame(animationFrame);
     // Group controls by moving DOM nodes to preserve listeners and state.
     (function groupDeveloperControls() {
