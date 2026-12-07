@@ -686,7 +686,7 @@
         }
     }
     svgFormattingWhitespace.forEach(node => node.remove());
-    const APP_VERSION = '1.46.101';
+    const APP_VERSION = '1.46.102';
     // Dynamic randomness: native by default; opt in with ?seed=123 before loading.
     // Fixed artwork streams retain their independent seeds.
     function createSeededRandom(seed) {
@@ -2213,52 +2213,7 @@
             transformBodyPart(context, 'foot' + r.legIndex, -(hip + knee) * DEGREES_PER_RADIAN);
         }
     }
-    function createAnimalFigure(context, actorType) {
-        const wool = actorType === ACTOR_TYPE.SHEEP;
-        const don = actorType === ACTOR_TYPE.DONKEY;
-        const c = wool ? COLORS.genericAnimal.sheepCoat : don ? COLORS.genericAnimal.donkeyCoat : COLORS.genericAnimal.oxCoat;
-        for (let i = 0; i < 4; i++) {
-            const x = [365, 395, 535, 565][i];
-            createArticulatedLeg(context, 
-                i,
-                x,
-                340,
-                53,
-                53,
-                wool ? (i % 2 ? COLORS.genericAnimal.woolTextureLight : COLORS.genericAnimal.woolTextureDark) : (i % 2 ? c : COLORS.genericAnimal.nonWoolTextureShadow),
-                { isAnimal: true }
-            );
-        }
-        const bodyGroup = createBodyPartGroup(context, 'body', 465, 330);
-        createSvgEllipse(bodyGroup, 465, 320, 125, 70, c);
-        if (wool) {
-            for (let i = 0; i < 11; i++) {
-                createSvgEllipse(bodyGroup, 365 + i * 19, 285 + Math.sin(i * 2) * 12, 23, 22, c);
-            }
-        }
-        if (wool) {
-            const tint = [COLORS.genericAnimal.fleeceTintWarm, COLORS.genericAnimal.fleeceTintMid, COLORS.genericAnimal.fleeceTintLight][Math.floor(nextSceneRandom() * 3)];
-            bodyGroup.querySelectorAll('ellipse').forEach(n => n.setAttribute('fill', tint));
-            for (let i = 0; i < 34; i++) {
-                const x = 365 + (i * 37) % 195;
-                const y = 291 + (i * 23) % 73;
-                if (((x - 465) / 108) ** 2 + ((y - 320) / 57) ** 2 < 1) {
-                    createSvgElement(
-                        'path',
-                        {
-                            d: `M ${x - 9} ${y + 3} q -3 -10 6 -11 q 10 -1 10 8`,
-                            fill: 'none',
-                            stroke: COLORS.genericAnimal.fleeceOutline,
-                            'stroke-width': 1.8,
-                            opacity: .55
-                        },
-                        bodyGroup
-                    );
-                }
-            }
-            const tail = createBodyPartGroup(context, 'tail', 345, 310, bodyGroup);
-            createSvgEllipse(tail, 340, 315, 13, 19, tint);
-        }
+    function createGenericAnimalHead(context, actorType, wool, don, c) {
         const headGroup = createBodyPartGroup(context, 'head', 560, 300);
         createSvgPath(headGroup, 'M 535 305 Q 540 250 580 239 L 620 267 594 327 Z', c);
         createSvgEllipse(headGroup, 610, 260, 39, 43, c);
@@ -2308,6 +2263,57 @@
                 jaw
             );
         }
+    }
+    function createGenericAnimalBody(context, wool, c) {
+        const bodyGroup = createBodyPartGroup(context, 'body', 465, 330);
+        createSvgEllipse(bodyGroup, 465, 320, 125, 70, c);
+        if (wool) {
+            for (let i = 0; i < 11; i++) {
+                createSvgEllipse(bodyGroup, 365 + i * 19, 285 + Math.sin(i * 2) * 12, 23, 22, c);
+            }
+        }
+        if (wool) {
+            const tint = [COLORS.genericAnimal.fleeceTintWarm, COLORS.genericAnimal.fleeceTintMid, COLORS.genericAnimal.fleeceTintLight][Math.floor(nextSceneRandom() * 3)];
+            bodyGroup.querySelectorAll('ellipse').forEach(n => n.setAttribute('fill', tint));
+            for (let i = 0; i < 34; i++) {
+                const x = 365 + (i * 37) % 195;
+                const y = 291 + (i * 23) % 73;
+                if (((x - 465) / 108) ** 2 + ((y - 320) / 57) ** 2 < 1) {
+                    createSvgElement(
+                        'path',
+                        {
+                            d: `M ${x - 9} ${y + 3} q -3 -10 6 -11 q 10 -1 10 8`,
+                            fill: 'none',
+                            stroke: COLORS.genericAnimal.fleeceOutline,
+                            'stroke-width': 1.8,
+                            opacity: .55
+                        },
+                        bodyGroup
+                    );
+                }
+            }
+            const tail = createBodyPartGroup(context, 'tail', 345, 310, bodyGroup);
+            createSvgEllipse(tail, 340, 315, 13, 19, tint);
+        }
+    }
+    function createAnimalFigure(context, actorType) {
+        const wool = actorType === ACTOR_TYPE.SHEEP;
+        const don = actorType === ACTOR_TYPE.DONKEY;
+        const c = wool ? COLORS.genericAnimal.sheepCoat : don ? COLORS.genericAnimal.donkeyCoat : COLORS.genericAnimal.oxCoat;
+        for (let i = 0; i < 4; i++) {
+            const x = [365, 395, 535, 565][i];
+            createArticulatedLeg(context, 
+                i,
+                x,
+                340,
+                53,
+                53,
+                wool ? (i % 2 ? COLORS.genericAnimal.woolTextureLight : COLORS.genericAnimal.woolTextureDark) : (i % 2 ? c : COLORS.genericAnimal.nonWoolTextureShadow),
+                { isAnimal: true }
+            );
+        }
+        createGenericAnimalBody(context, wool, c);
+        createGenericAnimalHead(context, actorType, wool, don, c);
     }
     function createRoundedStrokePath(parent, pathData, stroke, width) {
         return createSvgElement(
@@ -3492,36 +3498,45 @@
             const fingers = createBodyPartGroup(context, 'babyFingers', 481, 340, armGroup);
             createRoundedStrokePath(fingers, 'M 482 339 l 4 3 M 480 342 l 4 3', COLORS.infant.fingerLines, .8);
     }
-    function createHumanFigure(context, actorType) {
-        if (actorType === ACTOR_TYPE.SHEPHERD) {
-            createShepherd(context);
-            return;
+    function createFallbackHumanHead(context, actorType, mary) {
+        const headGroup = createBodyPartGroup(context, 'head', 480, 245);
+        if (actorType !== ACTOR_TYPE.SHEPHERD) {
+            const halo = createBodyPartGroup(context, 'saintNimbus', 480, 205, headGroup);
+            createSvgCircle(halo, 480, 205, 57, COLORS.fallbackFigures.halo);
+        }
+        createSvgEllipse(headGroup, 480, 207, 35, 43, COLORS.fallbackFigures.skin);
+        createSvgPath(
+            headGroup,
+            'M 445 220 Q 430 165 480 158 Q 530 165 516 221 L 500 186 463 183 Z',
+            mary ? COLORS.fallbackFigures.maryVeil : COLORS.fallbackFigures.hair
+        );
+        if (mary) {
+            createRoundedStrokePath(headGroup, 'M 447 210 Q 436 171 478 162 Q 519 166 518 213', COLORS.fallbackFigures.veilHighlight, 3);
+            createRoundedStrokePath(headGroup, 'M 450 213 Q 442 183 461 171', COLORS.fallbackFigures.veilEdge, 2);
         }
         if (actorType === ACTOR_TYPE.JOSEPH) {
-            createJoseph(context);
-            return;
+            createSvgPath(headGroup, 'M 450 218 Q 480 260 510 218 Q 510 260 480 265 Q 450 260 450 218 Z', COLORS.fallbackFigures.beard);
         }
-        if (actorType === ACTOR_TYPE.MARY) {
-            createMary(context);
-            return;
+        const eyeGroup = createBodyPartGroup(context, 'eye', 484, 205, headGroup);
+        for (let [x, y, rx] of [[473, 205, 7], [495, 204, 5.5]]) {
+            const white = createSvgEllipse(eyeGroup, x, y, rx, 4.5, COLORS.fallbackFigures.eyeWhite);
+            white.setAttribute('stroke-width', '1.2');
+            const pupil = createSvgEllipse(eyeGroup, x + 2, y + .5, 2.7, 3.3, COLORS.fallbackFigures.pupil);
+            pupil.setAttribute('stroke', 'none');
+            createSvgCircle(eyeGroup, x + 2.7, y - .7, .9, COLORS.fallbackFigures.eyeGlint).setAttribute('stroke', 'none');
         }
-        const baby = actorType === ACTOR_TYPE.INFANT;
-        const mary = actorType === ACTOR_TYPE.MARY;
-        const robe = mary ? COLORS.fallbackFigures.maryRobe : actorType === ACTOR_TYPE.JOSEPH ? COLORS.fallbackFigures.josephRobe : COLORS.fallbackFigures.defaultRobe;
-        if (baby) {
-            createInfantFigure(context);
-            return;
-        }
-        for (let i = 0; i < 2; i++) {
-            const x = 460 + i * 40;
-            createArticulatedLeg(context, i, x, 350, 48, 48, COLORS.fallbackFigures.legBase, { isAnimal: false });
-        }
+        createRoundedStrokePath(headGroup, 'M 466 197 Q 473 193 480 197 M 490 196 Q 496 193 501 196', COLORS.fallbackFigures.brow, 1.8);
+        createRoundedStrokePath(headGroup, 'M 485 205 Q 486 213 490 216 Q 486 219 482 217', COLORS.fallbackFigures.nose, 1.6);
+        createRoundedStrokePath(
+            headGroup,
+            actorType === ACTOR_TYPE.JOSEPH ? 'M 479 229 Q 486 232 493 228' : 'M 478 226 Q 485 230 492 225',
+            actorType === ACTOR_TYPE.JOSEPH ? COLORS.fallbackFigures.josephLip : COLORS.fallbackFigures.defaultLip,
+            1.8
+        );
+    }
+    function createFallbackHumanBody(context, mary, jose, robe, shade, light, trim) {
         const bodyGroup = createBodyPartGroup(context, 'body', 480, 330);
         createSvgPath(bodyGroup, 'M 450 245 Q 480 230 510 245 L 545 423 Q 480 446 415 423 Z', robe);
-        const jose = actorType === ACTOR_TYPE.JOSEPH;
-        const shade = mary ? COLORS.fallbackFigures.maryShade : jose ? COLORS.fallbackFigures.josephShade : COLORS.fallbackFigures.defaultShade;
-        const light = mary ? COLORS.fallbackFigures.maryHighlight : jose ? COLORS.fallbackFigures.josephHighlight : COLORS.fallbackFigures.defaultHighlight;
-        const trim = mary ? COLORS.fallbackFigures.maryTrim : jose ? COLORS.fallbackFigures.josephTrim : COLORS.fallbackFigures.defaultTrim;
         const hem = createBodyPartGroup(context, 'robeHem', 480, 350, bodyGroup);
         createSvgPath(hem, 'M 437 350 Q 480 361 523 350 L 545 423 Q 480 446 415 423 Z', robe);
         createSvgPath(hem, 'M 455 350 Q 469 383 443 429 L 463 433 Q 484 388 475 354 Z', shade);
@@ -3558,40 +3573,37 @@
             bodyGroup
         );
         context.bodyParts.robeLight = { element: shine, pivotX: 480, pivotY: 330 };
-        const headGroup = createBodyPartGroup(context, 'head', 480, 245);
-        if (actorType !== ACTOR_TYPE.SHEPHERD) {
-            const halo = createBodyPartGroup(context, 'saintNimbus', 480, 205, headGroup);
-            createSvgCircle(halo, 480, 205, 57, COLORS.fallbackFigures.halo);
-        }
-        createSvgEllipse(headGroup, 480, 207, 35, 43, COLORS.fallbackFigures.skin);
-        createSvgPath(
-            headGroup,
-            'M 445 220 Q 430 165 480 158 Q 530 165 516 221 L 500 186 463 183 Z',
-            mary ? COLORS.fallbackFigures.maryVeil : COLORS.fallbackFigures.hair
-        );
-        if (mary) {
-            createRoundedStrokePath(headGroup, 'M 447 210 Q 436 171 478 162 Q 519 166 518 213', COLORS.fallbackFigures.veilHighlight, 3);
-            createRoundedStrokePath(headGroup, 'M 450 213 Q 442 183 461 171', COLORS.fallbackFigures.veilEdge, 2);
+    }
+    function createHumanFigure(context, actorType) {
+        if (actorType === ACTOR_TYPE.SHEPHERD) {
+            createShepherd(context);
+            return;
         }
         if (actorType === ACTOR_TYPE.JOSEPH) {
-            createSvgPath(headGroup, 'M 450 218 Q 480 260 510 218 Q 510 260 480 265 Q 450 260 450 218 Z', COLORS.fallbackFigures.beard);
+            createJoseph(context);
+            return;
         }
-        const eyeGroup = createBodyPartGroup(context, 'eye', 484, 205, headGroup);
-        for (let [x, y, rx] of [[473, 205, 7], [495, 204, 5.5]]) {
-            const white = createSvgEllipse(eyeGroup, x, y, rx, 4.5, COLORS.fallbackFigures.eyeWhite);
-            white.setAttribute('stroke-width', '1.2');
-            const pupil = createSvgEllipse(eyeGroup, x + 2, y + .5, 2.7, 3.3, COLORS.fallbackFigures.pupil);
-            pupil.setAttribute('stroke', 'none');
-            createSvgCircle(eyeGroup, x + 2.7, y - .7, .9, COLORS.fallbackFigures.eyeGlint).setAttribute('stroke', 'none');
+        if (actorType === ACTOR_TYPE.MARY) {
+            createMary(context);
+            return;
         }
-        createRoundedStrokePath(headGroup, 'M 466 197 Q 473 193 480 197 M 490 196 Q 496 193 501 196', COLORS.fallbackFigures.brow, 1.8);
-        createRoundedStrokePath(headGroup, 'M 485 205 Q 486 213 490 216 Q 486 219 482 217', COLORS.fallbackFigures.nose, 1.6);
-        createRoundedStrokePath(
-            headGroup,
-            actorType === ACTOR_TYPE.JOSEPH ? 'M 479 229 Q 486 232 493 228' : 'M 478 226 Q 485 230 492 225',
-            actorType === ACTOR_TYPE.JOSEPH ? COLORS.fallbackFigures.josephLip : COLORS.fallbackFigures.defaultLip,
-            1.8
-        );
+        const baby = actorType === ACTOR_TYPE.INFANT;
+        const mary = actorType === ACTOR_TYPE.MARY;
+        const robe = mary ? COLORS.fallbackFigures.maryRobe : actorType === ACTOR_TYPE.JOSEPH ? COLORS.fallbackFigures.josephRobe : COLORS.fallbackFigures.defaultRobe;
+        if (baby) {
+            createInfantFigure(context);
+            return;
+        }
+        for (let i = 0; i < 2; i++) {
+            const x = 460 + i * 40;
+            createArticulatedLeg(context, i, x, 350, 48, 48, COLORS.fallbackFigures.legBase, { isAnimal: false });
+        }
+        const jose = actorType === ACTOR_TYPE.JOSEPH;
+        const shade = mary ? COLORS.fallbackFigures.maryShade : jose ? COLORS.fallbackFigures.josephShade : COLORS.fallbackFigures.defaultShade;
+        const light = mary ? COLORS.fallbackFigures.maryHighlight : jose ? COLORS.fallbackFigures.josephHighlight : COLORS.fallbackFigures.defaultHighlight;
+        const trim = mary ? COLORS.fallbackFigures.maryTrim : jose ? COLORS.fallbackFigures.josephTrim : COLORS.fallbackFigures.defaultTrim;
+        createFallbackHumanBody(context, mary, jose, robe, shade, light, trim);
+        createFallbackHumanHead(context, actorType, mary);
         const armGroup = createBodyPartGroup(context, 'arm', 505, 265);
         createSvgPath(armGroup, 'M 493 260 Q 516 250 526 272 L 548 319 530 330 505 295 Z', robe);
         createRoundedStrokePath(armGroup, 'M 503 266 Q 517 282 528 309', light, 3);
