@@ -1338,7 +1338,7 @@
         }
     }
     svgFormattingWhitespace.forEach(node => node.remove());
-    const APP_VERSION = '1.48.2';
+    const APP_VERSION = '1.48.3';
     // Dynamic randomness: native by default; opt in with ?seed=123 before loading.
     // Fixed artwork streams retain their independent seeds.
     /**
@@ -2850,6 +2850,13 @@
     // Cached attributes must not be changed by another writer without invalidation.
     const setCachedSvgAttribute = (() => {
         const svgAttributeCache = new WeakMap();
+        /**
+         * Writes an SVG attribute only when its serialized value changes.
+         * @param {Element} element - Target element.
+         * @param {string} attributeName - Attribute name.
+         * @param {string | number} attributeValue - Attribute value.
+         * @returns {void}
+         */
         function setCachedSvgAttribute(element, attributeName, attributeValue) {
             attributeValue = String(attributeValue);
             let cachedAttributes = svgAttributeCache.get(element);
@@ -2864,11 +2871,23 @@
         }
         return setCachedSvgAttribute;
     })();
+    /**
+     * Updates inline display only when necessary.
+     * @param {HTMLElement | SVGElement} element - Target element.
+     * @param {string} displayValue - CSS display value.
+     * @returns {void}
+     */
     function setDisplayIfChanged(element, displayValue) {
         if (element.style.display !== displayValue) {
             element.style.display = displayValue;
         }
     }
+    /**
+     * Updates an input value only when necessary.
+     * @param {HTMLInputElement} element - Target input.
+     * @param {string} inputValue - Serialized input value.
+     * @returns {void}
+     */
     function setInputValueIfChanged(element, inputValue) {
         if (element.value !== inputValue) {
             element.value = inputValue;
@@ -2924,10 +2943,18 @@
             }
         });
     })();
+    /**
+     * Creates an SVG element and appends it to its parent.
+     * @template {keyof SVGElementTagNameMap} K
+     * @param {K} tag - SVG element name.
+     * @param {Record<string, string | number>} attributes - SVG attribute values.
+     * @param {Element} parent - Destination element.
+     * @returns {SVGElementTagNameMap[K]} Newly appended element.
+     */
     function createSvgElement(tag, attributes, parent) {
         const element = document.createElementNS(ns, tag);
         for (let attributeName in attributes) {
-            element.setAttribute(attributeName, attributes[attributeName]);
+            element.setAttribute(attributeName, String(attributes[attributeName]));
         }
         parent.append(element);
         return element;
@@ -3004,12 +3031,38 @@
         context.bodyParts[name] = { element, pivotX: x, pivotY: y };
         return element;
     }
+    /**
+     * Creates and appends an SVG shape.
+     * @param {Element} parent - Destination element.
+     * @param {string} pathData - SVG path commands.
+     * @param {string} fill - Fill paint.
+     * @returns {SVGPathElement} Newly appended shape.
+     */
     function createSvgPath(parent, pathData, fill) {
         return createSvgElement('path', { d: pathData, fill: fill }, parent);
     }
+    /**
+     * Creates and appends an SVG shape.
+     * @param {Element} parent - Destination element.
+     * @param {number} cx - Center x in SVG user units.
+     * @param {number} cy - Center y in SVG user units.
+     * @param {number} rx - Horizontal radius in SVG user units.
+     * @param {number} ry - Vertical radius in SVG user units.
+     * @param {string} fill - Fill paint.
+     * @returns {SVGEllipseElement} Newly appended shape.
+     */
     function createSvgEllipse(parent, cx, cy, rx, ry, fill) {
         return createSvgElement('ellipse', { cx, cy, rx, ry, fill }, parent);
     }
+    /**
+     * Creates and appends an SVG shape.
+     * @param {Element} parent - Destination element.
+     * @param {number} cx - Center x in SVG user units.
+     * @param {number} cy - Center y in SVG user units.
+     * @param {number} radius - Radius in SVG user units.
+     * @param {string} fill - Fill paint.
+     * @returns {SVGCircleElement} Newly appended shape.
+     */
     function createSvgCircle(parent, cx, cy, radius, fill) {
         return createSvgElement('circle', { cx, cy, r: radius, fill }, parent);
     }
@@ -4899,7 +4952,7 @@
         }
         hairs.forEach((d, k) => {
             const n = P(fur, d, 'none', k ? COLORS.camels.furHighlight : COLORS.camels.furShadow, .45);
-            n.setAttribute('opacity', .42);
+            n.setAttribute('opacity', String(.42));
         });
         const pack = createSvgElement('g', { 'data-pack': i }, body);
         P(
@@ -5157,7 +5210,7 @@
                         COLORS.town.masonryJoint,
                         .55
                     );
-                    n.setAttribute('opacity', .25 + nextCityRandom() * .35);
+                    n.setAttribute('opacity', String(.25 + nextCityRandom() * .35));
                 }
                 xx += ww;
             }
@@ -5206,8 +5259,8 @@
             'none',
             COLORS.town.platformMasonryJoint,
             .8
-        ).setAttribute('opacity', .65);
-        createCityPath(g, `M ${x} ${y + 1} L ${x + width} ${y + 2}`, 'none', COLORS.town.platformUpperShadow, 2.5).setAttribute('opacity', .55);
+        ).setAttribute('opacity', String(.65));
+        createCityPath(g, `M ${x} ${y + 1} L ${x + width} ${y + 2}`, 'none', COLORS.town.platformUpperShadow, 2.5).setAttribute('opacity', String(.55));
         const t = y - height;
         const depth = 12 + houseIndex % 3 * 5;
         const dy = 7 + houseIndex % 4 * 2;
@@ -5426,7 +5479,7 @@
             }
             for (let i = 0; i < 3; i++) {
                 const n = drawStyledPath(t, ds[i], 'none', [COLORS.oxBody.furHighlight, COLORS.oxBody.furShadow, COLORS.oxBody.furMidtone][i], 1.05);
-                n.setAttribute('opacity', [.46, .42, .48][i]);
+                n.setAttribute('opacity', String([.46, .42, .48][i]));
             }
         }
         const tailBase = createSvgElement('g', { transform: 'translate(-35 0)' }, r);
@@ -5479,7 +5532,7 @@
                 Z`,
             COLORS.oxBody.bellyShadow,
             'none'
-        ).setAttribute('opacity', .32);
+        ).setAttribute('opacity', String(.32));
         createFurTexture(bodyGroup, 'oxBodyClip', oxBodyOutline, { x: 310, y: 340, w: 268, h: 115, count: 390 });
         // Folded limbs: open creases, soft coat transitions and rounded cloven hooves.
         const limb = grad('oxLimbGradient', [[0, COLORS.oxBody.limbGradientStart], [.55, COLORS.oxBody.limbGradientMiddle], [1, COLORS.oxBody.limbGradientEnd]]);
@@ -5494,8 +5547,8 @@
             Q 332 432 328 409
             Z`;
         drawStyledPath(r, oxHindLegOutline, coat, 'none');
-        drawStyledPath(r, 'M 336 399 Q 347 380 370 383 Q 395 385 405 406', 'none', COLORS.oxBody.hindLegUpperCrease, 1.2).setAttribute('opacity', .48);
-        drawStyledPath(r, 'M 347 426 Q 368 437 395 433 Q 413 430 435 438', 'none', COLORS.oxBody.legShadowCrease, 1.2).setAttribute('opacity', .48);
+        drawStyledPath(r, 'M 336 399 Q 347 380 370 383 Q 395 385 405 406', 'none', COLORS.oxBody.hindLegUpperCrease, 1.2).setAttribute('opacity', String(.48));
+        drawStyledPath(r, 'M 347 426 Q 368 437 395 433 Q 413 430 435 438', 'none', COLORS.oxBody.legShadowCrease, 1.2).setAttribute('opacity', String(.48));
         const oxFarForelegOutline = `M 540 390
             Q 558 397 565 414
             Q 568 426 554 432
@@ -5505,7 +5558,7 @@
             Q 535 409 540 390
             Z`;
         drawStyledPath(r, oxFarForelegOutline, COLORS.oxBody.farForelegFill, 'none');
-        drawStyledPath(r, 'M 557 406 Q 568 424 550 430 L 529 437', 'none', COLORS.oxBody.forelegOuterCrease, 1.2).setAttribute('opacity', .65);
+        drawStyledPath(r, 'M 557 406 Q 568 424 550 430 L 529 437', 'none', COLORS.oxBody.forelegOuterCrease, 1.2).setAttribute('opacity', String(.65));
         const oxNearForelegOutline = `M 481 389
             Q 499 381 516 396
             Q 525 408 520 419
@@ -5517,8 +5570,8 @@
             Q 475 407 481 389
             Z`;
         drawStyledPath(r, oxNearForelegOutline, limb, 'none');
-        drawStyledPath(r, 'M 515 400 Q 525 414 513 424 Q 492 432 477 439', 'none', COLORS.oxBody.legShadowCrease, 1.35).setAttribute('opacity', .7);
-        drawStyledPath(r, 'M 485 418 Q 499 423 510 417 M 466 430 Q 475 427 484 425', 'none', COLORS.oxBody.legShadowCrease, 1.1).setAttribute('opacity', .45);
+        drawStyledPath(r, 'M 515 400 Q 525 414 513 424 Q 492 432 477 439', 'none', COLORS.oxBody.legShadowCrease, 1.35).setAttribute('opacity', String(.7));
+        drawStyledPath(r, 'M 485 418 Q 499 423 510 417 M 466 430 Q 475 427 484 425', 'none', COLORS.oxBody.legShadowCrease, 1.1).setAttribute('opacity', String(.45));
         // Independent texture seed keeps head texture deterministic.
         const limbSeed = seed;
         createFurTexture(r, 'oxHindFurGradient', oxHindLegOutline, { x: 328, y: 379, w: 117, h: 69, count: 85 });
@@ -5531,7 +5584,7 @@
             ['M 448 434 Q 457 428 467 433 Q 474 436 473 442 Q 470 448 459 447 Q 449 447 446 441 Z', 'M 460 435 q 1 5 -1 10']
         ]) {
             drawStyledPath(r, d, hoof, COLORS.oxBody.hoofOutline, .8);
-            drawStyledPath(r, crease, 'none', COLORS.oxBody.hoofSplit, .9).setAttribute('opacity', .65);
+            drawStyledPath(r, crease, 'none', COLORS.oxBody.hoofSplit, .9).setAttribute('opacity', String(.65));
         }
         createOxHead(context, r, drawStyledPath, { horn, face, muzzle, coat }, createFurTexture);
         actor.bodyParts = context.bodyParts;
@@ -5688,7 +5741,7 @@
         const clip = createSvgElement('clipPath', { id: 'donkeyBodyClip' }, defs);
         drawStyledPath(clip, donkeyBodyOutline, COLORS.shared.clipMaskWhite, 'none');
         const tex = createSvgElement('g', { 'clip-path': 'url(#donkeyBodyClip)' }, bodyGroup);
-        drawStyledPath(tex, 'M 386 347 Q 411 370 443 373 Q 480 387 510 375 Q 532 367 548 348 L 553 415 H 385 Z', COLORS.donkeyBody.bellyShadow, 'none').setAttribute('opacity', .48);
+        drawStyledPath(tex, 'M 386 347 Q 411 370 443 373 Q 480 387 510 375 Q 532 367 548 348 L 553 415 H 385 Z', COLORS.donkeyBody.bellyShadow, 'none').setAttribute('opacity', String(.48));
         drawStyledPath(
             tex,
             `M 395 323
@@ -5702,8 +5755,8 @@
                 Z`,
             COLORS.donkeyBody.backHighlight,
             'none'
-        ).setAttribute('opacity', .42);
-        drawStyledPath(tex, 'M 467 299 Q 483 287 493 262 L 505 264 Q 491 289 483 318 Z', COLORS.donkeyBody.neckShadow, 'none').setAttribute('opacity', .32);
+        ).setAttribute('opacity', String(.42));
+        drawStyledPath(tex, 'M 467 299 Q 483 287 493 262 L 505 264 Q 491 289 483 318 Z', COLORS.donkeyBody.neckShadow, 'none').setAttribute('opacity', String(.32));
         let seed = 138;
         const nextRandom = () => {
             seed = advanceRandomSeed(seed);
@@ -5742,7 +5795,7 @@
         }
         hairs.forEach((d, i) => {
             const n = drawStyledPath(tex, d, 'none', [COLORS.donkeyBody.furShadow, COLORS.donkeyBody.furHighlight, COLORS.donkeyBody.furMidtone][i], .8);
-            n.setAttribute('opacity', .55);
+            n.setAttribute('opacity', String(.55));
         });
         createDonkeyHead(context, rootGroup, drawStyledPath, nextRandom);
         actor.bodyParts = context.bodyParts;
@@ -8644,9 +8697,9 @@
             const y = calculateRoadYAtSceneX(x) + Math.sin(dustProgress * DUST_DEVIL_GROUND_SWAY_RATE) * DUST_DEVIL_GROUND_SWAY_DISTANCE;
             const bend = h => h * (DUST_DEVIL_BEND_BASE + DUST_DEVIL_BEND_AMPLITUDE * Math.sin(ageSeconds * DUST_DEVIL_BEND_RATE + h * DUST_DEVIL_BEND_HEIGHT_PHASE));
             const radius = h => DUST_DEVIL_RADIUS_BASE + DUST_DEVIL_RADIUS_GAIN * h;
-            dustDevilBase.setAttribute('cx', x);
-            dustDevilBase.setAttribute('cy', y);
-            dustDevilBase.setAttribute('opacity', fade * DUST_DEVIL_BASE_OPACITY);
+            dustDevilBase.setAttribute('cx', String(x));
+            dustDevilBase.setAttribute('cy', String(y));
+            dustDevilBase.setAttribute('opacity', String(fade * DUST_DEVIL_BASE_OPACITY));
             dustDevilParticles.forEach((particle, i) => {
                 const h = (i / DUST_DEVIL_PARTICLE_COUNT + ageSeconds * DUST_DEVIL_PARTICLE_RISE_RATE) % 1;
                 const a = ageSeconds * DUST_DEVIL_ROTATION_RATE + i * DUST_DEVIL_PARTICLE_PHASE_STEP + h * DUST_DEVIL_PARTICLE_HEIGHT_PHASE;
@@ -8667,7 +8720,7 @@
                     d += (j ? ' L' : 'M') + (x + bend(h) + Math.sin(a) * radius(h)).toFixed(1) + ' ' + (y - height * h + Math.cos(a) * 3).toFixed(1);
                 }
                 ribbon.setAttribute('d', d);
-                ribbon.setAttribute('opacity', fade * (.22 + i * .06));
+                ribbon.setAttribute('opacity', String(fade * (.22 + i * .06)));
             });
         }
 
@@ -8681,6 +8734,7 @@
         floorRandomSeed = advanceRandomSeed(floorRandomSeed);
         return randomSeedToUnitInterval(floorRandomSeed);
     }
+    /** @param {Element} [parent] - Destination SVG container. */
     function drawFloorPath(pathData, fill, stroke = 'none', strokeWidth = 1, parent = stableFloorGroup) {
         return createSvgElement(
             'path',
@@ -8700,7 +8754,7 @@
         const y = 907 + nextFloorRandom() * 88;
         const w = 8 + nextFloorRandom() * 28;
         const h = 2 + nextFloorRandom() * 5;
-        drawFloorPath(`M ${x} ${y} q ${w * .4} ${-h * 2} ${w} 0 q ${-w * .3} ${h * 2} ${-w} 0 Z`, i % 2 ? COLORS.stableFloor.earthPatchDark : COLORS.stableFloor.earthPatchLight).setAttribute('opacity', .35);
+        drawFloorPath(`M ${x} ${y} q ${w * .4} ${-h * 2} ${w} 0 q ${-w * .3} ${h * 2} ${-w} 0 Z`, i % 2 ? COLORS.stableFloor.earthPatchDark : COLORS.stableFloor.earthPatchLight).setAttribute('opacity', String(.35));
     }
     for (let i = 0; i < 48; i++) {
         const x = 260 + nextFloorRandom() * 555;
@@ -8783,8 +8837,8 @@
             'none',
             0,
             textureGroup
-        ).setAttribute('opacity', .55);
-        drawFloorPath('M 8 -35 Q 9 -27 16 -20 Q 25 -7 11 0 L 22 4 L 29 -22 Z', COLORS.stableVessels.jugShade, 'none', 0, textureGroup).setAttribute('opacity', .35);
+        ).setAttribute('opacity', String(.55));
+        drawFloorPath('M 8 -35 Q 9 -27 16 -20 Q 25 -7 11 0 L 22 4 L 29 -22 Z', COLORS.stableVessels.jugShade, 'none', 0, textureGroup).setAttribute('opacity', String(.35));
         const texturePaths = ['', '', ''];
         for (let i = 0; i < 105; i++) {
             const x = -23 + nextPropRandom() * 46;
@@ -8792,8 +8846,8 @@
             const markLength = .5 + nextPropRandom() * 2.5;
             texturePaths[i % 3] += `M ${x.toFixed(2)} ${y.toFixed(2)} q ${markLength.toFixed(2)} -.4 ${(markLength * 1.5).toFixed(2)} .1`;
         }
-        texturePaths.forEach((jarPathData, i) => drawFloorPath(jarPathData, 'none', [COLORS.stableVessels.jugGrainDark, COLORS.stableVessels.jugGrainLight, COLORS.stableVessels.jugGrainMiddle][i], .48, textureGroup).setAttribute('opacity', .5));
-        drawFloorPath('M -17 -17 Q -4 -13 5 -15 T 17 -17 M -18 -13 Q -5 -9 4 -11 T 18 -13', 'none', COLORS.stableVessels.jugDecorativeBand, .75, textureGroup).setAttribute('opacity', .65);
+        texturePaths.forEach((jarPathData, i) => drawFloorPath(jarPathData, 'none', [COLORS.stableVessels.jugGrainDark, COLORS.stableVessels.jugGrainLight, COLORS.stableVessels.jugGrainMiddle][i], .48, textureGroup).setAttribute('opacity', String(.5)));
+        drawFloorPath('M -17 -17 Q -4 -13 5 -15 T 17 -17 M -18 -13 Q -5 -9 4 -11 T 18 -13', 'none', COLORS.stableVessels.jugDecorativeBand, .75, textureGroup).setAttribute('opacity', String(.65));
         createSvgElement(
             'ellipse',
             {
@@ -8824,8 +8878,8 @@
     const basketClipPath = createSvgElement('clipPath', { id: 'basketTextureClip' }, basketGroup);
     drawFloorPath(basketOutlinePath, COLORS.shared.clipMaskWhite, 'none', 0, basketClipPath);
     const basketTextureGroup = createSvgElement('g', { 'clip-path': 'url(#basketTextureClip)' }, basketGroup);
-    drawFloorPath('M -24 -24 Q -20 -4 -9 2 L -24 4 Z', COLORS.stableVessels.basketLight, 'none', 0, basketTextureGroup).setAttribute('opacity', .55);
-    drawFloorPath('M 12 -24 Q 22 -7 8 4 H 27 V -24 Z', COLORS.stableVessels.basketShade, 'none', 0, basketTextureGroup).setAttribute('opacity', .4);
+    drawFloorPath('M -24 -24 Q -20 -4 -9 2 L -24 4 Z', COLORS.stableVessels.basketLight, 'none', 0, basketTextureGroup).setAttribute('opacity', String(.55));
+    drawFloorPath('M 12 -24 Q 22 -7 8 4 H 27 V -24 Z', COLORS.stableVessels.basketShade, 'none', 0, basketTextureGroup).setAttribute('opacity', String(.4));
     const basketWeavePaths = ['', '', ''];
     for (let row = 0; row < 7; row++) {
         const y = -24 + row * 4;
@@ -8835,7 +8889,7 @@
             basketWeavePaths[(row + col) % 3] += `M ${x.toFixed(1)} ${(y + j).toFixed(1)} q 2.1 1.5 4.5 .4`;
         }
     }
-    basketWeavePaths.forEach((d, i) => drawFloorPath(d, 'none', [COLORS.stableVessels.basketWeaveDark, COLORS.stableVessels.basketWeaveLight, COLORS.stableVessels.basketWeaveMiddle][i], 1.3, basketTextureGroup).setAttribute('opacity', .85));
+    basketWeavePaths.forEach((d, i) => drawFloorPath(d, 'none', [COLORS.stableVessels.basketWeaveDark, COLORS.stableVessels.basketWeaveLight, COLORS.stableVessels.basketWeaveMiddle][i], 1.3, basketTextureGroup).setAttribute('opacity', String(.85)));
     createSvgElement(
         'ellipse',
         {
@@ -8931,7 +8985,7 @@
         [COLORS.stableBedding.beddingStrawDark, COLORS.stableBedding.beddingStrawOchre, COLORS.stableBedding.beddingStrawGold, COLORS.stableBedding.beddingStrawCream][i],
         [1.5, 1.6, 1.3, 1][i],
         beddingGroup
-    ).setAttribute('opacity', [.72, .82, .86, .75][i]));
+    ).setAttribute('opacity', String([.72, .82, .86, .75][i])));
     // Bedding aligned with the actual ground anchors of the animals.
     let animalBeddingRandomSeed = 399;
     const nextAnimalBeddingRandom = () => {
@@ -8967,7 +9021,7 @@
         [COLORS.stableBedding.floorStrawDark, COLORS.stableBedding.floorStrawOchre, COLORS.stableBedding.beddingStrawGold, COLORS.stableBedding.beddingStrawCream][i],
         [1.6, 1.6, 1.4, 1.1][i],
         animalBeddingGroup
-    ).setAttribute('opacity', [.7, .83, .88, .76][i]));
+    ).setAttribute('opacity', String([.7, .83, .88, .76][i])));
     // SECTION: Bitmap cache
     // Optional native-resolution raster cache, preserving layer order.
     // Bitmap cache owns its resources and asynchronous generation counter.
