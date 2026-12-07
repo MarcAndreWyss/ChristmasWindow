@@ -1350,7 +1350,7 @@
         }
     }
     svgFormattingWhitespace.forEach(node => node.remove());
-    const APP_VERSION = '1.48.14.2';
+    const APP_VERSION = '1.48.14.2.1';
     // SUBSECTION: Internationalization — presentation only, never CSV or SVG geometry.
     let uiLocale = {language: 'en', decimalSeparator: '.'};
     const GERMAN_MESSAGES = Object.freeze({
@@ -4119,7 +4119,7 @@
         const bodyGroup = createBodyPartGroup(context, 'body', 480, 330);
         const defs = createSvgElement('defs', {}, bodyGroup);
         // Gradient rows contain an ID and an ordered array of palette strings.
-        for (const [id, colors] of /** @type {[string, string[]][]} */ ([
+        for (const [id, colors] of /** @satisfies {[string, string[]][]} */ ([
             ['maryRobeGradient', [COLORS.maryBody.robeGradientStart, COLORS.maryBody.robeGradientMiddle, COLORS.maryBody.robeGradientEnd]],
             ['maryFaceGradient', [COLORS.maryBody.faceGradientStart, COLORS.maryBody.faceGradientMiddle, COLORS.maryBody.faceGradientEnd]],
             ['maryVeilGradient', [COLORS.maryBody.veilGradientStart, COLORS.maryBody.veilGradientMiddle, COLORS.maryBody.veilGradientEnd]]
@@ -4447,7 +4447,7 @@
             .65
         );
         // Fold rows contain path data, palette color, stroke width and opacity.
-        for (const [d, c, w, o] of /** @type {[string, string, number, number][]} */ ([
+        for (const [d, c, w, o] of /** @satisfies {[string, string, number, number][]} */ ([
             ['M 450 268 Q 459 281 455 300 Q 452 316 450 326', COLORS.josephClothing.chestPanelOuterFold, 1.1, .48],
             ['M 467 255 Q 475 272 465 292 Q 460 309 457 324', COLORS.josephClothing.chestPanelInnerFold, 1.15, .34],
             ['M 461 263 Q 466 279 460 294', COLORS.josephClothing.chestPanelMiddleFold, .9, .42]
@@ -4565,7 +4565,7 @@
         const bodyGroup = createBodyPartGroup(context, 'body', 480, 330);
         const defs = createSvgElement('defs', {}, bodyGroup);
         // Gradient rows preserve the ID and ordered palette stops.
-        for (const [id, colors] of /** @type {[string, string[]][]} */ ([
+        for (const [id, colors] of /** @satisfies {[string, string[]][]} */ ([
             ['josephRobeGradient', [COLORS.josephBody.robeGradientStart, COLORS.josephBody.robeGradientMiddle, COLORS.josephBody.robeGradientEnd]],
             ['josephFaceGradient', [COLORS.josephBody.faceGradientStart, COLORS.josephBody.faceGradientMiddle, COLORS.josephBody.faceGradientEnd]],
             ['josephUnusedGradient', [COLORS.josephBody.unusedGradientStart, COLORS.josephBody.unusedGradientMiddle, COLORS.josephBody.unusedGradientEnd]]
@@ -4573,7 +4573,7 @@
             createFigureGradient(defs, id, colors, '15%', '65%');
         }
         // Panel and fold gradients use the same ID / palette-stop tuple.
-        for (const [id, colors] of /** @type {[string, string[]][]} */ ([['josephPanelGradient', [COLORS.josephBody.panelGradientStart, COLORS.josephBody.panelGradientMiddle, COLORS.josephBody.panelEndAndFoldStart]], ['josephFoldGradient', [COLORS.josephBody.panelEndAndFoldStart, COLORS.josephBody.foldGradientMiddle, COLORS.josephBody.panelGradientStart]]])) {
+        for (const [id, colors] of /** @satisfies {[string, string[]][]} */ ([['josephPanelGradient', [COLORS.josephBody.panelGradientStart, COLORS.josephBody.panelGradientMiddle, COLORS.josephBody.panelEndAndFoldStart]], ['josephFoldGradient', [COLORS.josephBody.panelEndAndFoldStart, COLORS.josephBody.foldGradientMiddle, COLORS.josephBody.panelGradientStart]]])) {
             createFigureGradient(defs, id, colors, '0%', '15%');
         }
         drawStyledPath(
@@ -4808,7 +4808,7 @@
         const bodyGroup = createBodyPartGroup(context, 'body', 480, 330);
         const defs = createSvgElement('defs', {}, bodyGroup);
         // Gradient rows contain an ID and ordered palette stops.
-        for (const [id, cs] of /** @type {[string, string[]][]} */ ([
+        for (const [id, cs] of /** @satisfies {[string, string[]][]} */ ([
             ['shepherdClothGradient', [COLORS.shepherdBody.tunicGradientStart, COLORS.shepherdBody.tunicGradientMiddle, COLORS.shepherdBody.tunicGradientEnd]],
             ['shepherdCapeGradient', [COLORS.shepherdBody.capeGradientStart, COLORS.shepherdBody.capeGradientMiddle, COLORS.shepherdBody.capeGradientEnd]],
             ['shepherdSkinGradient', [COLORS.shepherdBody.skinGradientStart, COLORS.shepherdBody.skinGradientMiddle, COLORS.shepherdBody.skinGradientEnd]]
@@ -5396,7 +5396,9 @@
         }, parent);
         const context = createActorContext(root);
         // Widen the three animal literals to ActorType for the membership test.
-        ((/** @type {ActorType[]} */ ([ACTOR_TYPE.DONKEY, ACTOR_TYPE.OX, ACTOR_TYPE.SHEEP])).includes(actorType) ? createAnimalFigure : createHumanFigure)(context, actorType);
+        /** @type {ActorType[]} */
+        const animalTypes = [ACTOR_TYPE.DONKEY, ACTOR_TYPE.OX, ACTOR_TYPE.SHEEP];
+        (animalTypes.includes(actorType) ? createAnimalFigure : createHumanFigure)(context, actorType);
         if (actorType === ACTOR_TYPE.SHEEP) {
             const palettes = [[COLORS.fallbackFigures.sheepLegLightA, COLORS.fallbackFigures.sheepLegDarkA], [COLORS.fallbackFigures.sheepLegLightB, COLORS.fallbackFigures.sheepLegDarkB], [COLORS.fallbackFigures.sheepLegLightC, COLORS.fallbackFigures.sheepLegDarkC]];
             const colors = palettes[Math.floor(nextSceneRandom() * palettes.length)];
@@ -6212,7 +6214,7 @@
     const describeCityWindow = (relativeX, relativeY, width, height, isArched = true) => [relativeX, relativeY, width, height, isArched];
     // Back-to-front painter order, with gaps and overlapping terraces.
     // House rows match createCityHouse: position, size, roof and window descriptions.
-    /** @type {[number, number, number, number, string, CityWindowDescription[]][]} */ ([
+    /** @satisfies {[number, number, number, number, string, CityWindowDescription[]][]} */ ([
         [1280, 460, 62, 72, 'flat', [describeCityWindow(.3, .35, 8, 12), describeCityWindow(.73, .52, 7, 9, false)]],
         [1340, 445, 83, 91, 'terrace', [describeCityWindow(.25, .31, 10, 15), describeCityWindow(.7, .42, 9, 13)]],
         [1430, 438, 55, 88, 'dome', [describeCityWindow(.5, .38, 11, 17)]],
@@ -6621,7 +6623,7 @@
         const drawStyledPath = createStyledPathDrawer(COLORS.donkeyBody.defaultOutline, 1.7, { roundedJoin: false });
         // Four tapered legs, with separate shaded far limbs and solid hooves.
         // Leg rows contain two coordinates and the far-side flag.
-        for (let [x, y, far] of /** @type {[number, number, boolean][]} */ ([[402, 340, true], [505, 340, true], [425, 350, false], [530, 350, false]])) {
+        for (let [x, y, far] of /** @satisfies {[number, number, boolean][]} */ ([[402, 340, true], [505, 340, true], [425, 350, false], [530, 350, false]])) {
             const k = x + (x < 470 ? -8 : 3) + (far ? -3 : 0);
             drawStyledPath(
                 rootGroup,
@@ -6877,7 +6879,7 @@
         drawStyledPath(near, 'M 532 385 Q 517 375 502 380 Q 496 384 505 391 Q 516 397 530 392 Z', COLORS.restingLamb.nearEarFill);
         drawStyledPath(near, 'M 524 387 Q 512 381 504 383 Q 511 390 524 390 Z', COLORS.restingLamb.nearInnerEar, 'none');
         // Eye rows contain a joint ID, two coordinates and radius.
-        for (let [id, x, y, rx] of /** @type {[string, number, number, number][]} */ ([['eyeNear', 544, 392, 3.3], ['eyeFar', 562, 390, 2]])) {
+        for (let [id, x, y, rx] of /** @satisfies {[string, number, number, number][]} */ ([['eyeNear', 544, 392, 3.3], ['eyeFar', 562, 390, 2]])) {
             const e = createBodyPartGroup(context, id, x, y, face);
             createSvgEllipse(e, x, y, rx, 1.8, COLORS.restingLamb.eyeFill);
             createSvgCircle(e, x + .6, y - .5, .55, COLORS.restingLamb.eyeGlint);
@@ -6919,7 +6921,7 @@
             );
         }
         // Leg rows contain two coordinates and the far-side flag.
-        for (let [x, y, far] of /** @type {[number, number, boolean][]} */ ([[400, 353, true], [532, 350, true], [422, 357, false], [553, 353, false]])) {
+        for (let [x, y, far] of /** @satisfies {[number, number, boolean][]} */ ([[400, 353, true], [532, 350, true], [422, 357, false], [553, 353, false]])) {
             const c = far ? COLORS.grazingSheep.farLegFill : face;
             drawSheepPath(
                 rootGroup,
@@ -7095,7 +7097,7 @@
             );
         }
         // Leg rows contain a rig index, coordinate and far-side flag.
-        for (let [i, x, far] of /** @type {[number, number, boolean][]} */ ([[0, 400, true], [2, 532, true], [1, 422, false], [3, 553, false]])) {
+        for (let [i, x, far] of /** @satisfies {[number, number, boolean][]} */ ([[0, 400, true], [2, 532, true], [1, 422, false], [3, 553, false]])) {
             const y = 350;
             const l1 = 49;
             const l2 = 48;
@@ -7541,7 +7543,7 @@
         }
     }
     // Nativity rows contain role, actor type, position, scale and direction.
-    for (const [role, actorType, x, y, scale, direction] of /** @type {[string, ActorType, number, number, number, number][] } */ ([
+    for (const [role, actorType, x, y, scale, direction] of /** @satisfies {[string, ActorType, number, number, number, number][] } */ ([
         ['donkey', ACTOR_TYPE.DONKEY, 327, 965, .80, 1],
         ['ox', ACTOR_TYPE.OX, 714, 1005, .82, -1],
         ['mary', ACTOR_TYPE.MARY, 437, 994, .98, 1],
@@ -9398,7 +9400,7 @@
             line(rockGroup, 'M -8 -6 L -2 -8 5 -6', COLORS.vegetation.rockHighlight, 1.2, .7);
         }
         // Tree rows match the three numeric placement arguments of tree.
-        /** @type {[number, number, number][]} */ ([
+        /** @satisfies {[number, number, number][]} */ ([
             [1080, 655, .43],
             [1140, 650, .34],
             [1685, 646, .48],
@@ -9407,7 +9409,7 @@
             [215, 730, .4]
         ]).forEach(v => tree(distant, ...v));
         // Foreground tree rows use the same numeric placement tuple.
-        /** @type {[number, number, number][]} */ ([[1110, 1003, .78], [1660, 973, .93], [1700, 1035, .65], [215, 1010, .55]]).forEach(v => tree(ground, ...v));
+        /** @satisfies {[number, number, number][]} */ ([[1110, 1003, .78], [1660, 973, .93], [1700, 1035, .65], [215, 1010, .55]]).forEach(v => tree(ground, ...v));
         for (let i = 0; i < 125; i++) {
             const x = 190 + nextRandom() * 1540;
             const y = 915 + nextRandom() * 155;
@@ -9883,7 +9885,7 @@
             drawRoadVerge(edges, near, g);
         }
         // Road rows pair an SVG path with the near-side flag.
-        for (const [p, near] of /** @type {[SVGPathElement, boolean][]} */ ([[main, true], [far, false]])) {
+        for (const [p, near] of /** @satisfies {[SVGPathElement, boolean][]} */ ([[main, true], [far, false]])) {
             drawRoadSurface(p, near);
         }
     }
