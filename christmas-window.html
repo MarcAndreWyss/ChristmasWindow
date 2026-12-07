@@ -1332,6 +1332,7 @@
         WINDOW_INFO: 'windowInfo',
         WINDOW_PAUSE: 'windowPause',
         WINDOW_RATE: 'windowRate',
+        UI_LANGUAGE: 'uiLanguage',
         WINDOW_RATE_TEXT: 'windowRateText',
         WINDOW_RESET: 'windowReset',
         WINDOW_STAGE: 'windowStage',
@@ -1349,10 +1350,10 @@
         }
     }
     svgFormattingWhitespace.forEach(node => node.remove());
-    const APP_VERSION = '1.48.14';
+    const APP_VERSION = '1.48.14.1';
     // SUBSECTION: Internationalization — presentation only, never CSV or SVG geometry.
-    let UI_LOCALE = {language: 'en', decimalSeparator: '.'};
-    const UI_MESSAGES = Object.freeze({
+    let uiLocale = {language: 'en', decimalSeparator: '.'};
+    const GERMAN_MESSAGES = Object.freeze({
         ui_language: "Sprache",
         ui_control_panels: "Bedienbereiche",
         ui_settings_categories: "Einstellungsbereiche",
@@ -1600,26 +1601,26 @@
         herd_count: "Shepherd with {count} sheep",
         ui_language: "Language",
     });
-    /** @typedef {keyof typeof UI_MESSAGES} MessageKey */
+    /** @typedef {keyof typeof GERMAN_MESSAGES} MessageKey */
     /**
      * Resolves a UI message and substitutes named presentation parameters.
      * @param {MessageKey} key
      * @param {Record<string, string | number>} [parameters]
      */
     function translate(key, parameters) {
-        const message = (UI_LOCALE.language === 'en' ? ENGLISH_MESSAGES : UI_MESSAGES)[key];
+        const message = (uiLocale.language === 'en' ? ENGLISH_MESSAGES : GERMAN_MESSAGES)[key];
         return parameters ? message.replace(/\{(\w+)\}/g, (/** @type {string} */ placeholder, /** @type {string} */ name) => String(parameters[name] ?? placeholder)) : message;
     }
     /** Applies the static message catalog on demand, preserving text nodes and controls. */
     function localizeStaticInterface() {
-        document.documentElement.lang = UI_LOCALE.language;
+        document.documentElement.lang = uiLocale.language;
         const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_COMMENT);
         while (walker.nextNode()) {
             const marker = walker.currentNode;
             if (!marker.nodeValue?.startsWith('i18n:')) continue;
             const key = marker.nodeValue.slice(5);
             const textNode = marker.nextSibling;
-            if (textNode && textNode.nodeType === Node.TEXT_NODE && Object.hasOwn(UI_MESSAGES, key)) {
+            if (textNode && textNode.nodeType === Node.TEXT_NODE && Object.hasOwn(GERMAN_MESSAGES, key)) {
                 // The marker key was checked against the immutable catalog.
                 textNode.nodeValue = textNode.nodeValue?.replace(textNode.nodeValue.trim(), translate(/** @type {MessageKey} */ (key))) ?? '';
             }
@@ -1627,7 +1628,7 @@
         for (const attribute of ['aria-label', 'title']) {
             for (const element of document.querySelectorAll(`[data-i18n-${attribute}]`)) {
                 const key = element.getAttribute(`data-i18n-${attribute}`);
-                if (key && Object.hasOwn(UI_MESSAGES, key)) {
+                if (key && Object.hasOwn(GERMAN_MESSAGES, key)) {
                     element.setAttribute(attribute, translate(/** @type {MessageKey} */ (key)));
                 }
             }
@@ -3312,6 +3313,7 @@
      *   windowInfo: HTMLElement,
      *   windowPause: HTMLButtonElement,
      *   windowRate: HTMLInputElement,
+     *   uiLanguage: HTMLSelectElement,
      *   windowRateText: HTMLOutputElement,
      *   windowReset: HTMLButtonElement,
      *   windowStage: HTMLElement,
@@ -11048,7 +11050,7 @@
          * @returns {string}
          */
         function formatMeasurement(value, unit = '') {
-            return value == null || value === '' ? '–' : String(value).replace(/^(\d+)\.(\d+)$/, `$1${UI_LOCALE.decimalSeparator}$2`) + unit;
+            return value == null || value === '' ? '–' : String(value).replace(/^(\d+)\.(\d+)$/, `$1${uiLocale.decimalSeparator}$2`) + unit;
         }
         // Frozen fixed-column schema owns all enumerable keys.
         const fixedColumnKeys = /** @type {(keyof typeof PERFORMANCE_FIXED_COLUMNS)[]} */ (Object.keys(PERFORMANCE_FIXED_COLUMNS));
@@ -11079,12 +11081,13 @@
         }
         // Reuse the CSV ring; no additional history, timer or animation loop.
         const DASHBOARD_HISTORY_LIMIT = 60;
+        /** @type {Readonly<Record<SubsystemKey, MessageKey>>} */
         const DASHBOARD_SUBSYSTEM_LABELS = Object.freeze({
-            [SUBSYSTEM.WALK]: /** @type {MessageKey} */ ("ui_walking_groups"), [SUBSYSTEM.CAMEL]: /** @type {MessageKey} */ ("subsystem_camel"),
-            [SUBSYSTEM.METEOR]: /** @type {MessageKey} */ ("ui_shooting_stars"), [SUBSYSTEM.REST_POSE]: /** @type {MessageKey} */ ("subsystem_rest"),
-            [SUBSYSTEM.ANGEL]: /** @type {MessageKey} */ ("ui_angels"), [SUBSYSTEM.LIGHTING]: /** @type {MessageKey} */ ("ui_lighting"),
-            [SUBSYSTEM.WIND]: /** @type {MessageKey} */ ("subsystem_wind"), [SUBSYSTEM.CLOUD]: /** @type {MessageKey} */ ("ui_clouds"),
-            [SUBSYSTEM.STAR]: /** @type {MessageKey} */ ("ui_stars"), [SUBSYSTEM.STATUS]: /** @type {MessageKey} */ ("subsystem_status"),
+            [SUBSYSTEM.WALK]: "ui_walking_groups", [SUBSYSTEM.CAMEL]: "subsystem_camel",
+            [SUBSYSTEM.METEOR]: "ui_shooting_stars", [SUBSYSTEM.REST_POSE]: "subsystem_rest",
+            [SUBSYSTEM.ANGEL]: "ui_angels", [SUBSYSTEM.LIGHTING]: "ui_lighting",
+            [SUBSYSTEM.WIND]: "subsystem_wind", [SUBSYSTEM.CLOUD]: "ui_clouds",
+            [SUBSYSTEM.STAR]: "ui_stars", [SUBSYSTEM.STATUS]: "subsystem_status",
         });
         const CHART_LAYOUT = Object.freeze({
             leftMarginPx: 34, topMarginPx: 12, bottomMarginPx: 12,
@@ -11727,7 +11730,7 @@
          */
         update(statusUpdateDue, rate) {
             if (statusUpdateDue) {
-                $(DOM_ID.WINDOW_RATE_TEXT).value = rate.toFixed(1) + '×';
+                $(DOM_ID.WINDOW_RATE_TEXT).value = formatPlaybackRate(rate);
                 if (performanceMonitor.enabled) $(DOM_ID.WINDOW_INFO).textContent = herdState.herdWaitSeconds > 0 ? translate("herd_next", {seconds: Math.ceil(herdState.herdWaitSeconds)}) : translate("herd_count", {count: herdState.wanderingHerd.length - 1}) + (herdState.wanderingHerd.some(a => a.lamb) ? translate("herd_lamb") : '');
             }
         },
@@ -11926,6 +11929,28 @@
         }));
         selectCategory(categories[0]);
     }
+    /** Formats a playback multiplier for the active presentation language.
+     * @param {number} rate
+     */
+    function formatPlaybackRate(rate) {
+        return rate.toFixed(1).replace('.', uiLocale.decimalSeparator) + '×';
+    }
+    /** Binds the language selector and refreshes localized presentation state. */
+    function bindLanguageControls() {
+        const languageControl = $(DOM_ID.UI_LANGUAGE);
+        languageControl.addEventListener('change', () => {
+            uiLocale = languageControl.value === 'de-CH' ? {language: 'de-CH', decimalSeparator: ','} : {language: 'en', decimalSeparator: '.'};
+            localizeStaticInterface();
+            $(DOM_ID.WINDOW_RATE_TEXT).value = formatPlaybackRate(Number($(DOM_ID.WINDOW_RATE).value));
+            $(DOM_ID.WINDOW_PAUSE).textContent = simulationClock.playing ? translate("ui_pause") : translate("playback_play");
+            $(DOM_ID.WINDOW_FULL).textContent = document.fullscreenElement ? translate("fullscreen_exit") : translate("ui_fullscreen");
+            const interactionFeedback = $(DOM_ID.INTERACTION_FEEDBACK);
+            if (!interactionFeedback.hidden) interactionFeedback.textContent = translate("interaction_wait");
+            const bitmapFeedback = $(DOM_ID.BITMAP_CACHE_FEEDBACK);
+            if (!bitmapFeedback.hidden) bitmapFeedback.textContent = bitmapCache.status;
+            performanceMonitor.localize();
+        });
+    }
     /**
      * Binds controls and schedules the first animation frame.
      * @returns {void}
@@ -11942,19 +11967,7 @@
         performanceMonitor.bindControls();
         bindSceneInvalidationEvents();
         bindPlaybackControls();
-        const languageControl = document.getElementById('uiLanguage');
-        if (!(languageControl instanceof HTMLSelectElement)) throw new Error('Missing language control.');
-        languageControl.addEventListener('change', () => {
-            UI_LOCALE = languageControl.value === 'de-CH' ? {language: 'de-CH', decimalSeparator: ','} : {language: 'en', decimalSeparator: '.'};
-            localizeStaticInterface();
-            $(DOM_ID.WINDOW_PAUSE).textContent = simulationClock.playing ? translate("ui_pause") : translate("playback_play");
-            $(DOM_ID.WINDOW_FULL).textContent = document.fullscreenElement ? translate("fullscreen_exit") : translate("ui_fullscreen");
-            const interactionFeedback = $(DOM_ID.INTERACTION_FEEDBACK);
-            if (!interactionFeedback.hidden) interactionFeedback.textContent = translate("interaction_wait");
-            const bitmapFeedback = $(DOM_ID.BITMAP_CACHE_FEEDBACK);
-            if (!bitmapFeedback.hidden) bitmapFeedback.textContent = bitmapCache.status;
-            performanceMonitor.localize();
-        });
+        bindLanguageControls();
         requestAnimationFrame(animationFrame);
     }
     initializeApplication();
