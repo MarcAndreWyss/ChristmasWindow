@@ -1350,7 +1350,7 @@
         }
     }
     svgFormattingWhitespace.forEach(node => node.remove());
-    const APP_VERSION = '1.48.14.4';
+    const APP_VERSION = '1.48.14.5';
     // SUBSECTION: Internationalization — presentation only, never CSV or SVG geometry.
     let uiLocale = {language: 'en', decimalSeparator: '.'};
     const GERMAN_MESSAGES = Object.freeze({
@@ -1632,6 +1632,11 @@
                 // The marker key was checked against the immutable catalog.
                 textNode.nodeValue = textNode.nodeValue?.replace(textNode.nodeValue.trim(), translate(key)) ?? '';
             }
+        }
+        // Dynamic error messages can outlive a language change.
+        for (const element of document.querySelectorAll('[data-i18n-message]')) {
+            const key = element.getAttribute('data-i18n-message');
+            if (key && isMessageKey(key)) element.textContent = translate(key);
         }
         for (const attribute of ['aria-label', 'title']) {
             for (const element of document.querySelectorAll(`[data-i18n-${attribute}]`)) {
@@ -11798,6 +11803,7 @@
             console.error('Animation stopped after an unexpected frame error.', error);
             const feedback = document.createElement('p');
             feedback.setAttribute('role', 'alert');
+            feedback.dataset.i18nMessage = 'animation_error';
             feedback.textContent = translate("animation_error");
             document.querySelector('.playback-panel')?.append(feedback);
         }
