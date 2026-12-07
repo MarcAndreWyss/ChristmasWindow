@@ -668,7 +668,7 @@
         }
     }
     svgFormattingWhitespace.forEach(node => node.remove());
-    const APP_VERSION = '1.46.83';
+    const APP_VERSION = '1.46.84';
     // Internal actor identities; independent of German UI labels.
     const ACTOR_TYPE = Object.freeze({
         SHEPHERD: 'shepherd',
@@ -3864,7 +3864,6 @@
             leg.setAttribute('d', `M ${hx - w * 1.4} ${hy - 2} Q ${kx - w} ${ky} ${fx - w * .65} ${fy - 2} Q ${fx - 3.5} ${fy - 1} ${fx - 3.5} ${fy} L ${fx + 1.6} ${fy} Q ${fx + 1.9} ${fy - 1} ${fx + w * .65} ${fy - 2} Q ${kx + w} ${ky} ${hx + w * 1.4} ${hy - 2} Z`);
         }
     }
-    let herdGroupCount = 0;
     const sceneLamps = [];
     function createLamp(parent, x, y, radius) {
         const halo = createSvgElement(
@@ -5028,7 +5027,16 @@
         }
     }
     // Bounded reuse: one shepherd and at most eight sheep variants (index and age).
-    const herdActorPool = new Map();
+    const herdLifecycle = (() => {
+        const pool = new Map();
+        let groupCount = 0;
+        return Object.freeze({
+            get groupCount() { return groupCount; },
+            countGroup() { groupCount++; },
+            store(key, actor) { pool.set(key, actor); },
+            take(key) { const actor = pool.get(key); if (actor) pool.delete(key); return actor; }
+        });
+    })();
     function getHerdPoolKey(herdIndex, isLamb) {
         return herdIndex + ':' + Number(isLamb);
     }
@@ -5043,7 +5051,7 @@
                 a.light128 = null;
             }
             a.root.remove();
-            herdActorPool.set(a.actorType === ACTOR_TYPE.SHEPHERD ? 'leader' : getHerdPoolKey(a.herdPoolIndex, a.lamb), a);
+            herdLifecycle.store(a.actorType === ACTOR_TYPE.SHEPHERD ? 'leader' : getHerdPoolKey(a.herdPoolIndex, a.lamb), a);
         }
         parent.replaceChildren();
     }
@@ -5085,18 +5093,17 @@
     function createShepherdGroup() {
         const parent = $('distantWalkingLayer');
         recycleHerdActors(parent);
-        if (herdGroupCount > 0) {
+        if (herdLifecycle.groupCount > 0) {
             interactionController.onHerdReplaced();
         }
-        herdGroupCount++;
+        herdLifecycle.countGroup();
         herdState.shepherdPositionX = 1850;
         herdState.herdWaitSeconds = 0;
         herdState.wanderingHerd = [];
         const r = Math.random(), n = r < .25 ? 2 : r < .75 ? 3 : 4;
-        let leader = herdActorPool.get('leader');
+        let leader = herdLifecycle.take('leader');
         const reused = !!leader;
         if (reused) {
-            herdActorPool.delete('leader');
             parent.appendChild(leader.root);
             leader.seed = Math.random() * 20;
             leader.root.style.visibility = 'hidden';
@@ -5121,10 +5128,9 @@
         for (let i = 0; i < n; i++) {
             const lamb = i === lambIndex, scale = lamb ? (.29 + Math.random() * .04) * 1.15 : (.37 + Math.random() * .09) * 1.30;
             const y = 855 + i % 2 * 12 + Math.random() * 8, key = getHerdPoolKey(i, lamb);
-            let a = herdActorPool.get(key);
+            let a = herdLifecycle.take(key);
             const reuse = !!a;
             if (reuse) {
-                herdActorPool.delete(key);
                 parent.appendChild(a.root);
                 Object.assign(a, { x: gap, y, scale, direction: -1, seed: Math.random() * 20, headRest: 0 });
                 a.root.style.visibility = 'hidden';
@@ -5986,14 +5992,16 @@
         const left = ['both', 'behind'].includes($('route').value) ? 188 : 1028;
         return herdState.herdWaitSeconds <= 0 && herdState.wanderingHerd[0]?.root.style.visibility !== 'hidden' ? smoothShadow((lampX - left + 30) / 60) * smoothShadow((1732 + 30 - lampX) / 60) : 0;
     }
-    let lastFlickerTimeSeconds, cachedFlickerValue;
-    function getLightFlicker() {
-        if (lastFlickerTimeSeconds !== simulationClock.timeSeconds) {
-            lastFlickerTimeSeconds = simulationClock.timeSeconds;
-            cachedFlickerValue = LOCAL_FLICKER_BASE + LOCAL_FLICKER_PRIMARY_AMPLITUDE * Math.sin(simulationClock.timeSeconds * LOCAL_FLICKER_PRIMARY_RATE) + LOCAL_FLICKER_SECONDARY_AMPLITUDE * Math.sin(simulationClock.timeSeconds * LOCAL_FLICKER_SECONDARY_RATE);
-        }
-        return cachedFlickerValue;
-    }
+    const getLightFlicker = (() => {
+        let lastFlickerTimeSeconds, cachedFlickerValue;
+        return function getLightFlicker() {
+            if (lastFlickerTimeSeconds !== simulationClock.timeSeconds) {
+                lastFlickerTimeSeconds = simulationClock.timeSeconds;
+                cachedFlickerValue = LOCAL_FLICKER_BASE + LOCAL_FLICKER_PRIMARY_AMPLITUDE * Math.sin(simulationClock.timeSeconds * LOCAL_FLICKER_PRIMARY_RATE) + LOCAL_FLICKER_SECONDARY_AMPLITUDE * Math.sin(simulationClock.timeSeconds * LOCAL_FLICKER_SECONDARY_RATE);
+            }
+            return cachedFlickerValue;
+        };
+    })();
     const shadowAttributeCache = new WeakMap();
     function setCachedShadowAttributes(node, cx, cy, rx, ry, opacity) {
         let c = shadowAttributeCache.get(node);
@@ -7421,9 +7429,7 @@
                     lastSampleFrameTimeMs = sampleFrameCount = sampleCpuTotalMs = sampleCpuMaxMs = 0;
                     sampleFrameIntervalsMs = [];
                     animationFrameCount = longTaskCount = longTaskDurationMs = 0;
-                    for (const k in subsystemUpdateCounts) {
-                        subsystemUpdateCounts[k] = 0;
-                    }
+                    animationScheduler.resetCounts();
                 }
                 if ($('perfOn').checked) {
                     interruptedSeconds += elapsed;
@@ -7449,10 +7455,8 @@
             initialMeteorCount = meteorState.meteorCount;
             lastClockTickMs = performance.now();
             animationFrameCount = longTaskCount = longTaskDurationMs = 0;
-            for (const k in subsystemUpdateCounts) {
-                subsystemUpdateCounts[k] = 0;
-            }
-            forceRenderUpdate = true;
+            animationScheduler.resetCounts();
+            animationScheduler.invalidate();
             frameDeadline.reset();
             sampleStartTimeMs = performance.now();
             sampleFrameCount = 0;
@@ -7498,7 +7502,7 @@
                 usedHeapBytes ? (usedHeapBytes / BYTES_PER_MIB).toFixed(1) : '',
                 sceneLamps.length,
                 lightingSvgDefinitions.querySelectorAll('filter[id^=actorLightFilter_]').length,
-                herdGroupCount,
+                herdLifecycle.groupCount,
                 APP_VERSION,
                 animationFrameCount * MILLISECONDS_PER_SECOND / sampleDurationMs,
                 isLongTaskObserverAvailable ? longTaskCount : "",
@@ -7508,7 +7512,7 @@
                 window.devicePixelRatio,
                 document.fullscreenElement ? 1 : 0,
                 bitmapCache.size,
-                ...Object.keys(subsystemUpdateRates).map(subsystemKey => ((subsystemUpdateCounts[subsystemKey] || 0) * MILLISECONDS_PER_SECOND / sampleDurationMs).toFixed(1))
+                ...Object.keys(subsystemUpdateRates).map(subsystemKey => (animationScheduler.count(subsystemKey) * MILLISECONDS_PER_SECOND / sampleDurationMs).toFixed(1))
             ];
             row.push(
                 activeSeconds.toFixed(3),
@@ -7527,10 +7531,8 @@
                 sampleRows[performanceRingHead] = row;
                 performanceRingHead = (performanceRingHead + 1) % PERFORMANCE_SAMPLE_LIMIT;
             }
-            $('perfStats').textContent = `Szenenupdates: ${row[2]} FPS\nJS pro Update: ${row[3]} ms\nJS Maximum: ${row[4]} ms\nUpdateabstand P95: ${row[5]} ms\nSVG-Elemente: ${svgNodeCount}\nJS-Heap: ${usedHeapBytes ? row[7] + ' MB' : 'nicht verfügbar'}\nAusgabe: ${SCENE_WIDTH} × ${SCENE_HEIGHT} (SVG)\nLaternen: ${row[8]} · Figurenfilter: ${row[9]}\nWandergruppen: ${row[10]}\nMesspunkte: ${sampleRows.length}\nBrowser-rAF: ${row[12].toFixed(1)} Hz · Long Tasks: ${isLongTaskObserverAvailable ? row[13] : "n/a"}\nBitmap-Ebenen: ${row[19]}\nAktiv: ${activeSeconds.toFixed(1)} s · Pause: ${pausedSeconds.toFixed(1)} s · Unterbrechung: ${interruptedSeconds.toFixed(1)} s\nSternschnuppen: ${meteorState.meteorCount - initialMeteorCount} · ${meteorState.isMeteorActive ? "aktiv" : !$('starsOn').checked ? "deaktiviert" : "nächste in " + Math.ceil(Math.max(0, meteorState.nextMeteorTimeSeconds - meteorState.meteorClockSeconds)) + " s"} · Lange Lücken: ${longGapCount}\nGruppenupdates/s: ${Object.keys(subsystemUpdateRates).map(subsystemKey => subsystemKey + ': ' + ((subsystemUpdateCounts[subsystemKey] || 0) * MILLISECONDS_PER_SECOND / sampleDurationMs).toFixed(1)).join(' · ')}`;
-            for (const subsystemKey in subsystemUpdateCounts) {
-                subsystemUpdateCounts[subsystemKey] = 0;
-            }
+            $('perfStats').textContent = `Szenenupdates: ${row[2]} FPS\nJS pro Update: ${row[3]} ms\nJS Maximum: ${row[4]} ms\nUpdateabstand P95: ${row[5]} ms\nSVG-Elemente: ${svgNodeCount}\nJS-Heap: ${usedHeapBytes ? row[7] + ' MB' : 'nicht verfügbar'}\nAusgabe: ${SCENE_WIDTH} × ${SCENE_HEIGHT} (SVG)\nLaternen: ${row[8]} · Figurenfilter: ${row[9]}\nWandergruppen: ${row[10]}\nMesspunkte: ${sampleRows.length}\nBrowser-rAF: ${row[12].toFixed(1)} Hz · Long Tasks: ${isLongTaskObserverAvailable ? row[13] : "n/a"}\nBitmap-Ebenen: ${row[19]}\nAktiv: ${activeSeconds.toFixed(1)} s · Pause: ${pausedSeconds.toFixed(1)} s · Unterbrechung: ${interruptedSeconds.toFixed(1)} s\nSternschnuppen: ${meteorState.meteorCount - initialMeteorCount} · ${meteorState.isMeteorActive ? "aktiv" : !$('starsOn').checked ? "deaktiviert" : "nächste in " + Math.ceil(Math.max(0, meteorState.nextMeteorTimeSeconds - meteorState.meteorClockSeconds)) + " s"} · Lange Lücken: ${longGapCount}\nGruppenupdates/s: ${Object.keys(subsystemUpdateRates).map(subsystemKey => subsystemKey + ': ' + (animationScheduler.count(subsystemKey) * MILLISECONDS_PER_SECOND / sampleDurationMs).toFixed(1)).join(' · ')}`;
+            animationScheduler.resetCounts();
             animationFrameCount = longTaskCount = longTaskDurationMs = 0;
             sampleStartTimeMs = nowMs;
             sampleFrameCount = 0;
@@ -7597,25 +7599,37 @@
         return x + padding >= leftBoundary && x - padding <= RIGHT_WINDOW_END;
     }
     // Wall-clock scheduling; simulation time remains independent of render frequency.
-    const nextUpdateTimes = {}, subsystemUpdateCounts = {};
-    let forceRenderUpdate = true, accumulatedWindDeltaSeconds = 0;
-    function isUpdateDue(subsystemKey, nowMs, frameRateCap) {
-        let updateRateHz = Math.min(frameRateCap || DEFAULT_UPDATE_RATE_HZ, subsystemUpdateRates[subsystemKey]);
-        if (frameRateCap === STANDARD_PROFILE_FPS && (subsystemKey === 'wind' || subsystemKey === 'cloud')) {
-            updateRateHz = STANDARD_WEATHER_RATE_HZ;
+    const animationScheduler = (() => {
+        const nextUpdateTimes = {}, subsystemUpdateCounts = {};
+        let forceRenderUpdate = true;
+        function isUpdateDue(subsystemKey, nowMs, frameRateCap) {
+            let updateRateHz = Math.min(frameRateCap || DEFAULT_UPDATE_RATE_HZ, subsystemUpdateRates[subsystemKey]);
+            if (frameRateCap === STANDARD_PROFILE_FPS && (subsystemKey === 'wind' || subsystemKey === 'cloud')) {
+                updateRateHz = STANDARD_WEATHER_RATE_HZ;
+            }
+            const intervalMs = MILLISECONDS_PER_SECOND / updateRateHz, previousDeadlineMs = nextUpdateTimes[subsystemKey];
+            if (!forceRenderUpdate && previousDeadlineMs !== undefined && nowMs + FRAME_TOLERANCE_MS < previousDeadlineMs) {
+                return false;
+            }
+            nextUpdateTimes[subsystemKey] = forceRenderUpdate || previousDeadlineMs === undefined ? nowMs + intervalMs : Math.max(previousDeadlineMs + intervalMs, nowMs);
+            countUpdate(subsystemKey);
+            return true;
         }
-        const intervalMs = MILLISECONDS_PER_SECOND / updateRateHz, previousDeadlineMs = nextUpdateTimes[subsystemKey];
-        if (!forceRenderUpdate && previousDeadlineMs !== undefined && nowMs + FRAME_TOLERANCE_MS < previousDeadlineMs) {
-            return false;
+        function countUpdate(key) {
+            subsystemUpdateCounts[key] = (subsystemUpdateCounts[key] || 0) + 1;
         }
-        nextUpdateTimes[subsystemKey] = forceRenderUpdate || previousDeadlineMs === undefined ? nowMs + intervalMs : Math.max(previousDeadlineMs + intervalMs, nowMs);
-        subsystemUpdateCounts[subsystemKey] = (subsystemUpdateCounts[subsystemKey] || 0) + 1;
-        return true;
-    }
+        return Object.freeze({
+            isUpdateDue, countUpdate,
+            count(key) { return subsystemUpdateCounts[key] || 0; },
+            resetCounts() { for (const key in subsystemUpdateCounts) subsystemUpdateCounts[key] = 0; },
+            invalidate() { forceRenderUpdate = true; },
+            completeFrame() { forceRenderUpdate = false; }
+        });
+    })();
     // Delegated control events invalidate the next scene update, including
     // controls created or moved later during UI initialization.
     function requestSceneUpdate() {
-        forceRenderUpdate = true;
+        animationScheduler.invalidate();
     }
     function bindSceneInvalidationEvents() {
         const controls = document.querySelector('aside');
@@ -7667,20 +7681,27 @@
     // Main animation loop
     // ============================================================================
     // Frame-stage modules are created once; cross-system state access is explicit.
+    const windUpdateBuffer = (() => {
+        let accumulatedDeltaSeconds = 0;
+        return Object.freeze({
+            accumulate(deltaSeconds) { accumulatedDeltaSeconds += deltaSeconds; },
+            flush() { updateWind(accumulatedDeltaSeconds); accumulatedDeltaSeconds = 0; },
+            reset() { accumulatedDeltaSeconds = 0; }
+        });
+    })();
     const atmosphereSystem = Object.freeze({
         updateMeteors(meteorDeltaSeconds) {
             if (!document.hidden) {
                 if (meteorState.isMeteorActive || meteorState.meteorClockSeconds + meteorDeltaSeconds >= meteorState.nextMeteorTimeSeconds) {
-                    subsystemUpdateCounts.meteor = (subsystemUpdateCounts.meteor || 0) + 1;
+                    animationScheduler.countUpdate("meteor");
                 }
                 updateMeteors(meteorDeltaSeconds);
             }
         },
         updateWindAndInteraction(deltaSeconds, now, cap) {
-            accumulatedWindDeltaSeconds += deltaSeconds;
-            if (isUpdateDue("wind", now, cap)) {
-                updateWind(accumulatedWindDeltaSeconds);
-                accumulatedWindDeltaSeconds = 0;
+            windUpdateBuffer.accumulate(deltaSeconds);
+            if (animationScheduler.isUpdateDue("wind", now, cap)) {
+                windUpdateBuffer.flush();
             }
             interactionController.update(deltaSeconds);
         },
@@ -7731,7 +7752,7 @@
         },
         updateActorPoses(restDue, both, behind) {
             for (const k of ["walk", "camel"]) {
-                subsystemUpdateCounts[k] = (subsystemUpdateCounts[k] || 0) + 1;
+                animationScheduler.countUpdate(k);
             }
             if (restDue) {
                 for (let a of stationaryActors) {
@@ -7838,7 +7859,6 @@
     });
 
     const angelSystem = Object.freeze({ update: updateAngelsAndDust });
-    const animationScheduler = Object.freeze({ isUpdateDue });
 
     // Coordinate scheduling, simulation and rendering; schedule exactly one successor.
     function animationFrame(now) {
@@ -7856,8 +7876,8 @@
         performanceMonitor.countFrame();
         if (document.hidden) {
             performanceMonitor.suspendSampling(now);
-            forceRenderUpdate = true;
-            accumulatedWindDeltaSeconds = 0;
+            animationScheduler.invalidate();
+            windUpdateBuffer.reset();
             simulationClock.rebase(now);
             frameDeadline.reset();
             requestAnimationFrame(animationFrame);
@@ -7899,7 +7919,7 @@
                 angelSystem.update();
             }
             frameStatusSystem.update(statusDue, rate);
-            forceRenderUpdate = false;
+            animationScheduler.completeFrame();
         }
         performanceMonitor.record(now, performance.now() - frameCpuStartMs);
         requestAnimationFrame(animationFrame);
