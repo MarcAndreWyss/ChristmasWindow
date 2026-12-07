@@ -853,7 +853,7 @@
         }
     }
     svgFormattingWhitespace.forEach(node => node.remove());
-    const APP_VERSION = '1.46.127.1';
+    const APP_VERSION = '1.46.127.2';
     // Dynamic randomness: native by default; opt in with ?seed=123 before loading.
     // Fixed artwork streams retain their independent seeds.
     function createSeededRandom(seed) {
@@ -4051,7 +4051,7 @@
     });
 
     // SECTION: Actor construction and scene state
-    function createActor(actorType, x, y, scale, direction, parent) {
+    function createActor(actorType, { x, y, scale, direction }, parent) {
         const root = createSvgElement('g', {
             stroke: COLORS.fallbackFigures.actorOutline,
             'stroke-width': 3,
@@ -5338,7 +5338,7 @@
         actor.legRigs = [];
         actor.resting = true;
     }
-    const grazingAnimals = [createActor(ACTOR_TYPE.SHEEP, 1250, 1015, .7488, -1, $(DOM_ID.GRAZING_ANIMAL_LAYER)), createActor(ACTOR_TYPE.SHEEP, 1520, 1050, .8352, 1, $(DOM_ID.GRAZING_ANIMAL_LAYER))];
+    const grazingAnimals = [createActor(ACTOR_TYPE.SHEEP, { x: 1250, y: 1015, scale: .7488, direction: -1 }, $(DOM_ID.GRAZING_ANIMAL_LAYER)), createActor(ACTOR_TYPE.SHEEP, { x: 1520, y: 1050, scale: .8352, direction: 1 }, $(DOM_ID.GRAZING_ANIMAL_LAYER))];
     function createGrazingSheep(actor, sheepIndex) {
         const context = createActorContext(actor.root);
         const rootGroup = actor.root;
@@ -5799,7 +5799,7 @@
             leader.root.style.visibility = 'hidden';
         }
         else {
-            leader = createActor(ACTOR_TYPE.SHEPHERD, 0, 850, .9, -1, parent);
+            leader = createActor(ACTOR_TYPE.SHEPHERD, { x: 0, y: 850, scale: .9, direction: -1 }, parent);
         }
         leader.travel = 0;
         leader.routeBaseY = leader.y;
@@ -5828,7 +5828,7 @@
                 a.root.style.visibility = 'hidden';
             }
             else {
-                a = createActor(ACTOR_TYPE.SHEEP, gap, y, scale, -1, parent);
+                a = createActor(ACTOR_TYPE.SHEEP, { x: gap, y: y, scale: scale, direction: -1 }, parent);
             }
             a.herdPoolIndex = i;
             Object.assign(a, {
@@ -5886,7 +5886,7 @@
             a.travel += step;
         }
     }
-    for (const [role, ...actorArguments] of [
+    for (const [role, actorType, x, y, scale, direction] of [
         ['donkey', ACTOR_TYPE.DONKEY, 327, 965, .80, 1],
         ['ox', ACTOR_TYPE.OX, 714, 1005, .82, -1],
         ['mary', ACTOR_TYPE.MARY, 437, 994, .98, 1],
@@ -5894,7 +5894,7 @@
         ['infant', ACTOR_TYPE.INFANT, 535, 1025, .67, 1],
         ['restingLamb', ACTOR_TYPE.SHEEP, 355, 1040, .72, 1]
     ]) {
-        const actor = createActor(...actorArguments, $(DOM_ID.HOLY_FAMILY_LAYER));
+        const actor = createActor(actorType, { x, y, scale, direction }, $(DOM_ID.HOLY_FAMILY_LAYER));
         nativityActors[role] = actor;
         stationaryActors.push(actor);
     }
@@ -8706,7 +8706,7 @@
             }
             const row = collectPerformanceRow(sampleDurationMs);
             storePerformanceRow(row);
-            displayPerformanceRow(row, sampleDurationMs);
+            $(DOM_ID.PERF_STATS).textContent = formatPerformanceRow(row);
             animationScheduler.resetCounts();
             animationFrameCount = longTaskCount = longTaskDurationMs = 0;
             sampleStartTimeMs = nowMs;
@@ -8723,39 +8723,43 @@
             const frameIntervalP95Ms = sortedFrameIntervalsMs[Math.max(0, Math.ceil(sortedFrameIntervalsMs.length * PERFORMANCE_INTERVAL_PERCENTILE) - 1)] || 0;
             const svgNodeCount = $(DOM_ID.WINDOW_SVG).getElementsByTagName('*').length;
             const usedHeapBytes = /** @type {Performance & {memory?: {usedJSHeapSize: number}}} */ (performance).memory?.usedJSHeapSize;
+            const fixedValues = {
+                TIMESTAMP: new Date().toISOString(),
+                PROFILE: $(DOM_ID.PERF_PROFILE).value,
+                UPDATE_FPS: fps.toFixed(1),
+                MEAN_CPU_MS: meanCpuMs.toFixed(2),
+                MAX_CPU_MS: sampleCpuMaxMs.toFixed(2),
+                INTERVAL_P95_MS: frameIntervalP95Ms.toFixed(1),
+                SVG_NODE_COUNT: svgNodeCount,
+                HEAP_MIB: usedHeapBytes ? (usedHeapBytes / BYTES_PER_MIB).toFixed(1) : '',
+                LAMP_COUNT: sceneLamps.length,
+                ACTOR_FILTER_COUNT: lightingSvgDefinitions.querySelectorAll('filter[id^=actorLightFilter_]').length,
+                HERD_COUNT: herdLifecycle.groupCount,
+                VERSION: APP_VERSION,
+                RAF_HZ: animationFrameCount * MILLISECONDS_PER_SECOND / sampleDurationMs,
+                LONG_TASK_COUNT: isLongTaskObserverAvailable ? longTaskCount : "",
+                LONG_TASK_MS: isLongTaskObserverAvailable ? longTaskDurationMs.toFixed(1) : "",
+                SCREEN_WIDTH: screen.width,
+                SCREEN_HEIGHT: screen.height,
+                DEVICE_PIXEL_RATIO: window.devicePixelRatio,
+                FULLSCREEN: document.fullscreenElement ? 1 : 0,
+                BITMAP_LAYER_COUNT: bitmapCache.size,
+            };
+            const summaryValues = {
+                ACTIVE_SECONDS: activeSeconds.toFixed(3),
+                PAUSED_SECONDS: pausedSeconds.toFixed(3),
+                INTERRUPTED_SECONDS: interruptedSeconds.toFixed(3),
+                LONG_GAP_COUNT: longGapCount,
+                PAUSE_COUNT: pauseCount,
+                METEOR_COUNT: meteorState.meteorCount - initialMeteorCount,
+                ORPHAN_LAMP_COUNT: sceneLamps.filter(lamp => !lamp.core.isConnected).length,
+                ORPHAN_ACTOR_COUNT: herdState.wanderingHerd.filter(actor => !actor.root.isConnected).length,
+            };
             const row = [
-                new Date().toISOString(),
-                $(DOM_ID.PERF_PROFILE).value,
-                fps.toFixed(1),
-                meanCpuMs.toFixed(2),
-                sampleCpuMaxMs.toFixed(2),
-                frameIntervalP95Ms.toFixed(1),
-                svgNodeCount,
-                usedHeapBytes ? (usedHeapBytes / BYTES_PER_MIB).toFixed(1) : '',
-                sceneLamps.length,
-                lightingSvgDefinitions.querySelectorAll('filter[id^=actorLightFilter_]').length,
-                herdLifecycle.groupCount,
-                APP_VERSION,
-                animationFrameCount * MILLISECONDS_PER_SECOND / sampleDurationMs,
-                isLongTaskObserverAvailable ? longTaskCount : "",
-                isLongTaskObserverAvailable ? longTaskDurationMs.toFixed(1) : "",
-                screen.width,
-                screen.height,
-                window.devicePixelRatio,
-                document.fullscreenElement ? 1 : 0,
-                bitmapCache.size,
-                ...Object.keys(subsystemUpdateRatesHz).map(subsystemKey => (animationScheduler.count(subsystemKey) * MILLISECONDS_PER_SECOND / sampleDurationMs).toFixed(1))
+                ...Object.keys(PERFORMANCE_FIXED_COLUMNS).map(key => fixedValues[key]),
+                ...Object.keys(subsystemUpdateRatesHz).map(subsystemKey => (animationScheduler.count(subsystemKey) * MILLISECONDS_PER_SECOND / sampleDurationMs).toFixed(1)),
+                ...Object.keys(PERFORMANCE_SUMMARY_COLUMNS).map(key => summaryValues[key])
             ];
-            row.push(
-                activeSeconds.toFixed(3),
-                pausedSeconds.toFixed(3),
-                interruptedSeconds.toFixed(3),
-                longGapCount,
-                pauseCount,
-                meteorState.meteorCount - initialMeteorCount,
-                sceneLamps.filter(lamp => !lamp.core.isConnected).length,
-                herdState.wanderingHerd.filter(actor => !actor.root.isConnected).length
-            );
             return row;
         }
         function storePerformanceRow(row) {
@@ -8793,20 +8797,23 @@
         const PERFORMANCE_COLUMN = Object.freeze(Object.fromEntries(
             Object.keys(PERFORMANCE_FIXED_COLUMNS).map((columnKey, columnIndex) => [columnKey, columnIndex])
         ));
+        const PERFORMANCE_SUMMARY_COLUMNS = Object.freeze({
+            ACTIVE_SECONDS: 'Aktiv_s',
+            PAUSED_SECONDS: 'Pause_s',
+            INTERRUPTED_SECONDS: 'Unterbrechung_s',
+            LONG_GAP_COUNT: 'Lange_Luecken',
+            PAUSE_COUNT: 'Pausen',
+            METEOR_COUNT: 'Sternschnuppen',
+            ORPHAN_LAMP_COUNT: 'Verwaiste_Laternen',
+            ORPHAN_ACTOR_COUNT: 'Verwaiste_Gruppenfiguren',
+        });
         const PERFORMANCE_CSV_HEADER = [
             ...Object.values(PERFORMANCE_FIXED_COLUMNS),
             ...Object.keys(subsystemUpdateRatesHz),
-            'Aktiv_s',
-            'Pause_s',
-            'Unterbrechung_s',
-            'Lange_Luecken',
-            'Pausen',
-            'Sternschnuppen',
-            'Verwaiste_Laternen',
-            'Verwaiste_Gruppenfiguren',
+            ...Object.values(PERFORMANCE_SUMMARY_COLUMNS),
         ].join(',');
-        function displayPerformanceRow(row, sampleDurationMs) {
-            $(DOM_ID.PERF_STATS).textContent = `Szenenupdates: ${row[PERFORMANCE_COLUMN.UPDATE_FPS]} FPS\nJS pro Update: ${row[PERFORMANCE_COLUMN.MEAN_CPU_MS]} ms\nJS Maximum: ${row[PERFORMANCE_COLUMN.MAX_CPU_MS]} ms\nUpdateabstand P95: ${row[PERFORMANCE_COLUMN.INTERVAL_P95_MS]} ms\nSVG-Elemente: ${row[PERFORMANCE_COLUMN.SVG_NODE_COUNT]}\nJS-Heap: ${row[PERFORMANCE_COLUMN.HEAP_MIB] !== '' ? row[PERFORMANCE_COLUMN.HEAP_MIB] + ' MB' : 'nicht verfügbar'}\nAusgabe: ${SCENE_WIDTH} × ${SCENE_HEIGHT} (SVG)\nLaternen: ${row[PERFORMANCE_COLUMN.LAMP_COUNT]} · Figurenfilter: ${row[PERFORMANCE_COLUMN.ACTOR_FILTER_COUNT]}\nWandergruppen: ${row[PERFORMANCE_COLUMN.HERD_COUNT]}\nMesspunkte: ${sampleRows.length}\nBrowser-rAF: ${row[PERFORMANCE_COLUMN.RAF_HZ].toFixed(1)} Hz · Long Tasks: ${isLongTaskObserverAvailable ? row[PERFORMANCE_COLUMN.LONG_TASK_COUNT] : "n/a"}\nBitmap-Ebenen: ${row[PERFORMANCE_COLUMN.BITMAP_LAYER_COUNT]}\nAktiv: ${activeSeconds.toFixed(1)} s · Pause: ${pausedSeconds.toFixed(1)} s · Unterbrechung: ${interruptedSeconds.toFixed(1)} s\nSternschnuppen: ${meteorState.meteorCount - initialMeteorCount} · ${meteorState.isMeteorActive ? "aktiv" : !$(DOM_ID.STARS_ON).checked ? "deaktiviert" : "nächste in " + Math.ceil(Math.max(0, meteorState.nextMeteorTimeSeconds - meteorState.meteorClockSeconds)) + " s"} · Lange Lücken: ${longGapCount}\nGruppenupdates/s: ${Object.keys(subsystemUpdateRatesHz).map(subsystemKey => subsystemKey + ': ' + (animationScheduler.count(subsystemKey) * MILLISECONDS_PER_SECOND / sampleDurationMs).toFixed(1)).join(' · ')}`;
+        function formatPerformanceRow(row) {
+            return `Szenenupdates: ${row[PERFORMANCE_COLUMN.UPDATE_FPS]} FPS\nJS pro Update: ${row[PERFORMANCE_COLUMN.MEAN_CPU_MS]} ms\nJS Maximum: ${row[PERFORMANCE_COLUMN.MAX_CPU_MS]} ms\nUpdateabstand P95: ${row[PERFORMANCE_COLUMN.INTERVAL_P95_MS]} ms\nSVG-Elemente: ${row[PERFORMANCE_COLUMN.SVG_NODE_COUNT]}\nJS-Heap: ${row[PERFORMANCE_COLUMN.HEAP_MIB] !== '' ? row[PERFORMANCE_COLUMN.HEAP_MIB] + ' MB' : 'nicht verfügbar'}\nAusgabe: ${SCENE_WIDTH} × ${SCENE_HEIGHT} (SVG)\nLaternen: ${row[PERFORMANCE_COLUMN.LAMP_COUNT]} · Figurenfilter: ${row[PERFORMANCE_COLUMN.ACTOR_FILTER_COUNT]}\nWandergruppen: ${row[PERFORMANCE_COLUMN.HERD_COUNT]}\nMesspunkte: ${sampleRows.length}\nBrowser-rAF: ${row[PERFORMANCE_COLUMN.RAF_HZ].toFixed(1)} Hz · Long Tasks: ${isLongTaskObserverAvailable ? row[PERFORMANCE_COLUMN.LONG_TASK_COUNT] : "n/a"}\nBitmap-Ebenen: ${row[PERFORMANCE_COLUMN.BITMAP_LAYER_COUNT]}\nAktiv: ${activeSeconds.toFixed(1)} s · Pause: ${pausedSeconds.toFixed(1)} s · Unterbrechung: ${interruptedSeconds.toFixed(1)} s\nSternschnuppen: ${meteorState.meteorCount - initialMeteorCount} · ${meteorState.isMeteorActive ? "aktiv" : !$(DOM_ID.STARS_ON).checked ? "deaktiviert" : "nächste in " + Math.ceil(Math.max(0, meteorState.nextMeteorTimeSeconds - meteorState.meteorClockSeconds)) + " s"} · Lange Lücken: ${longGapCount}\nGruppenupdates/s: ${Object.keys(subsystemUpdateRatesHz).map(subsystemKey => subsystemKey + ': ' + row[Object.keys(PERFORMANCE_FIXED_COLUMNS).length + Object.keys(subsystemUpdateRatesHz).indexOf(subsystemKey)]).join(' · ')}`;
         }
         // The export URL is temporary and revoked after the download is initiated.
         function exportPerformanceCsv() {
