@@ -767,7 +767,7 @@
         }
     }
     svgFormattingWhitespace.forEach(node => node.remove());
-    const APP_VERSION = '1.46.121.1';
+    const APP_VERSION = '1.46.121.2';
     // Dynamic randomness: native by default; opt in with ?seed=123 before loading.
     // Fixed artwork streams retain their independent seeds.
     function createSeededRandom(seed) {
@@ -1976,13 +1976,32 @@
     // Travel distances in SVG units, cycle times in seconds, sway angles in degrees.
     const CARAVAN_SPEED = 8;
     const CARAVAN_ROUTE_LENGTH = 2500;
-    const CARAVAN_CYCLE_SECONDS = 312.5;
+    const CARAVAN_CYCLE_SECONDS = CARAVAN_ROUTE_LENGTH / CARAVAN_SPEED;
     const CAMEL_GAIT_PERIOD_SECONDS = 2.1;
     const CAMEL_STANCE_FRACTION = .72;
     const CAMEL_PHASE_OFFSET = .19;
     const CAMEL_BOB_AMPLITUDE = .32;
     const KING_SWAY_DEGREES = 1.7;
     const KING_HEAD_SWAY_DEGREES = 1.4;
+    const KING_HEAD_SWAY_RATE = .7;
+    const CAMEL_FRONT_LIFT_HEIGHT = 3.0;
+    const CAMEL_REAR_LIFT_HEIGHT = 2.5;
+    const CAMEL_HIP_Y = 5;
+    const CAMEL_RESTING_FOOT_Y = 37;
+    const CAMEL_FRONT_KNEE_RATIO = .49;
+    const CAMEL_REAR_KNEE_RATIO = .55;
+    const CARAVAN_START_X = 2050;
+    const CARAVAN_FIRST_GAP_BASE = 100;
+    const CARAVAN_SECOND_GAP_BASE = 112;
+    const CARAVAN_FIRST_SPACING_RATE = .031;
+    const CARAVAN_SECOND_SPACING_RATE = .025;
+    const CARAVAN_FIRST_GAP_AMPLITUDE = 24;
+    const CARAVAN_SECOND_GAP_AMPLITUDE = 25;
+    const CARAVAN_FIRST_GAP_SECONDARY_AMPLITUDE = 7;
+    const CARAVAN_SECOND_GAP_SECONDARY_AMPLITUDE = 8;
+    const CARAVAN_LATERAL_OFFSETS = Object.freeze([-5, 6, 0]);
+    const CARAVAN_LATERAL_AMPLITUDE = 3;
+    const CARAVAN_LATERAL_RATE = .045;
 
     // SUBSECTION: Holy Family and resting animals
     // Joint rotations in degrees; jaw travel in SVG units; infant timing in seconds.
@@ -1991,6 +2010,9 @@
     const INFANT_STIR_DELAY_RANGE_SECONDS = 12;
     const INFANT_STIR_DURATION_SECONDS = 7;
     const INFANT_WAKE_DURATION_SECONDS = 4;
+    const INFANT_WAKE_EVERY_CYCLES = 3;
+    const INFANT_HEAD_TURN_DEGREES = 9;
+    const INFANT_FAMILY_REACTION_SECONDS = 8;
     const MARY_HEAD_SWAY_DEGREES = 3;
     const MARY_CHILD_HEAD_TILT_DEGREES = 10;
     const MARY_FAMILY_HEAD_TILT_DEGREES = 7;
@@ -2003,6 +2025,8 @@
     const JOSEPH_ARM_REACH_DEGREES = 14;
     const JOSEPH_FOREARM_REACH_DEGREES = 22;
     const JOSEPH_HAND_REACH_DEGREES = 6;
+    const FAMILY_HEAD_SWAY_RATE = .45;
+    const FAMILY_ARM_SWAY_RATE = .6;
     const DONKEY_EAR_SWAY_DEGREES = 12;
     const DONKEY_EAR_REACTION_DEGREES = 18;
     const DONKEY_HEAD_REACTION_DEGREES = 5;
@@ -2027,6 +2051,12 @@
     const ANGEL_HEAD_SWAY_DEGREES = 4;
     const ANGEL_STAR_HEAD_TILT_DEGREES = 9;
     const ANGEL_CHILD_HEAD_TILT_DEGREES = 5;
+    const ANGEL_WING_PRIMARY_RATE = .55;
+    const ANGEL_WING_SECONDARY_RATE = .29;
+    const ANGEL_CLOTH_SWAY_RATE = 1.1;
+    const ANGEL_HEAD_SWAY_RATE = .33;
+    const ANGEL_BLINK_CENTER_SECONDS = .12;
+    const ANGEL_BLINK_WIDTH_SECONDS = .08;
 
     // SUBSECTION: Lighting and atmospheric brightness
     // Brightness and blend factors are dimensionless; sinusoidal rates use radians per second.
@@ -4164,30 +4194,32 @@
 
     // SECTION: Distant caravan animation
     function updateCaravanPose(timeSeconds, camelIndex) {
-        const cycle = Math.floor(timeSeconds * CARAVAN_SPEED / CARAVAN_ROUTE_LENGTH);
-        const cycleTimeSeconds = timeSeconds - cycle * CARAVAN_CYCLE_SECONDS;
-        const firstSpacingPhase = .031 * cycleTimeSeconds + cycle * 1.71;
-        const secondSpacingPhase = .025 * cycleTimeSeconds + cycle * 2.13;
-        const firstGap = 100 + 24 * Math.sin(firstSpacingPhase + .4) + 7 * Math.sin(secondSpacingPhase + 1.2);
-        const secondGap = 112 + 25 * Math.sin(secondSpacingPhase + 2.4) + 8 * Math.sin(firstSpacingPhase + 2.1);
-        const firstGapRate = 24 * .031 * Math.cos(firstSpacingPhase + .4) + 7 * .025 * Math.cos(secondSpacingPhase + 1.2);
-        const secondGapRate = 25 * .025 * Math.cos(secondSpacingPhase + 2.4) + 8 * .031 * Math.cos(firstSpacingPhase + 2.1);
-        const offset = camelIndex === 0 ? 0 : camelIndex === 1 ? firstGap : firstGap + secondGap;
+        // Gap rates are the time derivatives of the sinusoidal spacing offsets.
+        const cycleIndex = Math.floor(timeSeconds * CARAVAN_SPEED / CARAVAN_ROUTE_LENGTH);
+        const cycleTimeSeconds = timeSeconds - cycleIndex * CARAVAN_CYCLE_SECONDS;
+        const firstSpacingPhase = CARAVAN_FIRST_SPACING_RATE * cycleTimeSeconds + cycleIndex * 1.71;
+        const secondSpacingPhase = CARAVAN_SECOND_SPACING_RATE * cycleTimeSeconds + cycleIndex * 2.13;
+        const firstGap = CARAVAN_FIRST_GAP_BASE + CARAVAN_FIRST_GAP_AMPLITUDE * Math.sin(firstSpacingPhase + .4) + CARAVAN_FIRST_GAP_SECONDARY_AMPLITUDE * Math.sin(secondSpacingPhase + 1.2);
+        const secondGap = CARAVAN_SECOND_GAP_BASE + CARAVAN_SECOND_GAP_AMPLITUDE * Math.sin(secondSpacingPhase + 2.4) + CARAVAN_SECOND_GAP_SECONDARY_AMPLITUDE * Math.sin(firstSpacingPhase + 2.1);
+        const firstGapRate = CARAVAN_FIRST_GAP_AMPLITUDE * CARAVAN_FIRST_SPACING_RATE * Math.cos(firstSpacingPhase + .4) + CARAVAN_FIRST_GAP_SECONDARY_AMPLITUDE * CARAVAN_SECOND_SPACING_RATE * Math.cos(secondSpacingPhase + 1.2);
+        const secondGapRate = CARAVAN_SECOND_GAP_AMPLITUDE * CARAVAN_SECOND_SPACING_RATE * Math.cos(secondSpacingPhase + 2.4) + CARAVAN_SECOND_GAP_SECONDARY_AMPLITUDE * CARAVAN_FIRST_SPACING_RATE * Math.cos(firstSpacingPhase + 2.1);
+        const spacingOffset = camelIndex === 0 ? 0 : camelIndex === 1 ? firstGap : firstGap + secondGap;
         const speed = CARAVAN_SPEED - (camelIndex === 0 ? 0 : camelIndex === 1 ? firstGapRate : firstGapRate + secondGapRate);
-        const lateral = [-5, 6, 0][camelIndex] + 3 * Math.sin(cycleTimeSeconds * .045 + camelIndex * 2.1 + cycle);
+        const lateral = CARAVAN_LATERAL_OFFSETS[camelIndex] + CARAVAN_LATERAL_AMPLITUDE * Math.sin(cycleTimeSeconds * CARAVAN_LATERAL_RATE + camelIndex * 2.1 + cycleIndex);
         return {
-            x: 2050 - cycleTimeSeconds * CARAVAN_SPEED + offset,
+            x: CARAVAN_START_X - cycleTimeSeconds * CARAVAN_SPEED + spacingOffset,
             speed,
             lateral,
-            travel: cycleTimeSeconds * CARAVAN_SPEED - offset
+            travel: cycleTimeSeconds * CARAVAN_SPEED - spacingOffset
         };
     }
     function updateCamelGait(camelGroup, camelIndex, timeSeconds, scale, sceneX, travel = timeSeconds * CARAVAN_SPEED) {
-        const period = CAMEL_GAIT_PERIOD_SECONDS;
-        const duty = CAMEL_STANCE_FRACTION;
-        const stride = CARAVAN_SPEED * period * duty / scale;
-        const phase = travel / (CARAVAN_SPEED * period) + camelIndex * CAMEL_PHASE_OFFSET;
-        const bob = CAMEL_BOB_AMPLITUDE * Math.cos(4 * Math.PI * phase);
+        // Interpolate the knee along the hip-to-foot vector, then offset it perpendicular to that vector.
+        const gaitPeriodSeconds = CAMEL_GAIT_PERIOD_SECONDS;
+        const stanceFraction = CAMEL_STANCE_FRACTION;
+        const strideLength = CARAVAN_SPEED * gaitPeriodSeconds * stanceFraction / scale;
+        const phase = travel / (CARAVAN_SPEED * gaitPeriodSeconds) + camelIndex * CAMEL_PHASE_OFFSET;
+        const bodyBob = CAMEL_BOB_AMPLITUDE * Math.cos(4 * Math.PI * phase);
         let cached = camelTransformCache.get(camelGroup);
         if (!cached) {
             cached = { body: camelGroup.querySelector('[data-camel-body]'), legs: [...camelGroup.querySelectorAll('[data-camel-leg]')].map(leg => ({
@@ -4198,42 +4230,42 @@
             })) };
             camelTransformCache.set(camelGroup, cached);
         }
-        cached.body.setAttribute('transform', `translate(0 ${bob})`);
+        cached.body.setAttribute('transform', `translate(0 ${bodyBob})`);
         if (!cached.king) {
             cached.king = camelGroup.querySelector('[data-king]');
             cached.head = camelGroup.querySelector('[data-king-head]');
         }
         if (cached.king) {
             cached.king.setAttribute('transform', `rotate(${KING_SWAY_DEGREES * Math.sin(2 * Math.PI * phase)} 0 -24)`);
-            cached.head.setAttribute('transform', `rotate(${KING_HEAD_SWAY_DEGREES * Math.sin(timeSeconds * .7 + camelIndex)} 0 -44)`);
+            cached.head.setAttribute('transform', `rotate(${KING_HEAD_SWAY_DEGREES * Math.sin(timeSeconds * KING_HEAD_SWAY_RATE + camelIndex)} 0 -44)`);
         }
         const ground = q => 735 + 23 * Math.sin(q / 320) - 30 * Math.exp(-Math.pow((q - 1450) / 350, 2));
         const baseGround = ground(sceneX);
         for (const { leg, j, front, phase: legPhase } of cached.legs) {
-            const p = ((phase + legPhase) % 1 + 1) % 1;
-            let dx;
-            let lift = 0;
-            if (p < duty) {
-                dx = -stride / 2 + stride * p / duty;
+            const gaitPhase = ((phase + legPhase) % 1 + 1) % 1;
+            let strideOffset;
+            let footLift = 0;
+            if (gaitPhase < stanceFraction) {
+                strideOffset = -strideLength / 2 + strideLength * gaitPhase / stanceFraction;
             }
             else {
-                const u = (p - duty) / (1 - duty);
-                dx = stride / 2 - stride * u * u * (3 - 2 * u);
-                lift = (front ? 3.0 : 2.5) * Math.sin(Math.PI * u) ** 2;
+                const swingProgress = (gaitPhase - stanceFraction) / (1 - stanceFraction);
+                strideOffset = strideLength / 2 - strideLength * swingProgress * swingProgress * (3 - 2 * swingProgress);
+                footLift = (front ? CAMEL_FRONT_LIFT_HEIGHT : CAMEL_REAR_LIFT_HEIGHT) * Math.sin(Math.PI * swingProgress) ** 2;
             }
-            const hx = j;
-            const hy = 5 + bob;
-            const fx = j - 1 + dx;
-            const fy = 37 - lift + (ground(sceneX + fx * scale) - baseGround) / scale;
-            const vx = fx - hx;
-            const vy = fy - hy;
-            const d = Math.hypot(vx, vy);
-            const ratio = front ? .49 : .55;
-            const flex = (front ? -1 : 1) * (.65 + lift * .75);
-            const kx = hx + vx * ratio + vy / d * flex;
-            const ky = hy + vy * ratio - vx / d * flex;
-            const w = leg.dataset.side === '1' ? 1.45 : 1.8;
-            leg.setAttribute('d', `M ${hx - w * 1.4} ${hy - 2} Q ${kx - w} ${ky} ${fx - w * .65} ${fy - 2} Q ${fx - 3.5} ${fy - 1} ${fx - 3.5} ${fy} L ${fx + 1.6} ${fy} Q ${fx + 1.9} ${fy - 1} ${fx + w * .65} ${fy - 2} Q ${kx + w} ${ky} ${hx + w * 1.4} ${hy - 2} Z`);
+            const hipX = j;
+            const hipY = CAMEL_HIP_Y + bodyBob;
+            const footX = j - 1 + strideOffset;
+            const footY = CAMEL_RESTING_FOOT_Y - footLift + (ground(sceneX + footX * scale) - baseGround) / scale;
+            const legVectorX = footX - hipX;
+            const legVectorY = footY - hipY;
+            const legReach = Math.hypot(legVectorX, legVectorY);
+            const kneeRatio = front ? CAMEL_FRONT_KNEE_RATIO : CAMEL_REAR_KNEE_RATIO;
+            const kneeFlex = (front ? -1 : 1) * (.65 + footLift * .75);
+            const kneeX = hipX + legVectorX * kneeRatio + legVectorY / legReach * kneeFlex;
+            const kneeY = hipY + legVectorY * kneeRatio - legVectorX / legReach * kneeFlex;
+            const legWidth = leg.dataset.side === '1' ? 1.45 : 1.8;
+            leg.setAttribute('d', `M ${hipX - legWidth * 1.4} ${hipY - 2} Q ${kneeX - legWidth} ${kneeY} ${footX - legWidth * .65} ${footY - 2} Q ${footX - 3.5} ${footY - 1} ${footX - 3.5} ${footY} L ${footX + 1.6} ${footY} Q ${footX + 1.9} ${footY - 1} ${footX + legWidth * .65} ${footY - 2} Q ${kneeX + legWidth} ${kneeY} ${hipX + legWidth * 1.4} ${hipY - 2} Z`);
         }
     }
     const sceneLamps = [];
@@ -6489,33 +6521,33 @@
     function updateAngelPoses(timeSeconds) {
         for (let angel of angels) {
             const phaseTimeSeconds = timeSeconds + angel.seed;
-            const bob = $('enableAngelFloating').checked ? ANGEL_FLOAT_AMPLITUDE * Math.sin(phaseTimeSeconds * 2 * Math.PI / angel.period) : 0;
+            const floatOffsetY = $('enableAngelFloating').checked ? ANGEL_FLOAT_AMPLITUDE * Math.sin(phaseTimeSeconds * 2 * Math.PI / angel.period) : 0;
             setDisplayIfChanged(angel.root, $('showAngels').checked ? '' : 'none');
             if (!$('showAngels').checked) {
                 continue;
             }
-            angel.root.setAttribute('transform', `translate(${angel.x} ${angel.y + bob}) scale(${angel.direction * .82} .82)`);
-            const flap = $('enableAngelWingMovement').checked ? (angel.direction === 1 ? ANGEL_WING_SWAY_RIGHT_DEGREES : ANGEL_WING_SWAY_LEFT_DEGREES) * Math.sin(phaseTimeSeconds * .55) + ANGEL_WING_SECONDARY_SWAY_DEGREES * Math.sin(phaseTimeSeconds * .29) : 0;
-            angel.wings.forEach((wing, i) => wing.setAttribute('transform', `rotate(${(i ? 1 : -1) * flap} ${i ? 12 : -12} -5)`));
-            angel.feathers.forEach((feather, i) => feather.setAttribute('transform', `rotate(${(i ? 1 : -1) * flap * ANGEL_FEATHER_ROTATION_FACTOR} ${i ? 12 : -12} -5) skewX(${(i ? 1 : -1) * flap * ANGEL_FEATHER_SKEW_FACTOR})`));
-            const sway = $('enableAngelClothMovement').checked ? ANGEL_CLOTH_SWAY_AMPLITUDE * Math.sin(phaseTimeSeconds * 1.1) + getWindStrengthAtPosition(angel.x) * ANGEL_CLOTH_WIND_AMPLITUDE * angel.direction : 0;
+            angel.root.setAttribute('transform', `translate(${angel.x} ${angel.y + floatOffsetY}) scale(${angel.direction * .82} .82)`);
+            const wingAngleDegrees = $('enableAngelWingMovement').checked ? (angel.direction === 1 ? ANGEL_WING_SWAY_RIGHT_DEGREES : ANGEL_WING_SWAY_LEFT_DEGREES) * Math.sin(phaseTimeSeconds * ANGEL_WING_PRIMARY_RATE) + ANGEL_WING_SECONDARY_SWAY_DEGREES * Math.sin(phaseTimeSeconds * ANGEL_WING_SECONDARY_RATE) : 0;
+            angel.wings.forEach((wing, i) => wing.setAttribute('transform', `rotate(${(i ? 1 : -1) * wingAngleDegrees} ${i ? 12 : -12} -5)`));
+            angel.feathers.forEach((feather, i) => feather.setAttribute('transform', `rotate(${(i ? 1 : -1) * wingAngleDegrees * ANGEL_FEATHER_ROTATION_FACTOR} ${i ? 12 : -12} -5) skewX(${(i ? 1 : -1) * wingAngleDegrees * ANGEL_FEATHER_SKEW_FACTOR})`));
+            const clothOffset = $('enableAngelClothMovement').checked ? ANGEL_CLOTH_SWAY_AMPLITUDE * Math.sin(phaseTimeSeconds * ANGEL_CLOTH_SWAY_RATE) + getWindStrengthAtPosition(angel.x) * ANGEL_CLOTH_WIND_AMPLITUDE * angel.direction : 0;
             angel.robe.setAttribute('d', `M -15 -8
                 Q -20 -5 -20 5
                 Q -15 19 -17 30
-                Q ${-23 + sway * .45} 55 ${-35 + sway} 81
-                Q ${-17 + sway} 86 ${sway} 80
-                Q ${18 + sway} 75 ${34 + sway} 82
-                Q ${22 + sway * .45} 52 17 30
+                Q ${-23 + clothOffset * .45} 55 ${-35 + clothOffset} 81
+                Q ${-17 + clothOffset} 86 ${clothOffset} 80
+                Q ${18 + clothOffset} 75 ${34 + clothOffset} 82
+                Q ${22 + clothOffset * .45} 52 17 30
                 Q 15 19 20 5
                 Q 20 -5 15 -8
                 Z`);
-            angel.folds.setAttribute('transform', `skewX(${-sway * .65})`);
-            angel.head.setAttribute('transform', `rotate(${4 + ANGEL_HEAD_SWAY_DEGREES * Math.sin(phaseTimeSeconds * .33) - ANGEL_STAR_HEAD_TILT_DEGREES * interactionController.envelope(INTERACTION_TYPE.STAR, 2, 8) + ANGEL_CHILD_HEAD_TILT_DEGREES * interactionController.envelope(INTERACTION_TYPE.CHILD, 2, 8)} 0 -10)`);
+            angel.folds.setAttribute('transform', `skewX(${-clothOffset * .65})`);
+            angel.head.setAttribute('transform', `rotate(${4 + ANGEL_HEAD_SWAY_DEGREES * Math.sin(phaseTimeSeconds * ANGEL_HEAD_SWAY_RATE) - ANGEL_STAR_HEAD_TILT_DEGREES * interactionController.envelope(INTERACTION_TYPE.STAR, 2, 8) + ANGEL_CHILD_HEAD_TILT_DEGREES * interactionController.envelope(INTERACTION_TYPE.CHILD, 2, 8)} 0 -10)`);
             if (timeSeconds >= angel.next) {
                 angel.blink = timeSeconds;
                 angel.next = timeSeconds + ANGEL_BLINK_MIN_SECONDS + nextSceneRandom() * ANGEL_BLINK_RANGE_SECONDS;
             }
-            angel.eyes.setAttribute('transform', `translate(0 -33) scale(1 ${1 - .9 * Math.exp(-Math.pow((timeSeconds - angel.blink - .12) / .08, 2))}) translate(0 33)`);
+            angel.eyes.setAttribute('transform', `translate(0 -33) scale(1 ${1 - .9 * Math.exp(-Math.pow((timeSeconds - angel.blink - ANGEL_BLINK_CENTER_SECONDS) / ANGEL_BLINK_WIDTH_SECONDS, 2))}) translate(0 33)`);
             angel.halo.setAttribute('opacity', $('enableAngelLighting').checked ? ANGEL_HALO_BASE + ANGEL_HALO_PULSE_AMPLITUDE * Math.sin(phaseTimeSeconds * ANGEL_HALO_PULSE_RATE) : 0);
         }
     }
@@ -6872,49 +6904,49 @@
     })();
     // Independent infant sleep rhythm; continuous envelopes avoid sudden jumps.
     function updateBabyPose(timeSeconds) {
-        const cycle = Math.floor(timeSeconds / INFANT_SLEEP_CYCLE_SECONDS);
-        const cycleTimeSeconds = timeSeconds - cycle * INFANT_SLEEP_CYCLE_SECONDS;
-        const hash = Math.sin((cycle + 1) * 127.1) * 43758.5453;
+        const cycleIndex = Math.floor(timeSeconds / INFANT_SLEEP_CYCLE_SECONDS);
+        const cycleTimeSeconds = timeSeconds - cycleIndex * INFANT_SLEEP_CYCLE_SECONDS;
+        const hash = Math.sin((cycleIndex + 1) * 127.1) * 43758.5453;
         const randomFraction = hash - Math.floor(hash);
-        const start = INFANT_STIR_DELAY_SECONDS + INFANT_STIR_DELAY_RANGE_SECONDS * randomFraction;
-        const envelope = (delay, duration) => {
-            const progress = (cycleTimeSeconds - start - delay) / duration;
+        const stirStartSeconds = INFANT_STIR_DELAY_SECONDS + INFANT_STIR_DELAY_RANGE_SECONDS * randomFraction;
+        const envelope = (delaySeconds, durationSeconds) => {
+            const progress = (cycleTimeSeconds - stirStartSeconds - delaySeconds) / durationSeconds;
             return progress > 0 && progress < 1 ? Math.sin(Math.PI * progress) ** 2 : 0;
         };
         const stir = envelope(0, INFANT_STIR_DURATION_SECONDS);
-        const wake = cycle % 3 === 1 ? envelope(2, INFANT_WAKE_DURATION_SECONDS) : 0;
+        const wake = cycleIndex % INFANT_WAKE_EVERY_CYCLES === 1 ? envelope(2, INFANT_WAKE_DURATION_SECONDS) : 0;
         return {
             stir,
             wake,
-            turn: (cycle % 2 ? 1 : -1) * 9 * envelope(0, 8),
-            mary: envelope(1, 8),
-            jose: envelope(2, 8)
+            turn: (cycleIndex % 2 ? 1 : -1) * INFANT_HEAD_TURN_DEGREES * envelope(0, INFANT_FAMILY_REACTION_SECONDS),
+            mary: envelope(1, INFANT_FAMILY_REACTION_SECONDS),
+            jose: envelope(2, INFANT_FAMILY_REACTION_SECONDS)
         };
     }
     function updateMaryInteractionPose(actor, poseTimeSeconds, maryReaction, familyReaction) {
-        const reaction = $('enableAutomaticInteractions').checked ? updateBabyPose(simulationClock.timeSeconds).mary : 0;
-        transformBodyPart(actor, 'head', MARY_HEAD_SWAY_DEGREES * Math.sin(poseTimeSeconds * .45) + MARY_CHILD_HEAD_TILT_DEGREES * Math.max(maryReaction, reaction) - MARY_FAMILY_HEAD_TILT_DEGREES * familyReaction);
-        const reach = Math.max(maryReaction, reaction);
-        transformBodyPart(actor, 'arm', -2 - MARY_ARM_REACH_DEGREES * reach + 1.4 * Math.sin(poseTimeSeconds * .6));
-        transformBodyPart(actor, 'maryFore', -MARY_FOREARM_REACH_DEGREES * reach + 1.8 * Math.sin(poseTimeSeconds * .6 - .25));
-        transformBodyPart(actor, 'maryHand', -MARY_HAND_REACH_DEGREES * reach + 1.2 * Math.sin(poseTimeSeconds * .6 - .5));
-        transformBodyPart(actor, 'maryLeft', 1.3 * Math.sin(poseTimeSeconds * .6 + .4));
+        const automaticReaction = $('enableAutomaticInteractions').checked ? updateBabyPose(simulationClock.timeSeconds).mary : 0;
+        transformBodyPart(actor, 'head', MARY_HEAD_SWAY_DEGREES * Math.sin(poseTimeSeconds * FAMILY_HEAD_SWAY_RATE) + MARY_CHILD_HEAD_TILT_DEGREES * Math.max(maryReaction, automaticReaction) - MARY_FAMILY_HEAD_TILT_DEGREES * familyReaction);
+        const reachAmount = Math.max(maryReaction, automaticReaction);
+        transformBodyPart(actor, 'arm', -2 - MARY_ARM_REACH_DEGREES * reachAmount + 1.4 * Math.sin(poseTimeSeconds * FAMILY_ARM_SWAY_RATE));
+        transformBodyPart(actor, 'maryFore', -MARY_FOREARM_REACH_DEGREES * reachAmount + 1.8 * Math.sin(poseTimeSeconds * FAMILY_ARM_SWAY_RATE - .25));
+        transformBodyPart(actor, 'maryHand', -MARY_HAND_REACH_DEGREES * reachAmount + 1.2 * Math.sin(poseTimeSeconds * FAMILY_ARM_SWAY_RATE - .5));
+        transformBodyPart(actor, 'maryLeft', 1.3 * Math.sin(poseTimeSeconds * FAMILY_ARM_SWAY_RATE + .4));
         transformBodyPart(actor, 
             'maryClothFolds',
-            .18 * Math.sin(poseTimeSeconds * .6) + .45 * reach,
-            .4 * reach,
+            .18 * Math.sin(poseTimeSeconds * FAMILY_ARM_SWAY_RATE) + .45 * reachAmount,
+            .4 * reachAmount,
             0,
-            1 + .003 * reach,
+            1 + .003 * reachAmount,
             1
         );
     }
     function updateJosephInteractionPose(actor, poseTimeSeconds, josephReaction, familyReaction) {
-        const reach = Math.max(josephReaction, $('enableAutomaticInteractions').checked ? updateBabyPose(simulationClock.timeSeconds).jose : 0);
-        transformBodyPart(actor, 'head', JOSEPH_HEAD_SWAY_DEGREES * Math.sin(poseTimeSeconds * .45) + JOSEPH_CHILD_HEAD_TILT_DEGREES * reach - JOSEPH_FAMILY_HEAD_TILT_DEGREES * familyReaction);
-        transformBodyPart(actor, 'arm', -2 - JOSEPH_ARM_REACH_DEGREES * reach + 1.2 * Math.sin(poseTimeSeconds * .6));
-        transformBodyPart(actor, 'joseFore', -JOSEPH_FOREARM_REACH_DEGREES * reach + 1.4 * Math.sin(poseTimeSeconds * .6 - .25));
-        transformBodyPart(actor, 'joseHand', -JOSEPH_HAND_REACH_DEGREES * reach);
-        transformBodyPart(actor, 'joseClothFolds', .2 * Math.sin(poseTimeSeconds * .6) + .4 * reach);
+        const reachAmount = Math.max(josephReaction, $('enableAutomaticInteractions').checked ? updateBabyPose(simulationClock.timeSeconds).jose : 0);
+        transformBodyPart(actor, 'head', JOSEPH_HEAD_SWAY_DEGREES * Math.sin(poseTimeSeconds * FAMILY_HEAD_SWAY_RATE) + JOSEPH_CHILD_HEAD_TILT_DEGREES * reachAmount - JOSEPH_FAMILY_HEAD_TILT_DEGREES * familyReaction);
+        transformBodyPart(actor, 'arm', -2 - JOSEPH_ARM_REACH_DEGREES * reachAmount + 1.2 * Math.sin(poseTimeSeconds * FAMILY_ARM_SWAY_RATE));
+        transformBodyPart(actor, 'joseFore', -JOSEPH_FOREARM_REACH_DEGREES * reachAmount + 1.4 * Math.sin(poseTimeSeconds * FAMILY_ARM_SWAY_RATE - .25));
+        transformBodyPart(actor, 'joseHand', -JOSEPH_HAND_REACH_DEGREES * reachAmount);
+        transformBodyPart(actor, 'joseClothFolds', .2 * Math.sin(poseTimeSeconds * FAMILY_ARM_SWAY_RATE) + .4 * reachAmount);
     }
     function updateInfantInteractionPose(actor, poseTimeSeconds, childReaction) {
         actor.bodyParts.babyNimbus.element.setAttribute('opacity', $('showSaints').checked ? (.88 + .10 * Math.sin(simulationClock.timeSeconds * 2 * Math.PI / 16)) : 0);
