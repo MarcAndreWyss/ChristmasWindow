@@ -531,7 +531,7 @@
                     <g id="bethlehemLayer"/>
                     <g id="caravanLayer"/>
                     <path d="M 0 880 Q 450 720 960 840 T 1920 760 V 1080 H 0 Z" data-color-fill="foregroundGround"/>
-                    <path d="M 1920 830 Q 1450 760 1028 865 C 960 880 900 865 850 820 Q 810 780 760 780" data-color-stroke="roadSurface" stroke-width="65" fill="none"/>
+                    <path id="mainRoadSurface" d="M 1920 830 Q 1450 760 1028 865 C 960 880 900 865 850 820 Q 810 780 760 780" data-color-stroke="roadSurface" stroke-width="65" fill="none"/>
                     <g id="distantWalkingLayer" clip-path="url(#walkingAreaClip)"/>
                     <path id="stableBackdrop" d="M 243 568 Q 370 469 532 345 Q 683 451 841 567 L 835 784 843 1000 Q 550 1011 244 1000 L 250 788 Z" fill="url(#stableWallGradient)" data-color-stroke="stableOutline" stroke-width="5"/>
                     <defs>
@@ -686,7 +686,7 @@
         }
     }
     svgFormattingWhitespace.forEach(node => node.remove());
-    const APP_VERSION = '1.46.89';
+    const APP_VERSION = '1.46.90';
     // Dynamic randomness: native by default; opt in with ?seed=123 before loading.
     // Fixed artwork streams retain their independent seeds.
     function createSeededRandom(seed) {
@@ -3525,7 +3525,8 @@
             }
         });
     })();
-    let stationaryActors = [];
+    const stationaryActors = [];
+    const nativityActors = {};
     // Mutable state owned by the herd subsystem.
     const herdState = {
         wanderingHerd: []
@@ -3933,7 +3934,7 @@
         );
     }
     // Continuous terrain, stepped retaining walls and a road connecting to the main path.
-    createTownPath(`M 0 710
+    const rollingTerrain = createTownPath(`M 0 710
         C 350 690 680 730 900 690
         S 1090 590 1175 560
         C 1250 520 1320 485 1400 465
@@ -3942,8 +3943,8 @@
         V 1080
         H 0
         Z`, COLORS.landscape.rollingGround);
-    createTownPath('M 0 750 C 450 730 760 790 1040 700 S 1280 610 1400 580 S 1650 610 1920 670 V 1080 H 0 Z', COLORS.landscape.lowerGround);
-    createTownPath(
+    const lowerTerrain = createTownPath('M 0 750 C 450 730 760 790 1040 700 S 1280 610 1400 580 S 1650 610 1920 670 V 1080 H 0 Z', COLORS.landscape.lowerGround);
+    const settlementTerrain = createTownPath(
         `M 1090 605
             Q 1140 567 1180 522
             Q 1210 507 1240 500
@@ -3964,8 +3965,8 @@
         'none',
         0
     );
-    for (let i = 0; i < 3; i++) {
-        $('terrainLayer').appendChild(town.firstElementChild);
+    for (const terrainSurface of [rollingTerrain, lowerTerrain, settlementTerrain]) {
+        $('terrainLayer').appendChild(terrainSurface);
     }
     const road = `M 1437 548
         L 1453 548
@@ -3979,7 +3980,7 @@
         C 1583 652 1559 640 1518 622
         C 1465 600 1437 585 1437 548
         Z`;
-    createTownPath(road, COLORS.landscape.roadSurface, 'none', 0);
+    const distantRoadSurface = createTownPath(road, COLORS.landscape.roadSurface, 'none', 0);
     // Irregular hillside settlement with registered, animated window lights.
     let cityRandomSeed = 13291;
     function nextCityRandom() {
@@ -5219,20 +5220,22 @@
             a.travel += step;
         }
     }
-    for (let a of [
-        [ACTOR_TYPE.DONKEY, 327, 965, .80, 1],
-        [ACTOR_TYPE.OX, 714, 1005, .82, -1],
-        [ACTOR_TYPE.MARY, 437, 994, .98, 1],
-        [ACTOR_TYPE.JOSEPH, 635, 978, 1.02, -1],
-        [ACTOR_TYPE.INFANT, 535, 1025, .67, 1],
-        [ACTOR_TYPE.SHEEP, 355, 1040, .72, 1]
+    for (const [role, ...actorArguments] of [
+        ['donkey', ACTOR_TYPE.DONKEY, 327, 965, .80, 1],
+        ['ox', ACTOR_TYPE.OX, 714, 1005, .82, -1],
+        ['mary', ACTOR_TYPE.MARY, 437, 994, .98, 1],
+        ['joseph', ACTOR_TYPE.JOSEPH, 635, 978, 1.02, -1],
+        ['infant', ACTOR_TYPE.INFANT, 535, 1025, .67, 1],
+        ['restingLamb', ACTOR_TYPE.SHEEP, 355, 1040, .72, 1]
     ]) {
-        stationaryActors.push(createActor(...a, $('holyFamilyLayer')));
+        const actor = createActor(...actorArguments, $('holyFamilyLayer'));
+        nativityActors[role] = actor;
+        stationaryActors.push(actor);
     }
-    createDonkey(stationaryActors[0]);
-    createOx(stationaryActors[1]);
-    $('holyFamilyLayer').insertBefore(stationaryActors[1].root, stationaryActors[4].root);
-    createRestingLamb(stationaryActors[5]);
+    createDonkey(nativityActors.donkey);
+    createOx(nativityActors.ox);
+    $('holyFamilyLayer').insertBefore(nativityActors.ox.root, nativityActors.infant.root);
+    createRestingLamb(nativityActors.restingLamb);
     const manger = createSvgElement(
         'g',
         { stroke: COLORS.manger.outline, 'stroke-width': 1.5, 'stroke-linejoin': 'round' },
@@ -5301,9 +5304,9 @@
             mangerFront
         );
     }
-    $('holyFamilyLayer').insertBefore(manger, stationaryActors[4].root);
-    $('holyFamilyLayer').insertBefore(mangerFront, stationaryActors[4].root.nextSibling);
-    for (let a of stationaryActors.slice(0, 2)) {
+    $('holyFamilyLayer').insertBefore(manger, nativityActors.infant.root);
+    $('holyFamilyLayer').insertBefore(mangerFront, nativityActors.infant.root.nextSibling);
+    for (let a of [nativityActors.donkey, nativityActors.ox]) {
         createSvgEllipse($('shadowLayer'), a.x, a.y, 75 * a.scale, 9, COLORS.actorShadows.groundContactShadow);
     }
     createShepherdGroup();
@@ -6373,22 +6376,22 @@
     }
     function updateInteractionPose(actor, poseTimeSeconds) {
         const childReaction = interactionController.envelope(INTERACTION_TYPE.CHILD), maryReaction = interactionController.envelope(INTERACTION_TYPE.CHILD, 1, 8), josephReaction = interactionController.envelope(INTERACTION_TYPE.CHILD, 2, 8), familyReaction = interactionController.envelope(INTERACTION_TYPE.FAMILY, 0, 10), lambReaction = interactionController.envelope(INTERACTION_TYPE.LAMB, 0, 10), starReaction = interactionController.envelope(INTERACTION_TYPE.STAR, 1, 9);
-        if (actor === stationaryActors[2]) {
+        if (actor === nativityActors.mary) {
             updateMaryInteractionPose(actor, poseTimeSeconds, maryReaction, familyReaction);
         }
-        if (actor === stationaryActors[3]) {
+        if (actor === nativityActors.joseph) {
             updateJosephInteractionPose(actor, poseTimeSeconds, josephReaction, familyReaction);
         }
-        if (actor === stationaryActors[4]) {
+        if (actor === nativityActors.infant) {
             updateInfantInteractionPose(actor, poseTimeSeconds, childReaction);
         }
-        if (actor === stationaryActors[0]) {
+        if (actor === nativityActors.donkey) {
             updateDonkeyInteractionPose(actor, poseTimeSeconds, josephReaction);
         }
-        if (actor === stationaryActors[1]) {
+        if (actor === nativityActors.ox) {
             updateOxInteractionPose(actor, poseTimeSeconds, josephReaction);
         }
-        if (actor === stationaryActors[5]) {
+        if (actor === nativityActors.restingLamb) {
             updateRestingLambInteractionPose(actor, poseTimeSeconds, lambReaction);
         }
         if (actor.actorType === ACTOR_TYPE.SHEPHERD) {
@@ -6400,7 +6403,7 @@
     $('stopTestEvent').onclick = interactionController.stop;
     // Fixed, seeded landscape details; never reparent moving actors.
     (() => {
-        const svg = $('windowSvg'), road = Array.from(svg.children).find(n => n.getAttribute('d')?.startsWith('M 1920 830 Q 1450'));
+        const svg = $('windowSvg'), road = $('mainRoadSurface');
         const ground = createSvgElement('g', { id: 'landscapeDetailsLayer', 'pointer-events': 'none' }, svg);
         svg.insertBefore(ground, road);
         const distant = createSvgElement('g', { id: 'distantPlantsLayer', 'pointer-events': 'none' }, svg);
@@ -6555,7 +6558,7 @@
     })();
     // Coherent static terrain and irregular painted road margins.
     (() => {
-        const svg = $('windowSvg'), main = [...svg.children].find(n => n.getAttribute('d')?.startsWith('M 1920 830 Q 1450')), far = [...town.children].find(n => n.getAttribute('d') === road);
+        const svg = $('windowSvg'), main = $('mainRoadSurface'), far = distantRoadSurface;
         let seed = 413;
         const r = () => ((seed = advanceRandomSeed(seed)) / 4294967296), f = n => n.toFixed(2);
         const defs = createSvgElement('defs', {}, svg);
@@ -6726,7 +6729,7 @@
             }
         });
         for (const [p, near] of [[main, true], [far, false]]) {
-            const g = createSvgElement('g', { 'pointer-events': 'none', 'data-bitmap-cache': 'road' }, p.parentNode);
+            const g = createSvgElement('g', { ...(near ? { id: 'mainRoadVergeLayer' } : { id: 'distantRoadVergeLayer' }), 'pointer-events': 'none', 'data-bitmap-cache': 'road' }, p.parentNode);
             p.parentNode.insertBefore(g, p.nextSibling);
             const len = p.getTotalLength(), sides = near ? [-1, 1] : [1], edges = [];
             const noise = t => Math.sin(t * .075) * 3.8 + Math.sin(t * .031 + 1) * 5.8 + Math.sin(t * .19) * 1.9;
@@ -6830,8 +6833,8 @@
             [[0, shades[0]], [.48, base], [1, shades[1]]].forEach(([offset, c]) => createSvgElement('stop', { offset, 'stop-color': c }, gr));
             p.setAttribute('fill', `url(#${id})`);
         });
-        const main = [...svg.children].find(n => n.getAttribute('d')?.startsWith('M 1920 830 Q 1450'));
-        const layer = main.nextElementSibling;
+        const main = $('mainRoadSurface');
+        const layer = $('mainRoadVergeLayer');
         const len = main.getTotalLength();
         const rocks = ['', '', ''], grass = ['', ''];
         for (let i = 0; i < 34; i++) {
@@ -7687,7 +7690,7 @@
     }
     // Ground anchors follow the actual painted road, sampled once.
     const sampledRoadRoute = (() => {
-        const path = Array.from($('windowSvg').children).find(n => n.getAttribute('d')?.startsWith('M 1920 830 Q 1450'));
+        const path = $('mainRoadSurface');
         const len = path.getTotalLength(), points = [];
         for (let i = 0; i <= Math.ceil(len / 3); i++) {
             const p = path.getPointAtLength(len * i / Math.ceil(len / 3));
