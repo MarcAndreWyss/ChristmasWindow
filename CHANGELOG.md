@@ -24,6 +24,14 @@ Repository layout and documentation consolidation.
 
 - Record pre-push security review and independent Gitleaks scan.
 
+## [V1.48.14.20](../../tree/v1.48.14.20)
+
+### Runtime stability
+
+- Add a 60-second runtime exercise and a manually dispatched 60-minute workflow.
+- Record post-GC heap, DOM counters, animation frame intervals and interaction cycles.
+- Publish structured measurements without claiming validated leak or performance thresholds.
+
 ## [V1.48.14.19](../../tree/v1.48.14.19)
 
 ### Visual regression

@@ -1,0 +1,7 @@
+# Runtime stability
+
+The regular quality suite exercises the live application for at least 60 seconds. Run `python tests/test_runtime_stability.py` directly or dispatch **Extended runtime stability** in GitHub Actions for a 3600-second run. The workflow becomes manually dispatchable once present on the default branch. The same test can be run locally with `CW_RUNTIME_SECONDS=3600` (PowerShell: `$env:CW_RUNTIME_SECONDS = '3600'`).
+
+The test cycles routes, scene resets, wind strength, language, bitmap cache and lighting controls. It attempts tab visibility transitions and records the observed visibility states; headless Chromium may not actually hide the page. It records post-GC JavaScript heap, CDP DOM counters, document element count, task/script time and requestAnimationFrame intervals. Browser errors are checked by the shared browser helper. Reports are saved incrementally and uploaded even on failure where available.
+
+A completed run is evidence of exercised behavior, not proof of absence of leaks. GC perturbs timing; rAF cadence is not actual rendered FPS. Cache completion is not asserted. Visibility coverage requires observed hidden/visible states or a separate headed test. The test uses the shared set_content harness; the separate offline test covers file navigation. No numeric performance or memory thresholds are enforced until representative measurements have been reviewed and approved. Compare equivalent cycle phases and environments before interpreting growth. Do not mark the extended quality gate satisfied solely from a green workflow.
