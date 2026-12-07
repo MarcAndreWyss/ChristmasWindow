@@ -767,7 +767,7 @@
         }
     }
     svgFormattingWhitespace.forEach(node => node.remove());
-    const APP_VERSION = '1.46.121.2';
+    const APP_VERSION = '1.46.122';
     // Dynamic randomness: native by default; opt in with ?seed=123 before loading.
     // Fixed artwork streams retain their independent seeds.
     function createSeededRandom(seed) {
@@ -2084,6 +2084,20 @@
     const SHEPHERD_LAMP_OFFSET_Y = 76.5;
     const ACTOR_LIGHT_SAMPLE_OFFSET_Y = 35;
     const FAMILY_LIGHT_CENTER_X = 535;
+    const LAMP_EDGE_FADE_HALF_WIDTH = 30;
+    const LAMP_EDGE_FADE_WIDTH = 60;
+    const SHADOW_GROUND_OFFSET_Y = 2;
+    const CONTACT_SHADOW_OPACITY = .48;
+    const CAST_SHADOW_MAX_OPACITY = .22;
+    const CAST_SHADOW_WARMTH_FACTOR = .65;
+    const WARM_RED_GAIN = .65;
+    const WARM_RED_BIAS = .045;
+    const WARM_GREEN_GAIN = .22;
+    const WARM_GREEN_BIAS = .014;
+    const WARM_BLUE_REDUCTION = .28;
+    const LANTERN_GROUND_RADIUS_X = 112;
+    const LANTERN_GROUND_RADIUS_Y = 36;
+    const LANTERN_GROUND_OFFSET_Y = 1;
     const SHADOW_MIN_RADIUS_Y = 3;
     const SHADOW_BASE_RADIUS_Y = 8;
     const SHADOW_MAX_OFFSET_X = 22;
@@ -6595,8 +6609,8 @@
         return progress * progress * (3 - 2 * progress);
     }
     function calculateLampInfluence(lampX) {
-        const left = [ROUTE_MODE.BOTH, ROUTE_MODE.BEHIND].includes($('route').value) ? 188 : 1028;
-        return herdQueries.isMoving && herdQueries.isShepherdNotHidden ? smoothShadowProgress((lampX - left + 30) / 60) * smoothShadowProgress((1732 + 30 - lampX) / 60) : 0;
+        const leftBoundaryX = [ROUTE_MODE.BOTH, ROUTE_MODE.BEHIND].includes($('route').value) ? WINDOW_MARGIN : RIGHT_WINDOW_START;
+        return herdQueries.isMoving && herdQueries.isShepherdNotHidden ? smoothShadowProgress((lampX - leftBoundaryX + LAMP_EDGE_FADE_HALF_WIDTH) / LAMP_EDGE_FADE_WIDTH) * smoothShadowProgress((RIGHT_WINDOW_END + LAMP_EDGE_FADE_HALF_WIDTH - lampX) / LAMP_EDGE_FADE_WIDTH) : 0;
     }
     function calculateLightFlicker(timeSeconds) {
         return LOCAL_FLICKER_BASE + LOCAL_FLICKER_PRIMARY_AMPLITUDE * Math.sin(timeSeconds * LOCAL_FLICKER_PRIMARY_RATE) + LOCAL_FLICKER_SECONDARY_AMPLITUDE * Math.sin(timeSeconds * LOCAL_FLICKER_SECONDARY_RATE);
@@ -6672,13 +6686,13 @@
     
         };
     })();
-    function updateActorColorMatrix(lighting, enabled, updateMatrix, warm, cool) {
+    function updateActorColorMatrix(lighting, enabled, updateMatrix, warmLightIntensity, coolTintIntensity) {
         if (enabled && (updateMatrix || lighting.filterEnabled !== true)) {
-            const formatCoefficient = v => v.toFixed(3);
+            const formatCoefficient = coefficient => coefficient.toFixed(3);
             setCachedSvgAttribute(
                 lighting.matrix,
                 'values',
-                `${formatCoefficient(1 + warm * .65 - cool)} 0 0 0 ${formatCoefficient(warm * .045)} 0 ${formatCoefficient(1 + warm * .22)} 0 0 ${formatCoefficient(warm * .014)} 0 0 ${formatCoefficient(1 - warm * .28 + cool)} 0 0 0 0 0 1 0`
+                `${formatCoefficient(1 + warmLightIntensity * WARM_RED_GAIN - coolTintIntensity)} 0 0 0 ${formatCoefficient(warmLightIntensity * WARM_RED_BIAS)} 0 ${formatCoefficient(1 + warmLightIntensity * WARM_GREEN_GAIN)} 0 0 ${formatCoefficient(warmLightIntensity * WARM_GREEN_BIAS)} 0 0 ${formatCoefficient(1 - warmLightIntensity * WARM_BLUE_REDUCTION + coolTintIntensity)} 0 0 0 0 0 1 0`
             );
         }
     }
@@ -6702,7 +6716,7 @@
         }
     }
     // Update shadow geometry only for visible actors; retain the opacity cache.
-    function updateActorShadows(actor, lighting, enabled, sceneX, isFamily, lampX, warm, influence, flicker) {
+    function updateActorShadows(actor, lighting, enabled, sceneX, isFamily, lampX, warmLightIntensity, lampInfluence, flickerIntensity) {
         const visible = enabled && actor.root.style.visibility !== 'hidden';
         if (!visible) {
             for (const node of [lighting.shadow, lighting.cast]) {
@@ -6718,26 +6732,27 @@
             }
             return;
         }
-        const rx = getActorBaseShadowRadius(actor) * actor.scale;
-        const ry = Math.max(SHADOW_MIN_RADIUS_Y, SHADOW_BASE_RADIUS_Y * actor.scale);
-        const strength = isFamily ? Math.min(1, warm * FAMILY_SHADOW_STRENGTH_FACTOR) : influence * flicker;
-        const offset = Math.max(-SHADOW_MAX_OFFSET_X, Math.min(SHADOW_MAX_OFFSET_X, (sceneX - (isFamily ? FAMILY_LIGHT_CENTER_X : lampX)) * SHADOW_OFFSET_FACTOR)) * strength;
-        const shadowY = actor.y + 2;
-        setCachedShadowAttributes(lighting.shadow, sceneX, shadowY, rx, ry, .48);
+        const shadowRadiusX = getActorBaseShadowRadius(actor) * actor.scale;
+        const shadowRadiusY = Math.max(SHADOW_MIN_RADIUS_Y, SHADOW_BASE_RADIUS_Y * actor.scale);
+        const shadowStrength = isFamily ? Math.min(1, warmLightIntensity * FAMILY_SHADOW_STRENGTH_FACTOR) : lampInfluence * flickerIntensity;
+        // Cast shadow shifts away from the active light source, capped before scaling by light shadowStrength.
+        const shadowOffsetX = Math.max(-SHADOW_MAX_OFFSET_X, Math.min(SHADOW_MAX_OFFSET_X, (sceneX - (isFamily ? FAMILY_LIGHT_CENTER_X : lampX)) * SHADOW_OFFSET_FACTOR)) * shadowStrength;
+        const shadowY = actor.y + SHADOW_GROUND_OFFSET_Y;
+        setCachedShadowAttributes(lighting.shadow, sceneX, shadowY, shadowRadiusX, shadowRadiusY, CONTACT_SHADOW_OPACITY);
         setCachedShadowAttributes(
             lighting.cast,
-            sceneX + offset,
+            sceneX + shadowOffsetX,
             shadowY,
-            rx,
-            ry,
-            Math.min(.22, warm * .65)
+            shadowRadiusX,
+            shadowRadiusY,
+            Math.min(CAST_SHADOW_MAX_OPACITY, warmLightIntensity * CAST_SHADOW_WARMTH_FACTOR)
         );
     }
     function updateActorLighting(actor, sceneX, refreshColorMatrix = true) {
         const enabled = $('enableLocalLighting').checked;
-        const power = $('lightsOn').checked ? +$('lightRate').value : 0;
+        const lightPower = $('lightsOn').checked ? +$('lightRate').value : 0;
         const isFamily = stationaryActors.includes(actor);
-        const isLeader = actor.actorType === ACTOR_TYPE.SHEPHERD;
+        const isShepherd = actor.actorType === ACTOR_TYPE.SHEPHERD;
         const lampX = herdQueries.shepherdPositionX - SHEPHERD_LAMP_OFFSET_X;
         const lampY = herdQueries.shepherdY - SHEPHERD_LAMP_OFFSET_Y;
         if (!actor.lightingResources) {
@@ -6745,13 +6760,15 @@
         }
         const lighting = actor.lightingResources;
         const lampDistance = Math.hypot(sceneX - lampX, (actor.y - ACTOR_LIGHT_SAMPLE_OFFSET_Y) - lampY);
-        const flicker = getLightFlicker();
-        const influence = isFamily ? 0 : calculateLampInfluence(lampX) * clamp(power, 0, 1) * (1 - smoothShadowProgress((lampDistance - LAMP_FULL_INFLUENCE_RADIUS) / LAMP_FALLOFF_DISTANCE));
-        const warm = isFamily ? power * (FAMILY_LIGHT_BASE + FAMILY_LIGHT_PULSE_AMPLITUDE * Math.sin(simulationClock.timeSeconds * 2 * Math.PI / FAMILY_LIGHT_PULSE_SECONDS)) * Math.exp(-Math.abs(sceneX - FAMILY_LIGHT_CENTER_X) / FAMILY_LIGHT_FALLOFF_DISTANCE) : influence * flicker * (isLeader ? SHEPHERD_LIGHT_WARMTH : HERD_LIGHT_WARMTH);
-        const cool = isFamily ? 0 : OUTDOOR_COOL_TINT;
-        updateActorColorMatrix(lighting, enabled, refreshColorMatrix, warm, cool);
+        const flickerIntensity = getLightFlicker();
+        // Smooth distance falloff applies only to the moving lantern.
+        const lampInfluence = isFamily ? 0 : calculateLampInfluence(lampX) * clamp(lightPower, 0, 1) * (1 - smoothShadowProgress((lampDistance - LAMP_FULL_INFLUENCE_RADIUS) / LAMP_FALLOFF_DISTANCE));
+        // The stationary family uses an independent pulsing light with exponential distance falloff.
+        const warmLightIntensity = isFamily ? lightPower * (FAMILY_LIGHT_BASE + FAMILY_LIGHT_PULSE_AMPLITUDE * Math.sin(simulationClock.timeSeconds * 2 * Math.PI / FAMILY_LIGHT_PULSE_SECONDS)) * Math.exp(-Math.abs(sceneX - FAMILY_LIGHT_CENTER_X) / FAMILY_LIGHT_FALLOFF_DISTANCE) : lampInfluence * flickerIntensity * (isShepherd ? SHEPHERD_LIGHT_WARMTH : HERD_LIGHT_WARMTH);
+        const coolTintIntensity = isFamily ? 0 : OUTDOOR_COOL_TINT;
+        updateActorColorMatrix(lighting, enabled, refreshColorMatrix, warmLightIntensity, coolTintIntensity);
         updateActorLightingFilter(actor, lighting, enabled);
-        updateActorShadows(actor, lighting, enabled, sceneX, isFamily, lampX, warm, influence, flicker);
+        updateActorShadows(actor, lighting, enabled, sceneX, isFamily, lampX, warmLightIntensity, lampInfluence, flickerIntensity);
     }
     // Keep resource state private to its owning operation.
     const updateLanternGroundGlow = (() => {
@@ -6765,14 +6782,14 @@
             if (!glow) {
                 glow = createSvgElement(
                     'ellipse',
-                    { 'data-lantern-ground': '1', rx: 112, ry: 36, fill: 'url(#lanternGroundGradient)', stroke: 'none' },
+                    { 'data-lantern-ground': '1', rx: LANTERN_GROUND_RADIUS_X, ry: LANTERN_GROUND_RADIUS_Y, fill: 'url(#lanternGroundGradient)', stroke: 'none' },
                     group
                 );
                 group.insertBefore(glow, group.firstChild);
             }
             lanternGroundGlow = glow;
             setCachedSvgAttribute(glow, 'cx', herdQueries.shepherdPositionX - SHEPHERD_LAMP_OFFSET_X);
-            setCachedSvgAttribute(glow, 'cy', herdQueries.shepherdY + 1);
+            setCachedSvgAttribute(glow, 'cy', herdQueries.shepherdY + LANTERN_GROUND_OFFSET_Y);
             setCachedSvgAttribute(
                 glow,
                 'opacity',
