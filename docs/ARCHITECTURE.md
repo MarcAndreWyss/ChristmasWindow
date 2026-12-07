@@ -13,6 +13,6 @@ Preserve the offline single-file design, SVG drawing order, random sequence, pos
 - V1.48.14.10: typed local lighting snapshot per `updateActors` call; explicit route, ambient light, halo and illuminated dust inputs. Rendering and simulation coupling remains.
 - V1.48.14.11: explicit automatic-event, reaction and halo inputs for interaction scheduling and family poses. Dispatcher reads controls; manual feedback remains coupled to the DOM.
 - V1.48.14.12: explicit performance profile and dashboard inputs; bitmap cache receives activation and error callback. Diagnostics retain live simulation and DOM resource dependencies. SVG and feedback DOM remain intentional.
-- V1.48.14.13–14.14: no intended runtime architecture changes. Regression harness and documentation work.
+- V1.48.14.13–V1.48.14.15: no intended runtime architecture changes. Regression harness and documentation work.
 
 UI reads at orchestration boundaries are intentional. Further diagnostics decoupling is optional and requires behavior and performance review.

@@ -1,6 +1,6 @@
 # Changelog
 
-Source-level development history. Counts describe text changes, not verified runtime behavior. Original development dates are unknown. See [version inventory](docs/VERSION_INVENTORY.csv) for tagged snapshots.
+Source-level development history. Counts describe text changes, not verified runtime behavior. Original development dates are unknown. Git tags and trees are authoritative for historical snapshots.
 
 Version headings use version numbers only and link to the archived Git tags. Unnumbered prototypes retain descriptive labels. Source-level changes are not necessarily user-visible features.
 
@@ -24,7 +24,28 @@ Repository layout and documentation consolidation.
 
 - Record pre-push security review and independent Gitleaks scan.
 
+## V1.48.14.15
+
+### Documentation
+
+- Correct the embedded source map, historical animation reference and validation guidance.
+- Align repository documentation and roadmap; remove redundant historical copies from the active tree.
+- Preserve runtime behavior except for the version identifier and its derived labels and export filename.
+- Historical motion, visual and extended runtime validation remain open.
+- Prior V1.48.14.14 validation: deterministic SVG comparisons passed; full runner timed out during lighting browser testing. Later individual results are recorded in the consistency audit.
+
+### Version identifiers
+
+- Source SHA-256: `e7a595b9b5e00859c6338a8a7a5179ff9926cbf7b0478679d4db9b08a6183955`
+- Commit and tag: pending repository integration.
+
 ## [V1.48.14.14](../../tree/v1.48.14.14)
+
+### Contemporary release notes
+
+- Standardize active English development documentation and language policy.
+- Revise the SVG regression harness with a repeatability gate and attribute-level diagnostics.
+- Preserve runtime logic apart from the version label; retain historical references unchanged.
 
 ### Documentation
 
@@ -40,6 +61,10 @@ Repository layout and documentation consolidation.
 - Commit: `64cc7ac595483442c5c6ac66b7b7a0e0918464cb`
 
 ## [V1.48.14.13](../../tree/v1.48.14.13)
+
+### Contemporary release notes
+
+- Version-only HTML update. Experimental rendered SVG comparison; repeatability unresolved in this release.
 
 ### Documentation
 
@@ -58,6 +83,10 @@ Repository layout and documentation consolidation.
 - Commit: `5d7f6386328148f851c03da796868d8e0b9e9ac1`
 
 ## [V1.48.14.12](../../tree/v1.48.14.12)
+
+### Contemporary release notes
+
+- Explicit performance profile and dashboard settings; bitmap cache activation and error callback. Preserve live metrics and rendering/feedback DOM.
 
 ### Changed
 
@@ -78,6 +107,10 @@ Repository layout and documentation consolidation.
 
 ## [V1.48.14.11](../../tree/v1.48.14.11)
 
+### Contemporary release notes
+
+- Decouple interaction scheduling and Mary, Joseph and infant poses from direct control reads. Preserve reaction formulas and manual feedback.
+
 ### Changed
 
 - Decoupled interaction poses from direct UI settings.
@@ -96,6 +129,10 @@ Repository layout and documentation consolidation.
 - Commit: `74751980426e5673a2d128e0e675369717a55ab8`
 
 ## [V1.48.14.10](../../tree/v1.48.14.10)
+
+### Contemporary release notes
+
+- Typed local lighting snapshot; explicit route, ambient light, halo and illuminated dust inputs. Add lighting settings and browser tests.
 
 ### Added
 
@@ -117,6 +154,10 @@ Repository layout and documentation consolidation.
 
 ## [V1.48.14.9](../../tree/v1.48.14.9)
 
+### Contemporary release notes
+
+- Typed wind frame snapshot; explicit cloud and meteor visibility. Add targeted weather tests and archive V1.48.14.8. No intended motion, color or random sequence changes.
+
 ### Added
 
 - Introduced a wind settings snapshot and explicit sky visibility inputs.
@@ -137,6 +178,10 @@ Repository layout and documentation consolidation.
 
 ## [V1.48.14.8](../../tree/v1.48.14.8)
 
+### Contemporary release notes
+
+- Five typed angel settings at the call site; preserve motion formulas. Add targeted source comparison against V1.48.14.7.
+
 ### Changed
 
 - Passed typed angel animation settings to pose updates.
@@ -156,6 +201,10 @@ Repository layout and documentation consolidation.
 
 ## [V1.48.14.7](../../tree/v1.48.14.7)
 
+### Contemporary release notes
+
+- Organize developer comments by decisions, debt, rules, limitations and validation. Correct outdated function reference and UI description. Align external documentation; source regression ignores leading documentation and version. No executable change apart from version; extended tests outstanding.
+
 ### Documentation
 
 - Reorganized embedded development and architecture guidance.
@@ -170,6 +219,10 @@ Repository layout and documentation consolidation.
 - Commit: `23a79c09699555899c6473b0702b0ec85b9754f4`
 
 ## [V1.48.14.6](../../tree/v1.48.14.6)
+
+### Contemporary release notes
+
+- Version-only HTML update; archive unchanged V1.48.14.5. Add six test modules, shared browser helpers, runner, installation guide, development rules, architecture and report. Historical animation comparison, compiler API audit, visual regression and extended measurement outstanding.
 
 ### Documentation
 

@@ -1,6 +1,0 @@
-V1.48.14.12 — executed checks
-PASS JavaScript syntax, TypeScript 5.8.3 strict/noUnusedLocals/noUnusedParameters
-PASS central palette and literal hex colors against V1.48.14.5
-PASS diagnostics/cache control-boundary source test
-PASS Chromium browser controls and duplicate DOM IDs (including cache toggle and profile selection)
-Not run: full regression suite, visual comparison, cache failure injection, CSV export verification, long-duration performance. Existing exact-source animation test is unsuitable for intentional refactoring and remains unresolved.
