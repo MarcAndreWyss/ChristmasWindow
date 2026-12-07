@@ -5,125 +5,114 @@
         <meta name="viewport" content="width=device-width,initial-scale=1">
         <title>Adventsfenster – Animationslabor</title>
         <style>
-            /* SECTION: Interface design tokens (not scene artwork). */
+            /* SECTION: Admin design system — independent of scene artwork. */
             :root {
-                --app-background: #101722;
-                --text-primary: #e9e4d8;
-                --header-border: #344052;
-                --text-secondary: #a9b5c4;
-                --panel-background: #192332;
-                --panel-border: #40536b;
-                --accent-color: #e9c879;
-                --control-background: #29384b;
-                --control-text: #fff;
-                --control-border: #53647a;
+                color-scheme: dark;
+                --app-background: #151619;
+                --text-primary: #eeeae2;
+                --text-secondary: #b2b1ad;
+                --header-border: #35363a;
+                --panel-background: #202125;
+                --panel-border: #3b3d42;
+                --accent-color: #d9b978;
+                --control-background: #2b2d32;
+                --control-text: #f2eee6;
+                --control-border: #55575d;
                 --stage-background: #000;
+                --panel-radius: 10px;
+                --layout-gap: 20px;
             }
-
-            /* SECTION: Global styles and typography */
-            * {
-                box-sizing: border-box;
-            }
-
+            * { box-sizing: border-box; }
             body {
                 margin: 0;
                 background: var(--app-background);
                 color: var(--text-primary);
-                font: 16px system-ui;
+                font: 14px/1.5 system-ui, sans-serif;
             }
-
             header {
-                padding: 22px 30px;
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                gap: 16px;
+                flex-wrap: wrap;
+                padding: 18px 24px;
                 border-bottom: 1px solid var(--header-border);
-            }
-
-            h1 {
-                margin: 0;
-                font-size: 25px;
-            }
-
-            small {
-                color: var(--text-secondary);
-            }
-
-            /* SECTION: Application layout and controls */
-            main {
-                display: grid;
-                grid-template-columns: 300px 1fr;
-                min-height: 80vh;
-                align-items: start;
-            }
-
-            aside {
-                padding: 24px;
                 background: var(--panel-background);
             }
+            .app-eyebrow {
+                color: var(--accent-color);
+                font-size: 11px;
+                font-weight: 650;
+                letter-spacing: .13em;
+                text-transform: uppercase;
+            }
+            h1 { margin: 2px 0 0; font-size: 22px; font-weight: 600; }
+            h2 { margin: 0 0 14px; font-size: 17px; font-weight: 600; }
+            small { color: var(--text-secondary); }
+            #applicationVersion { font-variant-numeric: tabular-nums; }
 
+            /* SECTION: Base workspace layout. Advanced ultrawide layouts follow later. */
+            main {
+                display: grid;
+                grid-template-columns: minmax(0, 1fr) minmax(300px, 350px);
+                gap: var(--layout-gap);
+                padding: var(--layout-gap);
+                align-items: start;
+            }
+            aside {
+                grid-column: 2;
+                grid-row: 1;
+                min-width: 0;
+                padding: 18px;
+                background: var(--panel-background);
+                border: 1px solid var(--panel-border);
+                border-radius: var(--panel-radius);
+            }
             .control-panel {
                 border: 1px solid var(--panel-border);
                 border-radius: 7px;
-                padding: 9px;
+                padding: 10px;
                 margin: 8px 0;
             }
-
-            /* Panel-specific label spacing overrides the global label defaults. */
-            .control-panel label {
-                margin: 3px 0;
-                font-size: 13px;
-            }
-
-            .control-panel input[type=range] {
-                display: block;
-            }
-
-            .control-panel output {
-                float: right;
-                color: var(--accent-color);
-            }
-
-            label {
-                display: block;
-                margin: 20px 0 8px;
-            }
-
+            .control-panel label { margin: 3px 0; font-size: 13px; }
+            .control-panel input[type=range] { display: block; }
+            output { float: right; color: var(--accent-color); font-variant-numeric: tabular-nums; }
+            label { display: block; margin: 16px 0 6px; }
             select, button {
                 background: var(--control-background);
                 color: var(--control-text);
                 border: 1px solid var(--control-border);
                 border-radius: 6px;
-                padding: 10px;
+                padding: 9px 10px;
                 width: 100%;
                 font: inherit;
             }
-
-            button {
-                margin-top: 10px;
-                cursor: pointer;
+            button { margin-top: 8px; cursor: pointer; }
+            button:hover { border-color: var(--accent-color); }
+            :is(button, select, input, summary):focus-visible {
+                outline: 2px solid var(--accent-color);
+                outline-offset: 3px;
             }
-
-            input[type=range] {
-                width: 100%;
-            }
-
-            section {
+            input { accent-color: var(--accent-color); }
+            input[type=range] { width: 100%; margin: 5px 0; }
+            input[type=checkbox] { margin-right: 6px; }
+            #windowStage {
+                grid-column: 1;
+                grid-row: 1;
                 display: grid;
                 place-items: center;
                 position: sticky;
-                top: 0;
+                top: var(--layout-gap);
                 min-width: 0;
-                min-height: 75vh;
+                min-height: 0;
+                background: var(--stage-background);
+                border: 1px solid var(--panel-border);
+                border-radius: var(--panel-radius);
             }
-
-            svg {
-                width: 100%;
-                max-height: 80vh;
-            }
-
-            /* SECTION: Responsive layout */
-            @media (max-width: 700px) {
-                main {
-                    grid-template-columns: 1fr;
-                }
+            @media (max-width: 850px) {
+                main { grid-template-columns: minmax(0, 1fr); padding: 12px; gap: 12px; }
+                #windowStage { grid-column: 1; grid-row: 1; position: static; }
+                aside { grid-column: 1; grid-row: 2; }
             }
 
             /* SECTION: Fullscreen and SVG stage */
@@ -131,6 +120,8 @@
             #windowStage:fullscreen {
                 background: var(--stage-background);
                 position: fixed;
+                border: 0;
+                border-radius: 0;
                 inset: 0;
                 width: 100%;
                 height: 100%;
@@ -144,10 +135,10 @@
                 background: var(--stage-background);
             }
 
-            /* The scene SVG overrides the generic SVG dimensions above. */
+            /* Preserve the native scene aspect ratio in the preview. */
             #windowSvg {
                 display: block;
-                width: min(100%,142.222222vh);
+                width: min(100%, calc((100vh - 40px) * 16 / 9));
                 height: auto;
                 aspect-ratio: 16/9;
                 max-height: none;
@@ -226,13 +217,16 @@
     <body>
         <!-- SECTION: Application header -->
         <header>
-            <h1>Animationslabor · Weihnachtskrippe</h1>
+            <div>
+                <div class="app-eyebrow">Weihnachtsfenster · Simulation</div>
+                <h1>Animationslabor</h1>
+            </div>
             <small id="applicationVersion">Animationslabor</small>
         </header>
         <main id="windowMain">
             <!-- SECTION: Control panel -->
-            <aside>
-                <h2>Doppelfenster</h2>
+            <aside aria-label="Simulationseinstellungen">
+                <h2>Steuerung · Doppelfenster</h2>
                 <div class="primary-actions">
                     <button type="button" id="windowPause">Pause</button>
                     <button type="button" id="windowFull">Vollbild</button>
@@ -311,7 +305,7 @@
                 <small>188 / 704 / 136 / 704 / 188 Pixel · 1920 × 1080</small>
             </aside>
             <!-- SECTION: Scene viewport; SVG layer order is significant -->
-            <section id="windowStage">
+            <section id="windowStage" aria-label="Vorschau des Weihnachtsfensters">
                 <!-- SVG painter order (back to front):
                      Sky gradients, stars, meteor and clouds;
                      distant ridges, terrain, Bethlehem and caravan;
@@ -866,7 +860,7 @@
         }
     }
     svgFormattingWhitespace.forEach(node => node.remove());
-    const APP_VERSION = '1.47.0';
+    const APP_VERSION = '1.47.1';
     // Dynamic randomness: native by default; opt in with ?seed=123 before loading.
     // Fixed artwork streams retain their independent seeds.
     function createSeededRandom(seed) {
