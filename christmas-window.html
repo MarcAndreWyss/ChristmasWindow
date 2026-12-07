@@ -1341,7 +1341,7 @@
         }
     }
     svgFormattingWhitespace.forEach(node => node.remove());
-    const APP_VERSION = '1.48.11.3.3';
+    const APP_VERSION = '1.48.11.3.4';
     // Dynamic randomness: native by default; opt in with ?seed=123 before loading.
     // Fixed artwork streams retain their independent seeds.
     /**
@@ -2896,7 +2896,9 @@
             attributeValue = String(attributeValue);
             let cachedAttributes = svgAttributeCache.get(element);
             if (!cachedAttributes) {
-                cachedAttributes = /** @type {Record<string, string>} */ (Object.create(null));
+                /** @type {Record<string, string>} */
+                const newAttributes = Object.create(null);
+                cachedAttributes = newAttributes;
                 svgAttributeCache.set(element, cachedAttributes);
             }
             if (cachedAttributes[attributeName] !== attributeValue) {
@@ -3036,6 +3038,8 @@
         return element;
     }
     // UI lookup owns its cache; dynamic scene nodes are not retained.
+    // DomElementMap describes the fixed markup and generated IDs; the lookup
+    // assertions bridge the DOM API, which cannot infer element types from IDs.
     const $ = (() => {
         /** @type {Map<string, Element>} */
         const uiElementCache = new Map();
@@ -9574,12 +9578,15 @@
             if (base === null) throw new Error('Missing hill fill.');
             const id = 'hillGradient_' + i;
             const gr = createSvgElement('linearGradient', { id, x1: '0%', y1: '0%', x2: '30%', y2: '100%' }, defs);
-            const shades = /** @type {Record<string, string[]>} */ ({
+            /** @type {Record<string, string[] | undefined>} */
+            const hillShades = {
                 [COLORS.hillGradients.distantRidgeBase]: [COLORS.hillGradients.distantRidgeLight, COLORS.hillGradients.distantRidgeShadow],
                 [COLORS.hillGradients.middleRidgeBase]: [COLORS.hillGradients.middleRidgeLight, COLORS.hillGradients.middleRidgeShadow],
                 [COLORS.hillGradients.nearRidgeBase]: [COLORS.hillGradients.nearRidgeLight, COLORS.hillGradients.nearRidgeShadow],
                 [COLORS.hillGradients.foregroundBase]: [COLORS.hillGradients.foregroundLight, COLORS.hillGradients.foregroundShadow]
-            })[base];
+            };
+            const shades = hillShades[base];
+            if (!shades) throw new Error(`Unknown hill fill: ${base}`);
             [[0, shades[0]], [.48, base], [1, shades[1]]].forEach(([offset, c]) => createSvgElement('stop', { offset, 'stop-color': c }, gr));
             p.setAttribute('fill', `url(#${id})`);
         });
@@ -9838,7 +9845,11 @@
         windState.cloudDrift += deltaSeconds * windStrength * CLOUD_WIND_DRIFT_RATE;
         // Animate whole tree crowns; individual foliage and straw remain static.
         for (let treeCrown of treeCrowns) {
-            const metadata = getOrCreateWindMetadata(treeCrown, () => ({ x: /** @type {SVGGElement} */ (treeCrown.parentNode).transform.baseVal.getItem(0).matrix.e }));
+            const metadata = getOrCreateWindMetadata(treeCrown, () => {
+                const parent = treeCrown.parentNode;
+                if (!(parent instanceof SVGGElement)) throw new Error("Missing tree crown group.");
+                return { x: parent.transform.baseVal.getItem(0).matrix.e };
+            });
             const localWindStrength = getWindStrengthAtPosition(metadata.x);
             setCachedWindTransform(treeCrown, `translate(0 -42) skewX(${-localWindStrength * TREE_WIND_MAX_SKEW_DEGREES}) translate(0 42)`);
         }
