@@ -1338,7 +1338,7 @@
         }
     }
     svgFormattingWhitespace.forEach(node => node.remove());
-    const APP_VERSION = '1.48.5';
+    const APP_VERSION = '1.48.6';
     // Dynamic randomness: native by default; opt in with ?seed=123 before loading.
     // Fixed artwork streams retain their independent seeds.
     /**
@@ -4934,6 +4934,10 @@
         };
         return a;
     }
+    /**
+     * @typedef {{node: SVGCircleElement, period:number, phase:number, base:number, x?:number, y?:number}} SkyStar
+     * @type {SkyStar[]}
+     */
     const skyStars = [];
     for (let i = 0; i < 205; i++) {
         const x = 188 + nextSceneRandom() * 1544;
@@ -4994,9 +4998,18 @@
     }
     const cloudBoundsCache = new WeakMap();
     const cloudShapes = [...$(DOM_ID.HIGH_CLOUD_LAYER).children, ...$(DOM_ID.LOW_CLOUD_LAYER).children];
+    /**
+     * @type {{x:number,y:number,w:number,h:number}[]}
+     */
     let cloudBoundingBoxes = [];
 
     // SECTION: Sky animation and meteor scheduling
+    /**
+     * Updates cloud positions, fog and star opacity on their respective scheduler ticks.
+     * @param {boolean} cloudUpdateDue - Whether cloud geometry needs refreshing.
+     * @param {boolean} starUpdateDue - Whether star opacity needs refreshing.
+     * @returns {void}
+     */
     function updateSky(cloudUpdateDue, starUpdateDue) {
         if (cloudUpdateDue) {
             const offsets = [(simulationClock.timeSeconds * HIGH_CLOUD_SPEED + windState.cloudDrift * HIGH_CLOUD_WIND_FACTOR) % CLOUD_WRAP_DISTANCE - CLOUD_START_OFFSET, (simulationClock.timeSeconds * LOW_CLOUD_SPEED + windState.cloudDrift * LOW_CLOUD_WIND_FACTOR) % CLOUD_WRAP_DISTANCE - CLOUD_START_OFFSET];
@@ -5022,8 +5035,8 @@
         }
         if (starUpdateDue) {
             for (let a of skyStars) {
-                let x = a.x ?? (a.x = +a.node.getAttribute('cx'));
-                let y = a.y ?? (a.y = +a.node.getAttribute('cy'));
+                let x = a.x ?? (a.x = +/** @type {string} */ (a.node.getAttribute('cx')));
+                let y = a.y ?? (a.y = +/** @type {string} */ (a.node.getAttribute('cy')));
                 let cloudCoverage = 0;
                 if ($(DOM_ID.CLOUDS).checked) {
                     for (let b of cloudBoundingBoxes) {
@@ -5031,7 +5044,7 @@
                         cloudCoverage = Math.max(cloudCoverage, Math.max(0, 1 - normalizedEllipseDistanceSquared));
                     }
                 }
-                a.node.setAttribute('opacity', Math.max(SKY_STAR_MIN_OPACITY, (a.base + SKY_STAR_TWINKLE_AMPLITUDE * Math.sin(simulationClock.timeSeconds * 6.283 / a.period + a.phase)) * (1 - SKY_STAR_CLOUD_DIMMING * cloudCoverage)));
+                a.node.setAttribute('opacity', String(Math.max(SKY_STAR_MIN_OPACITY, (a.base + SKY_STAR_TWINKLE_AMPLITUDE * Math.sin(simulationClock.timeSeconds * 6.283 / a.period + a.phase)) * (1 - SKY_STAR_CLOUD_DIMMING * cloudCoverage))));
             }
         }
     }
@@ -5047,6 +5060,10 @@
     meteorState.meteorDX = 320;
     meteorState.meteorDY = 0;
     const meteorTail = meteorElement.querySelector('path');
+    /**
+     * Initializes a meteor trajectory and updates its tail geometry.
+     * @returns {void}
+     */
     function startMeteor() {
         meteorState.isMeteorActive = true;
         meteorState.meteorCount++;
@@ -5064,9 +5081,18 @@
         meteorTail.setAttribute('d', `M-${meteorState.meteorLength} 0L0 0`);
         $(DOM_ID.METEOR_TAIL_GRADIENT).setAttribute('x1', -meteorState.meteorLength);
     }
+    /**
+     * Schedules the next meteor using the independent wall-clock timeline.
+     * @returns {void}
+     */
     function scheduleNextMeteor() {
         meteorState.nextMeteorTimeSeconds = meteorState.meteorClockSeconds + EVENT_TIMING.meteorRepeatMinSeconds + nextSceneRandom() * EVENT_TIMING.meteorRepeatRangeSeconds;
     }
+    /**
+     * Advances meteor scheduling and visibility independently of simulation speed.
+     * @param {number} realDeltaSeconds - Elapsed wall-clock seconds.
+     * @returns {void}
+     */
     function updateMeteors(realDeltaSeconds) {
         meteorState.meteorClockSeconds += realDeltaSeconds;
         if (!$(DOM_ID.STARS_ON).checked) {
@@ -5099,6 +5125,10 @@
         meteorElement.setAttribute('opacity', meteorState.meteorBrightness * Math.min(1, travelProgress * METEOR_FADE_IN_RATE, (1 - travelProgress) * METEOR_FADE_OUT_RATE));
         meteorState.isMeteorVisible = true;
     }
+    /**
+     * Starts a test meteor when playback and star visibility permit it.
+     * @returns {void}
+     */
     function triggerTestMeteor() {
         if (meteorState.isMeteorActive || !$(DOM_ID.STARS_ON).checked || !simulationClock.playing) {
             return;
@@ -5114,6 +5144,15 @@
             $(DOM_ID.CARAVAN_LAYER)
         );
         const P = createStyledPathDrawer('none', .65, { roundedJoin: true });
+        /**
+         * Creates a distant camel leg path.
+         * @param {Element} parent - Destination SVG group.
+         * @param {number} j - Hip x coordinate in local SVG units.
+         * @param {number} far - Far-side flag (0 or 1).
+         * @param {number} front - Front-leg flag (0 or 1).
+         * @param {number} offset - Dimensionless gait phase offset.
+         * @returns {SVGPathElement}
+         */
         const makeLeg = (parent, j, far, front, offset) => createSvgElement(
             'path',
             {
@@ -5258,10 +5297,21 @@
     // SECTION: Distant caravan animation
     // Shared distant terrain profile: a sinusoidal slope with a Gaussian depression.
     // Both the caravan placement and local foot contact use this same surface.
+    /**
+     * Evaluates the shared distant terrain profile.
+     * @param {number} sceneX - Horizontal scene coordinate in SVG user units.
+     * @returns {number} Ground height in SVG user units.
+     */
     function calculateCaravanGroundY(sceneX) {
         return CARAVAN_GROUND_BASE_Y + CARAVAN_GROUND_WAVE_HEIGHT * Math.sin(sceneX / CARAVAN_GROUND_WAVE_SCALE)
             - CARAVAN_GROUND_DIP_DEPTH * Math.exp(-Math.pow((sceneX - CARAVAN_GROUND_DIP_CENTER_X) / CARAVAN_GROUND_DIP_WIDTH, 2));
     }
+    /**
+     * Calculates caravan spacing, speed and travel without writing SVG attributes.
+     * @param {number} timeSeconds - Simulation time in seconds.
+     * @param {number} camelIndex - Zero-based caravan member index.
+     * @returns {{x:number,speed:number,lateral:number,travel:number}} Position, speed (units/s), lateral offset and travel (SVG units).
+     */
     function updateCaravanPose(timeSeconds, camelIndex) {
         // Gap rates are the time derivatives of the sinusoidal spacing offsets.
         const cycleIndex = Math.floor(timeSeconds * CARAVAN_SPEED / CARAVAN_ROUTE_LENGTH);
@@ -7795,6 +7845,11 @@
             }
         }
     }
+    /**
+     * Updates beam dust visibility and particle attributes at the configured cadence.
+     * @param {number} timeSeconds - Simulation time in seconds.
+     * @returns {void}
+     */
     function updateIlluminatedDust(timeSeconds) {
         const visible = $(DOM_ID.SHOW_ILLUMINATED_DUST).checked && $(DOM_ID.BEAM_ON).checked;
         if (visible !== isIlluminatedDustVisible) {
@@ -9029,6 +9084,10 @@
         }
     }
     // Mutable state owned by the wind subsystem.
+    /**
+     * @typedef {{startTimeSeconds:number,durationSeconds:number,strength:number}} WindGust
+     * @type {{activeWindGust: WindGust|null,nextWindTimeSeconds:number,cloudDrift:number}}
+     */
     const windState = {
         activeWindGust: null,
         nextWindTimeSeconds: simulationClock.timeSeconds + EVENT_TIMING.windInitialSeconds,
@@ -9067,6 +9126,9 @@
         dustDevilGroup
     ));
     // Mutable state owned by the dust subsystem.
+    /**
+     * @type {{dustStartTimeSeconds:number,dustDevilPositionX:number,nextDustTimeSeconds:number,dustDurationSeconds:number,isDustDevilVisible:boolean}}
+     */
     const dustState = {
         dustStartTimeSeconds: -100,
         dustDevilPositionX: 1200,
@@ -9076,6 +9138,10 @@
     };
 
     // SECTION: Wind and dust events
+    /**
+     * Initializes a gust and schedules its successor on the simulation clock.
+     * @returns {void}
+     */
     function startWindGust() {
         windState.activeWindGust = {
             startTimeSeconds: simulationClock.timeSeconds,
@@ -9084,6 +9150,11 @@
         };
         windState.nextWindTimeSeconds = simulationClock.timeSeconds + EVENT_TIMING.windRepeatMinSeconds + nextSceneRandom() * EVENT_TIMING.windRepeatRangeSeconds;
     }
+    /**
+     * Evaluates the dimensionless local wind strength, including the gust envelope.
+     * @param {number} sceneX - Horizontal scene coordinate in SVG user units.
+     * @returns {number} Local wind strength.
+     */
     function getWindStrengthAtPosition(sceneX) {
         if (!$(DOM_ID.ENABLE_WIND).checked) {
             return 0;
@@ -9103,6 +9174,10 @@
         const windWaveFactor = WIND_WAVE_BASE + WIND_WAVE_AMPLITUDE * Math.sin(windWavePhaseRadians);
         return gustEnvelope * windState.activeWindGust.strength * windWaveFactor * +$(DOM_ID.WIND_STRENGTH).value;
     }
+    /**
+     * Initializes the dust event and schedules its successor.
+     * @returns {void}
+     */
     function startDustDevil() {
         dustState.dustStartTimeSeconds = simulationClock.timeSeconds;
         dustState.dustDevilPositionX = DUST_SPAWN_MIN_X + nextSceneRandom() * DUST_SPAWN_RANGE_X;
@@ -9132,14 +9207,32 @@
     }
     // Wind rendering caches are private to this subsystem.
     const { setCachedWindTransform, getOrCreateWindMetadata } = (() => {
+        /**
+         * @type {WeakMap<Element,{x:number}>}
+         */
         const windMetadataCache = new WeakMap();
+        /**
+         * @type {WeakMap<Element,string>}
+         */
         const windTransformCache = new WeakMap();
+        /**
+         * Writes a wind transform only when it changes.
+         * @param {Element} element - Target element.
+         * @param {string} transform - SVG transform string.
+         * @returns {void}
+         */
         function setCachedWindTransform(element, transform) {
             if (windTransformCache.get(element) !== transform) {
                 element.setAttribute('transform', transform);
                 windTransformCache.set(element, transform);
             }
         }
+        /**
+         * Returns cached tree position metadata, creating it on first use.
+         * @param {Element} node - Tree crown element.
+         * @param {() => {x:number}} createMetadata - Metadata factory.
+         * @returns {{x:number}}
+         */
         function getOrCreateWindMetadata(node, createMetadata) {
             let metadata = windMetadataCache.get(node);
             if (!metadata) {
@@ -9150,6 +9243,11 @@
         }
         return { setCachedWindTransform, getOrCreateWindMetadata };
     })();
+    /**
+     * Advances cloud drift, tree transforms and dust event rendering.
+     * @param {number} deltaSeconds - Elapsed simulation seconds.
+     * @returns {void}
+     */
     function updateWind(deltaSeconds) {
         if ($(DOM_ID.ENABLE_WIND).checked && simulationClock.timeSeconds >= windState.nextWindTimeSeconds) {
             startWindGust();
