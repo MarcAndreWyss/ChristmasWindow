@@ -533,7 +533,7 @@
         }
     }
     svgFormattingWhitespace.forEach(node => node.remove());
-    const APP_VERSION = '1.46.42';
+    const APP_VERSION = '1.46.43';
     // Shared configuration. Scene coordinates are SVG user units; event times are seconds.
     const SCENE_WIDTH = 1920;
     const SCENE_HEIGHT = 1080;
@@ -678,9 +678,9 @@
         }
     }
     let rigs = [];
-    function createArticulatedLeg(legIndex, x, y, upperLegLength, lowerLegLength, fillColor, isAnimal) { const upper = createBodyPartGroup('leg' + legIndex, x, y); createSvgPath(upper, `M${x - 12} ${y - 8} Q${x + 14} ${y - 8} ${x + 12} ${y + 12} L${x + 8} ${y + upperLegLength} H${x - 8}Z`, fillColor); const lower = createBodyPartGroup('knee' + legIndex, x, y + upperLegLength, upper); createSvgPath(lower, `M${x - 8} ${y + upperLegLength - 6} H${x + 8} L${x + 6} ${y + upperLegLength + lowerLegLength} H${x - 6}Z`, fillColor); const foot = createBodyPartGroup('foot' + legIndex, x, y + upperLegLength + lowerLegLength, lower); createSvgPath(foot, `M${x - 7} ${y + upperLegLength + lowerLegLength - 8} H${x + 7} L${x + (isAnimal ? 10 : 22)} ${y + upperLegLength + lowerLegLength + 3} H${x - 9}Z`, '#40352e'); rigs.push({ i: legIndex, x, y, l1: upperLegLength, l2: lowerLegLength, animal: isAnimal }); }
+    function createArticulatedLeg(legIndex, x, y, upperLegLength, lowerLegLength, fillColor, isAnimal) { const upper = createBodyPartGroup('leg' + legIndex, x, y); createSvgPath(upper, `M${x - 12} ${y - 8} Q${x + 14} ${y - 8} ${x + 12} ${y + 12} L${x + 8} ${y + upperLegLength} H${x - 8}Z`, fillColor); const lower = createBodyPartGroup('knee' + legIndex, x, y + upperLegLength, upper); createSvgPath(lower, `M${x - 8} ${y + upperLegLength - 6} H${x + 8} L${x + 6} ${y + upperLegLength + lowerLegLength} H${x - 6}Z`, fillColor); const foot = createBodyPartGroup('foot' + legIndex, x, y + upperLegLength + lowerLegLength, lower); createSvgPath(foot, `M${x - 7} ${y + upperLegLength + lowerLegLength - 8} H${x + 7} L${x + (isAnimal ? 10 : 22)} ${y + upperLegLength + lowerLegLength + 3} H${x - 9}Z`, '#40352e'); rigs.push({ legIndex: legIndex, x, y, upperLegLength: upperLegLength, lowerLegLength: lowerLegLength, isAnimal: isAnimal }); }
     function drawSheepLeg(r, hip, knee, footAngle) {
-        const { x, y, l1, l2 } = r, a = hip, b = hip + knee;
+        const { x, y, upperLegLength: l1, lowerLegLength: l2 } = r, a = hip, b = hip + knee;
         const A = [x, y], B = [x - l1 * Math.sin(a), y + l1 * Math.cos(a)], C = [B[0] - l2 * Math.sin(b), B[1] + l2 * Math.cos(b)];
         const n1 = [Math.cos(a), Math.sin(a)], n2 = [Math.cos(b), Math.sin(b)];
         const nx = n1[0] + n2[0], ny = n1[1] + n2[1], len = Math.hypot(nx, ny) || 1;
@@ -688,7 +688,7 @@
         const pt = (p, v, w) => [p[0] + v[0] * w, p[1] + v[1] * w];
         const f = p => p.map(v => v.toFixed(2)).join(' ');
         const mix = (p, q, t) => [p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t];
-        const top = r.i < 2 ? 12 : 15, mid = r.i < 2 ? 6.3 : 7.5, low = 5.1;
+        const top = r.legIndex < 2 ? 12 : 15, mid = r.legIndex < 2 ? 6.3 : 7.5, low = 5.1;
         const side = (sign) => [pt(A, n1, sign * top), pt(mix(A, B, .45), n1, sign * (top * .72)), pt(B, n, sign * mid), pt(mix(B, C, .48), n2, sign * 5.5), pt(C, n2, sign * low)];
         const L = side(-1), R = side(1);
         r.skin.setAttribute('d', `M${f(L[0])} Q${f(L[1])} ${f(mix(L[1], L[2], .75))} Q${f(L[2])} ${f(mix(L[2], L[3], .45))} Q${f(L[3])} ${f(L[4])} L${f(R[4])} Q${f(R[3])} ${f(mix(R[2], R[3], .45))} Q${f(R[2])} ${f(mix(R[1], R[2], .75))} Q${f(R[1])} ${f(R[0])} Z`);
@@ -700,7 +700,7 @@
     function updateWalkingGait(timeSeconds, strideScale, travel, position = null) {
         const stride = 48 * strideScale, cycle = timeSeconds / 1.3;
         for (let r of rigs) {
-            const offset = r.animal ? [0, .5, .75, .25][r.i] : r.i * .5;
+            const offset = r.isAnimal ? [0, .5, .75, .25][r.legIndex] : r.legIndex * .5;
             const p = (cycle + offset) % 1, stance = .65;
             let x, z;
             if (p < stance) {
@@ -712,22 +712,22 @@
                 x = stride * (-.5 + u * u * (3 - 2 * u));
                 z = 18 * strideScale * Math.sin(Math.PI * u);
             }
-            if (r.sheep142) {
+            if (r.usesDeformableSheepLeg) {
                 z *= .72;
             }
-            const y = r.l1 + r.l2 - 3 - z;
-            const d = Math.min(r.l1 + r.l2 - .1, Math.hypot(x, y));
-            const bend = (r.animal && r.i < 2) ? 1 : -1;
-            const knee = bend * Math.acos(Math.max(-1, Math.min(1, (d * d - r.l1 * r.l1 - r.l2 * r.l2) / (2 * r.l1 * r.l2))));
-            const hip = Math.atan2(-x, y) - Math.atan2(r.l2 * Math.sin(knee), r.l1 + r.l2 * Math.cos(knee));
-            if (r.sheep142) {
+            const y = r.upperLegLength + r.lowerLegLength - 3 - z;
+            const d = Math.min(r.upperLegLength + r.lowerLegLength - .1, Math.hypot(x, y));
+            const bend = (r.isAnimal && r.legIndex < 2) ? 1 : -1;
+            const knee = bend * Math.acos(Math.max(-1, Math.min(1, (d * d - r.upperLegLength * r.upperLegLength - r.lowerLegLength * r.lowerLegLength) / (2 * r.upperLegLength * r.lowerLegLength))));
+            const hip = Math.atan2(-x, y) - Math.atan2(r.lowerLegLength * Math.sin(knee), r.upperLegLength + r.lowerLegLength * Math.cos(knee));
+            if (r.usesDeformableSheepLeg) {
                 drawSheepLeg(r, hip, knee, p < stance ? 0 : .20 * Math.sin(2 * Math.PI * (p - stance) / (1 - stance)));
                 continue;
             }
             const deg = 180 / Math.PI;
-            transformBodyPart('leg' + r.i, hip * deg);
-            transformBodyPart('knee' + r.i, knee * deg);
-            transformBodyPart('foot' + r.i, -(hip + knee) * deg);
+            transformBodyPart('leg' + r.legIndex, hip * deg);
+            transformBodyPart('knee' + r.legIndex, knee * deg);
+            transformBodyPart('foot' + r.legIndex, -(hip + knee) * deg);
         }
     }
     function buildAnimalFigure(actorType) {
@@ -1079,7 +1079,7 @@
     function updateShepherdPose(actor, poseTimeSeconds, isWalking) {
         const phase = (actor.travel ?? 0) / (48 / .65 * actor.scale) * 2 * Math.PI, s = isWalking ? Math.sin(phase) : 0;
         for (const r of rigs) {
-            const p = (((actor.travel ?? 0) / actor.scale / (48 / .65) + r.i * .5) % 1 + 1) % 1, u = Math.max(0, (p - .65) / .35);
+            const p = (((actor.travel ?? 0) / actor.scale / (48 / .65) + r.legIndex * .5) % 1 + 1) % 1, u = Math.max(0, (p - .65) / .35);
             const x = isWalking ? (p < .65 ? 24 - p * (48 / .65) : -24 + 48 * u * u * (3 - 2 * u)) : 0;
             const z = isWalking && p > .65 ? 7 * Math.sin(Math.PI * u) ** 2 : 0;
             const y = 107 - z;
@@ -1087,9 +1087,9 @@
             const knee = Math.acos((d * d - 6050) / 6050);
             const hip = Math.atan2(-x, y) - Math.atan2(Math.sin(knee), 1 + Math.cos(knee));
             const foot = isWalking ? (p < .12 ? -9 * (1 - p / .12) : p > .52 && p < .65 ? 12 * (p - .52) / .13 : p > .65 ? 12 * Math.cos(Math.PI * u) : 0) : 0;
-            transformBodyPart('leg' + r.i, hip * 180 / Math.PI);
-            transformBodyPart('knee' + r.i, knee * 180 / Math.PI);
-            transformBodyPart('foot' + r.i, foot - (hip + knee) * 180 / Math.PI);
+            transformBodyPart('leg' + r.legIndex, hip * 180 / Math.PI);
+            transformBodyPart('knee' + r.legIndex, knee * 180 / Math.PI);
+            transformBodyPart('foot' + r.legIndex, foot - (hip + knee) * 180 / Math.PI);
         }
         transformBodyPart('body');
         transformBodyPart('head', 2 * Math.sin(poseTimeSeconds * .45) - 5 * Math.pow(Math.max(0, Math.sin(poseTimeSeconds * .19)), 8), 0, 0, .90, .90);
@@ -1267,7 +1267,7 @@
                 }
             }
         }
-        const a = { actorType: actorType, x, y, scale, dir: direction, root, parts, rigs, seed: Math.random() * 20 };
+        const a = { actorType: actorType, x, y, scale, direction: direction, root, bodyParts: parts, legRigs: rigs, seed: Math.random() * 20 };
         parts = save;
         rigs = sr;
         groupParent = sp;
@@ -1718,8 +1718,8 @@
             P(m, `M${x - 5} ${y - 3}q5 -3 10 0`, 'none', '#e0c4a7', .9);
         }
         P(m, 'M492 356q8 -3 16 0 M485 373q15 3 29 0', 'none', '#e0c4a7', .9);
-        a.parts = parts;
-        a.rigs = rigs;
+        a.bodyParts = parts;
+        a.legRigs = rigs;
         parts = save;
         rigs = sr;
         groupParent = sp;
@@ -1812,8 +1812,8 @@
         P(j, 'M487 281Q493 277 498 282 M520 279Q527 275 532 280', 'none', '#403932', 1.2);
         P(j, 'M485 288l-5 2 M487 291l-6 3 M489 294l-5 4 M533 287l5 1 M532 291l6 3 M530 294l5 4', 'none', '#827261', .65);
         P(j, 'M496 303Q508 307 520 302', 'none', '#ded0b9', .9);
-        a.parts = parts;
-        a.rigs = rigs;
+        a.bodyParts = parts;
+        a.legRigs = rigs;
         parts = save;
         rigs = sr;
         groupParent = sp;
@@ -1890,8 +1890,8 @@
         P(face, 'M569 409q2 -2 4 -.6q-1 2 -3 2.2Z', '#77604d', 'none');
         P(face, 'M578 408q1.4 -1.3 2 .1q-.6 1.5 -1.8 1.5Z', '#77604d', 'none');
         P(face, 'M574 414Q574 418 570 419Q565 420 561 416M574 418Q578 419 580 416', 'none', '#8b725a', 1.15);
-        a.parts = parts;
-        a.rigs = [];
+        a.bodyParts = parts;
+        a.legRigs = [];
         a.resting = true;
         parts = save;
     }
@@ -1968,8 +1968,8 @@
             h.setAttribute('transform', `translate(${x} ${y}) rotate(${ang}) scale(1.25)`);
         };
         a.poseGraze(0);
-        a.parts = parts;
-        a.rigs = [];
+        a.bodyParts = parts;
+        a.legRigs = [];
         parts = save;
     }
     function createWalkingSheep(a, index, lamb) {
@@ -1990,7 +1990,7 @@
             light.setAttribute('opacity', '.45');
             const hoof = P(group, '', '#62594e', '#514a41', .8);
             const split = P(group, '', 'none', '#49433b', .7);
-            const rig = { i, x, y, l1, l2, animal: true, sheep142: true, skin, light, hoof, split };
+            const rig = { legIndex: i, x, y, upperLegLength: l1, lowerLegLength: l2, isAnimal: true, usesDeformableSheepLeg: true, skin, light, hoof, split };
             rigs.push(rig);
             drawSheepLeg(rig, 0, 0, 0);
         }
@@ -2050,8 +2050,8 @@
         if (lamb) {
             mount.setAttribute('transform', 'translate(580 300) rotate(-8) scale(1.35)');
         }
-        a.parts = parts;
-        a.rigs = rigs;
+        a.bodyParts = parts;
+        a.legRigs = rigs;
         parts = save;
         rigs = sr;
         groupParent = sp;
@@ -2085,7 +2085,7 @@
             for (let a of grazingAnimals) {
                 renderActor(a, a.x, false);
                 const save = parts;
-                parts = a.parts;
+                parts = a.bodyParts;
                 const q = simulationTimeSeconds + a.seed;
                 const graze = Math.max(0, Math.min(1, (Math.sin(q * .22) + .55) * 1.5));
                 transformBodyPart('body');
@@ -2139,7 +2139,7 @@
         wanderingHerd.push(leader);
         if (!reused) {
             const lantern = createSvgElement('g', {}, leader.root);
-            leader.parts.herdLantern = { n: lantern, x: 550, y: 326 };
+            leader.bodyParts.herdLantern = { n: lantern, x: 550, y: 326 };
             createSvgElement('path', { d: 'M550 332v17 q-10 0 -10 10 h20 q0 -10 -10 -10', fill: 'none', stroke: '#826342', 'stroke-width': 2 }, lantern);
             createLamp(lantern, 550, 369, 12);
             createSvgElement('path', { d: 'M538 357h24l-4 5h-16Z M538 381h24l-3 4h-18Z', fill: '#765337', stroke: '#513d2c', 'stroke-width': 1.2 }, lantern);
@@ -2161,7 +2161,7 @@
             if (reuse) {
                 herdActorPool.delete(key);
                 parent.appendChild(a.root);
-                Object.assign(a, { x: gap, y, scale, dir: -1, seed: Math.random() * 20, headRest: 0 });
+                Object.assign(a, { x: gap, y, scale, direction: -1, seed: Math.random() * 20, headRest: 0 });
                 a.root.style.visibility = 'hidden';
             }
             else {
@@ -2260,8 +2260,8 @@
     createShepherdGroup();
     function renderActor(actor, x, isWalking) {
         const save = parts, sr = rigs;
-        parts = actor.parts;
-        rigs = actor.rigs;
+        parts = actor.bodyParts;
+        rigs = actor.legRigs;
         for (let n in parts) {
             transformBodyPart(n);
         }
@@ -2321,7 +2321,7 @@
         if (parts.robeLight) {
             parts.robeLight.n.setAttribute('opacity', .10 + .045 * Math.sin(simulationTimeSeconds * .4));
         }
-        transformBodyPart('robeHem', (actor.actorType === 'Hirte' && isWalking ? 2.8 * Math.sin((actor.travel ?? 0) / (48 / .65 * actor.scale) * 2 * Math.PI) : .5 * Math.sin(q * .8)) + getWindStrengthAtPosition(x) * (actor.actorType === 'Hirte' ? 5 : .9) * actor.dir);
+        transformBodyPart('robeHem', (actor.actorType === 'Hirte' && isWalking ? 2.8 * Math.sin((actor.travel ?? 0) / (48 / .65 * actor.scale) * 2 * Math.PI) : .5 * Math.sin(q * .8)) + getWindStrengthAtPosition(x) * (actor.actorType === 'Hirte' ? 5 : .9) * actor.direction);
         if (isWalking) {
             const distance = actor.travel ?? (1850 - shepherdPositionX);
             updateWalkingGait(distance / (48 / .65 * actor.scale) * 1.3, 1, false, 0);
@@ -2334,7 +2334,7 @@
             updateShepherdPose(actor, q, isWalking);
         }
         updateInteractionPose(actor, q);
-        setCachedSvgAttribute(actor.root, 'transform', `translate(${x} ${actor.y}) scale(${actor.scale * actor.dir} ${actor.scale}) translate(-480 -450)`);
+        setCachedSvgAttribute(actor.root, 'transform', `translate(${x} ${actor.y}) scale(${actor.scale * actor.direction} ${actor.scale}) translate(-480 -450)`);
         parts = save;
         rigs = sr;
     }
@@ -2588,7 +2588,7 @@
             createSvgElement('path', { d: gold ? 'M6 15L10 7' : 'M39 8L42 17', fill: 'none', stroke: trim, 'stroke-width': 2 }, arm);
             createSvgElement('path', { d: gold ? 'M6 15Q1 12 1 5L1 -1Q3 -3 4 1L5 6Q9 5 10 7Z' : 'M39 8Q43 5 46 3Q49 2 48 5L45 8L52 6Q54 7 52 9L47 13Q45 17 42 17Z', fill: '#dfb694', stroke: '#a47d62', 'stroke-width': .8 }, arm);
         }
-        angels.push({ root, halo, wings, feathers, robe, folds, head, eyes, arms, x, y, dir: direction, period, seed: Math.random() * 30, next: 3 + Math.random() * 5, blink: -10 });
+        angels.push({ root, halo, wings, feathers, robe, folds, head, eyes, arms, x, y, direction: direction, period, seed: Math.random() * 30, next: 3 + Math.random() * 5, blink: -10 });
     }
     createAngel(365, 255, 1, '#e5d1a5', 9);
     createAngel(715, 235, -1, '#b6c9df', 13);
@@ -2609,11 +2609,11 @@
             if (!$('showAngels').checked) {
                 continue;
             }
-            a.root.setAttribute('transform', `translate(${a.x} ${a.y + bob}) scale(${a.dir * .82} .82)`);
-            const flap = $('enableAngelWingMovement').checked ? (a.dir === 1 ? 1.7 : 2.5) * Math.sin(q * .55) + 1.2 * Math.sin(q * .29) : 0;
+            a.root.setAttribute('transform', `translate(${a.x} ${a.y + bob}) scale(${a.direction * .82} .82)`);
+            const flap = $('enableAngelWingMovement').checked ? (a.direction === 1 ? 1.7 : 2.5) * Math.sin(q * .55) + 1.2 * Math.sin(q * .29) : 0;
             a.wings.forEach((w, i) => w.setAttribute('transform', `rotate(${(i ? 1 : -1) * flap} ${i ? 12 : -12} -5)`));
             a.feathers.forEach((f, i) => f.setAttribute('transform', `rotate(${(i ? 1 : -1) * flap * .25} ${i ? 12 : -12} -5) skewX(${(i ? 1 : -1) * flap * .35})`));
-            const sway = $('enableAngelClothMovement').checked ? 7 * Math.sin(q * 1.1) + getWindStrengthAtPosition(a.x) * 5 * a.dir : 0;
+            const sway = $('enableAngelClothMovement').checked ? 7 * Math.sin(q * 1.1) + getWindStrengthAtPosition(a.x) * 5 * a.direction : 0;
             a.robe.setAttribute('d', `M-15 -8Q-20 -5 -20 5Q-15 19 -17 30Q${-23 + sway * .45} 55 ${-35 + sway} 81Q${-17 + sway} 86 ${sway} 80Q${18 + sway} 75 ${34 + sway} 82Q${22 + sway * .45} 52 17 30Q15 19 20 5Q20 -5 15 -8Z`);
             a.folds.setAttribute('transform', `skewX(${-sway * .65})`);
             a.head.setAttribute('transform', `rotate(${4 + 4 * Math.sin(q * .33) - 9 * interactionController.envelope('star', 2, 8) + 5 * interactionController.envelope('child', 2, 8)} 0 -10)`);
@@ -2625,7 +2625,7 @@
             a.halo.setAttribute('opacity', $('enableAngelLighting').checked ? .22 + .045 * Math.sin(q * .5) : 0);
         }
         for (const a of stationaryActors) {
-            const n = a.parts.saintNimbus?.n;
+            const n = a.bodyParts.saintNimbus?.n;
             if (n) {
                 setDisplayIfChanged(n, $('showSaints').checked ? '' : 'none');
             }
@@ -3844,7 +3844,7 @@
                     renderActor(a, x, true);
                 }
                 else {
-                    setCachedSvgAttribute(a.root, 'transform', `translate(${x} ${a.y}) scale(${a.scale * a.dir} ${a.scale}) translate(-480 -450)`);
+                    setCachedSvgAttribute(a.root, 'transform', `translate(${x} ${a.y}) scale(${a.scale * a.direction} ${a.scale}) translate(-480 -450)`);
                 }
             }
             Array.prototype.forEach.call($('caravanLayer').children, (g, i) => {
