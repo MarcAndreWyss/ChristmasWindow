@@ -668,7 +668,7 @@
         }
     }
     svgFormattingWhitespace.forEach(node => node.remove());
-    const APP_VERSION = '1.46.76';
+    const APP_VERSION = '1.46.77';
     // Central artwork palette, grouped by scene responsibility.
     // Keep independent paint roles separate even when their values match.
     // Gradient stops are ordered from the first SVG stop to the last.
@@ -7219,10 +7219,10 @@
                     if (pixels + count > budget) {
                         continue;
                     }
-                    const source = URL.createObjectURL(createBitmapSource(original, x, y, w, h, scale));
                     const img = new Image(), canvas = document.createElement('canvas');
-                    let url = null;
+                    let source = null, url = null;
                     try {
+                        source = URL.createObjectURL(createBitmapSource(original, x, y, w, h, scale));
                         img.src = source;
                         await img.decode();
                         if (generation !== bitmapCacheGeneration) {
@@ -7230,7 +7230,11 @@
                         }
                         canvas.width = w * scale;
                         canvas.height = h * scale;
-                        canvas.getContext('2d').drawImage(img, 0, 0);
+                        const context = canvas.getContext('2d');
+                        if (!context) {
+                            throw new Error('Bitmap cache: 2D canvas context unavailable');
+                        }
+                        context.drawImage(img, 0, 0);
                         const blob = await new Promise((resolve, reject) => canvas.toBlob(b => b ? resolve(b) : reject(Error('PNG fehlgeschlagen')), 'image/png'));
                         if (generation !== bitmapCacheGeneration) {
                             return;
@@ -7253,7 +7257,9 @@
                         pixels += count;
                     }
                     finally {
-                        URL.revokeObjectURL(source);
+                        if (source) {
+                            URL.revokeObjectURL(source);
+                        }
                         if (url) {
                             URL.revokeObjectURL(url);
                         }
@@ -7287,7 +7293,7 @@
         let animationFrameCount = 0, longTaskCount = 0, longTaskDurationMs = 0;
         let isLongTaskObserverAvailable = false;
         try {
-            if (PerformanceObserver.supportedEntryTypes.includes('longtask')) {
+            if (typeof PerformanceObserver !== 'undefined' && PerformanceObserver.supportedEntryTypes?.includes('longtask')) {
                 new PerformanceObserver(list => {
                     if ($('perfOn').checked && !document.hidden) {
                         for (const e of list.getEntries()) {
@@ -7301,6 +7307,7 @@
         }
         catch (error) {
             // Long-task observation is optional; unsupported browsers keep basic diagnostics.
+            console.warn('Long-task diagnostics unavailable.', error);
         }
         // Track active, paused and interrupted wall-clock time.
         let activeSeconds = 0, pausedSeconds = 0, interruptedSeconds = 0, longGapCount = 0, lastClockTickMs = performance.now(), initialMeteorCount = 0, pauseCount = 0;
@@ -7720,6 +7727,15 @@
 
     // Coordinate scheduling, simulation and rendering; schedule exactly one successor.
     function animationFrame(now) {
+        try {
+            runAnimationFrame(now);
+        }
+        catch (error) {
+            console.error('Animation stopped after an unexpected frame error.', error);
+            $('windowInfo').textContent = 'Animationsfehler – bitte Seite neu laden.';
+        }
+    }
+    function runAnimationFrame(now) {
         const meteorDeltaSeconds = performanceMonitor.updateClock(now);
         atmosphereSystem.updateMeteors(meteorDeltaSeconds);
         performanceMonitor.countFrame();
@@ -7762,12 +7778,19 @@
             herdSystem.updateRouteLayers(both, behind);
             herdSystem.advanceMovement(deltaSeconds, both, behind);
             isPoseBatching = true;
-            herdSystem.updateActorPoses(restDue, both, behind);
-            caravanSystem.updatePoses();
-            lightingSystem.updateStar(lightDue);
-            atmosphereSystem.updateSkyAndAmbientEffects(cloudDue, starDue, lightDue, restDue);
-            flushPoseTransforms();
-            isPoseBatching = false;
+            try {
+                herdSystem.updateActorPoses(restDue, both, behind);
+                caravanSystem.updatePoses();
+                lightingSystem.updateStar(lightDue);
+                atmosphereSystem.updateSkyAndAmbientEffects(cloudDue, starDue, lightDue, restDue);
+                flushPoseTransforms();
+            }
+            finally {
+                isPoseBatching = false;
+                if (pendingPoseTransforms.size) {
+                    pendingPoseTransforms.clear();
+                }
+            }
             lightingSystem.updateActors(lightDue);
             if (angelDue) {
                 angelSystem.update();
@@ -7792,8 +7815,18 @@
         createShepherdGroup();
         requestSceneUpdate();
     }
-    function toggleFullscreen() {
-        return document.fullscreenElement ? document.exitFullscreen() : $('windowStage').requestFullscreen();
+    async function toggleFullscreen() {
+        try {
+            if (document.fullscreenElement) {
+                await document.exitFullscreen();
+            }
+            else {
+                await $('windowStage').requestFullscreen();
+            }
+        }
+        catch (error) {
+            console.warn('Fullscreen unavailable; normal view retained.', error);
+        }
     }
     function bindPlaybackControls() {
         $('windowPause').onclick = togglePlayback;
