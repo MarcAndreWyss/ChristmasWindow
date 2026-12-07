@@ -230,84 +230,83 @@
         </header>
         <main id="windowMain">
             <aside>
-            <h2>Doppelfenster</h2>
-            <div class="primary-actions">
-            <button type="button" id="windowPause">Pause</button>
-            <button type="button" id="windowFull">Vollbild</button>
-            </div>
-            <details class="control-group" open>
-            <summary>Allgemeine Einstellungen</summary>
-            <label for="route">Wanderweg</label>
-                <select id="route">
-                    <option value="behind" selected>Zur Krippe – hinter den Stall</option>
-                    <option value="right">Nur rechtes Fenster (Vergleich)</option>
-                    <option value="both">Beide Fenster (Vergleich)</option>
-                </select>
-            <label for="windowRate">Tempo <output id="windowRateText" for="windowRate">1×</output></label>
-                <input id="windowRate" type="range" min="0.2" max="5" step="0.2" value="1">
-            <label for="lightRate">Lichtintensität <output id="lightText" for="lightRate">100%</output></label>
-                <input id="lightRate" type="range" min="0" max="1.5" step=".05" value="1">
-            <h3>Himmel und Beleuchtung</h3>
-            <label><input type="checkbox" id="clouds" checked> Wolken</label>
-            <label><input type="checkbox" id="starsOn" checked> Sterne</label>
-            <label><input type="checkbox" id="lightsOn" checked> Flackernde Lichter</label>
-            <label><input type="checkbox" id="showSaints" checked> Heiligenscheine</label>
-            <label><input type="checkbox" id="showIlluminatedDust" checked> Staub im Lichtstrahl</label>
-            <label><input type="checkbox" id="beamOn" checked> Lichtstrahl zur Krippe</label>
-            <label><input type="checkbox" id="enableLocalLighting" checked> Dynamisches Figurenlicht und Schatten</label>
-            <h3>Engel</h3>
-            <label><input type="checkbox" id="showAngels" checked> Engel</label>
-            <label><input type="checkbox" id="enableAngelFloating" checked> Engel: Schweben</label>
-            <label><input type="checkbox" id="enableAngelWingMovement" checked> Engel: Flügel</label>
-            <label><input type="checkbox" id="enableAngelClothMovement" checked> Engel: Gewänder</label>
-            <label><input type="checkbox" id="enableAngelLighting" checked> Engel: Lichtschein</label>
-            <h3>Wind und Verhalten</h3>
-            <label><input type="checkbox" id="enableWind" checked> Dynamischer Wind</label>
-            <label>Windstärke <input id="windStrength" type="range" min="0" max="1.5" step="0.1" value="1"></label>
-            <label><input type="checkbox" id="enableAutomaticInteractions" checked> Automatische Interaktionen</label>
-            </details>
-            <details class="control-group">
-            <summary>Entwicklerwerkzeuge</summary>
-            <h3>Wandergruppe und Ereignisse</h3>
-            <button type="button" id="windowReset">Neue Wandergruppe</button>
-            <label>Ereignis testen <select id="interactionSelection">
-                    <option value="child">Jesuskind bewegt sich</option>
-                    <option value="family">Maria und Josef</option>
-                    <option value="lamb">Lamm erwacht</option>
-                    <option value="sheep">Neugieriges Schaf</option>
-                    <option value="star">Stern von Bethlehem</option>
-                </select></label>
-            <button type="button" id="startTestEvent">Ereignis starten</button>
-            <button type="button" id="stopTestEvent">Ereignis beenden</button>
-            <small id="interactionStatus" aria-live="polite">Ruhephase</small>
-            <h3>Himmel</h3>
-            <button id="startTestMeteor">Sternschnuppe testen</button>
-            <h3>Wind und Staub</h3>
-            <label><input type="checkbox" id="enableSteadyWind"> Dauerwind (Test)</label>
-            <button id="startWindGust">Windstoss testen</button>
-            <button id="startDustDevil">Staubwirbel testen</button>
-            <small id="windStatus">Windstill</small>
-            <div class="control-panel"><b>Statische Grafikebenen (Bitmap-Cache)</b><label><input type="checkbox" id="enableBitmapCache"> Bitmap-Cache aktivieren</label><small id="bitmapCacheStatus">SVG-Original aktiv</small></div>
-            </details>
-            <details class="control-group">
-            <summary>Performance-Monitor</summary>
-            <div class="control-panel">
-                    
-                    <label>Leistungsprofil<select id="perfProfile">
-                    <option value="60">Hoch · max. 60 FPS</option>
-                    <option value="30" selected>Standard · max. 30 FPS</option>
-                    <option value="20">Sparsam · max. 20 FPS</option>
-                    <option value="0">Unbegrenzt (Referenz)</option>
-                </select></label>
-                    <label><input type="checkbox" id="perfOn" checked> Diagnose anzeigen</label>
-                    <div id="perfStats">Messung läuft …</div>
-                    <button type="button" id="perfReset">Messung zurücksetzen</button>
-                    <button type="button" id="perfExport">Messwerte exportieren (CSV)</button>
-                    <small>FPS = Szenenupdates, nicht garantierte Monitorbilder. CPU-Zeit ohne GPU/Rendering.</small>
+                <h2>Doppelfenster</h2>
+                <div class="primary-actions">
+                    <button type="button" id="windowPause">Pause</button>
+                    <button type="button" id="windowFull">Vollbild</button>
                 </div>
-            </details>
-            <p id="windowInfo"></p>
-            <small>188 / 704 / 136 / 704 / 188 Pixel · 1920 × 1080</small>
+                <details class="control-group" open>
+                    <summary>Allgemeine Einstellungen</summary>
+                    <label for="route">Wanderweg</label>
+                    <select id="route">
+                        <option value="behind" selected>Zur Krippe – hinter den Stall</option>
+                        <option value="right">Nur rechtes Fenster (Vergleich)</option>
+                        <option value="both">Beide Fenster (Vergleich)</option>
+                    </select>
+                    <label for="windowRate">Tempo <output id="windowRateText" for="windowRate">1×</output></label>
+                    <input id="windowRate" type="range" min="0.2" max="5" step="0.2" value="1">
+                    <label for="lightRate">Lichtintensität <output id="lightText" for="lightRate">100%</output></label>
+                    <input id="lightRate" type="range" min="0" max="1.5" step=".05" value="1">
+                    <h3>Himmel und Beleuchtung</h3>
+                    <label><input type="checkbox" id="clouds" checked> Wolken</label>
+                    <label><input type="checkbox" id="starsOn" checked> Sterne</label>
+                    <label><input type="checkbox" id="lightsOn" checked> Flackernde Lichter</label>
+                    <label><input type="checkbox" id="showSaints" checked> Heiligenscheine</label>
+                    <label><input type="checkbox" id="showIlluminatedDust" checked> Staub im Lichtstrahl</label>
+                    <label><input type="checkbox" id="beamOn" checked> Lichtstrahl zur Krippe</label>
+                    <label><input type="checkbox" id="enableLocalLighting" checked> Dynamisches Figurenlicht und Schatten</label>
+                    <h3>Engel</h3>
+                    <label><input type="checkbox" id="showAngels" checked> Engel</label>
+                    <label><input type="checkbox" id="enableAngelFloating" checked> Engel: Schweben</label>
+                    <label><input type="checkbox" id="enableAngelWingMovement" checked> Engel: Flügel</label>
+                    <label><input type="checkbox" id="enableAngelClothMovement" checked> Engel: Gewänder</label>
+                    <label><input type="checkbox" id="enableAngelLighting" checked> Engel: Lichtschein</label>
+                    <h3>Wind und Verhalten</h3>
+                    <label><input type="checkbox" id="enableWind" checked> Dynamischer Wind</label>
+                    <label>Windstärke <input id="windStrength" type="range" min="0" max="1.5" step="0.1" value="1"></label>
+                    <label><input type="checkbox" id="enableAutomaticInteractions" checked> Automatische Interaktionen</label>
+                </details>
+                <details class="control-group">
+                    <summary>Entwicklerwerkzeuge</summary>
+                    <h3>Wandergruppe und Ereignisse</h3>
+                    <button type="button" id="windowReset">Neue Wandergruppe</button>
+                    <label>Ereignis testen <select id="interactionSelection">
+                        <option value="child">Jesuskind bewegt sich</option>
+                        <option value="family">Maria und Josef</option>
+                        <option value="lamb">Lamm erwacht</option>
+                        <option value="sheep">Neugieriges Schaf</option>
+                        <option value="star">Stern von Bethlehem</option>
+                    </select></label>
+                    <button type="button" id="startTestEvent">Ereignis starten</button>
+                    <button type="button" id="stopTestEvent">Ereignis beenden</button>
+                    <small id="interactionStatus" aria-live="polite">Ruhephase</small>
+                    <h3>Himmel</h3>
+                    <button id="startTestMeteor">Sternschnuppe testen</button>
+                    <h3>Wind und Staub</h3>
+                    <label><input type="checkbox" id="enableSteadyWind"> Dauerwind (Test)</label>
+                    <button id="startWindGust">Windstoss testen</button>
+                    <button id="startDustDevil">Staubwirbel testen</button>
+                    <small id="windStatus">Windstill</small>
+                    <div class="control-panel"><b>Statische Grafikebenen (Bitmap-Cache)</b><label><input type="checkbox" id="enableBitmapCache"> Bitmap-Cache aktivieren</label><small id="bitmapCacheStatus">SVG-Original aktiv</small></div>
+                </details>
+                <details class="control-group">
+                    <summary>Performance-Monitor</summary>
+                    <div class="control-panel">
+                        <label>Leistungsprofil<select id="perfProfile">
+                            <option value="60">Hoch · max. 60 FPS</option>
+                            <option value="30" selected>Standard · max. 30 FPS</option>
+                            <option value="20">Sparsam · max. 20 FPS</option>
+                            <option value="0">Unbegrenzt (Referenz)</option>
+                        </select></label>
+                        <label><input type="checkbox" id="perfOn" checked> Diagnose anzeigen</label>
+                        <div id="perfStats">Messung läuft …</div>
+                        <button type="button" id="perfReset">Messung zurücksetzen</button>
+                        <button type="button" id="perfExport">Messwerte exportieren (CSV)</button>
+                        <small>FPS = Szenenupdates, nicht garantierte Monitorbilder. CPU-Zeit ohne GPU/Rendering.</small>
+                    </div>
+                </details>
+                <p id="windowInfo"></p>
+                <small>188 / 704 / 136 / 704 / 188 Pixel · 1920 × 1080</small>
             </aside>
             <!-- Scene viewport; SVG layer order is significant -->
             <section id="windowStage">
@@ -687,7 +686,7 @@
         }
     }
     svgFormattingWhitespace.forEach(node => node.remove());
-    const APP_VERSION = '1.46.88';
+    const APP_VERSION = '1.46.89';
     // Dynamic randomness: native by default; opt in with ?seed=123 before loading.
     // Fixed artwork streams retain their independent seeds.
     function createSeededRandom(seed) {
@@ -1961,10 +1960,10 @@
     // UI lookup owns its cache; dynamic scene nodes are not retained.
     const $ = (() => {
         const uiElementCache = new Map();
-        const $ = id => {
-            const n = uiElementCache.get(id);
-            if (n?.isConnected) {
-                return n;
+        const findElement = id => {
+            const cachedElement = uiElementCache.get(id);
+            if (cachedElement?.isConnected) {
+                return cachedElement;
             }
             const found = document.getElementById(id);
             if (found && (found.closest('aside') || found.id === 'windowSvg')) {
@@ -1972,7 +1971,7 @@
             }
             return found;
         };
-        return $;
+        return findElement;
     })();
     const ns = 'http://www.w3.org/2000/svg';
     // Own queued and applied transforms; callers cannot mutate the caches directly.
@@ -7367,7 +7366,8 @@
             }
         }
         async function updateBitmapCache() {
-            const generation = ++bitmapCacheGeneration, enabled = $('enableBitmapCache').checked;
+            const generation = ++bitmapCacheGeneration;
+            const enabled = $('enableBitmapCache').checked;
             clearBitmapCache();
             const status = $('bitmapCacheStatus');
             if (!enabled) {
@@ -7376,7 +7376,8 @@
             }
             status.textContent = 'Cache wird erstellt …';
             let cachedPixels = 0;
-            const scale = BITMAP_SCALE, budget = BITMAP_PIXEL_BUDGET;
+            const scale = BITMAP_SCALE;
+            const budget = BITMAP_PIXEL_BUDGET;
             try {
                 const targets = [...[
                     'stableRoofLayer',
@@ -7582,8 +7583,12 @@
             const a = document.createElement('a');
             a.href = url;
             a.download = 'weihnachtsfenster_v' + APP_VERSION.replaceAll('.', '_') + '_performance.csv';
-            a.click();
-            setTimeout(() => URL.revokeObjectURL(url), 1000);
+            try {
+                a.click();
+            }
+            finally {
+                setTimeout(() => URL.revokeObjectURL(url), 1000);
+            }
         };
         // The animation loop reports lifecycle events without accessing counters.
         function countFrame() {
@@ -7934,7 +7939,8 @@
             const angelDue = animationScheduler.isUpdateDue("angel", now, cap);
             const statusDue = animationScheduler.isUpdateDue("status", now, cap);
             atmosphereSystem.updateWindAndInteraction(deltaSeconds, now, cap);
-            const both = $('route').value === 'both', behind = $('route').value === 'behind';
+            const both = $('route').value === 'both';
+            const behind = $('route').value === 'behind';
             herdSystem.updateRouteLayers(both, behind);
             herdSystem.advanceMovement(deltaSeconds, both, behind);
             poseBatch.begin();
