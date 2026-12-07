@@ -634,7 +634,7 @@
         }
     }
     svgFormattingWhitespace.forEach(node => node.remove());
-    const APP_VERSION = '1.46.59';
+    const APP_VERSION = '1.46.60';
     // Central artwork palette: figure and animal construction.
     // Keep independent figure roles separate even when their current values match.
     const COLORS = Object.freeze({
@@ -1174,6 +1174,324 @@
             pathOutline9: '#625449',
             pathFill5: '#605247',
             pathOutline10: '#756456'
+        }),
+        stars: Object.freeze({
+            fillColor: '#c9dbff',
+            fillColor2: '#f3d6a3',
+            fillColor3: '#e8e5db',
+            fillColor4: '#e0d9ff',
+            fillColor5: '#e4eaff'
+        }),
+        lanterns: Object.freeze({
+            fillColor: '#ffc66a',
+            fillColor2: '#ffe0a0',
+            outlineColor: '#59432d'
+        }),
+        landscape: Object.freeze({
+            detailColor: '#46534e',
+            surfaceFill: '#7b8270',
+            surfaceFill2: '#6d7968',
+            surfaceFill3: '#a99b78'
+        }),
+        town: Object.freeze({
+            wallOutline: '#756b5c',
+            wallFill: '#514c46',
+            wallOutline2: '#c1b297',
+            detailColor: '#fff0b5',
+            detailColor2: '#ffd080',
+            wallOutline3: '#8c806d',
+            wallFill2: '#9b917d',
+            wallOutline4: '#777264',
+            wallFill3: '#918775',
+            wallOutline5: '#746e60',
+            wallFill4: '#777568',
+            wallOutline6: '#68665b',
+            wallOutline7: '#776e60',
+            wallOutline8: '#514e44',
+            detailColor3: '#a99b83',
+            detailColor4: '#b5a58a',
+            detailColor5: '#999184',
+            detailColor6: '#a99e8e',
+            detailColor7: '#b3a48d',
+            wallFill5: '#77766e',
+            wallOutline9: '#656359',
+            wallOutline10: '#70695d',
+            detailColor8: '#d1c2a5',
+            detailColor9: '#887e6e',
+            detailColor10: '#b8aa90',
+            wallFill6: '#938773',
+            wallOutline11: '#71695c',
+            wallFill7: '#a89a83',
+            wallOutline12: '#827968',
+            wallFill8: '#a49780',
+            wallOutline13: '#746b5d',
+            wallOutline14: '#a99b83',
+            wallFill9: '#686052',
+            wallOutline15: '#9b8b73',
+            wallOutline16: '#716b5d',
+            detailColor11: '#c1b49a',
+            detailColor12: '#817866',
+            detailColor13: '#aa9d84',
+            wallFill10: '#a29277',
+            wallOutline17: '#716354',
+            wallFill11: '#514e46',
+            wallFill12: '#a99b78',
+            detailColor14: '#c5a66a',
+            detailColor15: '#dfc18a',
+            detailColor16: '#8f7148'
+        }),
+        shepherdAccessories: Object.freeze({
+            outlineColor: '#826342',
+            fillColor: '#765337',
+            outlineColor2: '#513d2c',
+            outlineColor3: '#87633e'
+        }),
+        manger: Object.freeze({
+            outlineColor: '#705538',
+            detailColor: '#705538',
+            surfaceFill: '#89603c',
+            surfaceOutline: '#63462f',
+            surfaceFill2: '#795435',
+            surfaceFill3: '#89643e',
+            shapeFill: '#b49352',
+            detailColor2: '#80623b',
+            detailColor3: '#a88343',
+            detailColor4: '#d9b66e',
+            detailColor5: '#f1d59a',
+            shapeFill2: '#685036',
+            surfaceFill4: '#b58a56',
+            surfaceOutline2: '#745033',
+            surfaceFill5: '#9a7046',
+            surfaceOutline3: '#69492f',
+            surfaceOutline4: '#765536',
+            surfaceOutline5: '#d2a771',
+            fillColor: '#5d4430',
+            detailColor6: '#aa884a',
+            detailColor7: '#d8b56d',
+            detailColor8: '#e8cd91'
+        }),
+        actorShadows: Object.freeze({
+            shapeFill: '#392e22'
+        }),
+        stableArchitecture: Object.freeze({
+            textureStroke: '#322c25',
+            textureStroke2: '#9a8060',
+            fillColor: '#554c3e',
+            textureColor: '#716653',
+            textureColor2: '#786c58',
+            textureColor3: '#685f50',
+            textureColor4: '#82735d',
+            textureColor5: '#756a56',
+            outlineColor: '#50483b',
+            textureStroke3: '#aa9675',
+            textureStroke4: '#40392f',
+            fillColor2: '#30291f',
+            textureStroke5: '#9b8768',
+            textureStroke6: '#352c23',
+            textureColor6: '#79583c',
+            textureColor7: '#846344',
+            textureColor8: '#70513a',
+            textureColor9: '#906c49',
+            outlineColor2: '#493526',
+            textureStroke7: '#c09a69',
+            textureStroke8: '#493526',
+            textureStroke9: '#4c3527',
+            fillColor3: '#594329',
+            outlineColor3: '#493822',
+            detailColor: '#b79a60',
+            detailColor2: '#ad8b50',
+            detailColor3: '#a2834b',
+            detailColor4: '#967541',
+            detailColor5: '#896839',
+            detailColor6: '#795a34',
+            textureColor10: '#d6b77a',
+            textureColor11: '#c3a064',
+            textureColor12: '#a08048',
+            textureColor13: '#775832',
+            textureColor14: '#e1c48a',
+            textureColor15: '#94703d',
+            detailColor7: '#c3a064',
+            detailColor8: '#a08048',
+            detailColor9: '#d6b77a',
+            detailColor10: '#94703d',
+            textureStroke10: '#b49a73',
+            textureStroke11: '#302920',
+            textureStroke12: '#302a23',
+            textureStroke13: '#6d512f',
+            textureStroke14: '#e2c28a',
+            textureStroke15: '#493626',
+            textureStroke16: '#b59a70',
+            fillColor4: '#503925',
+            outlineColor4: '#a27c50'
+        }),
+        angelLighting: Object.freeze({
+            robeColor: '#e5d1a5',
+            robeColor2: '#b6c9df',
+            fillColor: '#fff1c9'
+        }),
+        localLighting: Object.freeze({
+            fillColor: '#171b25',
+            gradientColor: '#302d26',
+            gradientColor2: '#ffe0a0',
+            gradientColor3: '#ffd58a'
+        }),
+        vegetation: Object.freeze({
+            detailColor: '#b0ad88',
+            detailColor2: '#536b59',
+            fillColor: '#455143',
+            fillColor2: '#70634e',
+            outlineColor: '#515346',
+            textureStroke: '#a08c6b',
+            foliageColor: '#52644f',
+            foliageColor2: '#62745b',
+            foliageColor3: '#758369',
+            foliageColor4: '#879078',
+            foliageColor5: '#a0a58a',
+            detailColor3: '#b0b398',
+            detailColor4: '#87977a',
+            detailColor5: '#465c4b',
+            detailColor6: '#a59b70',
+            detailColor7: '#777b50',
+            detailColor8: '#505e43',
+            fillColor3: '#3c493d',
+            fillColor4: '#8c8874',
+            outlineColor2: '#626553',
+            textureStroke2: '#b0a38a',
+            textureStroke3: '#776e58'
+        }),
+        terrainRoad: Object.freeze({
+            textureColor: '#777e62',
+            textureColor2: '#929078',
+            textureColor3: '#596d5c',
+            textureColor4: '#a29a77',
+            detailColor: '#7b8270',
+            detailColor2: '#6d7968',
+            detailColor3: '#727b58',
+            gradientColor: '#b2a783',
+            coverColors: '#52684e',
+            coverColors2: '#667b52',
+            coverColors3: '#829065',
+            coverColors4: '#96936c',
+            coverColors5: '#465e4c',
+            textureColor5: '#8b9162',
+            textureColor6: '#a49b70',
+            textureColor7: '#465b43',
+            textureColor8: '#748457',
+            textureColor9: '#b2a47a',
+            textureColor10: '#435a49',
+            detailColor4: '#879066',
+            detailColor5: '#56694e',
+            detailColor6: '#a49a75',
+            detailColor7: '#8e8064',
+            fillColor: '#918c76',
+            outlineColor: '#c1b59a',
+            detailColor8: '#52664b',
+            detailColor9: '#697b51',
+            detailColor10: '#89936a',
+            outlineColor2: '#89936a',
+            fillColor2: '#a19575',
+            outlineColor3: '#939174',
+            detailColor11: '#82765b',
+            detailColor12: '#b4a27e',
+            detailColor13: '#958469',
+            detailColor14: '#766b55',
+            detailColor15: '#c6b58e',
+            detailColor16: '#918064',
+            detailColor17: '#b8a582',
+            detailColor18: '#a49a78',
+            detailColor19: '#77845e',
+            detailColor20: '#92906b',
+            detailColor21: '#777e58',
+            detailColor22: '#a39b72'
+        }),
+        hillGradients: Object.freeze({
+            hillBase: '#405467',
+            hillBase2: '#53676b',
+            hillBase3: '#69776b',
+            hillBase4: '#727b58',
+            detailColor: '#4b5e70',
+            detailColor2: '#344657',
+            detailColor3: '#607477',
+            detailColor4: '#46595e',
+            detailColor5: '#788477',
+            detailColor6: '#59685d',
+            detailColor7: '#808765',
+            detailColor8: '#626d51',
+            fillColor: '#777965',
+            outlineColor: '#b5ad90',
+            detailColor9: '#53674d',
+            detailColor10: '#92946c'
+        }),
+        roofFibres: Object.freeze({
+            outlineColor: '#d0b47b',
+            outlineColor2: '#a88a55'
+        }),
+        dustDevil: Object.freeze({
+            dustDevilPalette: '#b4a17c',
+            dustDevilPalette2: '#8e7c60',
+            dustDevilPalette3: '#d1bb91',
+            dustDevilPalette4: '#e5d3ad',
+            detailColor: '#b4a17c',
+            detailColor2: '#d1bb91',
+            detailColor3: '#e5d3ad'
+        }),
+        stableFloor: Object.freeze({
+            surfaceFill: '#796344',
+            surfaceFill2: '#a18a61',
+            surfaceFill3: '#74654f',
+            surfaceOutline: '#a38c65',
+            surfaceFill4: '#a58a50',
+            detailColor: '#d9ba78',
+            detailColor2: '#b89a5e',
+            detailColor3: '#80663d',
+            detailColor4: '#e1c58b',
+            detailColor5: '#c5a66a',
+            detailColor6: '#967848'
+        }),
+        stableVessels: Object.freeze({
+            fillColor: '#493b2b',
+            surfaceOutline: '#87634b',
+            surfaceOutline2: '#b18b69',
+            surfaceFill: '#aa7956',
+            surfaceOutline3: '#806047',
+            surfaceFill2: '#c79a72',
+            surfaceFill3: '#79563e',
+            detailColor: '#805c43',
+            detailColor2: '#d2a47c',
+            detailColor3: '#9b6b4d',
+            surfaceOutline4: '#c49a73',
+            fillColor2: '#624735',
+            outlineColor: '#a77e5c',
+            surfaceOutline5: '#d0a57e',
+            surfaceOutline6: '#79613d',
+            surfaceOutline7: '#d0b37a',
+            surfaceFill4: '#a18a59',
+            surfaceOutline8: '#806a46',
+            surfaceFill5: '#c0a571',
+            surfaceFill6: '#77603d',
+            detailColor4: '#695333',
+            detailColor5: '#d2b77d',
+            detailColor6: '#b49a65',
+            fillColor3: '#51432e',
+            outlineColor2: '#927344',
+            surfaceOutline9: '#d4b77e'
+        }),
+        stableBedding: Object.freeze({
+            detailColor: '#e3c58a',
+            detailColor2: '#c4a064',
+            detailColor3: '#927343',
+            detailColor4: '#f0d39a',
+            surfaceFill: '#746047',
+            surfaceOutline: '#b19a71',
+            surfaceOutline2: '#c9aa70',
+            detailColor5: '#e0c58c',
+            detailColor6: '#a88d59',
+            detailColor7: '#c5a36b',
+            surfaceOutline3: '#a38450',
+            detailColor8: '#9e814c',
+            detailColor9: '#c4a568',
+            detailColor10: '#dfc18a',
+            detailColor11: '#e8cc95'
         }),
     });
 
@@ -2811,7 +3129,7 @@
         const x = 188 + Math.random() * 1544, y = 25 + Math.random() * 365, r = .42 + Math.pow(Math.random(), 2.5) * 2.15;
         const node = createSvgElement(
             'circle',
-            { cx: x, cy: y, r, fill: i % 7 === 0 ? '#c9dbff' : i % 4 === 0 ? '#f3d6a3' : '#e8e5db' },
+            { cx: x, cy: y, r, fill: i % 7 === 0 ? COLORS.stars.fillColor : i % 4 === 0 ? COLORS.stars.fillColor2 : COLORS.stars.fillColor3 },
             $('twinklingStarLayer')
         );
         skyStars.push({
@@ -2826,7 +3144,7 @@
         if (y > 15 && y < 390) {
             createSvgElement(
                 'circle',
-                { cx: x, cy: y, r: .45 + Math.random() * .65, fill: '#e0d9ff', opacity: .18 + Math.random() * .28 },
+                { cx: x, cy: y, r: .45 + Math.random() * .65, fill: COLORS.stars.fillColor4, opacity: .18 + Math.random() * .28 },
                 $('milkyWayLayer')
             );
         }
@@ -2841,7 +3159,7 @@
     const constellationPatterns = [[[1120, 110], [1200, 120], [1144, 188], [1160, 191], [1176, 194], [1118, 250], [1208, 260]], [[1490, 80], [1501, 89], [1510, 76], [1520, 93], [1506, 103], [1527, 82], [1494, 97]]];
     for (const pattern of constellationPatterns) {
         for (const [x, y] of pattern) {
-            const node = createSvgElement('circle', { cx: x, cy: y, r: 1.8, fill: '#e4eaff' }, $('constellationLayer'));
+            const node = createSvgElement('circle', { cx: x, cy: y, r: 1.8, fill: COLORS.stars.fillColor5 }, $('constellationLayer'));
             skyStars.push({ node, period: 9 + Math.random() * 11, phase: Math.random() * 6.283, base: .8 });
         }
     }
@@ -3148,7 +3466,7 @@
     function createLamp(parent, x, y, r) {
         const halo = createSvgElement(
             'circle',
-            { cx: x, cy: y, r: r * 3, fill: '#ffc66a', opacity: .12, stroke: 'none' },
+            { cx: x, cy: y, r: r * 3, fill: COLORS.lanterns.fillColor, opacity: .12, stroke: 'none' },
             parent
         );
         const core = createSvgElement(
@@ -3159,8 +3477,8 @@
                 width: r * 1.2,
                 height: r * 2,
                 rx: 2,
-                fill: '#ffe0a0',
-                stroke: '#59432d',
+                fill: COLORS.lanterns.fillColor2,
+                stroke: COLORS.lanterns.outlineColor,
                 'stroke-width': 1.5
             },
             parent
@@ -3171,7 +3489,7 @@
     // ============================================================================
     // Bethlehem architecture and window lights
     // ============================================================================
-    function createTownPath(pathData, fill, stroke = '#46534e', strokeWidth = 3) {
+    function createTownPath(pathData, fill, stroke = COLORS.landscape.detailColor, strokeWidth = 3) {
         return createSvgElement(
             'path',
             { d: pathData, fill, stroke, 'stroke-width': strokeWidth, 'stroke-linejoin': 'round' },
@@ -3187,8 +3505,8 @@
         L 1920 610
         V 1080
         H 0
-        Z`, '#7b8270');
-    createTownPath('M 0 750 C 450 730 760 790 1040 700 S 1280 610 1400 580 S 1650 610 1920 670 V 1080 H 0 Z', '#6d7968');
+        Z`, COLORS.landscape.surfaceFill);
+    createTownPath('M 0 750 C 450 730 760 790 1040 700 S 1280 610 1400 580 S 1650 610 1920 670 V 1080 H 0 Z', COLORS.landscape.surfaceFill2);
     createTownPath(
         `M 1090 605
             Q 1140 567 1180 522
@@ -3206,7 +3524,7 @@
             Q 1440 578 1320 598
             Q 1190 624 1090 650
             Z`,
-        '#7b8270',
+        COLORS.landscape.surfaceFill,
         'none',
         0
     );
@@ -3225,7 +3543,7 @@
         C 1583 652 1559 640 1518 622
         C 1465 600 1437 585 1437 548
         Z`;
-    createTownPath(road, '#a99b78', 'none', 0);
+    createTownPath(road, COLORS.landscape.surfaceFill3, 'none', 0);
     // Irregular hillside settlement with registered, animated window lights.
     let cityRandomSeed = 13291;
     function nextCityRandom() {
@@ -3260,7 +3578,7 @@
                         layer,
                         `M${xx} ${yy + j}l${ww - 3} -1 2 ${hh - 2} -${ww - 1} 1Z`,
                         colors[Math.floor(nextCityRandom() * colors.length)],
-                        '#756b5c',
+                        COLORS.town.wallOutline,
                         .55
                     );
                     n.setAttribute('opacity', .25 + nextCityRandom() * .35);
@@ -3271,15 +3589,15 @@
     }
     function cityWindow(g, x, y, w, h, lit, arch) {
         const d = arch ? `M${x - w / 2} ${y + h / 2}v-${h * .65}q${w / 2} -${h * .7} ${w} 0v${h * .65}Z` : `M${x - w / 2} ${y - h / 2}h${w}v${h}h-${w}Z`;
-        createCityPath(g, d, '#514c46', '#c1b297', 1.3);
+        createCityPath(g, d, COLORS.town.wallFill, COLORS.town.wallOutline2, 1.3);
         if (lit) {
             createLamp(g, x, y + 1, Math.min(w * .43, h * .34));
             const l = sceneLamps[sceneLamps.length - 1];
-            l.core.setAttribute('fill', '#fff0b5');
-            l.halo.setAttribute('fill', '#ffd080');
+            l.core.setAttribute('fill', COLORS.town.detailColor);
+            l.halo.setAttribute('fill', COLORS.town.detailColor2);
             l.town = true;
         }
-        createCityPath(g, `M ${x - w / 2 - 1} ${y + h / 2 + 1} h ${w + 2}`, 'none', '#8c806d', 1.5);
+        createCityPath(g, `M ${x - w / 2 - 1} ${y + h / 2 + 1} h ${w + 2}`, 'none', COLORS.town.wallOutline3, 1.5);
     }
     function createCityHouse(x, y, width, height, houseIndex, roof, windows) {
         const g = createSvgElement('g', {}, town);
@@ -3288,74 +3606,74 @@
         createCityPath(
             g,
             `M ${x - 5} ${y - 1} L ${x + dep - 5} ${y - rise - 1} L ${x + width + dep + 5} ${y - rise} L ${x + width + 5} ${y + 3} Z`,
-            '#9b917d',
-            '#777264',
+            COLORS.town.wallFill2,
+            COLORS.town.wallOutline4,
             .8
         );
         createCityPath(
             g,
             `M ${x - 5} ${y - 1} L ${x + width + 5} ${y + 3} L ${x + width + 5} ${bottom} L ${x - 5} ${bottom - 2} Z`,
-            '#918775',
-            '#746e60',
+            COLORS.town.wallFill3,
+            COLORS.town.wallOutline5,
             1
         );
         createCityPath(
             g,
             `M ${x + width + 5} ${y + 3} L ${x + width + dep + 5} ${y - rise} L ${x + width + dep + 5} ${bottom - rise} L ${x + width + 5} ${bottom} Z`,
-            '#777568',
-            '#68665b',
+            COLORS.town.wallFill4,
+            COLORS.town.wallOutline6,
             .8
         );
         createCityPath(
             g,
             `M ${x - 3} ${y + 5} L ${x + width + 3} ${y + 8} M ${x + width * .3} ${y + 6} v 7 M ${x + width * .72} ${y + 7} v 7`,
             'none',
-            '#776e60',
+            COLORS.town.wallOutline7,
             .8
         ).setAttribute('opacity', .65);
-        createCityPath(g, `M ${x} ${y + 1} L ${x + width} ${y + 2}`, 'none', '#514e44', 2.5).setAttribute('opacity', .55);
-        const t = y - height, depth = 12 + houseIndex % 3 * 5, dy = 7 + houseIndex % 4 * 2, c = ['#a99b83', '#b5a58a', '#999184', '#a99e8e', '#b3a48d'][houseIndex % 5], lean = houseIndex % 3 - 1;
+        createCityPath(g, `M ${x} ${y + 1} L ${x + width} ${y + 2}`, 'none', COLORS.town.wallOutline8, 2.5).setAttribute('opacity', .55);
+        const t = y - height, depth = 12 + houseIndex % 3 * 5, dy = 7 + houseIndex % 4 * 2, c = [COLORS.town.detailColor3, COLORS.town.detailColor4, COLORS.town.detailColor5, COLORS.town.detailColor6, COLORS.town.detailColor7][houseIndex % 5], lean = houseIndex % 3 - 1;
         const d = `M ${x} ${y} L ${x + lean} ${t} Q ${x + width * .45} ${t - 2} ${x + width} ${t + 1} L ${x + width - 1} ${y + 1} Z`;
         createCityPath(
             g,
             `M${x + width} ${t + 1}l${depth} -${dy}v${height - 1}l-${depth + 1} ${dy + 1}Z`,
-            '#77766e',
-            '#656359',
+            COLORS.town.wallFill5,
+            COLORS.town.wallOutline9,
             1.3
         );
-        createCityPath(g, d, c, '#70695d', 1.4);
-        createMasonryTexture(g, 'cityStoneClip_' + houseIndex, d, x, t, width, height, ['#d1c2a5', '#887e6e', '#b8aa90']);
+        createCityPath(g, d, c, COLORS.town.wallOutline10, 1.4);
+        createMasonryTexture(g, 'cityStoneClip_' + houseIndex, d, x, t, width, height, [COLORS.town.detailColor8, COLORS.town.detailColor9, COLORS.town.detailColor10]);
         createCityPath(
             g,
             `M${x} ${t}l${depth} -${dy} ${width} 1 -${depth} ${dy}Z`,
-            '#938773',
-            '#71695c',
+            COLORS.town.wallFill6,
+            COLORS.town.wallOutline11,
             1.2
         );
         if (roof === 'dome') {
             createCityPath(
                 g,
                 `M ${x + 5} ${t - 1} Q ${x + 8} ${t - height * .39} ${x + width * .5} ${t - height * .42} Q ${x + width - 5} ${t - height * .38} ${x + width - 3} ${t - 1} Z`,
-                '#a89a83',
-                '#71695c',
+                COLORS.town.wallFill7,
+                COLORS.town.wallOutline11,
                 1.3
             );
             createCityPath(
                 g,
                 `M ${x + width * .5} ${t - height * .42} Q ${x + width * .75} ${t - height * .32} ${x + width * .78} ${t - 1}`,
                 'none',
-                '#827968',
+                COLORS.town.wallOutline12,
                 1.1
             );
         }
         else {
-            createCityPath(g, `M ${x - 2} ${t + 2} l 1 -7 ${width + 2} 1 1 6 Z`, '#a49780', '#746b5d', 1.2);
+            createCityPath(g, `M ${x - 2} ${t + 2} l 1 -7 ${width + 2} 1 1 6 Z`, COLORS.town.wallFill8, COLORS.town.wallOutline13, 1.2);
             if (roof === 'terrace') {
                 createCityPath(
                     g,
                     `M ${x + 2} ${t - 5} v -6 h ${width * .3} v 5 m ${width * .4} 0 v -5 h ${width * .23} v 6`,
                     'none',
-                    '#a99b83',
+                    COLORS.town.wallOutline14,
                     3
                 );
             }
@@ -3365,7 +3683,7 @@
         }
         if (houseIndex % 3 !== 1) {
             const dx = x + width * (houseIndex % 2 ? .7 : .28);
-            createCityPath(g, `M ${dx - 7} ${y} v -15 q 7 -12 14 0 v 15 Z`, '#686052', '#9b8b73', 1);
+            createCityPath(g, `M ${dx - 7} ${y} v -15 q 7 -12 14 0 v 15 Z`, COLORS.town.wallFill9, COLORS.town.wallOutline15, 1);
         }
     }
     const W = (x, y, w, h, l = true, a = true) => [x, y, w, h, l, a];
@@ -3398,11 +3716,11 @@
         Q 1310 568 1255 575
         L 1175 580
         Z`;
-    createCityPath(townWallGroup, townWallOutline, '#9b917d', '#716b5d', 1.8);
-    createMasonryTexture(townWallGroup, 'cityWallClip', townWallOutline, 1175, 515, 525, 65, ['#c1b49a', '#817866', '#aa9d84']);
-    createCityPath(town, 'M 1420 559 V 533 Q 1445 501 1470 533 V 557 Z', '#a29277', '#716354', 2);
-    createCityPath(town, 'M 1428 559 V 534 Q 1445 511 1462 534 V 559 Z', '#514e46');
-    createCityPath(town, 'M 1437 548 H 1453 L 1455 562 H 1435 Z', '#a99b78');
+    createCityPath(townWallGroup, townWallOutline, COLORS.town.wallFill2, COLORS.town.wallOutline16, 1.8);
+    createMasonryTexture(townWallGroup, 'cityWallClip', townWallOutline, 1175, 515, 525, 65, [COLORS.town.detailColor11, COLORS.town.detailColor12, COLORS.town.detailColor13]);
+    createCityPath(town, 'M 1420 559 V 533 Q 1445 501 1470 533 V 557 Z', COLORS.town.wallFill10, COLORS.town.wallOutline17, 2);
+    createCityPath(town, 'M 1428 559 V 534 Q 1445 511 1462 534 V 559 Z', COLORS.town.wallFill11);
+    createCityPath(town, 'M 1437 548 H 1453 L 1455 562 H 1435 Z', COLORS.town.wallFill12);
     createLamp(town, 1445, 532, 5);
     for (let i = 0; i < 130; i++) {
         const x = 260 + (i * 73) % 565, y = 916 + (i * 37) % 78;
@@ -3410,7 +3728,7 @@
             'path',
             {
                 d: `M ${x} ${y} q ${5 + i % 8} ${i % 7 - 3} ${8 + i % 22} ${i % 13 - 6}`,
-                stroke: ['#c5a66a', '#dfc18a', '#8f7148'][i % 3],
+                stroke: [COLORS.town.detailColor14, COLORS.town.detailColor15, COLORS.town.detailColor16][i % 3],
                 'stroke-width': 1 + i % 3
             },
             $('stableStrawLayer')
@@ -4357,7 +4675,7 @@
                 {
                     d: 'M 550 332 v 17 q -10 0 -10 10 h 20 q 0 -10 -10 -10',
                     fill: 'none',
-                    stroke: '#826342',
+                    stroke: COLORS.shepherdAccessories.outlineColor,
                     'stroke-width': 2
                 },
                 lantern
@@ -4367,8 +4685,8 @@
                 'path',
                 {
                     d: 'M 538 357 h 24 l -4 5 h -16 Z M 538 381 h 24 l -3 4 h -18 Z',
-                    fill: '#765337',
-                    stroke: '#513d2c',
+                    fill: COLORS.shepherdAccessories.fillColor,
+                    stroke: COLORS.shepherdAccessories.outlineColor2,
                     'stroke-width': 1.2
                 },
                 lantern
@@ -4378,7 +4696,7 @@
                 {
                     d: 'M 540 361 l 2 20 M 560 361 l -2 20 M 550 362 v 19',
                     fill: 'none',
-                    stroke: '#87633e',
+                    stroke: COLORS.shepherdAccessories.outlineColor3,
                     'stroke-width': 1.5
                 },
                 lantern
@@ -4469,48 +4787,48 @@
     createRestingLamb(stationaryActors[5]);
     const manger = createSvgElement(
         'g',
-        { stroke: '#705538', 'stroke-width': 1.5, 'stroke-linejoin': 'round' },
+        { stroke: COLORS.manger.outlineColor, 'stroke-width': 1.5, 'stroke-linejoin': 'round' },
         $('holyFamilyLayer')
     );
-    const mp = (d, f, st = '#705538', w = 1.5) => createSvgElement(
+    const mp = (d, f, st = COLORS.manger.detailColor, w = 1.5) => createSvgElement(
         'path',
         { d, fill: f, stroke: st, 'stroke-width': w, 'stroke-linecap': 'round' },
         manger
     );
     manger.setAttribute('transform', 'translate(535 1004) scale(1.24) translate(-535 -1004)');
-    mp('M 503 975 L 515 978 L 499 1004 L 490 1004 Z', '#89603c', '#63462f', 1.8);
-    mp('M 560 978 L 571 975 L 582 1004 L 573 1004 Z', '#89603c', '#63462f', 1.8);
-    mp('M 499 993 L 574 993 L 576 997 L 497 997 Z', '#795435');
-    mp('M 480 961 L 490 953 L 580 953 L 590 961 L 576 985 L 494 985 Z', '#89643e');
-    const bed = createSvgEllipse(manger, 535, 960, 53, 9, '#b49352');
-    bed.setAttribute('stroke', '#80623b');
+    mp('M 503 975 L 515 978 L 499 1004 L 490 1004 Z', COLORS.manger.surfaceFill, COLORS.manger.surfaceOutline, 1.8);
+    mp('M 560 978 L 571 975 L 582 1004 L 573 1004 Z', COLORS.manger.surfaceFill, COLORS.manger.surfaceOutline, 1.8);
+    mp('M 499 993 L 574 993 L 576 997 L 497 997 Z', COLORS.manger.surfaceFill2);
+    mp('M 480 961 L 490 953 L 580 953 L 590 961 L 576 985 L 494 985 Z', COLORS.manger.surfaceFill3);
+    const bed = createSvgEllipse(manger, 535, 960, 53, 9, COLORS.manger.shapeFill);
+    bed.setAttribute('stroke', COLORS.manger.detailColor2);
     const straw = ['', '', ''];
     for (let i = 0; i < 150; i++) {
         const x = 485 + (i * 37 % 100), y = 955 + (i * 7 % 9), dx = (i * 11 % 17) - 8, dy = -(3 + i * 5 % 9);
         straw[i % 3] += `M ${x} ${y} q ${dx * .4} ${dy * .6} ${dx} ${dy}`;
     }
-    straw.forEach((d, i) => mp(d, 'none', ['#a88343', '#d9b66e', '#f1d59a'][i], 1.1));
-    createSvgEllipse(manger, 535, 965, 43, 5, '#685036').setAttribute('opacity', '.55');
+    straw.forEach((d, i) => mp(d, 'none', [COLORS.manger.detailColor3, COLORS.manger.detailColor4, COLORS.manger.detailColor5][i], 1.1));
+    createSvgEllipse(manger, 535, 965, 43, 5, COLORS.manger.shapeFill2).setAttribute('opacity', '.55');
     const mangerFront = createSvgElement(
         'g',
         {
             transform: manger.getAttribute('transform'),
-            stroke: '#705538',
+            stroke: COLORS.manger.outlineColor,
             'stroke-width': 1.5,
             'stroke-linejoin': 'round'
         },
         $('holyFamilyLayer')
     );
     const frontStart = manger.children.length;
-    mp('M 482 964 L 588 964 L 580 975 L 490 975 Z', '#b58a56', '#745033', 1.5);
-    mp('M 490 976 L 580 976 L 575 988 L 495 988 Z', '#9a7046', '#69492f', 1.5);
+    mp('M 482 964 L 588 964 L 580 975 L 490 975 Z', COLORS.manger.surfaceFill4, COLORS.manger.surfaceOutline2, 1.5);
+    mp('M 490 976 L 580 976 L 575 988 L 495 988 Z', COLORS.manger.surfaceFill5, COLORS.manger.surfaceOutline3, 1.5);
     for (let i = 0; i < 16; i++) {
         const x = 494 + (i * 17 % 73), y = 967 + (i * 7 % 19);
-        mp(`M ${x} ${y} q 5 -1 10 0`, 'none', i % 2 ? '#765536' : '#d2a771', .9);
+        mp(`M ${x} ${y} q 5 -1 10 0`, 'none', i % 2 ? COLORS.manger.surfaceOutline4 : COLORS.manger.surfaceOutline5, .9);
     }
     for (let x of [499, 572]) {
         for (let y of [970, 982]) {
-            createSvgElement('circle', { cx: x, cy: y, r: 1.3, fill: '#5d4430', stroke: 'none' }, manger);
+            createSvgElement('circle', { cx: x, cy: y, r: 1.3, fill: COLORS.manger.fillColor, stroke: 'none' }, manger);
         }
     }
     while (manger.children.length > frontStart) {
@@ -4528,7 +4846,7 @@
             {
                 d,
                 fill: 'none',
-                stroke: ['#aa884a', '#d8b56d', '#e8cd91'][k],
+                stroke: [COLORS.manger.detailColor6, COLORS.manger.detailColor7, COLORS.manger.detailColor8][k],
                 'stroke-width': .95,
                 'stroke-linecap': 'round'
             },
@@ -4538,7 +4856,7 @@
     $('holyFamilyLayer').insertBefore(manger, stationaryActors[4].root);
     $('holyFamilyLayer').insertBefore(mangerFront, stationaryActors[4].root.nextSibling);
     for (let a of stationaryActors.slice(0, 2)) {
-        createSvgEllipse($('shadowLayer'), a.x, a.y, 75 * a.scale, 9, '#392e22');
+        createSvgEllipse($('shadowLayer'), a.x, a.y, 75 * a.scale, 9, COLORS.actorShadows.shapeFill);
     }
     createShepherdGroup();
     function renderActor(actor, x, isWalking) {
@@ -4663,11 +4981,11 @@
         drawTimberLine(
             $('stableWallBoards'),
             `M ${x} ${y} q ${-8 - nextTimberRandom() * 9} 110 ${-6 + nextTimberRandom() * 12} 235 t ${-10 + nextTimberRandom() * 20} ${990 - y - 235}`,
-            '#322c25',
+            COLORS.stableArchitecture.textureStroke,
             2,
             .65
         );
-        drawTimberLine($('stableWallBoards'), `M ${x + 5} ${y + 12} q -8 150 0 300`, '#9a8060', 1, .22);
+        drawTimberLine($('stableWallBoards'), `M ${x + 5} ${y + 12} q -8 150 0 300`, COLORS.stableArchitecture.textureStroke2, 1, .22);
     }
     // Advance the seeded stream to keep subsequent timber geometry deterministic.
     for (let sideIndex = 0; sideIndex < 2; sideIndex++) {
@@ -4700,35 +5018,35 @@
             const clip = createSvgElement('clipPath', { id: 'stablePlinthClip_' + i }, defs);
             createSvgElement('path', { d: stablePlinthOutline }, clip);
             const masonry = createSvgElement('g', { 'clip-path': `url(#stablePlinthClip_${i})` }, g);
-            createSvgElement('path', { d: stablePlinthOutline, fill: '#554c3e' }, masonry);
+            createSvgElement('path', { d: stablePlinthOutline, fill: COLORS.stableArchitecture.fillColor }, masonry);
             let yy = y - 3, row = 0;
             while (yy < y + h) {
                 let rh = 18 + r() * 10, xx = x - 16 - (row % 2) * 13;
                 while (xx < x + w) {
                     const sw = 22 + r() * 32, X = xx + 1, Y = yy + 1, W = sw - 2, H = rh - 2;
                     const d = `M ${X + 3} ${Y + 2} Q ${X + W * .45} ${Y - 1} ${X + W - 3} ${Y + 2} L ${X + W} ${Y + H * .55} ${X + W - 4} ${Y + H - 1} Q ${X + W * .4} ${Y + H + 1} ${X + 3} ${Y + H - 2} L ${X} ${Y + 6} Z`;
-                    const colors = ['#716653', '#786c58', '#685f50', '#82735d', '#756a56'];
+                    const colors = [COLORS.stableArchitecture.textureColor, COLORS.stableArchitecture.textureColor2, COLORS.stableArchitecture.textureColor3, COLORS.stableArchitecture.textureColor4, COLORS.stableArchitecture.textureColor5];
                     createSvgElement(
                         'path',
-                        { d, fill: colors[Math.floor(r() * colors.length)], stroke: '#50483b', 'stroke-width': .65 },
+                        { d, fill: colors[Math.floor(r() * colors.length)], stroke: COLORS.stableArchitecture.outlineColor, 'stroke-width': .65 },
                         masonry
                     );
                     drawTimberLine(
                         masonry,
                         `M ${X + 4} ${Y + 4} Q ${X + W * .5} ${Y + 1} ${X + W - 4} ${Y + 4}`,
-                        '#aa9675',
+                        COLORS.stableArchitecture.textureStroke3,
                         1,
                         .30
                     );
-                    drawTimberLine(masonry, `M ${X + 4} ${Y + H - 3} L ${X + W - 5} ${Y + H - 4}`, '#40392f', 1, .35);
+                    drawTimberLine(masonry, `M ${X + 4} ${Y + H - 3} L ${X + W - 5} ${Y + H - 4}`, COLORS.stableArchitecture.textureStroke4, 1, .35);
                     xx += sw;
                 }
                 yy += rh;
                 row++;
             }
-            createSvgElement('path', { d: stablePlinthOutline, fill: '#30291f', opacity: p.shade }, g);
-            drawTimberLine(g, top, '#9b8768', 2, .48);
-            drawTimberLine(g, `M ${x} ${y + h - 2} L ${x + w} ${y + h - 2}`, '#352c23', 3, .5);
+            createSvgElement('path', { d: stablePlinthOutline, fill: COLORS.stableArchitecture.fillColor2, opacity: p.shade }, g);
+            drawTimberLine(g, top, COLORS.stableArchitecture.textureStroke5, 2, .48);
+            drawTimberLine(g, `M ${x} ${y + h - 2} L ${x + w} ${y + h - 2}`, COLORS.stableArchitecture.textureStroke6, 3, .5);
         });
     }
     // Curved, tapered, individually weathered trunks.
@@ -4742,13 +5060,13 @@
             const t = (rev ? 24 - i : i) / 24;
             return pt(t, side * half(t) * (1 + .09 * Math.sin(i * 2.7 + phase)));
         }).join('L');
-        const colors = ['#79583c', '#846344', '#70513a', '#906c49'], base = colors[Math.floor(nextTimberRandom() * colors.length)];
+        const colors = [COLORS.stableArchitecture.textureColor6, COLORS.stableArchitecture.textureColor7, COLORS.stableArchitecture.textureColor8, COLORS.stableArchitecture.textureColor9], base = colors[Math.floor(nextTimberRandom() * colors.length)];
         createSvgElement(
             'path',
             {
                 d: 'M' + edge(1) + 'L' + edge(-1, true) + 'Z',
                 fill: base,
-                stroke: '#493526',
+                stroke: COLORS.stableArchitecture.outlineColor2,
                 'stroke-width': 2,
                 'stroke-linejoin': 'round'
             },
@@ -4760,15 +5078,15 @@
                 const t = k / 24;
                 d += (k ? 'L' : 'M') + pt(t, half(t) * ((j - 3) / 4 + .07 * Math.sin(t * 21 + j + phase)));
             }
-            drawTimberLine(g, d, j % 2 ? '#c09a69' : '#493526', j % 2 ? 1.8 : 1.4, .55);
+            drawTimberLine(g, d, j % 2 ? COLORS.stableArchitecture.textureStroke7 : COLORS.stableArchitecture.textureStroke8, j % 2 ? 1.8 : 1.4, .55);
         }
         for (let t of [.22, .63]) {
             const d = 'M' + pt(t - .035, 0) + 'Q' + pt(t, half(t) * .8) + ' ' + pt(t + .045, 0) + 'Q' + pt(t, -half(t) * .65) + ' ' + pt(t - .035, 0);
-            drawTimberLine(g, d, '#4c3527', 1.8, .85);
+            drawTimberLine(g, d, COLORS.stableArchitecture.textureStroke9, 1.8, .85);
             drawTimberLine(
                 g,
                 'M' + pt(t + .03, 0) + 'L' + pt(Math.min(1, t + .16), half(t) * .18),
-                '#493526',
+                COLORS.stableArchitecture.textureStroke8,
                 1.3,
                 .8
             );
@@ -4780,7 +5098,7 @@
                 {
                     d: 'M' + pt(t - .035, half(t) * .65) + 'L' + pt(t + .015, half(t) * 1.65) + 'L' + pt(t + .055, half(t) * 1.4) + 'L' + pt(t + .07, half(t) * .55) + 'Z',
                     fill: base,
-                    stroke: '#493526',
+                    stroke: COLORS.stableArchitecture.outlineColor2,
                     'stroke-width': 1.5
                 },
                 g
@@ -4816,8 +5134,8 @@
                 'path',
                 {
                     d: 'M' + edge(0) + 'L' + edge(62, true) + 'Z',
-                    fill: '#594329',
-                    stroke: '#493822',
+                    fill: COLORS.stableArchitecture.fillColor3,
+                    stroke: COLORS.stableArchitecture.outlineColor3,
                     'stroke-width': 3,
                     'stroke-linejoin': 'round'
                 },
@@ -4827,11 +5145,11 @@
                 const v = j * 9;
                 createSvgElement(
                     'path',
-                    { d: 'M' + edge(v) + 'L' + edge(v + 17, true) + 'Z', fill: ['#b79a60', '#ad8b50', '#a2834b', '#967541', '#896839', '#795a34'][j] },
+                    { d: 'M' + edge(v) + 'L' + edge(v + 17, true) + 'Z', fill: [COLORS.stableArchitecture.detailColor, COLORS.stableArchitecture.detailColor2, COLORS.stableArchitecture.detailColor3, COLORS.stableArchitecture.detailColor4, COLORS.stableArchitecture.detailColor5, COLORS.stableArchitecture.detailColor6][j] },
                     g
                 );
             }
-            const colors = ['#d6b77a', '#c3a064', '#a08048', '#775832', '#e1c48a', '#94703d'];
+            const colors = [COLORS.stableArchitecture.textureColor10, COLORS.stableArchitecture.textureColor11, COLORS.stableArchitecture.textureColor12, COLORS.stableArchitecture.textureColor13, COLORS.stableArchitecture.textureColor14, COLORS.stableArchitecture.textureColor15];
             const paths = colors.map(() => []);
             for (let i = 0; i < 1050; i++) {
                 const t = r(), v = r() * 49;
@@ -4847,7 +5165,7 @@
             drawTimberLine(
                 g,
                 `M ${x.toFixed(1)} ${y.toFixed(1)} q ${(dx * .45).toFixed(1)} -4 ${dx.toFixed(1)} ${(3 + r() * 9).toFixed(1)}`,
-                ['#c3a064', '#a08048', '#d6b77a', '#94703d'][i % 4],
+                [COLORS.stableArchitecture.detailColor7, COLORS.stableArchitecture.detailColor8, COLORS.stableArchitecture.detailColor9, COLORS.stableArchitecture.detailColor10][i % 4],
                 1.2,
                 .82
             );
@@ -4861,17 +5179,17 @@
         for (let x = 325; x < 755; x += 22 + r() * 25) {
             const top = 365 + Math.abs(x - 535) * .72;
             const d = `M ${x} ${top + 20} q ${r() * 8 - 4} 90 ${r() * 8 - 4} 160 t ${r() * 8 - 4} 145`;
-            drawTimberLine(wall, d, '#b49a73', .8, .16);
+            drawTimberLine(wall, d, COLORS.stableArchitecture.textureStroke10, .8, .16);
             for (let j = 0; j < 3; j++) {
                 const y = 620 + r() * 245;
-                drawTimberLine(wall, `M ${x + 4} ${y} q -3 13 1 ${12 + r() * 22}`, '#302920', .9, .22);
+                drawTimberLine(wall, `M ${x + 4} ${y} q -3 13 1 ${12 + r() * 22}`, COLORS.stableArchitecture.textureStroke11, .9, .22);
             }
         }
         for (const side of [-1, 1]) {
             const x = side < 0 ? 250 : 839, inner = side < 0 ? 316 : 766;
             for (let j = 1; j < 4; j++) {
                 const t = j / 4, xx = x + (inner - x) * t;
-                drawTimberLine(depth, `M ${xx} ${565 + 42 * t} L ${xx} ${896 - 84 * t}`, '#302a23', 1.5, .45);
+                drawTimberLine(depth, `M ${xx} ${565 + 42 * t} L ${xx} ${896 - 84 * t}`, COLORS.stableArchitecture.textureStroke12, 1.5, .45);
             }
         }
         const roof = $('roofThatchLayer');
@@ -4883,8 +5201,8 @@
                 d += `M ${x.toFixed(1)} ${y.toFixed(1)} q ${side * 4} 8 ${side * (3 + r() * 8)} ${10 + r() * 12}`;
                 hi += `M ${x.toFixed(1)} ${(y - 20).toFixed(1)} q ${side * 3} 5 ${side * 5} 12`;
             }
-            drawTimberLine(roof, d, '#6d512f', 1.4, .7);
-            drawTimberLine(roof, hi, '#e2c28a', 1.1, .5);
+            drawTimberLine(roof, d, COLORS.stableArchitecture.textureStroke13, 1.4, .7);
+            drawTimberLine(roof, hi, COLORS.stableArchitecture.textureStroke14, 1.1, .5);
         }
     }
     // Rough rope lashings and uneven wooden pegs at the joints.
@@ -4892,13 +5210,13 @@
         const g = createSvgElement('g', { transform: `translate(${x} ${y}) rotate(${angle})` }, stableRoofGroup);
         for (let j = 0; j < 5; j++) {
             const yy = -10 + j * 4;
-            drawTimberLine(g, `M -16 ${yy} Q -3 ${yy + 6} 16 ${yy - 2}`, '#493626', 4, .85);
-            drawTimberLine(g, `M -16 ${yy - 1} Q -3 ${yy + 4} 16 ${yy - 3}`, '#b59a70', 2.3, .95);
+            drawTimberLine(g, `M -16 ${yy} Q -3 ${yy + 6} 16 ${yy - 2}`, COLORS.stableArchitecture.textureStroke15, 4, .85);
+            drawTimberLine(g, `M -16 ${yy - 1} Q -3 ${yy + 4} 16 ${yy - 3}`, COLORS.stableArchitecture.textureStroke16, 2.3, .95);
         }
-        drawTimberLine(g, 'M -5 -10 Q 12 1 -7 12 q -8 10 -4 19', '#b59a70', 2.5, .9);
+        drawTimberLine(g, 'M -5 -10 Q 12 1 -7 12 q -8 10 -4 19', COLORS.stableArchitecture.textureStroke16, 2.5, .9);
         createSvgElement(
             'ellipse',
-            { cx: 9, cy: 5, rx: 3.5, ry: 2.7, fill: '#503925', stroke: '#a27c50', 'stroke-width': 1 },
+            { cx: 9, cy: 5, rx: 3.5, ry: 2.7, fill: COLORS.stableArchitecture.fillColor4, stroke: COLORS.stableArchitecture.outlineColor4, 'stroke-width': 1 },
             g
         );
     }
@@ -5154,8 +5472,8 @@
             blink: -10
         });
     }
-    createAngel(365, 255, 1, '#e5d1a5', 9);
-    createAngel(715, 235, -1, '#b6c9df', 13);
+    createAngel(365, 255, 1, COLORS.angelLighting.robeColor, 9);
+    createAngel(715, 235, -1, COLORS.angelLighting.robeColor2, 13);
     // Fixed pool: soft, irregularly drifting motes; no per-particle filters.
     const illuminatedDustLayer = $('illuminatedDustLayer');
     illuminatedDustLayer.setAttribute('pointer-events', 'none');
@@ -5169,7 +5487,7 @@
         return Array.from({ length: 30 }, () => ({
             n: createSvgElement(
                 'circle',
-                { r: 1.1 + rnd() * 2.3, fill: rnd() < .33 ? '#fff1c9' : 'url(#dustMoteGradient)', opacity: 0 },
+                { r: 1.1 + rnd() * 2.3, fill: rnd() < .33 ? COLORS.angelLighting.fillColor : 'url(#dustMoteGradient)', opacity: 0 },
                 illuminatedDustLayer
             ),
             phase: rnd(),
@@ -5309,7 +5627,7 @@
                 a.root.parentNode
             );
             a.root.parentNode.insertBefore(shadow, a.root);
-            const cast = createSvgElement('ellipse', { fill: '#171b25', stroke: 'none', opacity: 0 }, a.root.parentNode);
+            const cast = createSvgElement('ellipse', { fill: COLORS.localLighting.fillColor, stroke: 'none', opacity: 0 }, a.root.parentNode);
             a.root.parentNode.insertBefore(cast, a.root);
             a.light128 = { filter, matrix, shadow, cast, id };
         }
@@ -5394,33 +5712,33 @@
     const contactShadowGradient = createSvgElement('radialGradient', { id: 'contactShadowGradient' }, lightingSvgDefinitions);
     createSvgElement(
         'stop',
-        { offset: 0, 'stop-color': '#302d26', 'stop-opacity': .8 },
+        { offset: 0, 'stop-color': COLORS.localLighting.gradientColor, 'stop-opacity': .8 },
         contactShadowGradient
     );
     createSvgElement(
         'stop',
-        { offset: .55, 'stop-color': '#302d26', 'stop-opacity': .48 },
+        { offset: .55, 'stop-color': COLORS.localLighting.gradientColor, 'stop-opacity': .48 },
         contactShadowGradient
     );
     createSvgElement(
         'stop',
-        { offset: 1, 'stop-color': '#302d26', 'stop-opacity': 0 },
+        { offset: 1, 'stop-color': COLORS.localLighting.gradientColor, 'stop-opacity': 0 },
         contactShadowGradient
     );
     const groundGlowGradient = createSvgElement('radialGradient', { id: 'lanternGroundGradient' }, lightingSvgDefinitions);
     createSvgElement(
         'stop',
-        { offset: 0, 'stop-color': '#ffe0a0', 'stop-opacity': .88 },
+        { offset: 0, 'stop-color': COLORS.localLighting.gradientColor2, 'stop-opacity': .88 },
         groundGlowGradient
     );
     createSvgElement(
         'stop',
-        { offset: .42, 'stop-color': '#ffd58a', 'stop-opacity': .42 },
+        { offset: .42, 'stop-color': COLORS.localLighting.gradientColor3, 'stop-opacity': .42 },
         groundGlowGradient
     );
     createSvgElement(
         'stop',
-        { offset: 1, 'stop-color': '#ffd58a', 'stop-opacity': 0 },
+        { offset: 1, 'stop-color': COLORS.localLighting.gradientColor3, 'stop-opacity': 0 },
         groundGlowGradient
     );
     // Interaction state is private; rendering consumes envelopes and speed only.
@@ -5597,9 +5915,9 @@
         const relief = createSvgElement('g', { 'pointer-events': 'none' }, svg);
         svg.insertBefore(relief, distant);
         for (const [d, c, o] of [
-            ['M 1030 690 Q 1150 635 1260 650 T 1450 625 Q 1350 675 1230 690 T 1030 710 Z', '#b0ad88', .15],
-            ['M 1040 755 Q 1170 690 1290 715 Q 1350 730 1400 720 Q 1280 770 1170 760 T 1040 780 Z', '#536b59', .14],
-            ['M 1570 680 Q 1660 640 1730 660 L 1730 690 Q 1650 675 1570 700 Z', '#b0ad88', .13]
+            ['M 1030 690 Q 1150 635 1260 650 T 1450 625 Q 1350 675 1230 690 T 1030 710 Z', COLORS.vegetation.detailColor, .15],
+            ['M 1040 755 Q 1170 690 1290 715 Q 1350 730 1400 720 Q 1280 770 1170 760 T 1040 780 Z', COLORS.vegetation.detailColor2, .14],
+            ['M 1570 680 Q 1660 640 1730 660 L 1730 690 Q 1650 675 1570 700 Z', COLORS.vegetation.detailColor, .13]
         ]) {
             createSvgElement('path', { d, fill: c, opacity: o, stroke: 'none' }, relief);
         }
@@ -5620,7 +5938,7 @@
         );
         function tree(parent, x, y, s) {
             const g = createSvgElement('g', { transform: `translate(${x} ${y}) scale(${s})` }, parent), v = Math.sin(x * 1.73), lean = v * 9;
-            createSvgElement('ellipse', { cx: 3, cy: 1, rx: 30, ry: 5, fill: '#455143', opacity: .25 }, g);
+            createSvgElement('ellipse', { cx: 3, cy: 1, rx: 30, ry: 5, fill: COLORS.vegetation.fillColor, opacity: .25 }, g);
             createSvgElement(
                 'path',
                 {
@@ -5635,8 +5953,8 @@
                         Q 6 -12 13 1
                         L 5 -2 -1 2 -5 -2
                         Z`,
-                    fill: '#70634e',
-                    stroke: '#515346',
+                    fill: COLORS.vegetation.fillColor2,
+                    stroke: COLORS.vegetation.outlineColor,
                     'stroke-width': 1.1
                 },
                 g
@@ -5644,11 +5962,11 @@
             line(
                 g,
                 `M -5 -2 Q 1 -19 -1 -33 Q -5 -46 ${lean - 11} -59 M 3 -28 Q 8 -44 ${lean + 22} -60`,
-                '#a08c6b',
+                COLORS.vegetation.textureStroke,
                 1.5,
                 .62
             );
-            const crown = createSvgElement('g', { 'data-tree-crown': '' }, g), f = n => n.toFixed(1), pal = ['#52644f', '#62745b', '#758369', '#879078', '#a0a58a'];
+            const crown = createSvgElement('g', { 'data-tree-crown': '' }, g), f = n => n.toFixed(1), pal = [COLORS.vegetation.foliageColor, COLORS.vegetation.foliageColor2, COLORS.vegetation.foliageColor3, COLORS.vegetation.foliageColor4, COLORS.vegetation.foliageColor5];
             const masses = ['', '', '', '', ''], marks = ['', '', ''];
             // Broad irregular olive-tree lobes, with open gaps and grouped foliage.
             const lobes = [[-30, -65, 24, 13], [-14, -81, 26, 15], [13, -77, 27, 15], [35, -65, 23, 12], [-5, -60, 28, 14]];
@@ -5674,7 +5992,7 @@
                 }
             }
             masses.forEach((d, i) => createSvgElement('path', { d, fill: pal[i], opacity: i === 0 ? 1 : .85 }, crown));
-            marks.forEach((d, i) => line(crown, d, ['#b0b398', '#87977a', '#465c4b'][i], .85, .55));
+            marks.forEach((d, i) => line(crown, d, [COLORS.vegetation.detailColor3, COLORS.vegetation.detailColor4, COLORS.vegetation.detailColor5][i], .85, .55));
         }
         function tuft(parent, x, y, s) {
             const g = createSvgElement('g', { transform: `translate(${x} ${y}) scale(${s})` }, parent), ds = ['', '', ''];
@@ -5683,22 +6001,22 @@
                 ds[j % 3] += `M ${(r() - .5) * 7} 0 Q ${dx * .4} ${-h * .7} ${dx} ${-h}`;
                 r();
             }
-            ds.forEach((d, i) => line(g, d, ['#a59b70', '#777b50', '#505e43'][i], 1.15, .78));
+            ds.forEach((d, i) => line(g, d, [COLORS.vegetation.detailColor6, COLORS.vegetation.detailColor7, COLORS.vegetation.detailColor8][i], 1.15, .78));
         }
         function rock(parent, x, y, s) {
             const g = createSvgElement('g', { transform: `translate(${x} ${y}) scale(${s})` }, parent);
-            createSvgElement('ellipse', { cx: 2, cy: 2, rx: 13, ry: 3, fill: '#3c493d', opacity: .28 }, g);
+            createSvgElement('ellipse', { cx: 2, cy: 2, rx: 13, ry: 3, fill: COLORS.vegetation.fillColor3, opacity: .28 }, g);
             createSvgElement(
                 'path',
                 {
                     d: 'M -12 0 L -8 -7 Q -3 -10 4 -8 L 11 -3 13 1 Q 0 5 -12 0 Z',
-                    fill: '#8c8874',
-                    stroke: '#626553',
+                    fill: COLORS.vegetation.fillColor4,
+                    stroke: COLORS.vegetation.outlineColor2,
                     'stroke-width': .8
                 },
                 g
             );
-            line(g, 'M -8 -6 L -2 -8 5 -6', '#b0a38a', 1.2, .7);
+            line(g, 'M -8 -6 L -2 -8 5 -6', COLORS.vegetation.textureStroke2, 1.2, .7);
         }
         [
             [1080, 655, .43],
@@ -5739,7 +6057,7 @@
         svg.insertBefore(grit, road.nextSibling);
         for (let i = 0; i < 100; i++) {
             const t = r(), x = 1028 + 892 * t, y = (1 - t) * (1 - t) * 865 + 2 * t * (1 - t) * 760 + t * t * 830 + (r() - .5) * 42;
-            line(grit, `M ${x} ${y} l ${2 + r() * 5} ${(r() - .5) * 2}`, '#776e58', .7, .35);
+            line(grit, `M ${x} ${y} l ${2 + r() * 5} ${(r() - .5) * 2}`, COLORS.vegetation.textureStroke3, .7, .35);
         }
     })();
     // Coherent static terrain and irregular painted road margins.
@@ -5748,9 +6066,9 @@
         let seed = 413;
         const r = () => ((seed = advanceRandomSeed(seed)) / 4294967296), f = n => n.toFixed(2);
         const defs = createSvgElement('defs', {}, svg);
-        const colors = ['#777e62', '#929078', '#596d5c', '#a29a77'];
+        const colors = [COLORS.terrainRoad.textureColor, COLORS.terrainRoad.textureColor2, COLORS.terrainRoad.textureColor3, COLORS.terrainRoad.textureColor4];
         const terrain = $('terrainLayer');
-        const surfaces = [...terrain.children, ...svg.children].filter(n => n.tagName.toLowerCase() === 'path' && ['#7b8270', '#6d7968', '#727b58'].includes(n.getAttribute('fill')));
+        const surfaces = [...terrain.children, ...svg.children].filter(n => n.tagName.toLowerCase() === 'path' && [COLORS.terrainRoad.detailColor, COLORS.terrainRoad.detailColor2, COLORS.terrainRoad.detailColor3].includes(n.getAttribute('fill')));
         surfaces.forEach((p, j) => {
             p.setAttribute('stroke', 'none');
             const id = 'terrainTextureClip_' + j, clip = createSvgElement('clipPath', { id }, defs);
@@ -5762,8 +6080,8 @@
             );
             p.parentNode.insertBefore(g, p.nextSibling);
             const grad = createSvgElement('radialGradient', { id: id + 'G' }, defs);
-            createSvgElement('stop', { offset: 0, 'stop-color': '#b2a783', 'stop-opacity': .19 }, grad);
-            createSvgElement('stop', { offset: 1, 'stop-color': '#b2a783', 'stop-opacity': 0 }, grad);
+            createSvgElement('stop', { offset: 0, 'stop-color': COLORS.terrainRoad.gradientColor, 'stop-opacity': .19 }, grad);
+            createSvgElement('stop', { offset: 1, 'stop-color': COLORS.terrainRoad.gradientColor, 'stop-opacity': 0 }, grad);
             for (let i = 0; i < 22; i++) {
                 createSvgElement(
                     'ellipse',
@@ -5795,7 +6113,7 @@
                 g
             ));
             // Low ground cover: broad translucent masses with short, clustered leaves.
-            const coverColors = ['#52684e', '#667b52', '#829065', '#96936c', '#465e4c'];
+            const coverColors = [COLORS.terrainRoad.coverColors, COLORS.terrainRoad.coverColors2, COLORS.terrainRoad.coverColors3, COLORS.terrainRoad.coverColors4, COLORS.terrainRoad.coverColors5];
             const cover = coverColors.map(() => ''), short = coverColors.map(() => ''), leaves = ['', '', ''];
             for (let i = 0; i < 1100; i++) {
                 const x = r() * SCENE_WIDTH, y = 570 + r() * 510, k = .20 + 1.05 * (y - 570) / 510;
@@ -5834,7 +6152,7 @@
             ));
             leaves.forEach((d, i) => createSvgElement('path', { d, fill: coverColors[i], opacity: .68 }, g));
             // Larger painterly vegetation islands; perspective follows ground depth.
-            const palette = ['#8b9162', '#a49b70', '#465b43', '#748457', '#b2a47a', '#435a49'];
+            const palette = [COLORS.terrainRoad.textureColor5, COLORS.terrainRoad.textureColor6, COLORS.terrainRoad.textureColor7, COLORS.terrainRoad.textureColor8, COLORS.terrainRoad.textureColor9, COLORS.terrainRoad.textureColor10];
             const blades = palette.map(() => []), patches = ['', '', '', ''], stones = ['', '', ''], shrubs = ['', '', ''];
             for (let i = 0; i < 680; i++) {
                 const cx = r() * SCENE_WIDTH, cy = 550 + r() * 530, k = .23 + 1.15 * (cy - 550) / 530;
@@ -5869,7 +6187,7 @@
             }
             patches.forEach((d, i) => createSvgElement(
                 'path',
-                { d, fill: ['#879066', '#56694e', '#a49a75', '#8e8064'][i], opacity: [.46, .40, .39, .28][i] },
+                { d, fill: [COLORS.terrainRoad.detailColor4, COLORS.terrainRoad.detailColor5, COLORS.terrainRoad.detailColor6, COLORS.terrainRoad.detailColor7][i], opacity: [.46, .40, .39, .28][i] },
                 g
             ));
             blades.forEach((a, i) => createSvgElement(
@@ -5884,13 +6202,13 @@
                 },
                 g
             ));
-            createSvgElement('path', { d: stones[0], fill: '#918c76', opacity: .8 }, g);
+            createSvgElement('path', { d: stones[0], fill: COLORS.terrainRoad.fillColor, opacity: .8 }, g);
             createSvgElement(
                 'path',
-                { d: stones[1], fill: 'none', stroke: '#c1b59a', 'stroke-width': 1.2, opacity: .7 },
+                { d: stones[1], fill: 'none', stroke: COLORS.terrainRoad.outlineColor, 'stroke-width': 1.2, opacity: .7 },
                 g
             );
-            shrubs.forEach((d, i) => createSvgElement('path', { d, fill: ['#52664b', '#697b51', '#89936a'][i], opacity: .85 }, g));
+            shrubs.forEach((d, i) => createSvgElement('path', { d, fill: [COLORS.terrainRoad.detailColor8, COLORS.terrainRoad.detailColor9, COLORS.terrainRoad.detailColor10][i], opacity: .85 }, g));
             for (let i = 0; i < 22; i++) {
                 const x = 190 + r() * 1540, y = 875 + r() * 190;
                 if (x > 245 && x < 850) {
@@ -5909,7 +6227,7 @@
                 }
                 createSvgElement(
                     'path',
-                    { d, fill: 'none', stroke: '#89936a', 'stroke-width': 1.5, opacity: .8, 'stroke-linecap': 'round' },
+                    { d, fill: 'none', stroke: COLORS.terrainRoad.outlineColor2, 'stroke-width': 1.5, opacity: .8, 'stroke-linecap': 'round' },
                     tuft
                 );
             }
@@ -5936,15 +6254,15 @@
                 'path',
                 {
                     d: shape,
-                    fill: '#a19575',
-                    stroke: '#939174',
+                    fill: COLORS.terrainRoad.fillColor2,
+                    stroke: COLORS.terrainRoad.outlineColor3,
                     'stroke-width': near ? 8 : 3,
                     opacity: .48,
                     'stroke-linejoin': 'round'
                 },
                 g
             );
-            createSvgElement('path', { d: shape, fill: '#a19575' }, g);
+            createSvgElement('path', { d: shape, fill: COLORS.terrainRoad.fillColor2 }, g);
             const tex = createSvgElement('g', { 'clip-path': `url(#${clipId})` }, g), bb = p.getBBox();
             const marks = ['', '', '', ''];
             for (let i = 0; i < (near ? 3600 : 2100); i++) {
@@ -5956,13 +6274,13 @@
                 const x = bb.x - 35 + r() * (bb.width + 70), y = bb.y - 35 + r() * (bb.height + 70), k = near ? 1 : Math.max(.2, (y - 520) / 330), w = (4 + r() * 20) * k, h = (1 + r() * 5) * k;
                 worn[i % 3] += `M ${f(x - w)} ${f(y)} q ${f(w * .8)} ${f(-h * 2)} ${f(w * 2)} 0 q ${f(-w)} ${f(h * 1.5)} ${f(-w * 2)} 0 Z`;
             }
-            worn.forEach((d, i) => createSvgElement('path', { d, fill: ['#82765b', '#b4a27e', '#958469'][i], opacity: .36 }, tex));
+            worn.forEach((d, i) => createSvgElement('path', { d, fill: [COLORS.terrainRoad.detailColor11, COLORS.terrainRoad.detailColor12, COLORS.terrainRoad.detailColor13][i], opacity: .36 }, tex));
             marks.forEach((d, i) => createSvgElement(
                 'path',
                 {
                     d,
                     fill: 'none',
-                    stroke: ['#766b55', '#c6b58e', '#918064', '#b8a582'][i],
+                    stroke: [COLORS.terrainRoad.detailColor14, COLORS.terrainRoad.detailColor15, COLORS.terrainRoad.detailColor16, COLORS.terrainRoad.detailColor17][i],
                     'stroke-width': near ? 1.6 : 1.15,
                     opacity: [.34, .48, .39, .55][i],
                     'stroke-linecap': 'round'
@@ -5987,13 +6305,13 @@
                     }
                 }
             }
-            patches.forEach((d, i) => createSvgElement('path', { d, fill: ['#a49a78', '#77845e', '#92906b'][i], opacity: .48 }, g));
+            patches.forEach((d, i) => createSvgElement('path', { d, fill: [COLORS.terrainRoad.detailColor18, COLORS.terrainRoad.detailColor19, COLORS.terrainRoad.detailColor20][i], opacity: .48 }, g));
             blades.forEach((d, i) => createSvgElement(
                 'path',
                 {
                     d,
                     fill: 'none',
-                    stroke: ['#777e58', '#a39b72'][i],
+                    stroke: [COLORS.terrainRoad.detailColor21, COLORS.terrainRoad.detailColor22][i],
                     'stroke-width': near ? 1.2 : .7,
                     opacity: .7,
                     'stroke-linecap': 'round'
@@ -6007,14 +6325,14 @@
         const svg = $('windowSvg'), defs = createSvgElement('defs', {}, svg);
         let seed = 417;
         const r = () => ((seed = advanceRandomSeed(seed)) / 4294967296), f = n => n.toFixed(2);
-        const hills = [...svg.children].filter(n => n.tagName.toLowerCase() === 'path' && ['#405467', '#53676b', '#69776b', '#727b58'].includes(n.getAttribute('fill')));
+        const hills = [...svg.children].filter(n => n.tagName.toLowerCase() === 'path' && [COLORS.hillGradients.hillBase, COLORS.hillGradients.hillBase2, COLORS.hillGradients.hillBase3, COLORS.hillGradients.hillBase4].includes(n.getAttribute('fill')));
         hills.forEach((p, i) => {
             const base = p.getAttribute('fill'), id = 'hillGradient_' + i, gr = createSvgElement('linearGradient', { id, x1: '0%', y1: '0%', x2: '30%', y2: '100%' }, defs);
             const shades = {
-                '#405467': ['#4b5e70', '#344657'],
-                '#53676b': ['#607477', '#46595e'],
-                '#69776b': ['#788477', '#59685d'],
-                '#727b58': ['#808765', '#626d51']
+                [COLORS.hillGradients.hillBase]: [COLORS.hillGradients.detailColor, COLORS.hillGradients.detailColor2],
+                [COLORS.hillGradients.hillBase2]: [COLORS.hillGradients.detailColor3, COLORS.hillGradients.detailColor4],
+                [COLORS.hillGradients.hillBase3]: [COLORS.hillGradients.detailColor5, COLORS.hillGradients.detailColor6],
+                [COLORS.hillGradients.hillBase4]: [COLORS.hillGradients.detailColor7, COLORS.hillGradients.detailColor8]
             }[base];
             [[0, shades[0]], [.48, base], [1, shades[1]]].forEach(([offset, c]) => createSvgElement('stop', { offset, 'stop-color': c }, gr));
             p.setAttribute('fill', `url(#${id})`);
@@ -6035,10 +6353,10 @@
                 grass[j % 2] += `M ${f(xx)} ${f(yy)} q ${f((r() - .5) * 4)} ${f(-h * .6)} ${f((r() - .5) * 7)} ${f(-h)}`;
             }
         }
-        createSvgElement('path', { d: rocks[0], fill: '#777965', opacity: .78 }, layer);
+        createSvgElement('path', { d: rocks[0], fill: COLORS.hillGradients.fillColor, opacity: .78 }, layer);
         createSvgElement(
             'path',
-            { d: rocks[1], fill: 'none', stroke: '#b5ad90', 'stroke-width': .8, opacity: .7 },
+            { d: rocks[1], fill: 'none', stroke: COLORS.hillGradients.outlineColor, 'stroke-width': .8, opacity: .7 },
             layer
         );
         grass.forEach((d, i) => createSvgElement(
@@ -6046,7 +6364,7 @@
             {
                 d,
                 fill: 'none',
-                stroke: ['#53674d', '#92946c'][i],
+                stroke: [COLORS.hillGradients.detailColor9, COLORS.hillGradients.detailColor10][i],
                 'stroke-width': 1.1,
                 opacity: .7,
                 'stroke-linecap': 'round'
@@ -6064,7 +6382,7 @@
                 {
                     d: `M ${x} ${y} q ${side * 9} ${len * .45} ${side * len * .65} ${len}`,
                     fill: 'none',
-                    stroke: i % 3 === 0 ? '#d0b47b' : '#a88a55',
+                    stroke: i % 3 === 0 ? COLORS.roofFibres.outlineColor : COLORS.roofFibres.outlineColor2,
                     'stroke-width': 1.7,
                     'stroke-linecap': 'round',
                     'data-wind-position': `${x} ${y}`
@@ -6087,7 +6405,7 @@
     const dustDevilGroup = createSvgElement('g', { 'pointer-events': 'none', display: 'none' }, $('windowSvg'));
     $('windowSvg').insertBefore(dustDevilGroup, $('distantWalkingLayer'));
     const dustSvgDefinitions = $('windowSvg').querySelector('defs');
-    const dustDevilPalette = [['#b4a17c', '#8e7c60'], ['#d1bb91', '#b4a17c'], ['#e5d3ad', '#d1bb91']];
+    const dustDevilPalette = [[COLORS.dustDevil.dustDevilPalette, COLORS.dustDevil.dustDevilPalette2], [COLORS.dustDevil.dustDevilPalette3, COLORS.dustDevil.dustDevilPalette], [COLORS.dustDevil.dustDevilPalette4, COLORS.dustDevil.dustDevilPalette3]];
     dustDevilPalette.forEach(([light, dark], i) => {
         const g = createSvgElement('radialGradient', { id: 'dustSandGradient_' + i }, dustSvgDefinitions);
         createSvgElement('stop', { offset: 0, 'stop-color': light, 'stop-opacity': .95 }, g);
@@ -6104,7 +6422,7 @@
         'path',
         {
             fill: 'none',
-            stroke: ['#b4a17c', '#d1bb91', '#e5d3ad'][i],
+            stroke: [COLORS.dustDevil.detailColor, COLORS.dustDevil.detailColor2, COLORS.dustDevil.detailColor3][i],
             'stroke-width': 2.7,
             'stroke-linecap': 'round',
             opacity: 0
@@ -6250,18 +6568,18 @@
     }
     for (let i = 0; i < 65; i++) {
         const x = 258 + nextFloorRandom() * 565, y = 907 + nextFloorRandom() * 88, w = 8 + nextFloorRandom() * 28, h = 2 + nextFloorRandom() * 5;
-        drawFloorPath(`M ${x} ${y} q ${w * .4} ${-h * 2} ${w} 0 q ${-w * .3} ${h * 2} ${-w} 0 Z`, i % 2 ? '#796344' : '#a18a61').setAttribute('opacity', .35);
+        drawFloorPath(`M ${x} ${y} q ${w * .4} ${-h * 2} ${w} 0 q ${-w * .3} ${h * 2} ${-w} 0 Z`, i % 2 ? COLORS.stableFloor.surfaceFill : COLORS.stableFloor.surfaceFill2).setAttribute('opacity', .35);
     }
     for (let i = 0; i < 48; i++) {
         const x = 260 + nextFloorRandom() * 555, y = 912 + nextFloorRandom() * 85, w = 3 + nextFloorRandom() * 9;
-        drawFloorPath(`M${x} ${y}l${w * .3} -3 ${w * .6} 1 2 3 -${w} 2Z`, '#74654f', '#a38c65', .8);
+        drawFloorPath(`M${x} ${y}l${w * .3} -3 ${w * .6} 1 2 3 -${w} 2Z`, COLORS.stableFloor.surfaceFill3, COLORS.stableFloor.surfaceOutline, .8);
     }
     const stableHayGroup = createSvgElement('g', {}, stableFloorGroup);
     const looseHayStrands = [];
     for (const [cx, cy, rx, ry, count] of [[310, 967, 48, 17, 110], [750, 973, 62, 19, 145], [527, 985, 66, 14, 105], [390, 938, 43, 12, 70]]) {
         drawFloorPath(
             `M ${cx - rx} ${cy} Q ${cx - rx * .65} ${cy - ry * 1.7} ${cx} ${cy - ry} Q ${cx + rx * .6} ${cy - ry * 1.4} ${cx + rx} ${cy} Q ${cx} ${cy + ry * .6} ${cx - rx} ${cy} Z`,
-            '#a58a50',
+            COLORS.stableFloor.surfaceFill4,
             'none',
             1,
             stableHayGroup
@@ -6271,7 +6589,7 @@
             drawFloorPath(
                 `M ${x} ${y} q ${len * .45} ${dy - 4} ${len} ${dy}`,
                 'none',
-                ['#d9ba78', '#b89a5e', '#80663d', '#e1c58b'][i % 4],
+                [COLORS.stableFloor.detailColor, COLORS.stableFloor.detailColor2, COLORS.stableFloor.detailColor3, COLORS.stableFloor.detailColor4][i % 4],
                 .8 + nextFloorRandom() * 1.4,
                 stableHayGroup
             );
@@ -6282,7 +6600,7 @@
         const n = drawFloorPath(
             `M ${x} ${y} q ${l * .5} ${dy - 3} ${l} ${dy}`,
             'none',
-            ['#c5a66a', '#e1c58b', '#967848'][i % 3],
+            [COLORS.stableFloor.detailColor5, COLORS.stableFloor.detailColor4, COLORS.stableFloor.detailColor6][i % 3],
             .8 + nextFloorRandom() * 1.2,
             stableHayGroup
         );
@@ -6301,53 +6619,53 @@
     }
     function createJar(x, y, scale) {
         const g = createSvgElement('g', { transform: `translate(${x} ${y}) scale(${scale})` }, stablePropsGroup);
-        createSvgElement('ellipse', { cx: 0, cy: 2, rx: 19, ry: 5, fill: '#493b2b', opacity: .32 }, g);
-        drawFloorPath('M 9 -29 Q 28 -33 23 -18 Q 20 -13 15 -15', 'none', '#87634b', 3.2, g);
-        drawFloorPath('M 11 -29 Q 24 -30 21 -20', 'none', '#b18b69', .9, g);
+        createSvgElement('ellipse', { cx: 0, cy: 2, rx: 19, ry: 5, fill: COLORS.stableVessels.fillColor, opacity: .32 }, g);
+        drawFloorPath('M 9 -29 Q 28 -33 23 -18 Q 20 -13 15 -15', 'none', COLORS.stableVessels.surfaceOutline, 3.2, g);
+        drawFloorPath('M 11 -29 Q 24 -30 21 -20', 'none', COLORS.stableVessels.surfaceOutline2, .9, g);
         const d = 'M -8 -37 Q -7 -29 -13 -25 Q -25 -12 -15 -3 Q 0 5 15 -3 Q 25 -14 12 -25 L 8 -37 Z';
-        drawFloorPath(d, '#aa7956', '#806047', 1.1, g);
+        drawFloorPath(d, COLORS.stableVessels.surfaceFill, COLORS.stableVessels.surfaceOutline3, 1.1, g);
         const id = 'jarTextureClip_' + x, cl = createSvgElement('clipPath', { id }, g);
         drawFloorPath(d, 'white', 'none', 0, cl);
         const t = createSvgElement('g', { 'clip-path': `url(#${id})` }, g);
         drawFloorPath(
             'M -9 -35 Q -6 -26 -14 -20 Q -20 -9 -10 -3 Q -3 -1 0 -3 Q -12 -12 -5 -23 L -3 -36 Z',
-            '#c79a72',
+            COLORS.stableVessels.surfaceFill2,
             'none',
             0,
             t
         ).setAttribute('opacity', .55);
-        drawFloorPath('M 8 -35 Q 9 -27 16 -20 Q 25 -7 11 0 L 22 4 L 29 -22 Z', '#79563e', 'none', 0, t).setAttribute('opacity', .35);
+        drawFloorPath('M 8 -35 Q 9 -27 16 -20 Q 25 -7 11 0 L 22 4 L 29 -22 Z', COLORS.stableVessels.surfaceFill3, 'none', 0, t).setAttribute('opacity', .35);
         const ds = ['', '', ''];
         for (let i = 0; i < 105; i++) {
             const x = -23 + nextPropRandom() * 46, y = -36 + nextPropRandom() * 39, l = .5 + nextPropRandom() * 2.5;
             ds[i % 3] += `M ${x.toFixed(2)} ${y.toFixed(2)} q ${l.toFixed(2)} -.4 ${(l * 1.5).toFixed(2)} .1`;
         }
-        ds.forEach((d, i) => drawFloorPath(d, 'none', ['#805c43', '#d2a47c', '#9b6b4d'][i], .48, t).setAttribute('opacity', .5));
-        drawFloorPath('M -17 -17 Q -4 -13 5 -15 T 17 -17 M -18 -13 Q -5 -9 4 -11 T 18 -13', 'none', '#c49a73', .75, t).setAttribute('opacity', .65);
+        ds.forEach((d, i) => drawFloorPath(d, 'none', [COLORS.stableVessels.detailColor, COLORS.stableVessels.detailColor2, COLORS.stableVessels.detailColor3][i], .48, t).setAttribute('opacity', .5));
+        drawFloorPath('M -17 -17 Q -4 -13 5 -15 T 17 -17 M -18 -13 Q -5 -9 4 -11 T 18 -13', 'none', COLORS.stableVessels.surfaceOutline4, .75, t).setAttribute('opacity', .65);
         createSvgElement(
             'ellipse',
-            { cx: 0, cy: -37, rx: 9, ry: 3.5, fill: '#624735', stroke: '#a77e5c', 'stroke-width': 1.2 },
+            { cx: 0, cy: -37, rx: 9, ry: 3.5, fill: COLORS.stableVessels.fillColor2, stroke: COLORS.stableVessels.outlineColor, 'stroke-width': 1.2 },
             g
         );
-        drawFloorPath('M -8 -37 Q -2 -40 6 -38', 'none', '#d0a57e', .8, g);
+        drawFloorPath('M -8 -37 Q -2 -40 6 -38', 'none', COLORS.stableVessels.surfaceOutline5, .8, g);
     }
     createJar(220, 974, 1.48);
     createJar(216, 998, .90);
     const basketGroup = createSvgElement('g', { transform: 'translate(834 1031) scale(1.35)' }, stablePropsGroup);
     createSvgElement(
         'ellipse',
-        { cx: 0, cy: 3, rx: 25, ry: 5, fill: '#493b2b', opacity: .32 },
+        { cx: 0, cy: 3, rx: 25, ry: 5, fill: COLORS.stableVessels.fillColor, opacity: .32 },
         basketGroup
     );
-    drawFloorPath('M -18 -26 Q -15 -55 0 -54 Q 16 -54 19 -26', 'none', '#79613d', 4.1, basketGroup);
-    drawFloorPath('M -18 -27 Q -14 -54 0 -53 Q 15 -53 18 -27', 'none', '#d0b37a', 1.5, basketGroup);
+    drawFloorPath('M -18 -26 Q -15 -55 0 -54 Q 16 -54 19 -26', 'none', COLORS.stableVessels.surfaceOutline6, 4.1, basketGroup);
+    drawFloorPath('M -18 -27 Q -14 -54 0 -53 Q 15 -53 18 -27', 'none', COLORS.stableVessels.surfaceOutline7, 1.5, basketGroup);
     const basketOutlinePath = 'M -24 -24 Q -22 -5 -14 0 Q 0 5 15 0 Q 22 -6 24 -24 Z';
-    drawFloorPath(basketOutlinePath, '#a18a59', '#806a46', 1.1, basketGroup);
+    drawFloorPath(basketOutlinePath, COLORS.stableVessels.surfaceFill4, COLORS.stableVessels.surfaceOutline8, 1.1, basketGroup);
     const basketClipPath = createSvgElement('clipPath', { id: 'basketTextureClip' }, basketGroup);
     drawFloorPath(basketOutlinePath, 'white', 'none', 0, basketClipPath);
     const basketTextureGroup = createSvgElement('g', { 'clip-path': 'url(#basketTextureClip)' }, basketGroup);
-    drawFloorPath('M -24 -24 Q -20 -4 -9 2 L -24 4 Z', '#c0a571', 'none', 0, basketTextureGroup).setAttribute('opacity', .55);
-    drawFloorPath('M 12 -24 Q 22 -7 8 4 H 27 V -24 Z', '#77603d', 'none', 0, basketTextureGroup).setAttribute('opacity', .4);
+    drawFloorPath('M -24 -24 Q -20 -4 -9 2 L -24 4 Z', COLORS.stableVessels.surfaceFill5, 'none', 0, basketTextureGroup).setAttribute('opacity', .55);
+    drawFloorPath('M 12 -24 Q 22 -7 8 4 H 27 V -24 Z', COLORS.stableVessels.surfaceFill6, 'none', 0, basketTextureGroup).setAttribute('opacity', .4);
     const basketWeavePaths = ['', '', ''];
     for (let row = 0; row < 7; row++) {
         const y = -24 + row * 4;
@@ -6356,34 +6674,34 @@
             basketWeavePaths[(row + col) % 3] += `M ${x.toFixed(1)} ${(y + j).toFixed(1)} q 2.1 1.5 4.5 .4`;
         }
     }
-    basketWeavePaths.forEach((d, i) => drawFloorPath(d, 'none', ['#695333', '#d2b77d', '#b49a65'][i], 1.3, basketTextureGroup).setAttribute('opacity', .85));
+    basketWeavePaths.forEach((d, i) => drawFloorPath(d, 'none', [COLORS.stableVessels.detailColor4, COLORS.stableVessels.detailColor5, COLORS.stableVessels.detailColor6][i], 1.3, basketTextureGroup).setAttribute('opacity', .85));
     createSvgElement(
         'ellipse',
-        { cx: 0, cy: -24, rx: 24, ry: 7, fill: '#51432e', stroke: '#927344', 'stroke-width': 2.1 },
+        { cx: 0, cy: -24, rx: 24, ry: 7, fill: COLORS.stableVessels.fillColor3, stroke: COLORS.stableVessels.outlineColor2, 'stroke-width': 2.1 },
         basketGroup
     );
-    drawFloorPath('M -23 -23 Q -11 -15 1 -17 Q 14 -17 23 -24', 'none', '#d4b77e', 2.3, basketGroup);
+    drawFloorPath('M -23 -23 Q -11 -15 1 -17 Q 14 -17 23 -24', 'none', COLORS.stableVessels.surfaceOutline9, 2.3, basketGroup);
     // Foreground straw and worn earth, behind actors.
     for (let i = 0; i < 95; i++) {
         const x = 246 + nextFloorRandom() * 585, y = 982 + nextFloorRandom() * 55, l = 12 + nextFloorRandom() * 32, dy = (nextFloorRandom() - .5) * 22;
         drawFloorPath(
             `M ${x} ${y} q ${l * .4} ${dy - 5} ${l} ${dy}`,
             'none',
-            ['#e3c58a', '#c4a064', '#927343', '#f0d39a'][i % 4],
+            [COLORS.stableBedding.detailColor, COLORS.stableBedding.detailColor2, COLORS.stableBedding.detailColor3, COLORS.stableBedding.detailColor4][i % 4],
             1.3 + nextFloorRandom() * 1.5,
             stableHayGroup
         );
     }
     for (let i = 0; i < 24; i++) {
         const x = 252 + nextFloorRandom() * 570, y = 990 + nextFloorRandom() * 43, w = 5 + nextFloorRandom() * 12;
-        drawFloorPath(`M${x} ${y}q${w * .4} -5 ${w} -1l-2 4 -${w - 2} 1Z`, '#746047', '#b19a71', 1.1);
+        drawFloorPath(`M${x} ${y}q${w * .4} -5 ${w} -1l-2 4 -${w - 2} 1Z`, COLORS.stableBedding.surfaceFill, COLORS.stableBedding.surfaceOutline, 1.1);
     }
     // A few foreground straw strands anchor the vessels to the ground.
     for (const [x, y, k] of [[220, 974, 1.48], [216, 998, .90]]) {
         drawFloorPath(
             `M ${x - 15 * k} ${y + 4} q ${8 * k} -3 ${18 * k} -1 M ${x - 9 * k} ${y + 6} l ${16 * k} -3`,
             'none',
-            '#c9aa70',
+            COLORS.stableBedding.surfaceOutline2,
             1.3,
             stablePropsGroup
         );
@@ -6394,12 +6712,12 @@
         drawFloorPath(
             `M ${x} ${y} q ${dx * .45} ${dy * .7} ${dx} ${dy}`,
             'none',
-            ['#e0c58c', '#a88d59', '#c5a36b', '#f0d39a'][i % 4],
+            [COLORS.stableBedding.detailColor5, COLORS.stableBedding.detailColor6, COLORS.stableBedding.detailColor7, COLORS.stableBedding.detailColor4][i % 4],
             .7 + nextFloorRandom() * .7,
             basketGroup
         );
     }
-    drawFloorPath('M -23 -23 Q -11 -15 1 -17 Q 14 -17 23 -24', 'none', '#a38450', 1.2, basketGroup);
+    drawFloorPath('M -23 -23 Q -11 -15 1 -17 Q 14 -17 23 -24', 'none', COLORS.stableBedding.surfaceOutline3, 1.2, basketGroup);
     // Additional static bedding, clustered around the resting animals and manger.
     let beddingRandomSeed = 398;
     const nextBeddingRandom = () => {
@@ -6426,7 +6744,7 @@
     beddingPaths.forEach((d, i) => drawFloorPath(
         d,
         'none',
-        ['#9e814c', '#c4a568', '#dfc18a', '#e8cc95'][i],
+        [COLORS.stableBedding.detailColor8, COLORS.stableBedding.detailColor9, COLORS.stableBedding.detailColor10, COLORS.stableBedding.detailColor11][i],
         [1.5, 1.6, 1.3, 1][i],
         beddingGroup
     ).setAttribute('opacity', [.72, .82, .86, .75][i]));
@@ -6454,7 +6772,7 @@
     animalBeddingPaths.forEach((d, i) => drawFloorPath(
         d,
         'none',
-        ['#927343', '#c4a064', '#dfc18a', '#e8cc95'][i],
+        [COLORS.stableBedding.detailColor3, COLORS.stableBedding.detailColor2, COLORS.stableBedding.detailColor10, COLORS.stableBedding.detailColor11][i],
         [1.6, 1.6, 1.4, 1.1][i],
         animalBeddingGroup
     ).setAttribute('opacity', [.7, .83, .88, .76][i]));
