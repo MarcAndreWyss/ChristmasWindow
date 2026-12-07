@@ -668,7 +668,7 @@
         }
     }
     svgFormattingWhitespace.forEach(node => node.remove());
-    const APP_VERSION = '1.46.80';
+    const APP_VERSION = '1.46.81';
     // Internal actor identities; independent of German UI labels.
     const ACTOR_TYPE = Object.freeze({
         SHEPHERD: 'shepherd',
@@ -5001,8 +5001,7 @@
     // ============================================================================
     // Wandering herd lifecycle and object reuse
     // ============================================================================
-    function createShepherdGroup() {
-        const parent = $('distantWalkingLayer');
+    function recycleHerdActors(parent) {
         for (const a of herdState.wanderingHerd) {
             if (a.light128) {
                 a.light128.filter.remove();
@@ -5013,6 +5012,10 @@
             herdActorPool.set(a.actorType === ACTOR_TYPE.SHEPHERD ? 'leader' : getHerdPoolKey(a.herdPoolIndex, a.lamb), a);
         }
         parent.replaceChildren();
+    }
+    function createShepherdGroup() {
+        const parent = $('distantWalkingLayer');
+        recycleHerdActors(parent);
         if (herdGroupCount > 0) {
             interactionController.onHerdReplaced();
         }
@@ -5872,8 +5875,7 @@
     // ============================================================================
     // Angel animation and illuminated dust
     // ============================================================================
-    function updateAngelsAndDust() {
-        const timeSeconds = simulationTimeSeconds;
+    function updateAngelPoses(timeSeconds) {
         for (let angel of angels) {
             const phaseTimeSeconds = timeSeconds + angel.seed, bob = $('enableAngelFloating').checked ? ANGEL_FLOAT_AMPLITUDE * Math.sin(phaseTimeSeconds * 2 * Math.PI / angel.period) : 0;
             setDisplayIfChanged(angel.root, $('showAngels').checked ? '' : 'none');
@@ -5904,12 +5906,16 @@
             angel.eyes.setAttribute('transform', `translate(0 -33) scale(1 ${1 - .9 * Math.exp(-Math.pow((timeSeconds - angel.blink - .12) / .08, 2))}) translate(0 33)`);
             angel.halo.setAttribute('opacity', $('enableAngelLighting').checked ? ANGEL_HALO_BASE + ANGEL_HALO_PULSE_AMPLITUDE * Math.sin(phaseTimeSeconds * ANGEL_HALO_PULSE_RATE) : 0);
         }
+    }
+    function updateSaintNimbusVisibility() {
         for (const actor of stationaryActors) {
             const saintNimbus = actor.bodyParts.saintNimbus?.element;
             if (saintNimbus) {
                 setDisplayIfChanged(saintNimbus, $('showSaints').checked ? '' : 'none');
             }
         }
+    }
+    function updateIlluminatedDust(timeSeconds) {
         const visible = $('showIlluminatedDust').checked && $('beamOn').checked;
         if (visible !== isIlluminatedDustVisible) {
             isIlluminatedDustVisible = visible;
@@ -5925,6 +5931,12 @@
                 setCachedSvgAttribute(particle.n, 'opacity', lightIntensity.toFixed(2));
             }
         }
+    }
+    function updateAngelsAndDust() {
+        const timeSeconds = simulationTimeSeconds;
+        updateAngelPoses(timeSeconds);
+        updateSaintNimbusVisibility();
+        updateIlluminatedDust(timeSeconds);
     }
     // ============================================================================
     // Local lighting and contact shadows
@@ -5973,31 +5985,35 @@
             c.opacity = opacity;
         }
     }
+    function initializeActorLighting(actor) {
+        const defs = $('windowSvg').querySelector('defs');
+        const id = 'actorLightFilter_' + (++updateActorLighting.serial);
+        const filter = createSvgElement(
+            'filter',
+            { id, x: '-30%', y: '-30%', width: '160%', height: '160%', 'color-interpolation-filters': 'sRGB' },
+            defs
+        );
+        const matrix = createSvgElement(
+            'feColorMatrix',
+            { type: 'matrix', values: '1 0 0 0 0 0 1 0 0 0 0 0 1 0 0 0 0 0 1 0' },
+            filter
+        );
+        const shadow = createSvgElement(
+            'ellipse',
+            { fill: 'url(#contactShadowGradient)', stroke: 'none', cy: 0, rx: 30, ry: 6, opacity: 0 },
+            actor.root.parentNode
+        );
+        actor.root.parentNode.insertBefore(shadow, actor.root);
+        const cast = createSvgElement('ellipse', { fill: COLORS.localLighting.castShadow, stroke: 'none', opacity: 0 }, actor.root.parentNode);
+        actor.root.parentNode.insertBefore(cast, actor.root);
+        actor.light128 = { filter, matrix, shadow, cast, id };
+
+    }
     function updateActorLighting(actor, sceneX, updateMatrix = true) {
         const enabled = $('enableLocalLighting').checked, power = $('lightsOn').checked ? +$('lightRate').value : 0;
         const isFamily = stationaryActors.includes(actor), isLeader = actor.actorType === ACTOR_TYPE.SHEPHERD, lampX = herdState.shepherdPositionX - 63, lampY = (herdState.wanderingHerd[0]?.y ?? 850) - 76.5;
         if (!actor.light128) {
-            const defs = $('windowSvg').querySelector('defs');
-            const id = 'actorLightFilter_' + (++updateActorLighting.serial);
-            const filter = createSvgElement(
-                'filter',
-                { id, x: '-30%', y: '-30%', width: '160%', height: '160%', 'color-interpolation-filters': 'sRGB' },
-                defs
-            );
-            const matrix = createSvgElement(
-                'feColorMatrix',
-                { type: 'matrix', values: '1 0 0 0 0 0 1 0 0 0 0 0 1 0 0 0 0 0 1 0' },
-                filter
-            );
-            const shadow = createSvgElement(
-                'ellipse',
-                { fill: 'url(#contactShadowGradient)', stroke: 'none', cy: 0, rx: 30, ry: 6, opacity: 0 },
-                actor.root.parentNode
-            );
-            actor.root.parentNode.insertBefore(shadow, actor.root);
-            const cast = createSvgElement('ellipse', { fill: COLORS.localLighting.castShadow, stroke: 'none', opacity: 0 }, actor.root.parentNode);
-            actor.root.parentNode.insertBefore(cast, actor.root);
-            actor.light128 = { filter, matrix, shadow, cast, id };
+            initializeActorLighting(actor);
         }
         const lighting = actor.light128;
         const lampDistance = Math.hypot(sceneX - lampX, (actor.y - 35) - lampY);
@@ -7753,6 +7769,20 @@
             $('windowInfo').textContent = 'Animationsfehler – bitte Seite neu laden.';
         }
     }
+    // Advance the deadline only when a frame is eligible to render.
+    function advanceFrameDeadline(now, cap) {
+        if (cap && now + FRAME_TOLERANCE_MS < nextFrameDeadlineMs) {
+            return false;
+        }
+        if (cap) {
+            const step = MILLISECONDS_PER_SECOND / cap;
+            nextFrameDeadlineMs = nextFrameDeadlineMs ? Math.max(nextFrameDeadlineMs + step, now) : now + step;
+        }
+        else {
+            nextFrameDeadlineMs = 0;
+        }
+        return true;
+    }
     function runAnimationFrame(now) {
         const meteorDeltaSeconds = performanceMonitor.updateClock(now);
         atmosphereSystem.updateMeteors(meteorDeltaSeconds);
@@ -7767,16 +7797,9 @@
             return;
         }
         const cap = +$('perfProfile').value;
-        if (cap && now + FRAME_TOLERANCE_MS < nextFrameDeadlineMs) {
+        if (!advanceFrameDeadline(now, cap)) {
             requestAnimationFrame(animationFrame);
             return;
-        }
-        if (cap) {
-            const step = MILLISECONDS_PER_SECOND / cap;
-            nextFrameDeadlineMs = nextFrameDeadlineMs ? Math.max(nextFrameDeadlineMs + step, now) : now + step;
-        }
-        else {
-            nextFrameDeadlineMs = 0;
         }
         const frameCpuStartMs = performance.now();
         let deltaSeconds = Math.min(MAX_FRAME_DELTA_SECONDS, (now - lastFrameTimeMs) / MILLISECONDS_PER_SECOND);
