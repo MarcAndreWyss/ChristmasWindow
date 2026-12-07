@@ -744,7 +744,7 @@
         }
     }
     svgFormattingWhitespace.forEach(node => node.remove());
-    const APP_VERSION = '1.46.116';
+    const APP_VERSION = '1.46.116.1';
     // Dynamic randomness: native by default; opt in with ?seed=123 before loading.
     // Fixed artwork streams retain their independent seeds.
     function createSeededRandom(seed) {
@@ -2214,26 +2214,26 @@
         const ny = n1[1] + n2[1];
         const len = Math.hypot(nx, ny) || 1;
         const n = [nx / len, ny / len];
-        const pt = (p, v, w) => [p[0] + v[0] * w, p[1] + v[1] * w];
-        const f = p => p.map(v => v.toFixed(2)).join(' ');
+        const offsetPoint = (p, v, w) => [p[0] + v[0] * w, p[1] + v[1] * w];
+        const formatPoint = p => p.map(v => v.toFixed(2)).join(' ');
         const mix = (p, q, t) => [p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t];
         const top = legRig.legIndex < 2 ? 12 : 15;
         const mid = legRig.legIndex < 2 ? 6.3 : 7.5;
         const low = 5.1;
         const side = (sign) => [
-            pt(A, n1, sign * top),
-            pt(mix(A, B, .45), n1, sign * (top * .72)),
-            pt(B, n, sign * mid),
-            pt(mix(B, C, .48), n2, sign * 5.5),
-            pt(C, n2, sign * low)
+            offsetPoint(A, n1, sign * top),
+            offsetPoint(mix(A, B, .45), n1, sign * (top * .72)),
+            offsetPoint(B, n, sign * mid),
+            offsetPoint(mix(B, C, .48), n2, sign * 5.5),
+            offsetPoint(C, n2, sign * low)
         ];
         const L = side(-1);
         const R = side(1);
-        legRig.skin.setAttribute('d', `M ${f(L[0])} Q ${f(L[1])} ${f(mix(L[1], L[2], .75))} Q ${f(L[2])} ${f(mix(L[2], L[3], .45))} Q ${f(L[3])} ${f(L[4])} L ${f(R[4])} Q ${f(R[3])} ${f(mix(R[2], R[3], .45))} Q ${f(R[2])} ${f(mix(R[1], R[2], .75))} Q ${f(R[1])} ${f(R[0])} Z`);
-        legRig.light.setAttribute('d', `M ${f(pt(mix(A, B, .55), n1, -3))} Q ${f(pt(B, n, -2))} ${f(pt(mix(B, C, .75), n2, -2))}`);
-        const h = (u, v) => f([C[0] + u * Math.cos(footAngle) - v * Math.sin(footAngle), C[1] + u * Math.sin(footAngle) + v * Math.cos(footAngle)]);
-        legRig.hoof.setAttribute('d', `M ${h(-5.5, -6)} Q ${h(0, -8)} ${h(5.5, -6)} L ${h(8, 0)} Q ${h(8, 3)} ${h(5, 3)} L ${h(-6, 3)} Q ${h(-8, 2)} ${h(-7, 0)} Z`);
-        legRig.split.setAttribute('d', `M ${h(2, 0)} L ${h(2, 3)}`);
+        legRig.skin.setAttribute('d', `M ${formatPoint(L[0])} Q ${formatPoint(L[1])} ${formatPoint(mix(L[1], L[2], .75))} Q ${formatPoint(L[2])} ${formatPoint(mix(L[2], L[3], .45))} Q ${formatPoint(L[3])} ${formatPoint(L[4])} L ${formatPoint(R[4])} Q ${formatPoint(R[3])} ${formatPoint(mix(R[2], R[3], .45))} Q ${formatPoint(R[2])} ${formatPoint(mix(R[1], R[2], .75))} Q ${formatPoint(R[1])} ${formatPoint(R[0])} Z`);
+        legRig.light.setAttribute('d', `M ${formatPoint(offsetPoint(mix(A, B, .55), n1, -3))} Q ${formatPoint(offsetPoint(B, n, -2))} ${formatPoint(offsetPoint(mix(B, C, .75), n2, -2))}`);
+        const formatHoofPoint = (u, v) => formatPoint([C[0] + u * Math.cos(footAngle) - v * Math.sin(footAngle), C[1] + u * Math.sin(footAngle) + v * Math.cos(footAngle)]);
+        legRig.hoof.setAttribute('d', `M ${formatHoofPoint(-5.5, -6)} Q ${formatHoofPoint(0, -8)} ${formatHoofPoint(5.5, -6)} L ${formatHoofPoint(8, 0)} Q ${formatHoofPoint(8, 3)} ${formatHoofPoint(5, 3)} L ${formatHoofPoint(-6, 3)} Q ${formatHoofPoint(-8, 2)} ${formatHoofPoint(-7, 0)} Z`);
+        legRig.split.setAttribute('d', `M ${formatHoofPoint(2, 0)} L ${formatHoofPoint(2, 3)}`);
     }
     function updateWalkingGait(context, timeSeconds, strideScale) {
         const stride = WALK_STRIDE_LENGTH * strideScale;
@@ -3988,7 +3988,7 @@
         P(body, 'M 28 -3 Q 36 3 33 13 Q 32 16 35 19', 'none', COLORS.camels.tailStem, 1.8);
         P(body, 'M 32 16 Q 37 17 36 22 Q 32 21 32 16 Z', COLORS.camels.tailTuft);
         let seed = 410 + i;
-        const rnd = () => {
+        const nextRandom = () => {
             seed = advanceRandomSeed(seed);
             return randomSeedToUnitInterval(seed);
         };
@@ -3998,8 +3998,8 @@
         const fur = createSvgElement('g', { 'clip-path': `url(#camelBodyClip_${i})` }, body);
         const hairs = ['', ''];
         for (let k = 0; k < 100; k++) {
-            const x = -28 + rnd() * 59;
-            const y = -29 + rnd() * 43;
+            const x = -28 + nextRandom() * 59;
+            const y = -29 + nextRandom() * 43;
             hairs[k % 2] += `M ${x.toFixed(1)} ${y.toFixed(1)} q 1 .4 2 1.4`;
         }
         hairs.forEach((d, k) => {
@@ -4498,19 +4498,19 @@
         const horn = grad('oxHornGradient', [[0, COLORS.oxBody.hornGradientStart], [.65, COLORS.oxBody.hornGradientMiddle], [1, COLORS.oxBody.hornGradientEnd]]);
         const muzzle = grad('oxMuzzleGradient', [[0, COLORS.oxBody.muzzleGradientStart], [.6, COLORS.oxBody.muzzleGradientMiddle], [1, COLORS.oxBody.muzzleGradientEnd]]);
         let seed = 139;
-        const rnd = () => {
+        const nextRandom = () => {
             seed = advanceRandomSeed(seed);
             return randomSeedToUnitInterval(seed);
         };
-        function fur(parent, id, clipOutline, { x, y, w, h, count }) {
+        function createFurTexture(parent, id, clipOutline, { x, y, w, h, count }) {
             const c = createSvgElement('clipPath', { id }, defs);
             drawStyledPath(c, clipOutline, COLORS.shared.clipMaskWhite, 'none');
             const t = createSvgElement('g', { 'clip-path': `url(#${id})` }, parent);
             const ds = ['', '', ''];
             for (let i = 0; i < count; i++) {
-                const xx = x + rnd() * w;
-                const yy = y + rnd() * h;
-                const l = 2 + rnd() * 5;
+                const xx = x + nextRandom() * w;
+                const yy = y + nextRandom() * h;
+                const l = 2 + nextRandom() * 5;
                 ds[i % 3] += `M ${xx.toFixed(1)} ${yy.toFixed(1)} q ${(l * .65).toFixed(1)} ${(l * .2).toFixed(1)} ${l.toFixed(1)} ${(l * .65).toFixed(1)}`;
             }
             for (let i = 0; i < 3; i++) {
@@ -4569,7 +4569,7 @@
             COLORS.oxBody.bellyShadow,
             'none'
         ).setAttribute('opacity', .32);
-        fur(bodyGroup, 'oxBodyClip', oxBodyOutline, { x: 310, y: 340, w: 268, h: 115, count: 390 });
+        createFurTexture(bodyGroup, 'oxBodyClip', oxBodyOutline, { x: 310, y: 340, w: 268, h: 115, count: 390 });
         // Folded limbs: open creases, soft coat transitions and rounded cloven hooves.
         const limb = grad('oxLimbGradient', [[0, COLORS.oxBody.limbGradientStart], [.55, COLORS.oxBody.limbGradientMiddle], [1, COLORS.oxBody.limbGradientEnd]]);
         const hoof = grad('oxHoofGradient', [[0, COLORS.oxBody.hoofGradientStart], [.55, COLORS.oxBody.hoofGradientMiddle], [1, COLORS.oxBody.hoofGradientEnd]]);
@@ -4610,9 +4610,9 @@
         drawStyledPath(r, 'M 485 418 Q 499 423 510 417 M 466 430 Q 475 427 484 425', 'none', COLORS.oxBody.legShadowCrease, 1.1).setAttribute('opacity', .45);
         // Independent texture seed keeps head texture deterministic.
         const limbSeed = seed;
-        fur(r, 'oxHindFurGradient', oxHindLegOutline, { x: 328, y: 379, w: 117, h: 69, count: 85 });
-        fur(r, 'oxFarFurGradient', oxFarForelegOutline, { x: 515, y: 390, w: 53, h: 50, count: 40 });
-        fur(r, 'oxNearFurGradient', oxNearForelegOutline, { x: 450, y: 381, w: 75, h: 64, count: 75 });
+        createFurTexture(r, 'oxHindFurGradient', oxHindLegOutline, { x: 328, y: 379, w: 117, h: 69, count: 85 });
+        createFurTexture(r, 'oxFarFurGradient', oxFarForelegOutline, { x: 515, y: 390, w: 53, h: 50, count: 40 });
+        createFurTexture(r, 'oxNearFurGradient', oxNearForelegOutline, { x: 450, y: 381, w: 75, h: 64, count: 75 });
         seed = limbSeed;
         for (const [d, crease] of [
             ['M 427 437 Q 434 432 443 435 Q 448 437 448 442 Q 446 447 437 447 Q 428 447 426 443 Z', 'M 438 437 q 1 4 0 8'],
@@ -4622,7 +4622,7 @@
             drawStyledPath(r, d, hoof, COLORS.oxBody.hoofOutline, .8);
             drawStyledPath(r, crease, 'none', COLORS.oxBody.hoofSplit, .9).setAttribute('opacity', .65);
         }
-        createOxHead(context, r, drawStyledPath, { horn, face, muzzle, coat }, fur);
+        createOxHead(context, r, drawStyledPath, { horn, face, muzzle, coat }, createFurTexture);
         actor.bodyParts = context.bodyParts;
         actor.legRigs = context.legRigs;
     }
@@ -4794,7 +4794,7 @@
         ).setAttribute('opacity', .42);
         drawStyledPath(tex, 'M 467 299 Q 483 287 493 262 L 505 264 Q 491 289 483 318 Z', COLORS.donkeyBody.neckShadow, 'none').setAttribute('opacity', .32);
         let seed = 138;
-        const rnd = () => {
+        const nextRandom = () => {
             seed = advanceRandomSeed(seed);
             return randomSeedToUnitInterval(seed);
         };
@@ -4822,9 +4822,9 @@
         drawStyledPath(tex, 'M 390 350 H 550 V 415 H 390 Z', 'url(#donkeyBellyGradient)', 'none');
         const hairs = ['', '', ''];
         for (let i = 0; i < 180; i++) {
-            const x = 375 + rnd() * 170;
-            const y = 267 + rnd() * 140;
-            const z = 2 + rnd() * 5;
+            const x = 375 + nextRandom() * 170;
+            const y = 267 + nextRandom() * 140;
+            const z = 2 + nextRandom() * 5;
             const dx = x > 480 ? z * .3 : -z * .85;
             const dy = x > 480 ? z : z * .55;
             hairs[i % 3] += `M ${x.toFixed(1)} ${y.toFixed(1)} q ${(dx * .6).toFixed(1)} ${(dy * .3).toFixed(1)} ${dx.toFixed(1)} ${dy.toFixed(1)}`;
@@ -4833,7 +4833,7 @@
             const n = drawStyledPath(tex, d, 'none', [COLORS.donkeyBody.furShadow, COLORS.donkeyBody.furHighlight, COLORS.donkeyBody.furMidtone][i], .8);
             n.setAttribute('opacity', .55);
         });
-        createDonkeyHead(context, rootGroup, drawStyledPath, rnd);
+        createDonkeyHead(context, rootGroup, drawStyledPath, nextRandom);
         actor.bodyParts = context.bodyParts;
         actor.legRigs = context.legRigs;
     }
@@ -4897,11 +4897,11 @@
             'none'
         );
         let seed = 371;
-        const rnd = () => {
+        const nextRandom = () => {
             seed = advanceRandomSeed(seed);
             return randomSeedToUnitInterval(seed);
         };
-        drawFleece(drawStyledPath, tex, rnd, { x: 367, y: 323, width: 190, height: 120, highlightColor: COLORS.restingLamb.fleeceCurlLight, shadowColor: COLORS.restingLamb.fleeceCurlShadow, count: 150 });
+        drawFleece(drawStyledPath, tex, nextRandom, { x: 367, y: 323, width: 190, height: 120, highlightColor: COLORS.restingLamb.fleeceCurlLight, shadowColor: COLORS.restingLamb.fleeceCurlShadow, count: 150 });
         // Near folded foreleg and hind hoof overlap the fleece, not the ground.
         drawStyledPath(
             rootGroup,
@@ -4930,9 +4930,9 @@
         const nt = createSvgElement('g', { 'clip-path': 'url(#lambNeckClip)' }, h);
         drawStyledPath(nt, 'M 478 408 Q 517 430 557 405 L 560 450 H 476 Z', COLORS.restingLamb.neckShadow, 'none');
         for (let i = 0; i < 38; i++) {
-            const x = 478 + rnd() * 80;
-            const y = 352 + rnd() * 95;
-            const z = 3 + rnd() * 5;
+            const x = 478 + nextRandom() * 80;
+            const y = 352 + nextRandom() * 95;
+            const z = 3 + nextRandom() * 5;
             drawStyledPath(
                 nt,
                 `M ${x} ${y} q ${-z} ${-z} 0 ${-z} q ${z} 0 ${z * .6} ${z * .8}`,
@@ -5124,12 +5124,12 @@
             const y = 300 + 98 * t;
             const ang = -8 + 70 * t;
             const rad = degreesToRadians(ang);
-            const pt = (u, v) => [x + 1.25 * (u * Math.cos(rad) - v * Math.sin(rad)), y + 1.25 * (u * Math.sin(rad) + v * Math.cos(rad))].join(' ');
-            const top = pt(-8, -15);
-            const bottom = pt(-10, 15);
-            neck.setAttribute('d', `M 510 280 Q 535 267 550 ${285 + 15 * t} Q ${579 + 16 * t} ${275 + 47 * t} ${top} Q ${pt(0, 0)} ${bottom} Q ${575 - 3 * t} ${353 + 42 * t} 546 369 Q 525 382 511 350 Z`);
+            const formatRotatedHeadPoint = (u, v) => [x + 1.25 * (u * Math.cos(rad) - v * Math.sin(rad)), y + 1.25 * (u * Math.sin(rad) + v * Math.cos(rad))].join(' ');
+            const top = formatRotatedHeadPoint(-8, -15);
+            const bottom = formatRotatedHeadPoint(-10, 15);
+            neck.setAttribute('d', `M 510 280 Q 535 267 550 ${285 + 15 * t} Q ${579 + 16 * t} ${275 + 47 * t} ${top} Q ${formatRotatedHeadPoint(0, 0)} ${bottom} Q ${575 - 3 * t} ${353 + 42 * t} 546 369 Q 525 382 511 350 Z`);
             clipShape.setAttribute('d', neck.getAttribute('d'));
-            neckShade.setAttribute('d', `M 530 350 Q ${558 + 9 * t} ${345 + 39 * t} ${bottom} L ${pt(-15, 8)} Q ${548 + 6 * t} ${335 + 35 * t} 530 350 Z`);
+            neckShade.setAttribute('d', `M 530 350 Q ${558 + 9 * t} ${345 + 39 * t} ${bottom} L ${formatRotatedHeadPoint(-15, 8)} Q ${548 + 6 * t} ${335 + 35 * t} 530 350 Z`);
             for (let j = 0; j < neckCurls.length; j++) {
                 const u = (j % 3) / 2;
                 const v = Math.floor(j / 3) / 1.5;
@@ -5300,12 +5300,12 @@
         const y = 300;
         const ang = -8;
         const rad = degreesToRadians(ang);
-        const pt = (u, v) => [x + 1.25 * (u * Math.cos(rad) - v * Math.sin(rad)), y + 1.25 * (u * Math.sin(rad) + v * Math.cos(rad))].join(' ');
-        const top = pt(-8, -15);
-        const bottom = pt(-10, 15);
-        neck.setAttribute('d', `M 510 280 Q 535 267 550 285 Q 579 275 ${top} Q ${pt(0, 0)} ${bottom} Q 575 353 546 369 Q 525 382 511 350 Z`);
+        const formatRotatedHeadPoint = (u, v) => [x + 1.25 * (u * Math.cos(rad) - v * Math.sin(rad)), y + 1.25 * (u * Math.sin(rad) + v * Math.cos(rad))].join(' ');
+        const top = formatRotatedHeadPoint(-8, -15);
+        const bottom = formatRotatedHeadPoint(-10, 15);
+        neck.setAttribute('d', `M 510 280 Q 535 267 550 285 Q 579 275 ${top} Q ${formatRotatedHeadPoint(0, 0)} ${bottom} Q 575 353 546 369 Q 525 382 511 350 Z`);
         clipShape.setAttribute('d', neck.getAttribute('d'));
-        neckShade.setAttribute('d', `M 530 350 Q 558 345 ${bottom} L ${pt(-15, 8)} Q 548 335 530 350 Z`);
+        neckShade.setAttribute('d', `M 530 350 Q 558 345 ${bottom} L ${formatRotatedHeadPoint(-15, 8)} Q 548 335 530 350 Z`);
         for (let j = 0; j < neckCurls.length; j++) {
             const cx = 535 + (j % 3) / 2 * 27;
             const cy = 296 + Math.floor(j / 3) / 1.5 * 43;
@@ -5787,7 +5787,7 @@
     // Continuous low masonry plinth on three connected wall planes.
     {
         let seed = 4613;
-        const r = () => ((seed = advanceRandomSeed(seed)) / 4294967296);
+        const nextRandom = () => ((seed = advanceRandomSeed(seed)) / 4294967296);
         const defs = createSvgElement('defs', {}, stableStoneGroup);
         // The back wall meets the floor at y=884; side walls project towards the posts.
         const planes = [{ x: 315, y: 811, w: 451, h: 73, transform: '', shade: .12 },
@@ -5799,7 +5799,7 @@
             let top = `M ${x} ${y + 3}`;
             for (let j = 1; j <= Math.ceil(w / 16); j++) {
                 const xx = Math.min(w, j * 16);
-                top += `L${x + xx} ${y + 2 + r() * 5}`;
+                top += `L${x + xx} ${y + 2 + nextRandom() * 5}`;
             }
             const stablePlinthOutline = top + `L${x + w} ${y + h}L${x} ${y + h}Z`;
             const clip = createSvgElement('clipPath', { id: 'stablePlinthClip_' + i }, defs);
@@ -5809,10 +5809,10 @@
             let yy = y - 3;
             let row = 0;
             while (yy < y + h) {
-                let rh = 18 + r() * 10;
+                let rh = 18 + nextRandom() * 10;
                 let xx = x - 16 - (row % 2) * 13;
                 while (xx < x + w) {
-                    const sw = 22 + r() * 32;
+                    const sw = 22 + nextRandom() * 32;
                     const X = xx + 1;
                     const Y = yy + 1;
                     const W = sw - 2;
@@ -5823,7 +5823,7 @@
                         'path',
                         {
                             d,
-                            fill: colors[Math.floor(r() * colors.length)],
+                            fill: colors[Math.floor(nextRandom() * colors.length)],
                             stroke: COLORS.stableArchitecture.plinthJoint,
                             'stroke-width': .65
                         },
@@ -5864,10 +5864,10 @@
         const taper = .12 + nextTimberRandom() * .24;
         const center = t => bend * Math.sin(Math.PI * t) + width * .12 * Math.sin(t * 7 + phase) * Math.sin(Math.PI * t);
         const half = t => width * .5 * (1 + taper * (.5 - t) + .12 * Math.sin(t * 13 + phase));
-        const pt = (t, o) => [x1 + dx * t + nx * (center(t) + o), y1 + dy * t + ny * (center(t) + o)].map(v => v.toFixed(1)).join(' ');
+        const formatTimberPoint = (t, o) => [x1 + dx * t + nx * (center(t) + o), y1 + dy * t + ny * (center(t) + o)].map(v => v.toFixed(1)).join(' ');
         const edge = (side, rev = false) => Array.from({ length: 25 }, (_, i) => {
             const t = (rev ? 24 - i : i) / 24;
-            return pt(t, side * half(t) * (1 + .09 * Math.sin(i * 2.7 + phase)));
+            return formatTimberPoint(t, side * half(t) * (1 + .09 * Math.sin(i * 2.7 + phase)));
         }).join('L');
         const colors = [COLORS.stableArchitecture.timberBrown, COLORS.stableArchitecture.timberWarm, COLORS.stableArchitecture.timberDark, COLORS.stableArchitecture.timberLight];
         const base = colors[Math.floor(nextTimberRandom() * colors.length)];
@@ -5886,16 +5886,16 @@
             let d = '';
             for (let k = 0; k <= 24; k++) {
                 const t = k / 24;
-                d += (k ? 'L' : 'M') + pt(t, half(t) * ((j - 3) / 4 + .07 * Math.sin(t * 21 + j + phase)));
+                d += (k ? 'L' : 'M') + formatTimberPoint(t, half(t) * ((j - 3) / 4 + .07 * Math.sin(t * 21 + j + phase)));
             }
             drawTimberLine(g, d, j % 2 ? COLORS.stableArchitecture.timberGrainLight : COLORS.stableArchitecture.timberGrainDark, j % 2 ? 1.8 : 1.4, .55);
         }
         for (let t of [.22, .63]) {
-            const d = 'M' + pt(t - .035, 0) + 'Q' + pt(t, half(t) * .8) + ' ' + pt(t + .045, 0) + 'Q' + pt(t, -half(t) * .65) + ' ' + pt(t - .035, 0);
+            const d = 'M' + formatTimberPoint(t - .035, 0) + 'Q' + formatTimberPoint(t, half(t) * .8) + ' ' + formatTimberPoint(t + .045, 0) + 'Q' + formatTimberPoint(t, -half(t) * .65) + ' ' + formatTimberPoint(t - .035, 0);
             drawTimberLine(g, d, COLORS.stableArchitecture.timberCrack, 1.8, .85);
             drawTimberLine(
                 g,
-                'M' + pt(t + .03, 0) + 'L' + pt(Math.min(1, t + .16), half(t) * .18),
+                'M' + formatTimberPoint(t + .03, 0) + 'L' + formatTimberPoint(Math.min(1, t + .16), half(t) * .18),
                 COLORS.stableArchitecture.timberGrainDark,
                 1.3,
                 .8
@@ -5906,7 +5906,7 @@
             createSvgElement(
                 'path',
                 {
-                    d: 'M' + pt(t - .035, half(t) * .65) + 'L' + pt(t + .015, half(t) * 1.65) + 'L' + pt(t + .055, half(t) * 1.4) + 'L' + pt(t + .07, half(t) * .55) + 'Z',
+                    d: 'M' + formatTimberPoint(t - .035, half(t) * .65) + 'L' + formatTimberPoint(t + .015, half(t) * 1.65) + 'L' + formatTimberPoint(t + .055, half(t) * 1.4) + 'L' + formatTimberPoint(t + .07, half(t) * .55) + 'Z',
                     fill: base,
                     stroke: COLORS.stableArchitecture.timberOutline,
                     'stroke-width': 1.5
@@ -5931,13 +5931,13 @@
     {
         const g = createSvgElement('g', { 'id': 'roofThatchLayer' }, stableRoofGroup);
         let seed = 344;
-        const r = () => ((seed = advanceRandomSeed(seed)) / 4294967296);
+        const nextRandom = () => ((seed = advanceRandomSeed(seed)) / 4294967296);
         for (const side of [-1, 1]) {
             const span = side === 1 ? 349 : 339;
-            const xy = (t, v) => [535 + side * span * t - side * 7 * (1 - t), 265 + 278 * t + 10 * Math.sin(t * 3.1) + v];
+            const calculateRoofPoint = (t, v) => [535 + side * span * t - side * 7 * (1 - t), 265 + 278 * t + 10 * Math.sin(t * 3.1) + v];
             const edge = (v, reverse = false) => Array.from({ length: 35 }, (_, i) => {
                 const t = (reverse ? 34 - i : i) / 34;
-                let [x, y] = xy(t, v + Math.sin(i * 2.3) * 4 + Math.sin(i * .7) * 5);
+                let [x, y] = calculateRoofPoint(t, v + Math.sin(i * 2.3) * 4 + Math.sin(i * .7) * 5);
                 return `${x.toFixed(1)} ${y.toFixed(1)}`;
             }).join('L');
             createSvgElement(
@@ -5962,11 +5962,11 @@
             const colors = [COLORS.stableArchitecture.roofFibreGold, COLORS.stableArchitecture.roofFibreOchre, COLORS.stableArchitecture.roofFibreMiddle, COLORS.stableArchitecture.roofFibreDark, COLORS.stableArchitecture.roofFibreCream, COLORS.stableArchitecture.roofFibreBrown];
             const paths = colors.map(() => []);
             for (let i = 0; i < 1050; i++) {
-                const t = r();
-                const v = r() * 49;
-                let [x, y] = xy(t, v);
-                const len = 8 + r() * 18;
-                const dx = side * (3 + r() * 12);
+                const t = nextRandom();
+                const v = nextRandom() * 49;
+                let [x, y] = calculateRoofPoint(t, v);
+                const len = 8 + nextRandom() * 18;
+                const dx = side * (3 + nextRandom() * 12);
                 paths[i % colors.length].push(`M ${x.toFixed(1)} ${y.toFixed(1)} q ${(dx * .35).toFixed(1)} ${(len * .45).toFixed(1)} ${dx.toFixed(1)} ${len.toFixed(1)}`);
             }
             paths.forEach((d, i) => drawTimberLine(g, d.join(''), colors[i], i % 3 === 0 ? 1.7 : 1.1, .78));
@@ -5974,12 +5974,12 @@
         // Integrated ridge: overlapping loose fibres, no separate cap or outline.
         for (let i = 0; i < 48; i++) {
             const side = i % 2 ? 1 : -1;
-            const x = 535 + side * (2 + r() * 17);
-            const y = 266 + r() * 49;
-            const dx = -side * (5 + r() * 15);
+            const x = 535 + side * (2 + nextRandom() * 17);
+            const y = 266 + nextRandom() * 49;
+            const dx = -side * (5 + nextRandom() * 15);
             drawTimberLine(
                 g,
-                `M ${x.toFixed(1)} ${y.toFixed(1)} q ${(dx * .45).toFixed(1)} -4 ${dx.toFixed(1)} ${(3 + r() * 9).toFixed(1)}`,
+                `M ${x.toFixed(1)} ${y.toFixed(1)} q ${(dx * .45).toFixed(1)} -4 ${dx.toFixed(1)} ${(3 + nextRandom() * 9).toFixed(1)}`,
                 [COLORS.stableArchitecture.roofDetailOchre, COLORS.stableArchitecture.roofDetailMiddle, COLORS.stableArchitecture.roofDetailGold, COLORS.stableArchitecture.roofDetailBrown][i % 4],
                 1.2,
                 .82
@@ -5991,14 +5991,14 @@
         const wall = $('stableWallBoards');
         const depth = $('stableDepthLayer');
         let seed = 4611;
-        const r = () => ((seed = advanceRandomSeed(seed)) / 4294967296);
-        for (let x = 325; x < 755; x += 22 + r() * 25) {
+        const nextRandom = () => ((seed = advanceRandomSeed(seed)) / 4294967296);
+        for (let x = 325; x < 755; x += 22 + nextRandom() * 25) {
             const top = 365 + Math.abs(x - 535) * .72;
-            const d = `M ${x} ${top + 20} q ${r() * 8 - 4} 90 ${r() * 8 - 4} 160 t ${r() * 8 - 4} 145`;
+            const d = `M ${x} ${top + 20} q ${nextRandom() * 8 - 4} 90 ${nextRandom() * 8 - 4} 160 t ${nextRandom() * 8 - 4} 145`;
             drawTimberLine(wall, d, COLORS.stableArchitecture.wallGrainLight, .8, .16);
             for (let j = 0; j < 3; j++) {
-                const y = 620 + r() * 245;
-                drawTimberLine(wall, `M ${x + 4} ${y} q -3 13 1 ${12 + r() * 22}`, COLORS.stableArchitecture.wallGrainDark, .9, .22);
+                const y = 620 + nextRandom() * 245;
+                drawTimberLine(wall, `M ${x + 4} ${y} q -3 13 1 ${12 + nextRandom() * 22}`, COLORS.stableArchitecture.wallGrainDark, .9, .22);
             }
         }
         for (const side of [-1, 1]) {
@@ -6016,10 +6016,10 @@
             let d = '';
             let hi = '';
             for (let i = 0; i < 95; i++) {
-                const t = r();
+                const t = nextRandom();
                 const x = 535 + side * span * t;
-                const y = 265 + 278 * t + 10 * Math.sin(t * 3.1) + 48 + r() * 9;
-                d += `M ${x.toFixed(1)} ${y.toFixed(1)} q ${side * 4} 8 ${side * (3 + r() * 8)} ${10 + r() * 12}`;
+                const y = 265 + 278 * t + 10 * Math.sin(t * 3.1) + 48 + nextRandom() * 9;
+                d += `M ${x.toFixed(1)} ${y.toFixed(1)} q ${side * 4} 8 ${side * (3 + nextRandom() * 8)} ${10 + nextRandom() * 12}`;
                 hi += `M ${x.toFixed(1)} ${(y - 20).toFixed(1)} q ${side * 3} 5 ${side * 5} 12`;
             }
             drawTimberLine(roof, d, COLORS.stableArchitecture.roofLineDark, 1.4, .7);
@@ -6349,7 +6349,7 @@
     // Independent seeded parameters: no correlation between height and lateral position.
     const illuminatedDustParticles = (() => {
         let state = 0x73a9c251;
-        const rnd = () => {
+        const nextRandom = () => {
             state = advanceRandomSeed(state);
             return randomSeedToUnitInterval(state);
         };
@@ -6357,20 +6357,20 @@
             n: createSvgElement(
                 'circle',
                 {
-                    r: 1.1 + rnd() * 2.3,
-                    fill: rnd() < .33 ? COLORS.angelLighting.dustMoteLight : 'url(#dustMoteGradient)',
+                    r: 1.1 + nextRandom() * 2.3,
+                    fill: nextRandom() < .33 ? COLORS.angelLighting.dustMoteLight : 'url(#dustMoteGradient)',
                     opacity: 0
                 },
                 illuminatedDustLayer
             ),
-            phase: rnd(),
-            speed: (rnd() < .55 ? -1 : 1) * (.006 + rnd() * .012),
-            side: (rnd() * 2 - 1) * .85,
-            seed: rnd() * Math.PI * 2,
-            seed2: rnd() * Math.PI * 2,
-            drift: .09 + rnd() * .19,
-            amp: 5 + rnd() * 12,
-            brightness: .65 + rnd() * .35
+            phase: nextRandom(),
+            speed: (nextRandom() < .55 ? -1 : 1) * (.006 + nextRandom() * .012),
+            side: (nextRandom() * 2 - 1) * .85,
+            seed: nextRandom() * Math.PI * 2,
+            seed2: nextRandom() * Math.PI * 2,
+            drift: .09 + nextRandom() * .19,
+            amp: 5 + nextRandom() * 12,
+            brightness: .65 + nextRandom() * .35
         }));
     })();
     let lastIlluminatedDustUpdate = -Infinity;
@@ -6906,7 +6906,7 @@
             createSvgElement('path', { d, fill: c, opacity: o, stroke: 'none' }, relief);
         }
         let seed = 131;
-        const r = () => ((seed = advanceRandomSeed(seed)) / 4294967296);
+        const nextRandom = () => ((seed = advanceRandomSeed(seed)) / 4294967296);
         const line = (g, d, c, w, o = 1) => createSvgElement(
             'path',
             {
@@ -6960,7 +6960,7 @@
                 .62
             );
             const crown = createSvgElement('g', { 'data-tree-crown': '' }, treeGroup);
-            const f = n => n.toFixed(1);
+            const formatCoordinate = n => n.toFixed(1);
             const pal = [COLORS.vegetation.crownDeepGreen, COLORS.vegetation.crownGreen, COLORS.vegetation.crownSage, COLORS.vegetation.crownLightSage, COLORS.vegetation.crownPale];
             const masses = ['', '', '', '', ''];
             const marks = ['', '', ''];
@@ -6968,28 +6968,28 @@
             const lobes = [[-30, -65, 24, 13], [-14, -81, 26, 15], [13, -77, 27, 15], [35, -65, 23, 12], [-5, -60, 28, 14]];
             for (let i = 0; i < lobes.length; i++) {
                 let [cx, cy, w, h] = lobes[i];
-                cx += lean + (r() - .5) * 13;
-                cy += (r() - .5) * 12;
-                w *= .8 + r() * .4;
-                h *= .8 + r() * .4;
+                cx += lean + (nextRandom() - .5) * 13;
+                cy += (nextRandom() - .5) * 12;
+                w *= .8 + nextRandom() * .4;
+                h *= .8 + nextRandom() * .4;
                 let d = '';
                 for (let j = 0; j < 14; j++) {
                     const a = j * Math.PI * 2 / 14;
-                    const k = .83 + r() * .25;
-                    d += (j ? 'L' : 'M') + f(cx + Math.cos(a) * w * k) + ' ' + f(cy + Math.sin(a) * h * k) + ' ';
+                    const k = .83 + nextRandom() * .25;
+                    d += (j ? 'L' : 'M') + formatCoordinate(cx + Math.cos(a) * w * k) + ' ' + formatCoordinate(cy + Math.sin(a) * h * k) + ' ';
                 }
                 masses[0] += d + 'Z ';
                 for (let j = 0; j < 45; j++) {
-                    const a = r() * Math.PI * 2;
-                    const k = Math.sqrt(r());
+                    const a = nextRandom() * Math.PI * 2;
+                    const k = Math.sqrt(nextRandom());
                     const xx = cx + Math.cos(a) * w * k;
                     const yy = cy + Math.sin(a) * h * k;
-                    const ww = 2 + r() * 5;
-                    const hh = 1 + r() * 2;
-                    const q = 1 + Math.floor(r() * 4);
-                    masses[q] += `M ${f(xx - ww)} ${f(yy)} q ${f(ww)} ${f(-hh * 2)} ${f(ww * 2)} ${f(-hh * .4)} q ${f(-ww)} ${f(hh * 2)} ${f(-ww * 2)} ${f(hh * .4)} Z`;
+                    const ww = 2 + nextRandom() * 5;
+                    const hh = 1 + nextRandom() * 2;
+                    const q = 1 + Math.floor(nextRandom() * 4);
+                    masses[q] += `M ${formatCoordinate(xx - ww)} ${formatCoordinate(yy)} q ${formatCoordinate(ww)} ${formatCoordinate(-hh * 2)} ${formatCoordinate(ww * 2)} ${formatCoordinate(-hh * .4)} q ${formatCoordinate(-ww)} ${formatCoordinate(hh * 2)} ${formatCoordinate(-ww * 2)} ${formatCoordinate(hh * .4)} Z`;
                     if (j % 4 === 0) {
-                        marks[j % 3] += `M ${f(xx)} ${f(yy)} l ${f(2 + r() * 4)} ${f(-1 - r() * 2)}`;
+                        marks[j % 3] += `M ${formatCoordinate(xx)} ${formatCoordinate(yy)} l ${formatCoordinate(2 + nextRandom() * 4)} ${formatCoordinate(-1 - nextRandom() * 2)}`;
                     }
                 }
             }
@@ -7000,10 +7000,10 @@
             const tuftGroup = createSvgElement('g', { transform: `translate(${x} ${y}) scale(${scale})` }, parent);
             const grassPaths = ['', '', ''];
             for (let j = 0; j < 5; j++) {
-                const dx = (r() - .5) * 25;
-                const bladeHeight = 6 + r() * 17;
-                grassPaths[j % 3] += `M ${(r() - .5) * 7} 0 Q ${dx * .4} ${-bladeHeight * .7} ${dx} ${-bladeHeight}`;
-                r();
+                const dx = (nextRandom() - .5) * 25;
+                const bladeHeight = 6 + nextRandom() * 17;
+                grassPaths[j % 3] += `M ${(nextRandom() - .5) * 7} 0 Q ${dx * .4} ${-bladeHeight * .7} ${dx} ${-bladeHeight}`;
+                nextRandom();
             }
             grassPaths.forEach((d, i) => line(tuftGroup, d, [COLORS.vegetation.grassOchre, COLORS.vegetation.grassOlive, COLORS.vegetation.grassGreen][i], 1.15, .78));
         }
@@ -7039,8 +7039,8 @@
         ].forEach(v => tree(distant, ...v));
         [[1110, 1003, .78], [1660, 973, .93], [1700, 1035, .65], [215, 1010, .55]].forEach(v => tree(ground, ...v));
         for (let i = 0; i < 125; i++) {
-            const x = 190 + r() * 1540;
-            const y = 915 + r() * 155;
+            const x = 190 + nextRandom() * 1540;
+            const y = 915 + nextRandom() * 155;
             if (x > 245 && x < 850) {
                 continue;
             }
@@ -7053,8 +7053,8 @@
             }
         }
         for (let i = 0; i < 65; i++) {
-            const x = 1040 + r() * 690;
-            const y = 690 + r() * 95;
+            const x = 1040 + nextRandom() * 690;
+            const y = 690 + nextRandom() * 95;
             if (x > 1390 && x < 1630) {
                 continue;
             }
@@ -7069,10 +7069,10 @@
         const grit = createSvgElement('g', { id: 'roadDetailsLayer', 'pointer-events': 'none' }, svg);
         svg.insertBefore(grit, road.nextSibling);
         for (let i = 0; i < 100; i++) {
-            const t = r();
+            const t = nextRandom();
             const x = 1028 + 892 * t;
-            const y = (1 - t) * (1 - t) * 865 + 2 * t * (1 - t) * 760 + t * t * 830 + (r() - .5) * 42;
-            line(grit, `M ${x} ${y} l ${2 + r() * 5} ${(r() - .5) * 2}`, COLORS.vegetation.groundGrit, .7, .35);
+            const y = (1 - t) * (1 - t) * 865 + 2 * t * (1 - t) * 760 + t * t * 830 + (nextRandom() - .5) * 42;
+            line(grit, `M ${x} ${y} l ${2 + nextRandom() * 5} ${(nextRandom() - .5) * 2}`, COLORS.vegetation.groundGrit, .7, .35);
         }
     })();
     // Coherent static terrain and irregular painted road margins.
@@ -7081,8 +7081,8 @@
         const main = $('mainRoadSurface');
         const far = distantRoadSurface;
         let seed = 413;
-        const r = () => ((seed = advanceRandomSeed(seed)) / 4294967296);
-        const f = n => n.toFixed(2);
+        const nextRandom = () => ((seed = advanceRandomSeed(seed)) / 4294967296);
+        const formatCoordinate = n => n.toFixed(2);
         const defs = createSvgElement('defs', {}, svg);
         const colors = [COLORS.terrainRoad.groundTextureOlive, COLORS.terrainRoad.groundTextureSand, COLORS.terrainRoad.groundTextureGreen, COLORS.terrainRoad.groundTextureOchre];
         const terrain = $('terrainLayer');
@@ -7103,10 +7103,10 @@
                 createSvgElement(
                     'ellipse',
                     {
-                        cx: r() * SCENE_WIDTH,
-                        cy: 570 + r() * 510,
-                        rx: 65 + r() * 180,
-                        ry: 15 + r() * 50,
+                        cx: nextRandom() * SCENE_WIDTH,
+                        cy: 570 + nextRandom() * 510,
+                        rx: 65 + nextRandom() * 180,
+                        ry: 15 + nextRandom() * 50,
                         fill: `url(#${id}G)`
                     },
                     g
@@ -7114,11 +7114,11 @@
             }
             const marks = ['', '', '', ''];
             for (let i = 0; i < 5500; i++) {
-                const x = r() * SCENE_WIDTH;
-                const y = 540 + r() * 540;
+                const x = nextRandom() * SCENE_WIDTH;
+                const y = 540 + nextRandom() * 540;
                 const k = .3 + (y - 540) / 540 * .9;
-                const l = (2 + r() * 10) * k;
-                marks[i % 4] += `M ${f(x)} ${f(y)} q ${f(l * .5)} ${f(-r() * 2 * k)} ${f(l)} ${f((r() - .5) * 3 * k)}`;
+                const l = (2 + nextRandom() * 10) * k;
+                marks[i % 4] += `M ${formatCoordinate(x)} ${formatCoordinate(y)} q ${formatCoordinate(l * .5)} ${formatCoordinate(-nextRandom() * 2 * k)} ${formatCoordinate(l)} ${formatCoordinate((nextRandom() - .5) * 3 * k)}`;
             }
             marks.forEach((d, i) => createSvgElement(
                 'path',
@@ -7141,35 +7141,35 @@
             const short = coverColors.map(() => '');
             const leaves = ['', '', ''];
             for (let i = 0; i < 1100; i++) {
-                const x = r() * SCENE_WIDTH;
-                const y = 570 + r() * 510;
+                const x = nextRandom() * SCENE_WIDTH;
+                const y = 570 + nextRandom() * 510;
                 const k = .20 + 1.05 * (y - 570) / 510;
                 const density = .52 + .30 * Math.sin(x * .013 + y * .021) + .17 * Math.sin(x * .035 - y * .014);
-                if (r() > density) {
+                if (nextRandom() > density) {
                     continue;
                 }
-                const w = (12 + r() * 44) * k;
-                const h = (4 + r() * 13) * k;
+                const w = (12 + nextRandom() * 44) * k;
+                const h = (4 + nextRandom() * 13) * k;
                 for (let j = 0; j < 5; j++) {
-                    const xx = x + (r() - .5) * w * 1.5;
-                    const yy = y + (r() - .5) * h * 1.5;
-                    const ww = w * (.3 + r() * .6);
-                    const hh = h * (.3 + r() * .6);
-                    cover[(i + j) % 5] += `M ${f(xx - ww)} ${f(yy)} q ${f(ww * .6)} ${f(-hh * 1.7)} ${f(ww)} ${f(-hh)} t ${f(ww)} ${f(hh)} q ${f(-ww * .7)} ${f(hh * 1.6)} ${f(-ww)} ${f(hh)} t ${f(-ww)} ${f(-hh)} Z`;
+                    const xx = x + (nextRandom() - .5) * w * 1.5;
+                    const yy = y + (nextRandom() - .5) * h * 1.5;
+                    const ww = w * (.3 + nextRandom() * .6);
+                    const hh = h * (.3 + nextRandom() * .6);
+                    cover[(i + j) % 5] += `M ${formatCoordinate(xx - ww)} ${formatCoordinate(yy)} q ${formatCoordinate(ww * .6)} ${formatCoordinate(-hh * 1.7)} ${formatCoordinate(ww)} ${formatCoordinate(-hh)} t ${formatCoordinate(ww)} ${formatCoordinate(hh)} q ${formatCoordinate(-ww * .7)} ${formatCoordinate(hh * 1.6)} ${formatCoordinate(-ww)} ${formatCoordinate(hh)} t ${formatCoordinate(-ww)} ${formatCoordinate(-hh)} Z`;
                 }
                 for (let j = 0; j < 18; j++) {
-                    const xx = x + (r() - .5) * w * 2;
-                    const yy = y + (r() - .5) * h * 2;
-                    const ht = (2 + r() * 7) * k;
-                    const dx = (r() - .5) * ht * 1.7;
-                    short[(i + j) % 5] += `M ${f(xx)} ${f(yy)} q ${f(dx * .4)} ${f(-ht * .7)} ${f(dx)} ${f(-ht)}`;
+                    const xx = x + (nextRandom() - .5) * w * 2;
+                    const yy = y + (nextRandom() - .5) * h * 2;
+                    const ht = (2 + nextRandom() * 7) * k;
+                    const dx = (nextRandom() - .5) * ht * 1.7;
+                    short[(i + j) % 5] += `M ${formatCoordinate(xx)} ${formatCoordinate(yy)} q ${formatCoordinate(dx * .4)} ${formatCoordinate(-ht * .7)} ${formatCoordinate(dx)} ${formatCoordinate(-ht)}`;
                 }
                 if (i % 9 === 0) {
                     for (let j = 0; j < 12; j++) {
-                        const xx = x + (r() - .5) * w;
-                        const yy = y + (r() - .5) * h;
-                        const z = (2 + r() * 5) * k;
-                        leaves[j % 3] += `M ${f(xx - z)} ${f(yy)} q ${f(z)} ${f(-z * 1.5)} ${f(z * 2)} ${f(-z * .4)} q ${f(-z)} ${f(z * 1.4)} ${f(-z * 2)} ${f(z * .4)} Z`;
+                        const xx = x + (nextRandom() - .5) * w;
+                        const yy = y + (nextRandom() - .5) * h;
+                        const z = (2 + nextRandom() * 5) * k;
+                        leaves[j % 3] += `M ${formatCoordinate(xx - z)} ${formatCoordinate(yy)} q ${formatCoordinate(z)} ${formatCoordinate(-z * 1.5)} ${formatCoordinate(z * 2)} ${formatCoordinate(-z * .4)} q ${formatCoordinate(-z)} ${formatCoordinate(z * 1.4)} ${formatCoordinate(-z * 2)} ${formatCoordinate(z * .4)} Z`;
                     }
                 }
             }
@@ -7201,44 +7201,44 @@
             const stones = ['', '', ''];
             const shrubs = ['', '', ''];
             for (let i = 0; i < 680; i++) {
-                const cx = r() * SCENE_WIDTH;
-                const cy = 550 + r() * 530;
+                const cx = nextRandom() * SCENE_WIDTH;
+                const cy = 550 + nextRandom() * 530;
                 const k = .23 + 1.15 * (cy - 550) / 530;
                 const density = .48 + .30 * Math.sin(cx * .018 + cy * .017) + .19 * Math.sin(cx * .009 - cy * .027);
-                if (r() > density) {
+                if (nextRandom() > density) {
                     continue;
                 }
-                const w = (15 + r() * 38) * k;
-                const h = (5 + r() * 13) * k;
-                let d = `M ${f(cx - w)} ${f(cy)}`;
+                const w = (15 + nextRandom() * 38) * k;
+                const h = (5 + nextRandom() * 13) * k;
+                let d = `M ${formatCoordinate(cx - w)} ${formatCoordinate(cy)}`;
                 for (let t = 1; t <= 14; t++) {
                     const a = Math.PI + t * Math.PI * 2 / 14;
-                    const rr = .72 + r() * .38;
-                    d += `L${f(cx + Math.cos(a) * w * rr)} ${f(cy + Math.sin(a) * h * rr)} `;
+                    const rr = .72 + nextRandom() * .38;
+                    d += `L${formatCoordinate(cx + Math.cos(a) * w * rr)} ${formatCoordinate(cy + Math.sin(a) * h * rr)} `;
                 }
                 patches[i % 4] += d + 'Z ';
-                for (let t = 0; t < 12 + Math.floor(r() * 17); t++) {
-                    const x = cx + (r() - .5) * w * 2;
-                    const y = cy + (r() - .5) * h * 2;
-                    const ht = (6 + r() * 16) * k;
-                    const dx = (r() - .5) * ht * 1.6;
-                    blades[Math.floor(r() * palette.length)].push(`M ${f(x)} ${f(y)} q ${f(dx * .35)} ${f(-ht * .65)} ${f(dx)} ${f(-ht)}`);
+                for (let t = 0; t < 12 + Math.floor(nextRandom() * 17); t++) {
+                    const x = cx + (nextRandom() - .5) * w * 2;
+                    const y = cy + (nextRandom() - .5) * h * 2;
+                    const ht = (6 + nextRandom() * 16) * k;
+                    const dx = (nextRandom() - .5) * ht * 1.6;
+                    blades[Math.floor(nextRandom() * palette.length)].push(`M ${formatCoordinate(x)} ${formatCoordinate(y)} q ${formatCoordinate(dx * .35)} ${formatCoordinate(-ht * .65)} ${formatCoordinate(dx)} ${formatCoordinate(-ht)}`);
                 }
-                if (r() < .13) {
+                if (nextRandom() < .13) {
                     for (let t = 0; t < 4; t++) {
-                        const x = cx + (r() - .5) * w;
-                        const y = cy + (r() - .5) * h;
-                        const z = (3 + r() * 7) * k;
-                        stones[0] += `M ${f(x - z)} ${f(y)} l ${f(z * .5)} ${f(-z * .6)} ${f(z)} ${f(-z * .15)} ${f(z * .6)} ${f(z * .65)} Z`;
-                        stones[1] += `M ${f(x - z * .5)} ${f(y - z * .4)} l ${f(z * .8)} ${f(-z * .25)}`;
+                        const x = cx + (nextRandom() - .5) * w;
+                        const y = cy + (nextRandom() - .5) * h;
+                        const z = (3 + nextRandom() * 7) * k;
+                        stones[0] += `M ${formatCoordinate(x - z)} ${formatCoordinate(y)} l ${formatCoordinate(z * .5)} ${formatCoordinate(-z * .6)} ${formatCoordinate(z)} ${formatCoordinate(-z * .15)} ${formatCoordinate(z * .6)} ${formatCoordinate(z * .65)} Z`;
+                        stones[1] += `M ${formatCoordinate(x - z * .5)} ${formatCoordinate(y - z * .4)} l ${formatCoordinate(z * .8)} ${formatCoordinate(-z * .25)}`;
                     }
                 }
-                if (r() < .075) {
+                if (nextRandom() < .075) {
                     for (let t = 0; t < 8; t++) {
-                        const x = cx + (r() - .5) * w;
-                        const y = cy - r() * h;
-                        const z = (4 + r() * 9) * k;
-                        shrubs[t % 3] += `M ${f(x - z)} ${f(y)} q ${f(z * .2)} ${f(-z * 1.4)} ${f(z)} ${f(-z * .7)} q ${f(z)} ${f(-z * .7)} ${f(z)} ${f(z * .7)} q ${f(-z)} ${f(z * .6)} ${f(-2 * z)} 0 Z`;
+                        const x = cx + (nextRandom() - .5) * w;
+                        const y = cy - nextRandom() * h;
+                        const z = (4 + nextRandom() * 9) * k;
+                        shrubs[t % 3] += `M ${formatCoordinate(x - z)} ${formatCoordinate(y)} q ${formatCoordinate(z * .2)} ${formatCoordinate(-z * 1.4)} ${formatCoordinate(z)} ${formatCoordinate(-z * .7)} q ${formatCoordinate(z)} ${formatCoordinate(-z * .7)} ${formatCoordinate(z)} ${formatCoordinate(z * .7)} q ${formatCoordinate(-z)} ${formatCoordinate(z * .6)} ${formatCoordinate(-2 * z)} 0 Z`;
                     }
                 }
             }
@@ -7284,22 +7284,22 @@
 
         function drawForegroundTufts(g) {
             for (let i = 0; i < 22; i++) {
-                const x = 190 + r() * 1540;
-                const y = 875 + r() * 190;
+                const x = 190 + nextRandom() * 1540;
+                const y = 875 + nextRandom() * 190;
                 if (x > 245 && x < 850) {
                     continue;
                 }
                 const k = .55 + (y - 875) / 190 * .55;
                 const tuft = createSvgElement(
                     'g',
-                    { 'data-grass-tuft': '', transform: `translate(${f(x)} ${f(y)}) scale(${f(k)})` },
+                    { 'data-grass-tuft': '', transform: `translate(${formatCoordinate(x)} ${formatCoordinate(y)}) scale(${formatCoordinate(k)})` },
                     g
                 );
                 let d = '';
                 for (let j = 0; j < 11; j++) {
-                    const dx = (r() - .5) * 28;
-                    const h = 8 + r() * 15;
-                    d += `M ${f((r() - .5) * 12)} 0 Q ${f(dx * .4)} ${f(-h * .65)} ${f(dx)} ${f(-h)}`;
+                    const dx = (nextRandom() - .5) * 28;
+                    const h = 8 + nextRandom() * 15;
+                    d += `M ${formatCoordinate((nextRandom() - .5) * 12)} 0 Q ${formatCoordinate(dx * .4)} ${formatCoordinate(-h * .65)} ${formatCoordinate(dx)} ${formatCoordinate(-h)}`;
                 }
                 createSvgElement(
                     'path',
@@ -7320,20 +7320,20 @@
             const bb = p.getBBox();
             const marks = ['', '', '', ''];
             for (let i = 0; i < (near ? 3600 : 2100); i++) {
-                const x = bb.x - 40 + r() * (bb.width + 80);
-                const y = bb.y - 40 + r() * (bb.height + 80);
+                const x = bb.x - 40 + nextRandom() * (bb.width + 80);
+                const y = bb.y - 40 + nextRandom() * (bb.height + 80);
                 const k = near ? 1 : Math.max(.23, (y - 520) / 330);
-                const l = (2 + r() * 13) * k;
-                marks[i % 4] += `M ${f(x)} ${f(y)} q ${f(l * .5)} ${f((r() - .5) * 4 * k)} ${f(l)} ${f((r() - .5) * 3 * k)}`;
+                const l = (2 + nextRandom() * 13) * k;
+                marks[i % 4] += `M ${formatCoordinate(x)} ${formatCoordinate(y)} q ${formatCoordinate(l * .5)} ${formatCoordinate((nextRandom() - .5) * 4 * k)} ${formatCoordinate(l)} ${formatCoordinate((nextRandom() - .5) * 3 * k)}`;
             }
             const worn = ['', '', ''];
             for (let i = 0; i < 550; i++) {
-                const x = bb.x - 35 + r() * (bb.width + 70);
-                const y = bb.y - 35 + r() * (bb.height + 70);
+                const x = bb.x - 35 + nextRandom() * (bb.width + 70);
+                const y = bb.y - 35 + nextRandom() * (bb.height + 70);
                 const k = near ? 1 : Math.max(.2, (y - 520) / 330);
-                const w = (4 + r() * 20) * k;
-                const h = (1 + r() * 5) * k;
-                worn[i % 3] += `M ${f(x - w)} ${f(y)} q ${f(w * .8)} ${f(-h * 2)} ${f(w * 2)} 0 q ${f(-w)} ${f(h * 1.5)} ${f(-w * 2)} 0 Z`;
+                const w = (4 + nextRandom() * 20) * k;
+                const h = (1 + nextRandom() * 5) * k;
+                worn[i % 3] += `M ${formatCoordinate(x - w)} ${formatCoordinate(y)} q ${formatCoordinate(w * .8)} ${formatCoordinate(-h * 2)} ${formatCoordinate(w * 2)} 0 q ${formatCoordinate(-w)} ${formatCoordinate(h * 1.5)} ${formatCoordinate(-w * 2)} 0 Z`;
             }
             worn.forEach((d, i) => createSvgElement('path', {
                 d,
@@ -7359,21 +7359,21 @@
             const patches = ['', '', ''];
             const blades = ['', ''];
             for (const pts of edges) {
-                for (let i = 5; i < pts.length - 5; i += 1 + Math.floor(r() * 9)) {
-                    if (r() < .63) {
+                for (let i = 5; i < pts.length - 5; i += 1 + Math.floor(nextRandom() * 9)) {
+                    if (nextRandom() < .63) {
                         continue;
                     }
                     let [x, y] = pts[i];
                     let k = near ? 1 : Math.max(.23, (y - 520) / 330);
-                    for (let j = 0; j < 3 + Math.floor(r() * 7); j++) {
-                        const xx = x + (r() - .5) * 48 * k;
-                        const yy = y + (r() - .5) * 30 * k;
-                        const w = (3 + r() * 12) * k;
-                        const h = (2 + r() * 5) * k;
-                        patches[j % 3] += `M ${f(xx - w)} ${f(yy)} q ${f(w)} ${f(-h * 2)} ${f(w * 2)} 0 q ${f(-w)} ${f(h * 2)} ${f(-w * 2)} 0 Z`;
-                        if (r() < .48) {
-                            const z = (5 + r() * 12) * k;
-                            blades[j % 2] += `M ${f(xx)} ${f(yy)} q ${f(z * .15)} ${f(-z * .6)} ${f((r() - .5) * z)} ${f(-z)}`;
+                    for (let j = 0; j < 3 + Math.floor(nextRandom() * 7); j++) {
+                        const xx = x + (nextRandom() - .5) * 48 * k;
+                        const yy = y + (nextRandom() - .5) * 30 * k;
+                        const w = (3 + nextRandom() * 12) * k;
+                        const h = (2 + nextRandom() * 5) * k;
+                        patches[j % 3] += `M ${formatCoordinate(xx - w)} ${formatCoordinate(yy)} q ${formatCoordinate(w)} ${formatCoordinate(-h * 2)} ${formatCoordinate(w * 2)} 0 q ${formatCoordinate(-w)} ${formatCoordinate(h * 2)} ${formatCoordinate(-w * 2)} 0 Z`;
+                        if (nextRandom() < .48) {
+                            const z = (5 + nextRandom() * 12) * k;
+                            blades[j % 2] += `M ${formatCoordinate(xx)} ${formatCoordinate(yy)} q ${formatCoordinate(z * .15)} ${formatCoordinate(-z * .6)} ${formatCoordinate((nextRandom() - .5) * z)} ${formatCoordinate(-z)}`;
                         }
                     }
                 }
@@ -7438,7 +7438,7 @@
                 }
                 edges.push(pts);
             }
-            const pathOf = pts => pts.map((a, i) => (i ? 'L' : 'M') + f(a[0]) + ' ' + f(a[1])).join(' ');
+            const pathOf = pts => pts.map((a, i) => (i ? 'L' : 'M') + formatCoordinate(a[0]) + ' ' + formatCoordinate(a[1])).join(' ');
             const shape = near ? pathOf(edges[0].concat(edges[1].slice().reverse())) + 'Z' : pathOf(edges[0]) + 'Z';
             p.setAttribute('opacity', '0'); // original geometry retained for route sampling
             const clipId = 'roadTextureClip' + (near ? 'N' : 'F');
@@ -7471,8 +7471,8 @@
         const svg = $('windowSvg');
         const defs = createSvgElement('defs', {}, svg);
         let seed = 417;
-        const r = () => ((seed = advanceRandomSeed(seed)) / 4294967296);
-        const f = n => n.toFixed(2);
+        const nextRandom = () => ((seed = advanceRandomSeed(seed)) / 4294967296);
+        const formatCoordinate = n => n.toFixed(2);
         const hills = [...svg.children].filter(n => n.tagName.toLowerCase() === 'path' && [COLORS.hillGradients.distantRidgeBase, COLORS.hillGradients.middleRidgeBase, COLORS.hillGradients.nearRidgeBase, COLORS.hillGradients.foregroundBase].includes(n.getAttribute('fill')));
         hills.forEach((p, i) => {
             const base = p.getAttribute('fill');
@@ -7493,27 +7493,27 @@
         const rocks = ['', '', ''];
         const grass = ['', ''];
         for (let i = 0; i < 34; i++) {
-            const t = 8 + r() * (len - 16);
+            const t = 8 + nextRandom() * (len - 16);
             const a = main.getPointAtLength(t);
             const b = main.getPointAtLength(t + 1);
             const dx = b.x - a.x;
             const dy = b.y - a.y;
             const n = Math.hypot(dx, dy) || 1;
-            const side = r() < .5 ? -1 : 1;
-            const x = a.x - side * dy / n * (34 + r() * 12);
-            const y = a.y + side * dx / n * (34 + r() * 12);
+            const side = nextRandom() < .5 ? -1 : 1;
+            const x = a.x - side * dy / n * (34 + nextRandom() * 12);
+            const y = a.y + side * dx / n * (34 + nextRandom() * 12);
             for (let j = 0; j < 3; j++) {
-                const xx = x + (r() - .5) * 17;
-                const yy = y + (r() - .5) * 9;
-                const z = 1.5 + r() * 3;
-                rocks[0] += `M ${f(xx - z)} ${f(yy)} q ${f(z)} ${f(-z * 1.8)} ${f(z * 2)} 0 q ${f(-z)} ${f(z * .7)} ${f(-z * 2)} 0 Z`;
-                rocks[1] += `M ${f(xx - z * .6)} ${f(yy - z * .5)} l ${f(z)} ${f(-z * .3)}`;
+                const xx = x + (nextRandom() - .5) * 17;
+                const yy = y + (nextRandom() - .5) * 9;
+                const z = 1.5 + nextRandom() * 3;
+                rocks[0] += `M ${formatCoordinate(xx - z)} ${formatCoordinate(yy)} q ${formatCoordinate(z)} ${formatCoordinate(-z * 1.8)} ${formatCoordinate(z * 2)} 0 q ${formatCoordinate(-z)} ${formatCoordinate(z * .7)} ${formatCoordinate(-z * 2)} 0 Z`;
+                rocks[1] += `M ${formatCoordinate(xx - z * .6)} ${formatCoordinate(yy - z * .5)} l ${formatCoordinate(z)} ${formatCoordinate(-z * .3)}`;
             }
             for (let j = 0; j < 5; j++) {
-                const xx = x + (r() - .5) * 18;
-                const yy = y + (r() - .5) * 8;
-                const h = 2 + r() * 5;
-                grass[j % 2] += `M ${f(xx)} ${f(yy)} q ${f((r() - .5) * 4)} ${f(-h * .6)} ${f((r() - .5) * 7)} ${f(-h)}`;
+                const xx = x + (nextRandom() - .5) * 18;
+                const yy = y + (nextRandom() - .5) * 8;
+                const h = 2 + nextRandom() * 5;
+                grass[j % 2] += `M ${formatCoordinate(xx)} ${formatCoordinate(yy)} q ${formatCoordinate((nextRandom() - .5) * 4)} ${formatCoordinate(-h * .6)} ${formatCoordinate((nextRandom() - .5) * 7)} ${formatCoordinate(-h)}`;
             }
         }
         createSvgElement('path', { d: rocks[0], fill: COLORS.hillGradients.rockSurface, opacity: .78 }, layer);
