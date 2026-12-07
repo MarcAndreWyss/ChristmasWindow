@@ -1228,7 +1228,8 @@
  *
  * TECHNICAL DEBT
  * DOM_ID centralizes identifiers, but animation subsystems still read controls
- * directly (updateSky, updateActorLighting, updateWind).
+ * directly (e.g. updateActorLighting). Wind uses a shared frame input; sky
+ * and meteor updates receive explicit visibility flags.
  * collectPerformanceRow reads live simulation state and DOM resources directly.
  * Consider explicit input and diagnostic snapshots only after behavior and
  * performance impact can be measured; neither dependency is a proven defect.
@@ -1366,7 +1367,7 @@
         }
     }
     svgFormattingWhitespace.forEach(node => node.remove());
-    const APP_VERSION = '1.48.14.8';
+    const APP_VERSION = '1.48.14.9';
     // SUBSECTION: Internationalization — presentation only, never CSV or SVG geometry.
     let uiLocale = {language: 'en', decimalSeparator: '.'};
     const GERMAN_MESSAGES = Object.freeze({
@@ -3402,6 +3403,13 @@
         };
         return findElement;
     })();
+    /** @typedef {{enabled: boolean, steadyEnabled: boolean, strength: number}} WindSettings */
+    /** @returns {WindSettings} Current wind controls at the UI boundary. */
+    function readWindSettings() {
+        return { enabled: $(DOM_ID.ENABLE_WIND).checked, steadyEnabled: $(DOM_ID.ENABLE_STEADY_WIND).checked, strength: +$(DOM_ID.WIND_STRENGTH).value };
+    }
+    // Shared frame input, refreshed before simulation and after UI commands.
+    let windSettings = readWindSettings();
     const ns = 'http://www.w3.org/2000/svg';
     // Queue only the last transform per joint in a frame; flush before lighting updates.
     // Weak keys in the applied cache do not keep discarded joints alive.
@@ -5560,9 +5568,10 @@
      * Updates cloud positions, fog and star opacity on their respective scheduler ticks.
      * @param {boolean} cloudUpdateDue - Whether cloud geometry needs refreshing.
      * @param {boolean} starUpdateDue - Whether star opacity needs refreshing.
+     * @param {boolean} cloudsEnabled - Whether clouds are enabled.
      * @returns {void}
      */
-    function updateSky(cloudUpdateDue, starUpdateDue) {
+    function updateSky(cloudUpdateDue, starUpdateDue, cloudsEnabled) {
         if (cloudUpdateDue) {
             const offsets = [(simulationClock.timeSeconds * HIGH_CLOUD_SPEED + windState.cloudDrift * HIGH_CLOUD_WIND_FACTOR) % CLOUD_WRAP_DISTANCE - CLOUD_START_OFFSET, (simulationClock.timeSeconds * LOW_CLOUD_SPEED + windState.cloudDrift * LOW_CLOUD_WIND_FACTOR) % CLOUD_WRAP_DISTANCE - CLOUD_START_OFFSET];
             $(DOM_ID.HIGH_CLOUD_LAYER).setAttribute('transform', `translate(${offsets[0]} 0)`);
@@ -5577,20 +5586,20 @@
                 }
                 const cloudX = bounds.x + offsets[cloudIndex < HIGH_CLOUD_SHAPE_COUNT ? 0 : 1];
                 const warmth = Math.max(0, 1 - Math.hypot(cloudX + bounds.width / 2 - CLOUD_WARMTH_CENTER_X, bounds.y + bounds.height / 2 - CLOUD_WARMTH_CENTER_Y) / CLOUD_WARMTH_RADIUS);
-                if ($(DOM_ID.CLOUDS).checked && isWithinVisibleBounds(cloudX + bounds.width / 2, bounds.width / 2 + CLOUD_VISIBILITY_MARGIN)) {
+                if (cloudsEnabled && isWithinVisibleBounds(cloudX + bounds.width / 2, bounds.width / 2 + CLOUD_VISIBILITY_MARGIN)) {
                     cloudShape.setAttribute('fill', `rgb(${Math.round(COLORS.cloudLighting.redBase + COLORS.cloudLighting.redWarmth * warmth)},${Math.round(COLORS.cloudLighting.greenBase + COLORS.cloudLighting.greenWarmth * warmth)},${Math.round(COLORS.cloudLighting.blueBase - COLORS.cloudLighting.blueWarmth * warmth)})`);
                 }
                 return { x: cloudX, y: bounds.y, w: bounds.width, h: bounds.height };
             });
             $(DOM_ID.FOG_LAYER).setAttribute('transform', `translate(${FOG_SWAY_DISTANCE * Math.sin(simulationClock.timeSeconds * SKY_CYCLE_RADIANS_APPROX / FOG_CYCLE_SECONDS)} 0)`);
-            $(DOM_ID.FOG_LAYER).style.display = $(DOM_ID.CLOUDS).checked ? '' : 'none';
+            $(DOM_ID.FOG_LAYER).style.display = cloudsEnabled ? '' : 'none';
         }
         if (starUpdateDue) {
             for (let star of skyStars) {
                 const starX = star.x ?? (star.x = Number(star.node.getAttribute('cx')));
                 const starY = star.y ?? (star.y = Number(star.node.getAttribute('cy')));
                 let cloudCoverage = 0;
-                if ($(DOM_ID.CLOUDS).checked) {
+                if (cloudsEnabled) {
                     for (let cloudBounds of cloudBoundingBoxes) {
                         const normalizedEllipseDistanceSquared = ((starX - cloudBounds.x - cloudBounds.w / 2) / (cloudBounds.w / 2)) ** 2 + ((starY - cloudBounds.y - cloudBounds.h / 2) / (cloudBounds.h / 2)) ** 2;
                         cloudCoverage = Math.max(cloudCoverage, Math.max(0, 1 - normalizedEllipseDistanceSquared));
@@ -5634,11 +5643,12 @@
     /**
      * Advances meteor scheduling and visibility independently of simulation speed.
      * @param {number} realDeltaSeconds - Elapsed wall-clock seconds.
+     * @param {boolean} starsEnabled - Whether stars are enabled.
      * @returns {void}
      */
-    function updateMeteors(realDeltaSeconds) {
+    function updateMeteors(realDeltaSeconds, starsEnabled) {
         meteorState.meteorClockSeconds += realDeltaSeconds;
-        if (!$(DOM_ID.STARS_ON).checked) {
+        if (!starsEnabled) {
             if (meteorState.isMeteorVisible) {
                 meteorElement.setAttribute('opacity', '0');
                 meteorState.isMeteorVisible = false;
@@ -5677,7 +5687,7 @@
             return;
         }
         meteorState.nextMeteorTimeSeconds = meteorState.meteorClockSeconds;
-        updateMeteors(0);
+        updateMeteors(0, true);
     }
     // Illustrated distant caravan, restrained night palette.
     for (let i = 0; i < 3; i++) {
@@ -10123,11 +10133,11 @@
      * @returns {number} Local wind strength.
      */
     function getWindStrengthAtPosition(sceneX) {
-        if (!$(DOM_ID.ENABLE_WIND).checked) {
+        if (!windSettings.enabled) {
             return 0;
         }
-        if ($(DOM_ID.ENABLE_STEADY_WIND).checked) {
-            return (WIND_WAVE_BASE + WIND_WAVE_AMPLITUDE * Math.sin(simulationClock.timeSeconds * WIND_WAVE_ANGULAR_RATE + sceneX * WIND_WAVE_SPATIAL_RATE)) * +$(DOM_ID.WIND_STRENGTH).value;
+        if (windSettings.steadyEnabled) {
+            return (WIND_WAVE_BASE + WIND_WAVE_AMPLITUDE * Math.sin(simulationClock.timeSeconds * WIND_WAVE_ANGULAR_RATE + sceneX * WIND_WAVE_SPATIAL_RATE)) * windSettings.strength;
         }
         if (!windState.activeWindGust) {
             return 0;
@@ -10139,7 +10149,7 @@
         const gustEnvelope = Math.sin(Math.PI * gustProgress) ** 2;
         const windWavePhaseRadians = simulationClock.timeSeconds * WIND_WAVE_ANGULAR_RATE + sceneX * WIND_WAVE_SPATIAL_RATE;
         const windWaveFactor = WIND_WAVE_BASE + WIND_WAVE_AMPLITUDE * Math.sin(windWavePhaseRadians);
-        return gustEnvelope * windState.activeWindGust.strength * windWaveFactor * +$(DOM_ID.WIND_STRENGTH).value;
+        return gustEnvelope * windState.activeWindGust.strength * windWaveFactor * windSettings.strength;
     }
     /**
      * Initializes the dust event and schedules its successor.
@@ -10156,6 +10166,7 @@
         if ($(DOM_ID.ENABLE_STEADY_WIND).checked) {
             $(DOM_ID.ENABLE_WIND).checked = true;
         }
+        windSettings = readWindSettings();
     }
     /**
      * Disables steady wind and starts a gust.
@@ -10165,6 +10176,7 @@
         $(DOM_ID.ENABLE_STEADY_WIND).checked = false;
         $(DOM_ID.ENABLE_WIND).checked = true;
         startWindGust();
+        windSettings = readWindSettings();
     }
     /**
      * Enables wind and starts a gust and dust event.
@@ -10174,6 +10186,7 @@
         $(DOM_ID.ENABLE_WIND).checked = true;
         startWindGust();
         startDustDevil();
+        windSettings = readWindSettings();
     }
     /**
      * Registers weather control event handlers.
@@ -10228,7 +10241,7 @@
      * @returns {void}
      */
     function updateWind(deltaSeconds) {
-        if ($(DOM_ID.ENABLE_WIND).checked && simulationClock.timeSeconds >= windState.nextWindTimeSeconds) {
+        if (windSettings.enabled && simulationClock.timeSeconds >= windState.nextWindTimeSeconds) {
             startWindGust();
         }
         const windStrength = getWindStrengthAtPosition(SCENE_WIDTH / 2);
@@ -10247,7 +10260,7 @@
             startDustDevil();
         }
         const dustProgress = (simulationClock.timeSeconds - dustState.dustStartTimeSeconds) / dustState.dustDurationSeconds;
-        const isDustActive = $(DOM_ID.ENABLE_WIND).checked && dustProgress >= 0 && dustProgress < 1;
+        const isDustActive = windSettings.enabled && dustProgress >= 0 && dustProgress < 1;
         if (isDustActive !== dustState.isDustDevilVisible) {
             dustState.isDustDevilVisible = isDustActive;
             dustDevilGroup.setAttribute('display', isDustActive ? 'inline' : 'none');
@@ -11479,6 +11492,7 @@
     })();
     // Delegated events from the static control panel invalidate the next scene update.
     function requestSceneUpdate() {
+        windSettings = readWindSettings();
         animationScheduler.invalidate();
     }
     function bindSceneInvalidationEvents() {
@@ -11578,7 +11592,7 @@
                 if (meteorState.isMeteorActive || meteorState.meteorClockSeconds + meteorDeltaSeconds >= meteorState.nextMeteorTimeSeconds) {
                     animationScheduler.countUpdate(SUBSYSTEM.METEOR);
                 }
-                updateMeteors(meteorDeltaSeconds);
+                updateMeteors(meteorDeltaSeconds, $(DOM_ID.STARS_ON).checked);
             }
         },
         /**
@@ -11605,8 +11619,9 @@
          * @returns {void}
          */
         updateSkyAndAmbientEffects(cloudUpdateDue, starUpdateDue, lightUpdateDue, restPoseUpdateDue) {
-            setDisplayIfChanged($(DOM_ID.CLOUD_LAYER), $(DOM_ID.CLOUDS).checked ? '' : 'none');
-            updateSky(cloudUpdateDue, starUpdateDue);
+            const cloudsEnabled = $(DOM_ID.CLOUDS).checked;
+            setDisplayIfChanged($(DOM_ID.CLOUD_LAYER), cloudsEnabled ? '' : 'none');
+            updateSky(cloudUpdateDue, starUpdateDue, cloudsEnabled);
             updateAmbientEffects(lightUpdateDue, starUpdateDue, restPoseUpdateDue);
         },
     });
@@ -11840,6 +11855,7 @@
      * @returns {void}
      */
     function runAnimationFrame(nowMs) {
+        windSettings = readWindSettings();
         const meteorDeltaSeconds = performanceMonitor.updateClock(nowMs);
         atmosphereSystem.updateMeteors(meteorDeltaSeconds);
         performanceMonitor.countFrame();

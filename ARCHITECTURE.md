@@ -10,6 +10,8 @@ Tests und Referenz liegen ausserhalb der HTML-Datei und werden im Betrieb nicht 
 
 Bewusste Entscheidungen: Offline-Einzeldatei, SVG-Zeichenreihenfolge, Zufallsreihenfolge, positionsbasierte Hot-Path-Parameter und ausgewählte Geometrieliterale beibehalten. DOM-IDs, Ereignissemantik und CSV-Schema sind stabile Schnittstellen.
 
-Offene technische Schulden: updateSky, updateActorLighting und updateWind lesen UI-Werte direkt. collectPerformanceRow liest live Simulationszustand und DOM-Ressourcen. Eine Entkopplung ist optional und muss auf Verhaltens- und Performancefolgen geprüft werden.
+Offene technische Schulden: updateActorLighting und weitere noch nicht entkoppelte Funktionen lesen UI-Werte direkt. collectPerformanceRow liest live Simulationszustand und DOM-Ressourcen. Eine Entkopplung ist optional und muss auf Verhaltens- und Performancefolgen geprüft werden.
 
-V1.48.14.8: updateAngelPoses erhält fünf typisierte Einstellungen von updateAngelsAndDust. Wind und Interaktionszustand bleiben indirekte Abhängigkeiten.
+V1.48.14.8: updateAngelPoses erhält fünf typisierte Einstellungen von updateAngelsAndDust. Der Interaktionszustand bleibt eine indirekte Abhängigkeit.
+
+V1.48.14.9: WindSettings ist ein privater, vor jedem Frame und bei UI-Invalidierung sowie Wetterbefehlen aktualisierter Snapshot. Windberechnung und Wind-Rendering lesen diesen Zustand; Wolken- und Meteorupdates erhalten Sichtbarkeitsparameter. Die Windberechnung bleibt vom Simulationszustand abhängig. Die neuen Tests vergleichen die vier Funktionskörper nach Rückübersetzung der Einstellungszugriffe und prüfen Wetterbedienelemente im Browser.

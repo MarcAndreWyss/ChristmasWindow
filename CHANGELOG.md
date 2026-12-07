@@ -16,3 +16,9 @@
 ## V1.48.14.8
 - Engelsanimation: fünf UI-Werte als typisierter Snapshot am Aufrufort; Bewegungsformeln unverändert.
 - Gezielter Quellvergleich gegen V1.48.14.7 ergänzt.
+
+## V1.48.14.9
+
+- Wind-Einstellungen als typisierter Frame-Snapshot; Wolken und Meteore mit expliziten Sichtbarkeitsparametern.
+- Neue gezielte Wettertests, Referenz V1.48.14.8 zusätzlich archiviert.
+- Keine beabsichtigte Änderung an Bewegungsformeln, Farben oder Zufallsreihenfolge.

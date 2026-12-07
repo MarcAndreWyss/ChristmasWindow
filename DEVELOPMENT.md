@@ -7,3 +7,5 @@ Standalone-HTML ohne Laufzeitabhängigkeiten; Tests ausserhalb der Anwendung. En
 Vor Freigabe Tests ausführen, Ergebnisse dokumentieren, visuell prüfen. Referenzen nur nach bewusstem Review aktualisieren. Historische V1.26 ist nicht verfügbar; V1.48.14.5 dient als neue technische Vergleichsbasis, nicht als Nachweis korrekter Bewegungen.
 
 Aktuelle Prüfergebnisse stehen ausschliesslich im Testbericht; historische Änderungen im CHANGELOG. Fehlende Prüfungen explizit als offen ausweisen.
+
+V1.48.14.9: WindSettings ist ein privater, vor jedem Frame und bei UI-Invalidierung sowie Wetterbefehlen aktualisierter Snapshot. Windberechnung und Wind-Rendering lesen diesen Zustand; Wolken- und Meteorupdates erhalten Sichtbarkeitsparameter. Die Windberechnung bleibt vom Simulationszustand abhängig. Die neuen Tests vergleichen die vier Funktionskörper nach Rückübersetzung der Einstellungszugriffe und prüfen Wetterbedienelemente im Browser.
