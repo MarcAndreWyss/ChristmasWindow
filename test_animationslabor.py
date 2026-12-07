@@ -1,6 +1,9 @@
 from common import *
 # Exact source comparison is deliberately conservative, not a visual motion oracle.
-def normalized(p): return re.sub(r"const APP_VERSION = '[^']+';", "const APP_VERSION = '<version>';",script(p))
+def normalized(p):
+    source = script(p)
+    source = re.sub(r'^\s*/\*\s*DEVELOPMENT (?:GUIDELINES|RULES)\b.*?\*/\s*/\*\s*\*\s*DEVELOPER GUIDE\b.*?\*/', '', source, count=1, flags=re.S)
+    return re.sub(r"const APP_VERSION = '[^']+';", "const APP_VERSION = '<version>';",source)
 assert normalized(APP)==normalized(REF), 'Runtime source changed; review animation regression baseline'
 with browser() as page:
     click(page,'windowReset')

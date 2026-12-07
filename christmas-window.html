@@ -1121,7 +1121,7 @@
         </main>
         <script>
     /*
-     * DEVELOPMENT GUIDELINES
+     * DEVELOPMENT RULES
      * Keep this application in one standalone HTML file, with no runtime dependencies.
      * Use English identifiers and developer comments; keep UI messages in the locale catalog.
      * Use camelCase for variables/functions, PascalCase for types and UPPER_SNAKE_CASE
@@ -1144,13 +1144,14 @@
      * Require zero diagnostics and zero directly any-typed executable identifiers in the
      * compiler API audit. Review nested types and assertions separately; this is not a proof
      * of complete type safety. Do not introduce suppression directives or explicit any.
-     * Run the external release audit and both regression suites before publishing.
+     * Run the available project tests before publishing; record missing release checks.
+     * Do not claim the historical audit or regression suites passed without evidence.
      */
 
 /*
  * DEVELOPER GUIDE — architecture and source navigation
  *
- * This standalone HTML contains the German controls, CSS, static SVG and one
+ * This standalone HTML contains localized controls, CSS, static SVG and one
  * JavaScript application. The SVG is both the artwork and the render target.
  * All application state lives inside initializeChristmasWindow; no build step
  * or external runtime library is required.
@@ -1217,18 +1218,33 @@
  * must respect the generation token and release resources when obsolete.
  * Frozen subsystem interfaces do not freeze the actor objects or DOM they expose.
  *
- * RELEASE BASELINE 1.47.0 — remaining technical debt
- * DOM_ID centralizes control identifiers, but animation subsystems still read
- * control values directly. Preserve IDs and event semantics during UI redesign.
- * Performance rows and CSV headers share ordered schemas; formatPerformanceRow
- * still reads live simulation state. Preserve CSV column order and value types.
+ * ARCHITECTURAL DECISIONS
+ * Keep the single-file offline runtime. Tests and documentation are external.
  * Geometric coordinates, artwork literals and mathematical coefficients are
- * intentionally not all abstracted. Review semantic literals and units when
- * modifying their domain; the AST inventory is not a complete semantic audit.
- * Some hot-path functions retain positional arguments to avoid new allocations.
- * Strict typing is now a release requirement; maintain JSDoc contracts.
- * Resource consumption has not been separately benchmarked for this milestone.
- * Keep the single-file offline runtime and preserve random-stream ordering.
+ * intentionally not all abstracted. Some hot-path functions retain positional
+ * arguments to avoid allocations. Review semantic literals and units in context.
+ * Preserve SVG painter order, random-stream ordering and pose batching.
+ * Preserve DOM IDs, event semantics, CSV column order and value types.
+ *
+ * TECHNICAL DEBT
+ * DOM_ID centralizes identifiers, but animation subsystems still read controls
+ * directly (updateSky, updateAngelPoses, updateActorLighting, updateWind).
+ * collectPerformanceRow reads live simulation state and DOM resources directly.
+ * Consider explicit input and diagnostic snapshots only after behavior and
+ * performance impact can be measured; neither dependency is a proven defect.
+ *
+ * KNOWN LIMITATIONS
+ * The original standalone animation reference and historical external audits
+ * are unavailable. The replacement tests use V1.48.14.5 as a technical reference,
+ * not as proof of historically correct movement or visual fidelity.
+ * Strict compiler diagnostics do not prove complete type safety.
+ * Browser heap measurements are optional and do not measure GPU memory.
+ *
+ * VALIDATION STATUS
+ * Consult the project test-report.txt for actual results and DEVELOPMENT.md
+ * for release checks. Source comparison and smoke tests are not a full visual
+ * regression. Compiler API any audit, historical comparison, visual review
+ * and extended resource benchmarking remain open until separately verified.
  *
  * CHANGE GUIDE
  * For artwork, start with COLORS and the relevant figure or scene factory.
@@ -1350,7 +1366,7 @@
         }
     }
     svgFormattingWhitespace.forEach(node => node.remove());
-    const APP_VERSION = '1.48.14.6';
+    const APP_VERSION = '1.48.14.7';
     // SUBSECTION: Internationalization — presentation only, never CSV or SVG geometry.
     let uiLocale = {language: 'en', decimalSeparator: '.'};
     const GERMAN_MESSAGES = Object.freeze({

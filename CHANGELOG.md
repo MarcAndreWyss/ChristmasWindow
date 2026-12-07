@@ -1,3 +1,10 @@
+# V1.48.14.7
+
+- Übergeordnete Entwicklerkommentare nach Architekturentscheidungen, technischen Schulden, Regeln, Einschränkungen und Validierungsstatus gegliedert.
+- Veraltete Funktionsreferenz und Beschreibung der UI korrigiert.
+- Externe Dokumentation abgeglichen; Regressionstest ignoriert nur die beiden führenden Dokumentationsblöcke und die Versionsnummer. Referenz unverändert.
+- Keine Änderung an ausführbarer Logik ausser Versionsnummer. Langzeittests noch offen.
+
 # V1.48.14.6
 
 - HTML: ausschliesslich APP_VERSION von 1.48.14.5 auf 1.48.14.6 geändert.
