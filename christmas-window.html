@@ -668,7 +668,25 @@
         }
     }
     svgFormattingWhitespace.forEach(node => node.remove());
-    const APP_VERSION = '1.46.79';
+    const APP_VERSION = '1.46.80';
+    // Internal actor identities; independent of German UI labels.
+    const ACTOR_TYPE = Object.freeze({
+        SHEPHERD: 'shepherd',
+        SHEEP: 'sheep',
+        DONKEY: 'donkey',
+        OX: 'ox',
+        MARY: 'mary',
+        JOSEPH: 'joseph',
+        INFANT: 'infant'
+    });
+    // Interaction identities also match the static select option values.
+    const INTERACTION_TYPE = Object.freeze({
+        CHILD: 'child',
+        FAMILY: 'family',
+        LAMB: 'lamb',
+        SHEEP: 'sheep',
+        STAR: 'star'
+    });
     // Central artwork palette, grouped by scene responsibility.
     // Keep independent paint roles separate even when their values match.
     // Gradient stops are ordered from the first SVG stop to the last.
@@ -2104,7 +2122,7 @@
         }
     }
     function buildAnimalFigure(context, actorType) {
-        const wool = actorType === 'Schaf', don = actorType === 'Esel', c = wool ? COLORS.genericAnimal.sheepCoat : don ? COLORS.genericAnimal.donkeyCoat : COLORS.genericAnimal.oxCoat;
+        const wool = actorType === ACTOR_TYPE.SHEEP, don = actorType === ACTOR_TYPE.DONKEY, c = wool ? COLORS.genericAnimal.sheepCoat : don ? COLORS.genericAnimal.donkeyCoat : COLORS.genericAnimal.oxCoat;
         for (let i = 0; i < 4; i++) {
             const x = [365, 395, 535, 565][i];
             createArticulatedLeg(context, 
@@ -2158,7 +2176,7 @@
                 c
             );
         }
-        if (actorType === 'Ochse') {
+        if (actorType === ACTOR_TYPE.OX) {
             createSvgPath(headGroup, 'M 581 237 Q 553 222 560 193 Q 575 216 596 220 Z', COLORS.genericAnimal.hornFill);
             createSvgPath(headGroup, 'M 622 225 Q 648 212 651 190 Q 662 222 637 239 Z', COLORS.genericAnimal.hornFill);
         }
@@ -3332,19 +3350,19 @@
             faceLine(fingers, 'M 482 339 l 4 3 M 480 342 l 4 3', COLORS.infant.fingerLines, .8);
     }
     function buildHumanFigure(context, actorType) {
-        if (actorType === 'Hirte') {
+        if (actorType === ACTOR_TYPE.SHEPHERD) {
             createShepherd(context);
             return;
         }
-        if (actorType === 'Josef') {
+        if (actorType === ACTOR_TYPE.JOSEPH) {
             createJoseph(context);
             return;
         }
-        if (actorType === 'Maria') {
+        if (actorType === ACTOR_TYPE.MARY) {
             createMary(context);
             return;
         }
-        const baby = actorType === 'Jesuskind', mary = actorType === 'Maria', robe = mary ? COLORS.fallbackFigures.maryRobe : actorType === 'Josef' ? COLORS.fallbackFigures.josephRobe : COLORS.fallbackFigures.defaultRobe;
+        const baby = actorType === ACTOR_TYPE.INFANT, mary = actorType === ACTOR_TYPE.MARY, robe = mary ? COLORS.fallbackFigures.maryRobe : actorType === ACTOR_TYPE.JOSEPH ? COLORS.fallbackFigures.josephRobe : COLORS.fallbackFigures.defaultRobe;
         if (baby) {
             createInfantFigure(context);
             return;
@@ -3355,7 +3373,7 @@
         }
         const bodyGroup = createBodyPartGroup(context, 'body', 480, 330);
         createSvgPath(bodyGroup, 'M 450 245 Q 480 230 510 245 L 545 423 Q 480 446 415 423 Z', robe);
-        const jose = actorType === 'Josef', shade = mary ? COLORS.fallbackFigures.maryShade : jose ? COLORS.fallbackFigures.josephShade : COLORS.fallbackFigures.defaultShade, light = mary ? COLORS.fallbackFigures.maryHighlight : jose ? COLORS.fallbackFigures.josephHighlight : COLORS.fallbackFigures.defaultHighlight, trim = mary ? COLORS.fallbackFigures.maryTrim : jose ? COLORS.fallbackFigures.josephTrim : COLORS.fallbackFigures.defaultTrim;
+        const jose = actorType === ACTOR_TYPE.JOSEPH, shade = mary ? COLORS.fallbackFigures.maryShade : jose ? COLORS.fallbackFigures.josephShade : COLORS.fallbackFigures.defaultShade, light = mary ? COLORS.fallbackFigures.maryHighlight : jose ? COLORS.fallbackFigures.josephHighlight : COLORS.fallbackFigures.defaultHighlight, trim = mary ? COLORS.fallbackFigures.maryTrim : jose ? COLORS.fallbackFigures.josephTrim : COLORS.fallbackFigures.defaultTrim;
         const hem = createBodyPartGroup(context, 'robeHem', 480, 350, bodyGroup);
         createSvgPath(hem, 'M 437 350 Q 480 361 523 350 L 545 423 Q 480 446 415 423 Z', robe);
         createSvgPath(hem, 'M 455 350 Q 469 383 443 429 L 463 433 Q 484 388 475 354 Z', shade);
@@ -3393,7 +3411,7 @@
         );
         context.bodyParts.robeLight = { element: shine, pivotX: 480, pivotY: 330 };
         const headGroup = createBodyPartGroup(context, 'head', 480, 245);
-        if (actorType !== 'Hirte') {
+        if (actorType !== ACTOR_TYPE.SHEPHERD) {
             const halo = createBodyPartGroup(context, 'saintNimbus', 480, 205, headGroup);
             createSvgCircle(halo, 480, 205, 57, COLORS.fallbackFigures.halo);
         }
@@ -3407,7 +3425,7 @@
             faceLine(headGroup, 'M 447 210 Q 436 171 478 162 Q 519 166 518 213', COLORS.fallbackFigures.veilHighlight, 3);
             faceLine(headGroup, 'M 450 213 Q 442 183 461 171', COLORS.fallbackFigures.veilEdge, 2);
         }
-        if (actorType === 'Josef') {
+        if (actorType === ACTOR_TYPE.JOSEPH) {
             createSvgPath(headGroup, 'M 450 218 Q 480 260 510 218 Q 510 260 480 265 Q 450 260 450 218 Z', COLORS.fallbackFigures.beard);
         }
         const eyeGroup = createBodyPartGroup(context, 'eye', 484, 205, headGroup);
@@ -3422,8 +3440,8 @@
         faceLine(headGroup, 'M 485 205 Q 486 213 490 216 Q 486 219 482 217', COLORS.fallbackFigures.nose, 1.6);
         faceLine(
             headGroup,
-            actorType === 'Josef' ? 'M 479 229 Q 486 232 493 228' : 'M 478 226 Q 485 230 492 225',
-            actorType === 'Josef' ? COLORS.fallbackFigures.josephLip : COLORS.fallbackFigures.defaultLip,
+            actorType === ACTOR_TYPE.JOSEPH ? 'M 479 229 Q 486 232 493 228' : 'M 478 226 Q 485 230 492 225',
+            actorType === ACTOR_TYPE.JOSEPH ? COLORS.fallbackFigures.josephLip : COLORS.fallbackFigures.defaultLip,
             1.8
         );
         const armGroup = createBodyPartGroup(context, 'arm', 505, 265);
@@ -3431,7 +3449,7 @@
         faceLine(armGroup, 'M 503 266 Q 517 282 528 309', light, 3);
         faceLine(armGroup, 'M 529 320 L 543 313', trim, 3);
         createSvgEllipse(armGroup, 541, 325, 12, 10, COLORS.fallbackFigures.skin);
-        if (actorType === 'Hirte') {
+        if (actorType === ACTOR_TYPE.SHEPHERD) {
             createSvgPath(armGroup, 'M 553 440 V 240 Q 553 220 570 225 Q 585 230 578 244', 'none');
         }
     }
@@ -3451,8 +3469,8 @@
     function createActor(actorType, x, y, scale, direction, parent) {
         const root = createSvgElement('g', { stroke: COLORS.fallbackFigures.actorOutline, 'stroke-width': 3, 'stroke-linejoin': 'round' }, parent);
         const context = createActorContext(root);
-        (['Esel', 'Ochse', 'Schaf'].includes(actorType) ? buildAnimalFigure : buildHumanFigure)(context, actorType);
-        if (actorType === 'Schaf') {
+        ([ACTOR_TYPE.DONKEY, ACTOR_TYPE.OX, ACTOR_TYPE.SHEEP].includes(actorType) ? buildAnimalFigure : buildHumanFigure)(context, actorType);
+        if (actorType === ACTOR_TYPE.SHEEP) {
             const palettes = [[COLORS.fallbackFigures.sheepLegLightA, COLORS.fallbackFigures.sheepLegDarkA], [COLORS.fallbackFigures.sheepLegLightB, COLORS.fallbackFigures.sheepLegDarkB], [COLORS.fallbackFigures.sheepLegLightC, COLORS.fallbackFigures.sheepLegDarkC]];
             const colors = palettes[Math.floor(Math.random() * palettes.length)];
             for (let i = 0; i < 4; i++) {
@@ -4630,7 +4648,7 @@
         actor.legRigs = [];
         actor.resting = true;
     }
-    const grazingAnimals = [createActor('Schaf', 1250, 1015, .7488, -1, $('grazingAnimalLayer')), createActor('Schaf', 1520, 1050, .8352, 1, $('grazingAnimalLayer'))];
+    const grazingAnimals = [createActor(ACTOR_TYPE.SHEEP, 1250, 1015, .7488, -1, $('grazingAnimalLayer')), createActor(ACTOR_TYPE.SHEEP, 1520, 1050, .8352, 1, $('grazingAnimalLayer'))];
     function createGrazingSheep(actor, sheepIndex) {
         const context = createActorContext(actor.root);
         const rootGroup = actor.root;
@@ -4992,7 +5010,7 @@
                 a.light128 = null;
             }
             a.root.remove();
-            herdActorPool.set(a.actorType === 'Hirte' ? 'leader' : getHerdPoolKey(a.herdPoolIndex, a.lamb), a);
+            herdActorPool.set(a.actorType === ACTOR_TYPE.SHEPHERD ? 'leader' : getHerdPoolKey(a.herdPoolIndex, a.lamb), a);
         }
         parent.replaceChildren();
         if (herdGroupCount > 0) {
@@ -5012,7 +5030,7 @@
             leader.root.style.visibility = 'hidden';
         }
         else {
-            leader = createActor('Hirte', 0, 850, .9, -1, parent);
+            leader = createActor(ACTOR_TYPE.SHEPHERD, 0, 850, .9, -1, parent);
         }
         leader.travel = 0;
         leader.routeBaseY = leader.y;
@@ -5072,7 +5090,7 @@
                 a.root.style.visibility = 'hidden';
             }
             else {
-                a = createActor('Schaf', gap, y, scale, -1, parent);
+                a = createActor(ACTOR_TYPE.SHEEP, gap, y, scale, -1, parent);
             }
             a.herdPoolIndex = i;
             Object.assign(a, {
@@ -5122,12 +5140,12 @@
         }
     }
     for (let a of [
-        ['Esel', 327, 965, .80, 1],
-        ['Ochse', 714, 1005, .82, -1],
-        ['Maria', 437, 994, .98, 1],
-        ['Josef', 635, 978, 1.02, -1],
-        ['Jesuskind', 535, 1025, .67, 1],
-        ['Schaf', 355, 1040, .72, 1]
+        [ACTOR_TYPE.DONKEY, 327, 965, .80, 1],
+        [ACTOR_TYPE.OX, 714, 1005, .82, -1],
+        [ACTOR_TYPE.MARY, 437, 994, .98, 1],
+        [ACTOR_TYPE.JOSEPH, 635, 978, 1.02, -1],
+        [ACTOR_TYPE.INFANT, 535, 1025, .67, 1],
+        [ACTOR_TYPE.SHEEP, 355, 1040, .72, 1]
     ]) {
         stationaryActors.push(createActor(...a, $('holyFamilyLayer')));
     }
@@ -5222,16 +5240,16 @@
             0,
             0,
             1,
-            actor.actorType === 'Jesuskind' ? 1 : 1 - .9 * Math.exp(-Math.pow(((q % 7) - .2) / .09, 2))
+            actor.actorType === ACTOR_TYPE.INFANT ? 1 : 1 - .9 * Math.exp(-Math.pow(((q % 7) - .2) / .09, 2))
         );
-        if (actor.actorType === 'Esel' || actor.actorType === 'Schaf') {
+        if (actor.actorType === ACTOR_TYPE.DONKEY || actor.actorType === ACTOR_TYPE.SHEEP) {
             transformBodyPart(actor, 'ear0', 12 * Math.sin(q * 1.4));
             transformBodyPart(actor, 'ear1', 8 * Math.sin(q * 1.4 + 1));
         }
-        if (actor.actorType === 'Schaf') {
+        if (actor.actorType === ACTOR_TYPE.SHEEP) {
             transformBodyPart(actor, 'jaw', 0, 0, 1.2 * Math.sin(q * 4) * Math.max(0, Math.sin(q * .23)));
         }
-        if (actor.actorType === 'Ochse') {
+        if (actor.actorType === ACTOR_TYPE.OX) {
             const phase = q % 26, env = Math.min(1, Math.max(0, (phase - 2) / 2), Math.max(0, (16 - phase) / 2)), chew = q * 4.4, swallow = Math.exp(-((phase - 17) ** 2) / .18);
             transformBodyPart(actor, 
                 'jaw',
@@ -5243,7 +5261,7 @@
             transformBodyPart(actor, 'nostrils', 0, 0, 0, 1 + .018 * Math.sin(q * 1.5), 1);
             transformBodyPart(actor, 'body', 0, 0, 0, 1 + .005 * Math.sin(q * 1.5), 1 + .012 * Math.sin(q * 1.5));
         }
-        if (actor.actorType === 'Esel') {
+        if (actor.actorType === ACTOR_TYPE.DONKEY) {
             const cycle = Math.floor(q / 18), hash = Math.sin(cycle * 127.1 + actor.seed * 31.7) * 43758.5453, u = hash - Math.floor(hash), local = q - cycle * 18, start = 3 + u * 7, duration = 1.4 + u * .8;
             const swing = (lag) => {
                 const p = (local - start - lag) / duration;
@@ -5259,7 +5277,7 @@
         else {
             transformBodyPart(actor, 'tail', 9 * Math.sin(q * 2) * Math.max(0, Math.sin(q * .31)));
         }
-        if (actor.actorType === 'Ochse') {
+        if (actor.actorType === ACTOR_TYPE.OX) {
             transformBodyPart(actor, 'ear0', 7 * Math.sin(q * 1.7) * Math.max(0, Math.sin(q * .31)));
             transformBodyPart(actor, 'ear1', 5 * Math.sin(q * 1.3) * Math.max(0, Math.sin(q * .27 + 2)));
             const p = q % 23;
@@ -5275,25 +5293,25 @@
             transformBodyPart(actor, 'head', -9 * Math.max(0, Math.sin(q * .17)));
             transformBodyPart(actor, 'eye', 0, 0, 0, 1, .12 + .88 * Math.max(0, Math.sin(q * .12)));
         }
-        if (actor.actorType === 'Esel') {
+        if (actor.actorType === ACTOR_TYPE.DONKEY) {
             transformBodyPart(actor, 'body', .6 * Math.sin(q * .4), 0, 0, 1, 1 + .012 * Math.sin(q * 1.5));
         }
-        if (actor.actorType === 'Jesuskind') {
+        if (actor.actorType === ACTOR_TYPE.INFANT) {
             transformBodyPart(actor, 'arm', 8 * Math.sin(q));
         }
         if (actor.bodyParts.robeLight) {
             actor.bodyParts.robeLight.element.setAttribute('opacity', .10 + .045 * Math.sin(simulationTimeSeconds * .4));
         }
-        transformBodyPart(actor, 'robeHem', (actor.actorType === 'Hirte' && isWalking ? 2.8 * Math.sin((actor.travel ?? 0) / (48 / .65 * actor.scale) * 2 * Math.PI) : .5 * Math.sin(q * .8)) + getWindStrengthAtPosition(sceneX) * (actor.actorType === 'Hirte' ? 5 : .9) * actor.direction);
+        transformBodyPart(actor, 'robeHem', (actor.actorType === ACTOR_TYPE.SHEPHERD && isWalking ? 2.8 * Math.sin((actor.travel ?? 0) / (48 / .65 * actor.scale) * 2 * Math.PI) : .5 * Math.sin(q * .8)) + getWindStrengthAtPosition(sceneX) * (actor.actorType === ACTOR_TYPE.SHEPHERD ? 5 : .9) * actor.direction);
         if (isWalking) {
             const distance = actor.travel ?? (1850 - herdState.shepherdPositionX);
             updateWalkingGait(actor, distance / (48 / .65 * actor.scale) * 1.3, 1);
-            if (actor.actorType === 'Schaf') {
+            if (actor.actorType === ACTOR_TYPE.SHEEP) {
                 const rest = actor.headRest || 0;
                 transformBodyPart(actor, 'head', 2.2 * Math.sin(q * .45) + rest * (8 + 2 * Math.sin(q * 1.3)));
             }
         }
-        if (actor.actorType === 'Hirte') {
+        if (actor.actorType === ACTOR_TYPE.SHEPHERD) {
             updateShepherdPose(actor, q, isWalking);
         }
         updateInteractionPose(actor, q);
@@ -5878,7 +5896,7 @@
                 Q 20 -5 15 -8
                 Z`);
             angel.folds.setAttribute('transform', `skewX(${-sway * .65})`);
-            angel.head.setAttribute('transform', `rotate(${4 + ANGEL_HEAD_SWAY_DEGREES * Math.sin(phaseTimeSeconds * .33) - ANGEL_STAR_HEAD_TILT_DEGREES * interactionController.envelope('star', 2, 8) + ANGEL_CHILD_HEAD_TILT_DEGREES * interactionController.envelope('child', 2, 8)} 0 -10)`);
+            angel.head.setAttribute('transform', `rotate(${4 + ANGEL_HEAD_SWAY_DEGREES * Math.sin(phaseTimeSeconds * .33) - ANGEL_STAR_HEAD_TILT_DEGREES * interactionController.envelope(INTERACTION_TYPE.STAR, 2, 8) + ANGEL_CHILD_HEAD_TILT_DEGREES * interactionController.envelope(INTERACTION_TYPE.CHILD, 2, 8)} 0 -10)`);
             if (timeSeconds >= angel.next) {
                 angel.blink = timeSeconds;
                 angel.next = timeSeconds + ANGEL_BLINK_MIN_SECONDS + Math.random() * ANGEL_BLINK_RANGE_SECONDS;
@@ -5957,7 +5975,7 @@
     }
     function updateActorLighting(actor, sceneX, updateMatrix = true) {
         const enabled = $('enableLocalLighting').checked, power = $('lightsOn').checked ? +$('lightRate').value : 0;
-        const isFamily = stationaryActors.includes(actor), isLeader = actor.actorType === 'Hirte', lampX = herdState.shepherdPositionX - 63, lampY = (herdState.wanderingHerd[0]?.y ?? 850) - 76.5;
+        const isFamily = stationaryActors.includes(actor), isLeader = actor.actorType === ACTOR_TYPE.SHEPHERD, lampX = herdState.shepherdPositionX - 63, lampY = (herdState.wanderingHerd[0]?.y ?? 850) - 76.5;
         if (!actor.light128) {
             const defs = $('windowSvg').querySelector('defs');
             const id = 'actorLightFilter_' + (++updateActorLighting.serial);
@@ -6006,7 +6024,7 @@
             lighting.filterEnabled = false;
         }
         const visible = enabled && actor.root.style.visibility !== 'hidden';
-        const rx = (actor.resting ? 105 : actor.actorType === 'Schaf' ? 55 : actor.actorType === 'Esel' || actor.actorType === 'Ochse' ? 75 : 35) * actor.scale, ry = Math.max(3, 8 * actor.scale);
+        const rx = (actor.resting ? 105 : actor.actorType === ACTOR_TYPE.SHEEP ? 55 : actor.actorType === ACTOR_TYPE.DONKEY || actor.actorType === ACTOR_TYPE.OX ? 75 : 35) * actor.scale, ry = Math.max(3, 8 * actor.scale);
         const strength = isFamily ? Math.min(1, warm * 3) : influence * flicker;
         const offset = Math.max(-22, Math.min(22, (sceneX - (isFamily ? 535 : lampX)) * .065)) * strength;
         if (!visible) {
@@ -6095,11 +6113,11 @@
     const interactionController = (() => {
         let activeInteraction = null, nextInteractionTimeSeconds = EVENT_TIMING.interactionInitial, interactionSpeedFactor = 1;
         const interactionLabels = {
-            child: 'Jesuskind bewegt sich',
-            family: 'Maria und Josef',
-            lamb: 'Lamm erwacht',
-            sheep: 'Neugieriges Schaf',
-            star: 'Stern von Bethlehem'
+            [INTERACTION_TYPE.CHILD]: 'Jesuskind bewegt sich',
+            [INTERACTION_TYPE.FAMILY]: 'Maria und Josef',
+            [INTERACTION_TYPE.LAMB]: 'Lamm erwacht',
+            [INTERACTION_TYPE.SHEEP]: 'Neugieriges Schaf',
+            [INTERACTION_TYPE.STAR]: 'Stern von Bethlehem'
         };
         // ============================================================================
         // Random events and character interactions
@@ -6108,7 +6126,7 @@
             return herdState.herdWaitSeconds <= 0 && herdState.shepherdPositionX > 1080 && herdState.shepherdPositionX < 1690;
         }
         function startInteraction(kind, isManual = false) {
-            if (kind === 'sheep' && !isHerdInteractionVisible()) {
+            if (kind === INTERACTION_TYPE.SHEEP && !isHerdInteractionVisible()) {
                 if (isManual) {
                     $('interactionStatus').textContent = 'Bitte warten, bis die Wandergruppe im rechten Fenster ist.';
                 }
@@ -6117,7 +6135,7 @@
             activeInteraction = {
                 kind,
                 startTimeSeconds: simulationTimeSeconds,
-                durationSeconds: kind === 'sheep' ? 9 : 12,
+                durationSeconds: kind === INTERACTION_TYPE.SHEEP ? 9 : 12,
                 manual: isManual,
                 sheep: herdState.wanderingHerd[1]
             };
@@ -6141,20 +6159,20 @@
                 stopInteraction();
             }
             if (!activeInteraction && $('enableAutomaticInteractions').checked && simulationTimeSeconds >= nextInteractionTimeSeconds) {
-                const choices = ['child', 'family', 'lamb', 'star'];
+                const choices = [INTERACTION_TYPE.CHILD, INTERACTION_TYPE.FAMILY, INTERACTION_TYPE.LAMB, INTERACTION_TYPE.STAR];
                 if (isHerdInteractionVisible()) {
-                    choices.push('sheep');
+                    choices.push(INTERACTION_TYPE.SHEEP);
                 }
                 startInteraction(choices[Math.floor(Math.random() * choices.length)]);
             }
-            const target = 1 - .55 * getInteractionEnvelope('sheep', .8, 7);
+            const target = 1 - .55 * getInteractionEnvelope(INTERACTION_TYPE.SHEEP, .8, 7);
             interactionSpeedFactor += (target - interactionSpeedFactor) * Math.min(1, deltaSeconds * 2);
-            if (activeInteraction?.kind === 'sheep' && activeInteraction.sheep === herdState.wanderingHerd[1] && simulationTimeSeconds - activeInteraction.startTimeSeconds < 2.5) {
+            if (activeInteraction?.kind === INTERACTION_TYPE.SHEEP && activeInteraction.sheep === herdState.wanderingHerd[1] && simulationTimeSeconds - activeInteraction.startTimeSeconds < 2.5) {
                 activeInteraction.sheep.rest = Math.max(activeInteraction.sheep.rest, .25);
             }
         }
         function onHerdReplaced() {
-            if (activeInteraction?.kind === 'sheep') {
+            if (activeInteraction?.kind === INTERACTION_TYPE.SHEEP) {
                 stopInteraction();
             }
             else if (activeInteraction) {
@@ -6179,7 +6197,7 @@
         return { stir, wake, turn: (cycle % 2 ? 1 : -1) * 9 * envelope(0, 8), mary: envelope(1, 8), jose: envelope(2, 8) };
     }
     function updateInteractionPose(actor, poseTimeSeconds) {
-        const childReaction = interactionController.envelope('child'), maryReaction = interactionController.envelope('child', 1, 8), josephReaction = interactionController.envelope('child', 2, 8), familyReaction = interactionController.envelope('family', 0, 10), lambReaction = interactionController.envelope('lamb', 0, 10), starReaction = interactionController.envelope('star', 1, 9);
+        const childReaction = interactionController.envelope(INTERACTION_TYPE.CHILD), maryReaction = interactionController.envelope(INTERACTION_TYPE.CHILD, 1, 8), josephReaction = interactionController.envelope(INTERACTION_TYPE.CHILD, 2, 8), familyReaction = interactionController.envelope(INTERACTION_TYPE.FAMILY, 0, 10), lambReaction = interactionController.envelope(INTERACTION_TYPE.LAMB, 0, 10), starReaction = interactionController.envelope(INTERACTION_TYPE.STAR, 1, 9);
         if (actor === stationaryActors[2]) {
             const reaction = $('enableAutomaticInteractions').checked ? updateBabyPose(simulationTimeSeconds).mary : 0;
             transformBodyPart(actor, 'head', MARY_HEAD_SWAY_DEGREES * Math.sin(poseTimeSeconds * .45) + MARY_CHILD_HEAD_TILT_DEGREES * Math.max(maryReaction, reaction) - MARY_FAMILY_HEAD_TILT_DEGREES * familyReaction);
@@ -6249,8 +6267,8 @@
             transformBodyPart(actor, 'ear0', LAMB_NEAR_EAR_SWAY_DEGREES * Math.sin(poseTimeSeconds * 8) * Math.pow(Math.max(0, Math.sin(poseTimeSeconds * .31)), 18));
             transformBodyPart(actor, 'ear1', LAMB_FAR_EAR_SWAY_DEGREES * Math.sin(poseTimeSeconds * 7) * Math.pow(Math.max(0, Math.sin(poseTimeSeconds * .23 + 1)), 20));
         }
-        if (actor.actorType === 'Hirte') {
-            transformBodyPart(actor, 'head', 3 * Math.sin(poseTimeSeconds * .45) - 12 * starReaction + 7 * interactionController.envelope('sheep', 1, 7));
+        if (actor.actorType === ACTOR_TYPE.SHEPHERD) {
+            transformBodyPart(actor, 'head', 3 * Math.sin(poseTimeSeconds * .45) - 12 * starReaction + 7 * interactionController.envelope(INTERACTION_TYPE.SHEEP, 1, 7));
         }
     }
     // Manual interaction controls delegate to the interaction controller.
@@ -7624,8 +7642,8 @@
                 }
             }
             for (let a of herdState.wanderingHerd) {
-                const x = a.actorType === 'Hirte' ? herdState.shepherdPositionX : a.positionX;
-                a.y = getRoadY(x) + (a.actorType === 'Schaf' ? Math.max(-HERD_ROUTE_MAX_OFFSET, Math.min(HERD_ROUTE_MAX_OFFSET, a.routeBaseY - HERD_ROUTE_REFERENCE_Y)) : 0);
+                const x = a.actorType === ACTOR_TYPE.SHEPHERD ? herdState.shepherdPositionX : a.positionX;
+                a.y = getRoadY(x) + (a.actorType === ACTOR_TYPE.SHEEP ? Math.max(-HERD_ROUTE_MAX_OFFSET, Math.min(HERD_ROUTE_MAX_OFFSET, a.routeBaseY - HERD_ROUTE_REFERENCE_Y)) : 0);
                 const visibility = behind && x < HERD_BEHIND_HIDE_X ? 'hidden' : '';
                 if (a.root.style.visibility !== visibility) {
                     a.root.style.visibility = visibility;
@@ -7674,8 +7692,8 @@
     const lightingSystem = Object.freeze({
         updateStar(lightDue) {
             if (lightDue) {
-                const pulse = .84 + .10 * interactionController.envelope('star', 0, 11) + .09 * Math.sin(simulationTimeSeconds * 2 * Math.PI / 15) + .035 * Math.sin(simulationTimeSeconds * 2 * Math.PI / 23);
-                const outer = .5 + .20 * interactionController.envelope('star', 0, 11) + .18 * Math.sin(simulationTimeSeconds * 2 * Math.PI / 33);
+                const pulse = .84 + .10 * interactionController.envelope(INTERACTION_TYPE.STAR, 0, 11) + .09 * Math.sin(simulationTimeSeconds * 2 * Math.PI / 15) + .035 * Math.sin(simulationTimeSeconds * 2 * Math.PI / 23);
+                const outer = .5 + .20 * interactionController.envelope(INTERACTION_TYPE.STAR, 0, 11) + .18 * Math.sin(simulationTimeSeconds * 2 * Math.PI / 33);
                 setCachedSvgAttribute($('outerStarHalo'), 'opacity', outer);
                 setCachedSvgAttribute(
                     $('outerStarHalo'),
@@ -7708,7 +7726,7 @@
                 setDisplayIfChanged($('shadowLayer'), !$('enableLocalLighting').checked ? '' : 'none');
             }
             for (const a of herdState.wanderingHerd) {
-                updateActorLighting(a, a.actorType === 'Hirte' ? herdState.shepherdPositionX : a.positionX, lightDue);
+                updateActorLighting(a, a.actorType === ACTOR_TYPE.SHEPHERD ? herdState.shepherdPositionX : a.positionX, lightDue);
             }
         },
     });
