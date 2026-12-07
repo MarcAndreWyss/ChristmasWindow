@@ -616,7 +616,7 @@
         }
     }
     svgFormattingWhitespace.forEach(node => node.remove());
-    const APP_VERSION = '1.46.45';
+    const APP_VERSION = '1.46.46';
     // Shared configuration. Scene coordinates are SVG user units; event times are seconds.
     const SCENE_WIDTH = 1920;
     const SCENE_HEIGHT = 1080;
@@ -1931,7 +1931,7 @@
         if (baby) {
             const P = createStyledPathDrawer('#79634e', 1.5, false);
             const b = createBodyPartGroup('body', 480, 345);
-            const outline = `M 425 321
+            const babySwaddleOutline = `M 425 321
                 Q 448 306 472 312
                 Q 506 310 541 326
                 Q 561 337 558 353
@@ -1939,7 +1939,7 @@
                 Q 485 385 447 367
                 Q 428 356 425 321
                 Z`;
-            P(b, outline, '#f0dfbf');
+            P(b, babySwaddleOutline, '#f0dfbf');
             P(
                 b,
                 'M 433 348 Q 479 373 527 362 Q 549 357 558 348 Q 555 374 527 377 Q 480 383 447 367 Z',
@@ -2340,7 +2340,7 @@
         makeLeg(rear, -15, 1, 1, .68);
         makeLeg(rear, 19, 1, 0, .50);
         const body = createSvgElement('g', { 'data-camel-body': i }, g);
-        const outline = `M -27 -3
+        const camelBodyOutline = `M -27 -3
             Q -30 -10 -23 -16
             Q -20 -29 -12 -29
             Q -5 -29 1 -17
@@ -2351,7 +2351,7 @@
             Q 5 15 -12 11
             Q -25 12 -27 -3
             Z`;
-        P(body, outline, '#59645c', '#354347', .9);
+        P(body, camelBodyOutline, '#59645c', '#354347', .9);
         P(body, 'M -25 -4 Q -14 4 0 5 Q 17 7 29 -2 Q 28 10 17 11 Q -1 14 -16 10 Q -25 8 -25 -4 Z', '#46534f');
         P(
             body,
@@ -2394,7 +2394,7 @@
             return randomSeedToUnitInterval(seed);
         };
         const defs = createSvgElement('defs', {}, body), clip = createSvgElement('clipPath', { id: 'camelBodyClip_' + i }, defs);
-        P(clip, outline, 'white');
+        P(clip, camelBodyOutline, 'white');
         const fur = createSvgElement('g', { 'clip-path': `url(#camelBodyClip_${i})` }, body);
         const hairs = ['', ''];
         for (let k = 0; k < 100; k++) {
@@ -2749,7 +2749,7 @@
         [1500, 548, 49, 43, 'flat', [W(.5, .36, 8, 11)]]
     ].forEach(([x, y, w, h, r, ws], i) => createCityHouse(x, y, w, h, i, r, ws));
     const townWallGroup = createSvgElement('g', {}, town);
-    const wd = `M 1175 535
+    const townWallOutline = `M 1175 535
         Q 1210 530 1240 535
         L 1241 525 1290 522 1292 535
         Q 1340 538 1370 525
@@ -2760,8 +2760,8 @@
         Q 1310 568 1255 575
         L 1175 580
         Z`;
-    createCityPath(townWallGroup, wd, '#9b917d', '#716b5d', 1.8);
-    masonry(townWallGroup, 'cityWallClip', wd, 1175, 515, 525, 65, ['#c1b49a', '#817866', '#aa9d84']);
+    createCityPath(townWallGroup, townWallOutline, '#9b917d', '#716b5d', 1.8);
+    masonry(townWallGroup, 'cityWallClip', townWallOutline, 1175, 515, 525, 65, ['#c1b49a', '#817866', '#aa9d84']);
     createCityPath(town, 'M 1420 559 V 533 Q 1445 501 1470 533 V 557 Z', '#a29277', '#716354', 2);
     createCityPath(town, 'M 1428 559 V 534 Q 1445 511 1462 534 V 559 Z', '#514e46');
     createCityPath(town, 'M 1437 548 H 1453 L 1455 562 H 1435 Z', '#a99b78');
@@ -2804,9 +2804,9 @@
             seed = advanceRandomSeed(seed);
             return randomSeedToUnitInterval(seed);
         };
-        function fur(parent, id, outline, x, y, w, h, count) {
+        function fur(parent, id, clipOutline, x, y, w, h, count) {
             const c = createSvgElement('clipPath', { id }, defs);
-            P(c, outline, 'white', 'none');
+            P(c, clipOutline, 'white', 'none');
             const t = createSvgElement('g', { 'clip-path': `url(#${id})` }, parent), ds = ['', '', ''];
             for (let i = 0; i < count; i++) {
                 const xx = x + rnd() * w, yy = y + rnd() * h, l = 2 + rnd() * 5;
@@ -2824,7 +2824,7 @@
         const tuft = createBodyPartGroup('tailTuft', 383, 439, mid);
         P(tuft, 'M 380 435 Q 393 431 402 439 Q 394 446 380 442 Z', '#513326');
         P(tuft, 'M 385 438 q 8 -2 13 1 M 385 440 l 10 1', 'none', '#a37b59', .8);
-        const b = createBodyPartGroup('body', 475, 444, r), outline = `M 315 414
+        const b = createBodyPartGroup('body', 475, 444, r), oxBodyOutline = `M 315 414
             Q 309 389 330 373
             Q 353 353 389 354
             Q 420 353 444 365
@@ -2838,7 +2838,7 @@
             Q 399 455 345 443
             Q 320 438 315 414
             Z`;
-        P(b, outline, coat);
+        P(b, oxBodyOutline, coat);
         const shoulder = createSvgElement(
             'radialGradient',
             { id: 'oxShoulderGradient', gradientUnits: 'userSpaceOnUse', cx: 485, cy: 380, r: 70 },
@@ -2847,7 +2847,7 @@
         for (const [offset, opacity] of [[0, .16], [.55, .08], [1, 0]]) {
             createSvgElement('stop', { offset, 'stop-color': '#d4ab80', 'stop-opacity': opacity }, shoulder);
         }
-        P(b, outline, 'url(#oxShoulderGradient)', 'none');
+        P(b, oxBodyOutline, 'url(#oxShoulderGradient)', 'none');
         P(
             b,
             `M 330 409
@@ -2862,11 +2862,11 @@
             '#896b51',
             'none'
         ).setAttribute('opacity', .32);
-        fur(b, 'oxBodyClip', outline, 310, 340, 268, 115, 390);
+        fur(b, 'oxBodyClip', oxBodyOutline, 310, 340, 268, 115, 390);
         // Folded limbs: open creases, soft coat transitions and rounded cloven hooves.
         const limb = grad('oxLimbGradient', [[0, '#b08a68'], [.55, '#a17a59'], [1, '#87664e']]);
         const hoof = grad('oxHoofGradient', [[0, '#806c58'], [.55, '#655344'], [1, '#4c4035']]);
-        const hind = `M 328 409
+        const oxHindLegOutline = `M 328 409
             Q 331 382 358 379
             Q 388 378 405 400
             Q 414 414 403 426
@@ -2875,10 +2875,10 @@
             Q 397 451 359 440
             Q 332 432 328 409
             Z`;
-        P(r, hind, coat, 'none');
+        P(r, oxHindLegOutline, coat, 'none');
         P(r, 'M 336 399 Q 347 380 370 383 Q 395 385 405 406', 'none', '#80634d', 1.2).setAttribute('opacity', .48);
         P(r, 'M 347 426 Q 368 437 395 433 Q 413 430 435 438', 'none', '#79543d', 1.2).setAttribute('opacity', .48);
-        const far = `M 540 390
+        const oxFarForelegOutline = `M 540 390
             Q 558 397 565 414
             Q 568 426 554 432
             Q 540 435 527 439
@@ -2886,9 +2886,9 @@
             Q 531 423 545 418
             Q 535 409 540 390
             Z`;
-        P(r, far, '#946e50', 'none');
+        P(r, oxFarForelegOutline, '#946e50', 'none');
         P(r, 'M 557 406 Q 568 424 550 430 L 529 437', 'none', '#76553f', 1.2).setAttribute('opacity', .65);
-        const near = `M 481 389
+        const oxNearForelegOutline = `M 481 389
             Q 499 381 516 396
             Q 525 408 520 419
             Q 517 426 506 429
@@ -2898,14 +2898,14 @@
             Q 466 423 485 418
             Q 475 407 481 389
             Z`;
-        P(r, near, limb, 'none');
+        P(r, oxNearForelegOutline, limb, 'none');
         P(r, 'M 515 400 Q 525 414 513 424 Q 492 432 477 439', 'none', '#79543d', 1.35).setAttribute('opacity', .7);
         P(r, 'M 485 418 Q 499 423 510 417 M 466 430 Q 475 427 484 425', 'none', '#79543d', 1.1).setAttribute('opacity', .45);
         // Independent texture seed keeps head texture deterministic.
         const limbSeed = seed;
-        fur(r, 'oxHindFurGradient', hind, 328, 379, 117, 69, 85);
-        fur(r, 'oxFarFurGradient', far, 515, 390, 53, 50, 40);
-        fur(r, 'oxNearFurGradient', near, 450, 381, 75, 64, 75);
+        fur(r, 'oxHindFurGradient', oxHindLegOutline, 328, 379, 117, 69, 85);
+        fur(r, 'oxFarFurGradient', oxFarForelegOutline, 515, 390, 53, 50, 40);
+        fur(r, 'oxNearFurGradient', oxNearForelegOutline, 450, 381, 75, 64, 75);
         seed = limbSeed;
         for (const [d, crease] of [
             ['M 427 437 Q 434 432 443 435 Q 448 437 448 442 Q 446 447 437 447 Q 428 447 426 443 Z', 'M 438 437 q 1 4 0 8'],
@@ -2937,7 +2937,7 @@
             );
             P(e, `M ${x + dir * 9} 326 l ${dir * 13} -3 m ${-dir * 9} 6 l ${dir * 12} -2`, 'none', '#c09a7e', .9);
         }
-        const outlineH = `M 459 325
+        const oxHeadOutline = `M 459 325
             Q 460 303 481 297
             Q 503 291 524 304
             Q 539 316 537 339
@@ -2946,8 +2946,8 @@
             Q 481 390 472 372
             Q 467 350 459 325
             Z`;
-        P(h, outlineH, face);
-        fur(h, 'oxHeadClip', outlineH, 456, 298, 86, 88, 100);
+        P(h, oxHeadOutline, face);
+        fur(h, 'oxHeadClip', oxHeadOutline, 456, 298, 86, 88, 100);
         P(
             h,
             'M 470 316 Q 478 308 487 313 M 510 312 Q 521 309 530 320 M 481 341 Q 475 352 479 361 M 519 340 Q 527 350 524 359',
@@ -3015,7 +3015,7 @@
         const tuft = createBodyPartGroup('tailTuft', 382, 397, mid);
         P(tuft, 'M 382 389 Q 372 398 379 412 Q 390 408 390 396 Z', '#59554f');
         P(tuft, 'M 382 395 q -5 7 -2 13 M 385 395 q 2 7 -3 13 M 388 397 q 0 6 -3 9', 'none', '#938575', .8);
-        const outline = `M 374 330
+        const donkeyBodyOutline = `M 374 330
             Q 375 309 398 299
             Q 422 287 451 295
             Q 468 301 478 284
@@ -3037,9 +3037,9 @@
         for (const [offset, color] of [[0, '#b0aa9e'], [.55, '#96938a'], [1, '#77736b']]) {
             createSvgElement('stop', { offset, 'stop-color': color }, coat);
         }
-        P(b, outline, 'url(#donkeyCoatGradient)', '#716b61', 1.3);
+        P(b, donkeyBodyOutline, 'url(#donkeyCoatGradient)', '#716b61', 1.3);
         const clip = createSvgElement('clipPath', { id: 'donkeyBodyClip' }, defs);
-        P(clip, outline, 'white', 'none');
+        P(clip, donkeyBodyOutline, 'white', 'none');
         const tex = createSvgElement('g', { 'clip-path': 'url(#donkeyBodyClip)' }, b);
         P(tex, 'M 386 347 Q 411 370 443 373 Q 480 387 510 375 Q 532 367 548 348 L 553 415 H 385 Z', '#79766f', 'none').setAttribute('opacity', .48);
         P(
@@ -3217,7 +3217,7 @@
         P(r, 'M 405 412 Q 385 421 398 435 Q 416 447 450 441 L 470 433 Q 463 424 443 428 L 426 430 L 438 414 Z', '#a99a82');
         P(r, 'M 500 419 Q 515 426 539 434 L 558 434 Q 566 440 557 445 L 527 445 Q 508 442 491 432 Z', '#b7a58a');
         P(r, 'M 548 434 L 562 434 Q 569 438 562 445 L 550 445 Z', '#65564a');
-        const outline = `M 369 414
+        const restingLambBodyOutline = `M 369 414
             Q 357 398 368 380
             Q 362 362 379 350
             Q 386 334 406 338
@@ -3234,9 +3234,9 @@
             Q 402 446 389 434
             Q 373 433 369 414
             Z`;
-        P(b, outline, '#e4d5b9');
+        P(b, restingLambBodyOutline, '#e4d5b9');
         const defs = createSvgElement('defs', {}, b), clip = createSvgElement('clipPath', { id: 'lambBodyClip' }, defs);
-        P(clip, outline, 'white', 'none');
+        P(clip, restingLambBodyOutline, 'white', 'none');
         const tex = createSvgElement('g', { 'clip-path': 'url(#lambBodyClip)' }, b);
         P(tex, 'M 365 407 Q 393 423 423 416 Q 459 434 488 419 Q 524 431 556 399 L 564 451 H 360 Z', '#b8a58a', 'none');
         P(
@@ -4082,11 +4082,11 @@
                 const xx = Math.min(w, j * 16);
                 top += `L${x + xx} ${y + 2 + r() * 5}`;
             }
-            const outline = top + `L${x + w} ${y + h}L${x} ${y + h}Z`;
+            const stablePlinthOutline = top + `L${x + w} ${y + h}L${x} ${y + h}Z`;
             const clip = createSvgElement('clipPath', { id: 'stablePlinthClip_' + i }, defs);
-            createSvgElement('path', { d: outline }, clip);
+            createSvgElement('path', { d: stablePlinthOutline }, clip);
             const masonry = createSvgElement('g', { 'clip-path': `url(#stablePlinthClip_${i})` }, g);
-            createSvgElement('path', { d: outline, fill: '#554c3e' }, masonry);
+            createSvgElement('path', { d: stablePlinthOutline, fill: '#554c3e' }, masonry);
             let yy = y - 3, row = 0;
             while (yy < y + h) {
                 let rh = 18 + r() * 10, xx = x - 16 - (row % 2) * 13;
@@ -4112,7 +4112,7 @@
                 yy += rh;
                 row++;
             }
-            createSvgElement('path', { d: outline, fill: '#30291f', opacity: p.shade }, g);
+            createSvgElement('path', { d: stablePlinthOutline, fill: '#30291f', opacity: p.shade }, g);
             drawTimberLine(g, top, '#9b8768', 2, .48);
             drawTimberLine(g, `M ${x} ${y + h - 2} L ${x + w} ${y + h - 2}`, '#352c23', 3, .5);
         });
@@ -4290,7 +4290,7 @@
     }
     const angels = [];
     function createAngel(x, y, direction, col, period) {
-        const root = createSvgElement('g', {}, $('angelLayer')), gold = direction === 1, trim = gold ? '#ad905c' : '#8799ad', shade = gold ? '#b4a080' : '#8195ad', light = gold ? '#f5e7c8' : '#dce7ed', outline = gold ? '#82745e' : '#687b8c';
+        const root = createSvgElement('g', {}, $('angelLayer')), gold = direction === 1, trim = gold ? '#ad905c' : '#8799ad', shade = gold ? '#b4a080' : '#8195ad', light = gold ? '#f5e7c8' : '#dce7ed', angelOutlineColor = gold ? '#82745e' : '#687b8c';
         const halo = createSvgElement(
             'circle',
             { cx: 0, cy: -25, r: 88, fill: 'url(#angelHaloGradient)', opacity: .25 },
@@ -4303,7 +4303,7 @@
             feathers.push(f);
             const mirror = createSvgElement('g', { transform: `scale(${d} 1)` }, f);
             // Rounded shoulder, swept wrist and individually scalloped flight-feather tips.
-            const wingBase = `M 12 -5
+            const angelWingOutline = `M 12 -5
                 C 17 -30 34 -54 57 -65
                 C 77 -76 94 -78 109 -89
                 C 113 -77 105 -59 98 -48
@@ -4316,11 +4316,11 @@
                 Z`;
             createSvgElement(
                 'path',
-                { d: wingBase, fill: '#cfc1a8', stroke: '#9e9079', 'stroke-width': 1 },
+                { d: angelWingOutline, fill: '#cfc1a8', stroke: '#9e9079', 'stroke-width': 1 },
                 mirror
             );
             // Primary feathers fan from the wrist; rounded tips, no central leaf veins.
-            const flights = [
+            const primaryFeatherPaths = [
                 ['M 56 -60 C 78 -67 99 -84 109 -89 C 113 -80 104 -61 93 -49 Q 77 -33 54 -23 Q 48 -39 56 -60 Z', '#f5ead3'],
                 ['M 51 -49 C 73 -52 91 -66 101 -67 Q 108 -64 99 -49 C 88 -30 68 -15 48 -8 Q 41 -27 51 -49 Z', '#eaddc4'],
                 ['M 44 -39 C 64 -41 85 -53 96 -50 Q 105 -48 97 -34 C 84 -15 62 -2 42 5 Q 34 -15 44 -39 Z', '#f4e9d2'],
@@ -4329,7 +4329,7 @@
                 ['M 24 -10 C 40 -14 54 -14 65 -8 Q 72 -3 62 9 C 51 23 37 31 23 33 Q 16 16 24 -10 Z', '#e6d8be'],
                 ['M 17 -3 C 30 -7 44 -5 50 3 Q 54 12 42 25 Q 31 39 20 37 Q 11 25 17 -3 Z', '#efe2c9']
             ];
-            for (const [d, fill] of flights) {
+            for (const [d, fill] of primaryFeatherPaths) {
                 createSvgElement(
                     'path',
                     { d, fill, stroke: '#b4a48b', 'stroke-width': .55, 'stroke-linejoin': 'round' },
@@ -4365,7 +4365,7 @@
                 createSvgElement('path', { d, fill, opacity: .9 }, mirror);
             }
         }
-        const robe = createSvgElement('path', { fill: col, stroke: outline, 'stroke-width': 1.5 }, root), folds = createSvgElement('g', {}, root);
+        const robe = createSvgElement('path', { fill: col, stroke: angelOutlineColor, 'stroke-width': 1.5 }, root), folds = createSvgElement('g', {}, root);
         createSvgElement(
             'path',
             { d: 'M -12 3 Q -7 32 -29 79 Q -17 76 -9 79 Q -4 45 -2 12 Z', fill: shade, opacity: .55 },
@@ -4473,7 +4473,7 @@
             const sleeve = gold ? 'M 12 -6 Q 21 -8 24 4 L 26 17 Q 26 23 19 25 L 6 15 L 10 7 L 17 13 L 15 3 Z' : 'M 12 -6 Q 21 -8 25 3 Q 30 11 39 8 L 42 17 Q 28 23 22 16 L 13 6 Z';
             createSvgElement(
                 'path',
-                { d: sleeve, fill: col, stroke: outline, 'stroke-width': 1.2, 'stroke-linejoin': 'round' },
+                { d: sleeve, fill: col, stroke: angelOutlineColor, 'stroke-width': 1.2, 'stroke-linejoin': 'round' },
                 arm
             );
             createSvgElement(
