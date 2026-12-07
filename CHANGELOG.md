@@ -6,9 +6,12 @@ Version headings use version numbers only and link to the archived Git tags. Unn
 
 ## Unreleased
 
-Repository migration.
+Repository migration and repository layout consolidation.
 
 ### Changed
+
+- Consolidate active Python tests in `tests/` and remove obsolete root duplicates.
+- Move supporting documentation and archived test report to `docs/`.
 
 - Pin CI to Ubuntu 24.04; update setup actions and capture fresh test output as an artifact.
 

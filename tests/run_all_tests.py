@@ -5,7 +5,7 @@ names=['typescript','angel_settings','angel_browser','wind_settings','weather_br
 failed=[]
 for name in names:
     print('\n=== '+name+' ===',flush=True)
-    result=subprocess.run([sys.executable,str(root/'tests'/('test_'+name+'.py'))])
+    result=subprocess.run([sys.executable,str(root/('test_'+name+'.py'))])
     print('PASS' if result.returncode==0 else 'FAIL',flush=True)
     if result.returncode: failed.append(name)
 print('Failed: '+', '.join(failed) if failed else 'All test processes passed')

@@ -28,7 +28,7 @@ jobs:
         shell: bash
         run: |
           set -o pipefail
-          python -u run_all_tests.py 2>&1 | tee ci-test-report.txt
+          python -u tests/run_all_tests.py 2>&1 | tee ci-test-report.txt
         env:
           CW_APP: ${{ github.workspace }}/christmas-window.html
       - name: Upload test report
