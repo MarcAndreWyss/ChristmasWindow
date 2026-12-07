@@ -1350,7 +1350,7 @@
         }
     }
     svgFormattingWhitespace.forEach(node => node.remove());
-    const APP_VERSION = '1.48.14.3.1';
+    const APP_VERSION = '1.48.14.4';
     // SUBSECTION: Internationalization — presentation only, never CSV or SVG geometry.
     let uiLocale = {language: 'en', decimalSeparator: '.'};
     const GERMAN_MESSAGES = Object.freeze({
@@ -11083,10 +11083,16 @@
             ORPHAN_LAMP_COUNT: 'Verwaiste_Laternen',
             ORPHAN_ACTOR_COUNT: 'Verwaiste_Gruppenfiguren',
         });
+        // Frozen fixed-column schema owns all enumerable keys.
+        const fixedColumnKeys = /** @type {(keyof typeof PERFORMANCE_FIXED_COLUMNS)[]} */ (Object.keys(PERFORMANCE_FIXED_COLUMNS));
+        // Frozen subsystem rate table uses only SUBSYSTEM keys.
+        const subsystemKeys = /** @type {SubsystemKey[]} */ (Object.keys(subsystemUpdateRatesHz));
+        // Frozen summary-column schema owns all enumerable keys.
+        const summaryColumnKeys = /** @type {(keyof typeof PERFORMANCE_SUMMARY_COLUMNS)[]} */ (Object.keys(PERFORMANCE_SUMMARY_COLUMNS));
         const PERFORMANCE_CSV_HEADER = [
-            ...Object.values(PERFORMANCE_FIXED_COLUMNS),
-            ...Object.keys(subsystemUpdateRatesHz),
-            ...Object.values(PERFORMANCE_SUMMARY_COLUMNS),
+            ...fixedColumnKeys.map(key => PERFORMANCE_FIXED_COLUMNS[key]),
+            ...subsystemKeys,
+            ...summaryColumnKeys.map(key => PERFORMANCE_SUMMARY_COLUMNS[key]),
         ].join(',');
         // Display formatting is independent of the exported CSV representation.
         /**
@@ -11098,12 +11104,6 @@
         function formatMeasurement(value, unit = '') {
             return value == null || value === '' ? '–' : String(value).replace(/^(\d+)\.(\d+)$/, `$1${uiLocale.decimalSeparator}$2`) + unit;
         }
-        // Frozen fixed-column schema owns all enumerable keys.
-        const fixedColumnKeys = /** @type {(keyof typeof PERFORMANCE_FIXED_COLUMNS)[]} */ (Object.keys(PERFORMANCE_FIXED_COLUMNS));
-        // Frozen subsystem rate table uses only SUBSYSTEM keys.
-        const subsystemKeys = /** @type {SubsystemKey[]} */ (Object.keys(subsystemUpdateRatesHz));
-        // Frozen summary-column schema owns all enumerable keys.
-        const summaryColumnKeys = /** @type {(keyof typeof PERFORMANCE_SUMMARY_COLUMNS)[]} */ (Object.keys(PERFORMANCE_SUMMARY_COLUMNS));
         const subsystemColumnOffset = fixedColumnKeys.length;
         const summaryColumnOffset = subsystemColumnOffset + subsystemKeys.length;
         /**
@@ -11840,8 +11840,9 @@
             const angelUpdateDue = animationScheduler.consumeScheduledUpdate(SUBSYSTEM.ANGEL, nowMs, frameRateCapHz);
             const statusUpdateDue = animationScheduler.consumeScheduledUpdate(SUBSYSTEM.STATUS, nowMs, frameRateCapHz);
             atmosphereSystem.updateWindAndInteraction(deltaSeconds, nowMs, frameRateCapHz);
-            const useBothRoutes = $(DOM_ID.ROUTE).value === ROUTE_MODE.BOTH;
-            const useBehindRoute = $(DOM_ID.ROUTE).value === ROUTE_MODE.BEHIND;
+            const routeMode = $(DOM_ID.ROUTE).value;
+            const useBothRoutes = routeMode === ROUTE_MODE.BOTH;
+            const useBehindRoute = routeMode === ROUTE_MODE.BEHIND;
             herdSystem.updateRouteLayers(useBothRoutes, useBehindRoute);
             herdSystem.advanceMovement(deltaSeconds, useBothRoutes, useBehindRoute);
             // Commit joint transforms before actor lighting; discard pending writes on failure.
@@ -11877,8 +11878,8 @@
         if (!simulationClock.playing) {
             performanceMonitor.countPause();
         }
+        updatePlaybackLabel();
         const pauseButton = $(DOM_ID.WINDOW_PAUSE);
-        pauseButton.textContent = simulationClock.playing ? translate("ui_pause") : translate("playback_play");
         pauseButton.toggleAttribute('data-paused', !simulationClock.playing);
     }
     function resetScene() {
@@ -11910,9 +11911,7 @@
         $(DOM_ID.WINDOW_RESET).onclick = resetScene;
         $(DOM_ID.ROUTE).onchange = createShepherdGroup;
         $(DOM_ID.WINDOW_FULL).onclick = toggleFullscreen;
-        document.addEventListener('fullscreenchange', () => {
-            $(DOM_ID.WINDOW_FULL).textContent = document.fullscreenElement ? translate("fullscreen_exit") : translate("ui_fullscreen");
-        });
+        document.addEventListener('fullscreenchange', updateFullscreenLabel);
     }
     // Scene resources above are initialized in painter order. Bind controls only
     // after all subsystems exist, then schedule the first animation frame.
@@ -11981,6 +11980,14 @@
     function formatPlaybackRate(rate) {
         return rate.toFixed(1).replace('.', uiLocale.decimalSeparator) + '×';
     }
+    /** Synchronizes the playback label with simulation state and language. */
+    function updatePlaybackLabel() {
+        $(DOM_ID.WINDOW_PAUSE).textContent = simulationClock.playing ? translate("ui_pause") : translate("playback_play");
+    }
+    /** Synchronizes the fullscreen label with browser state and language. */
+    function updateFullscreenLabel() {
+        $(DOM_ID.WINDOW_FULL).textContent = document.fullscreenElement ? translate("fullscreen_exit") : translate("ui_fullscreen");
+    }
     /** Binds the language selector and refreshes localized presentation state. */
     function bindLanguageControls() {
         const languageControl = $(DOM_ID.UI_LANGUAGE);
@@ -11988,8 +11995,8 @@
             uiLocale = languageControl.value === 'de-CH' ? {language: 'de-CH', decimalSeparator: ','} : {language: 'en', decimalSeparator: '.'};
             localizeStaticInterface();
             $(DOM_ID.WINDOW_RATE_TEXT).value = formatPlaybackRate(Number($(DOM_ID.WINDOW_RATE).value));
-            $(DOM_ID.WINDOW_PAUSE).textContent = simulationClock.playing ? translate("ui_pause") : translate("playback_play");
-            $(DOM_ID.WINDOW_FULL).textContent = document.fullscreenElement ? translate("fullscreen_exit") : translate("ui_fullscreen");
+            updatePlaybackLabel();
+            updateFullscreenLabel();
             const interactionFeedback = $(DOM_ID.INTERACTION_FEEDBACK);
             if (!interactionFeedback.hidden) interactionFeedback.textContent = translate("interaction_wait");
             const bitmapFeedback = $(DOM_ID.BITMAP_CACHE_FEEDBACK);
