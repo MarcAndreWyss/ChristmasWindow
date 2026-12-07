@@ -1338,7 +1338,7 @@
         }
     }
     svgFormattingWhitespace.forEach(node => node.remove());
-    const APP_VERSION = '1.48.7';
+    const APP_VERSION = '1.48.8';
     // Dynamic randomness: native by default; opt in with ?seed=123 before loading.
     // Fixed artwork streams retain their independent seeds.
     /**
@@ -1429,7 +1429,7 @@
     /** @typedef {(LegGeometry & {usesDeformableSheepLeg?: false}) | DeformableSheepLeg} LegRig */
     /** @typedef {{bodyParts: BodyPartRegistry, legRigs: LegRig[]}} ActorPoseResources */
     /** @typedef {ActorPoseResources & {rootElement: SVGGElement}} ActorContext */
-    /** @typedef {{filter: SVGFilterElement, matrix: SVGFEColorMatrixElement, shadow: SVGEllipseElement, cast: SVGEllipseElement, id: string}} ActorLightingResources */
+    /** @typedef {{filter: SVGFilterElement, matrix: SVGFEColorMatrixElement, shadow: SVGEllipseElement, cast: SVGEllipseElement, id: string, filterEnabled?: boolean}} ActorLightingResources */
     /**
      * Initial actor state; lifecycle and lighting fields are added by their owners.
      * Optional travel is distance in scene units; headRest is a dimensionless blend.
@@ -5419,7 +5419,17 @@
             leg.setAttribute('d', `M ${hipX - legWidth * 1.4} ${hipY - 2} Q ${kneeX - legWidth} ${kneeY} ${footX - legWidth * .65} ${footY - 2} Q ${footX - 3.5} ${footY - 1} ${footX - 3.5} ${footY} L ${footX + 1.6} ${footY} Q ${footX + 1.9} ${footY - 1} ${footX + legWidth * .65} ${footY - 2} Q ${kneeX + legWidth} ${kneeY} ${hipX + legWidth * 1.4} ${hipY - 2} Z`);
         }
     }
+    /** @typedef {{halo: SVGCircleElement, core: SVGRectElement, seed: number, town?: boolean}} SceneLamp */
+    /** @type {SceneLamp[]} */
     const sceneLamps = [];
+    /**
+     * Creates and registers a lamp in parent-local SVG coordinates.
+     * @param {Element} parent - Destination SVG element.
+     * @param {number} x - Horizontal center in SVG user units.
+     * @param {number} y - Vertical center in SVG user units.
+     * @param {number} radius - Core size in SVG user units.
+     * @returns {void}
+     */
     function createLamp(parent, x, y, radius) {
         const halo = createSvgElement(
             'circle',
@@ -6736,6 +6746,13 @@
     grazingAnimals.forEach(createGrazingSheep);
 
     // SECTION: Lighting and ambient effects
+    /**
+     * Updates scheduled lamp, star and grazing pose effects.
+     * @param {boolean} lightUpdateDue - Whether lamp updates are due.
+     * @param {boolean} starUpdateDue - Whether star updates are due.
+     * @param {boolean} restPoseUpdateDue - Whether resting poses are due.
+     * @returns {void}
+     */
     function updateAmbientEffects(lightUpdateDue, starUpdateDue, restPoseUpdateDue) {
         const intensity = +$(DOM_ID.LIGHT_RATE).value;
         const active = $(DOM_ID.LIGHTS_ON).checked;
@@ -7965,6 +7982,10 @@
             angel.halo.setAttribute('opacity', $(DOM_ID.ENABLE_ANGEL_LIGHTING).checked ? ANGEL_HALO_BASE + ANGEL_HALO_PULSE_AMPLITUDE * Math.sin(phaseTimeSeconds * ANGEL_HALO_PULSE_RATE) : 0);
         }
     }
+    /**
+     * Synchronizes saint halo visibility with the current settings.
+     * @returns {void}
+     */
     function updateSaintNimbusVisibility() {
         for (const actor of stationaryActors) {
             const saintNimbus = actor.bodyParts.saintNimbus?.element;
@@ -8001,6 +8022,10 @@
             }
         }
     }
+    /**
+     * Updates angel poses, halo visibility and illuminated dust.
+     * @returns {void}
+     */
     function updateAngelsAndDust() {
         const timeSeconds = simulationClock.timeSeconds;
         updateAngelPoses(timeSeconds);
@@ -8009,19 +8034,36 @@
     }
 
     // SECTION: Local lighting and contact shadows
+    /**
+     * Clamps and smooths a normalized transition.
+     * @param {number} progress - Dimensionless transition progress.
+     * @returns {number}
+     */
     function smoothShadowProgress(progress) {
         progress = clamp(progress, 0, 1);
         return progress * progress * (3 - 2 * progress);
     }
+    /**
+     * Computes moving lantern visibility at window boundaries.
+     * @param {number} lampX - Lantern scene X in SVG user units.
+     * @returns {number}
+     */
     function calculateLampInfluence(lampX) {
         const leftBoundaryX = [ROUTE_MODE.BOTH, ROUTE_MODE.BEHIND].includes($(DOM_ID.ROUTE).value) ? WINDOW_MARGIN : RIGHT_WINDOW_START;
         return herdQueries.isMoving && herdQueries.isShepherdNotHidden ? smoothShadowProgress((lampX - leftBoundaryX + LAMP_EDGE_FADE_HALF_WIDTH) / LAMP_EDGE_FADE_WIDTH) * smoothShadowProgress((RIGHT_WINDOW_END + LAMP_EDGE_FADE_HALF_WIDTH - lampX) / LAMP_EDGE_FADE_WIDTH) : 0;
     }
+    /**
+     * Computes the dimensionless local light flicker multiplier.
+     * @param {number} timeSeconds - Simulation time in seconds.
+     * @returns {number}
+     */
     function calculateLightFlicker(timeSeconds) {
         return LOCAL_FLICKER_BASE + LOCAL_FLICKER_PRIMARY_AMPLITUDE * Math.sin(timeSeconds * LOCAL_FLICKER_PRIMARY_RATE) + LOCAL_FLICKER_SECONDARY_AMPLITUDE * Math.sin(timeSeconds * LOCAL_FLICKER_SECONDARY_RATE);
     }
     const getLightFlicker = (() => {
+        /** @type {number | undefined} */
         let lastFlickerTimeSeconds;
+        /** @type {number | undefined} */
         let cachedFlickerValue;
         return function getLightFlicker() {
             if (lastFlickerTimeSeconds !== simulationClock.timeSeconds) {
@@ -8031,7 +8073,20 @@
             return cachedFlickerValue;
         };
     })();
+    /** @typedef {{cx?: number, cy?: number, rx?: number, ry?: number, opacity?: number}} ShadowAttributes */
+    /** Last applied numeric attributes; absent entries have not been written.
+     * @type {WeakMap<SVGEllipseElement, ShadowAttributes>} */
     const shadowAttributeCache = new WeakMap();
+    /**
+     * Writes changed ellipse attributes only.
+     * @param {SVGEllipseElement} node - Shadow ellipse.
+     * @param {number} cx - Scene center X in SVG user units.
+     * @param {number} cy - Scene center Y in SVG user units.
+     * @param {number} rx - Horizontal radius in SVG user units.
+     * @param {number} ry - Vertical radius in SVG user units.
+     * @param {number} opacity - Dimensionless opacity.
+     * @returns {void}
+     */
     function setCachedShadowAttributes(node, cx, cy, rx, ry, opacity) {
         let c = shadowAttributeCache.get(node);
         if (!c) {
@@ -8039,29 +8094,34 @@
             shadowAttributeCache.set(node, c);
         }
         if (c.cx !== cx) {
-            node.setAttribute("cx", cx);
+            node.setAttribute("cx", String(cx));
             c.cx = cx;
         }
         if (c.cy !== cy) {
-            node.setAttribute("cy", cy);
+            node.setAttribute("cy", String(cy));
             c.cy = cy;
         }
         if (c.rx !== rx) {
-            node.setAttribute("rx", rx);
+            node.setAttribute("rx", String(rx));
             c.rx = rx;
         }
         if (c.ry !== ry) {
-            node.setAttribute("ry", ry);
+            node.setAttribute("ry", String(ry));
             c.ry = ry;
         }
         if (c.opacity !== opacity) {
-            node.setAttribute("opacity", opacity);
+            node.setAttribute("opacity", String(opacity));
             c.opacity = opacity;
         }
     }
     // Keep resource state private to its owning operation.
     const initializeActorLighting = (() => {
         let actorLightingFilterSerial = 0;
+        /**
+         * Allocates actor-owned filter and shadow elements.
+         * @param {Actor} actor - Actor whose lighting resources are read or updated.
+         * @returns {void}
+         */
         return function initializeActorLighting(actor) {
             const defs = $(DOM_ID.WINDOW_SVG).querySelector('defs');
             const id = 'actorLightFilter_' + (++actorLightingFilterSerial);
@@ -8078,21 +8138,31 @@
             const shadow = createSvgElement(
                 'ellipse',
                 { fill: 'url(#contactShadowGradient)', stroke: 'none', cy: 0, rx: 30, ry: 6, opacity: 0 },
-                actor.root.parentNode
+                /** @type {Element} */ (actor.root.parentNode)
             );
             actor.root.parentNode.insertBefore(shadow, actor.root);
             const cast = createSvgElement('ellipse', {
                 fill: COLORS.localLighting.castShadow,
                 stroke: 'none',
                 opacity: 0
-            }, actor.root.parentNode);
+            }, /** @type {Element} */ (actor.root.parentNode));
             actor.root.parentNode.insertBefore(cast, actor.root);
             actor.lightingResources = { filter, matrix, shadow, cast, id };
     
         };
     })();
+    /**
+     * Updates the color matrix when enabled and due.
+     * @param {ActorLightingResources} lighting - Actor-owned SVG lighting resources.
+     * @param {boolean} enabled - Whether local lighting is enabled.
+     * @param {boolean} updateMatrix - Whether a matrix refresh is due.
+     * @param {number} warmLightIntensity - Dimensionless warm light strength.
+     * @param {number} coolTintIntensity - Dimensionless cool tint strength.
+     * @returns {void}
+     */
     function updateActorColorMatrix(lighting, enabled, updateMatrix, warmLightIntensity, coolTintIntensity) {
         if (enabled && (updateMatrix || lighting.filterEnabled !== true)) {
+            /** @param {number} coefficient - Dimensionless matrix coefficient. */
             const formatCoefficient = coefficient => coefficient.toFixed(3);
             setCachedSvgAttribute(
                 lighting.matrix,
@@ -8101,6 +8171,11 @@
             );
         }
     }
+    /**
+     * Selects the unscaled shadow radius by actor type and pose.
+     * @param {Actor} actor - Actor whose lighting resources are read or updated.
+     * @returns {number}
+     */
     function getActorBaseShadowRadius(actor) {
         if (actor.resting) return RESTING_SHADOW_RADIUS;
         if (actor.actorType === ACTOR_TYPE.SHEEP) return SHEEP_SHADOW_RADIUS;
@@ -8108,6 +8183,13 @@
         return DEFAULT_SHADOW_RADIUS;
     }
     // Keep filter activation separate from color-matrix updates.
+    /**
+     * Synchronizes filter activation with the actor SVG root.
+     * @param {Actor} actor - Actor whose lighting resources are read or updated.
+     * @param {ActorLightingResources} lighting - Actor-owned SVG lighting resources.
+     * @param {boolean} enabled - Whether local lighting is enabled.
+     * @returns {void}
+     */
     function updateActorLightingFilter(actor, lighting, enabled) {
         if (enabled) {
             if (lighting.filterEnabled !== true) {
@@ -8121,6 +8203,19 @@
         }
     }
     // Update shadow geometry only for visible actors; retain the opacity cache.
+    /**
+     * Updates contact and cast shadows; hides both for invisible actors.
+     * @param {Actor} actor - Actor whose lighting resources are read or updated.
+     * @param {ActorLightingResources} lighting - Actor-owned SVG lighting resources.
+     * @param {boolean} enabled - Whether local lighting is enabled.
+     * @param {number} sceneX - Actor scene X in SVG user units.
+     * @param {boolean} isFamily - Whether actor uses stationary family lighting.
+     * @param {number} lampX - Lantern scene X in SVG user units.
+     * @param {number} warmLightIntensity - Dimensionless warm light strength.
+     * @param {number} lampInfluence - Dimensionless lantern influence.
+     * @param {number} flickerIntensity - Dimensionless flicker multiplier.
+     * @returns {void}
+     */
     function updateActorShadows(actor, lighting, enabled, sceneX, isFamily, lampX, warmLightIntensity, lampInfluence, flickerIntensity) {
         const visible = enabled && actor.root.style.visibility !== 'hidden';
         if (!visible) {
@@ -8131,7 +8226,7 @@
                     shadowAttributeCache.set(node, cachedShadow);
                 }
                 if (cachedShadow.opacity !== 0) {
-                    node.setAttribute('opacity', 0);
+                    node.setAttribute('opacity', '0');
                     cachedShadow.opacity = 0;
                 }
             }
@@ -8153,6 +8248,13 @@
             Math.min(CAST_SHADOW_MAX_OPACITY, warmLightIntensity * CAST_SHADOW_WARMTH_FACTOR)
         );
     }
+    /**
+     * Computes local illumination and updates actor-owned SVG resources.
+     * @param {Actor} actor - Actor whose lighting resources are read or updated.
+     * @param {number} sceneX - Actor scene X in SVG user units.
+     * @param {boolean} [refreshColorMatrix] - Whether to refresh the color matrix.
+     * @returns {void}
+     */
     function updateActorLighting(actor, sceneX, refreshColorMatrix = true) {
         const enabled = $(DOM_ID.ENABLE_LOCAL_LIGHTING).checked;
         const lightPower = $(DOM_ID.LIGHTS_ON).checked ? +$(DOM_ID.LIGHT_RATE).value : 0;
@@ -8178,6 +8280,10 @@
     // Keep resource state private to its owning operation.
     const updateLanternGroundGlow = (() => {
         let lanternGroundGlow = null;
+        /**
+         * Creates or updates the moving lantern ground glow.
+         * @returns {void}
+         */
         return function updateLanternGroundGlow() {
             const group = $(DOM_ID.DISTANT_WALKING_LAYER);
             let glow = lanternGroundGlow;
@@ -8204,6 +8310,10 @@
     })();
     // Create shared lighting definitions in their original SVG insertion order.
     const lightingSvgDefinitions = $(DOM_ID.WINDOW_SVG).querySelector('defs');
+    /**
+     * Creates shared shadow and ground-glow gradients in SVG insertion order.
+     * @returns {void}
+     */
     function initializeLightingDefinitions() {
         const contactShadowGradient = createSvgElement('radialGradient', { id: 'contactShadowGradient' }, lightingSvgDefinitions);
         createSvgElement(
