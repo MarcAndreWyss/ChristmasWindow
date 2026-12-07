@@ -11,3 +11,6 @@ Aktuelle Prüfergebnisse stehen ausschliesslich im Testbericht; historische Änd
 V1.48.14.10: WindSettings ist ein privater, vor jedem Frame und bei UI-Invalidierung sowie Wetterbefehlen aktualisierter Snapshot. Windberechnung und Wind-Rendering lesen diesen Zustand; Wolken- und Meteorupdates erhalten Sichtbarkeitsparameter. Die Windberechnung bleibt vom Simulationszustand abhängig. Die neuen Tests vergleichen die vier Funktionskörper nach Rückübersetzung der Einstellungszugriffe und prüfen Wetterbedienelemente im Browser.
 
 V1.48.14.10: Neue Tests test_lighting_settings.py und test_lighting_browser.py; Ergebnisse und Grenzen siehe test-report.txt.
+
+
+Run test_interaction_settings.py to verify the four interaction functions have no direct control reads.

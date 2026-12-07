@@ -25,3 +25,6 @@
 
 
 V1.48.14.10: Lokale Beleuchtung erhält einen typisierten Snapshot pro updateActors-Aufruf. Route, Umgebungslicht, Heiligenscheine und Lichtstaub werden explizit übergeben. SVG-Rendering und Simulationszustand bleiben unverändert gekoppelt.
+
+
+V1.48.14.11: Decouple interaction scheduling and Mary, Joseph and infant pose functions from direct control reads. Preserve reaction formulas and manual feedback.

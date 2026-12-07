@@ -1228,7 +1228,8 @@
  *
  * TECHNICAL DEBT
  * DOM_ID centralizes identifiers, but animation subsystems still read controls
- * directly (e.g. interaction poses). Wind uses a shared frame input; sky,
+ * directly at orchestration boundaries. Interaction scheduling and individual
+ * family poses receive explicit inputs. Wind uses a shared frame input; sky,
  * meteor, ambient and local lighting updates receive explicit settings.
  * collectPerformanceRow reads live simulation state and DOM resources directly.
  * Consider explicit input and diagnostic snapshots only after behavior and
@@ -1367,7 +1368,7 @@
         }
     }
     svgFormattingWhitespace.forEach(node => node.remove());
-    const APP_VERSION = '1.48.14.10';
+    const APP_VERSION = '1.48.14.11';
     // SUBSECTION: Internationalization — presentation only, never CSV or SVG geometry.
     let uiLocale = {language: 'en', decimalSeparator: '.'};
     const GERMAN_MESSAGES = Object.freeze({
@@ -9069,13 +9070,14 @@
         /**
          * Advances event scheduling and the herd speed factor.
          * @param {number} deltaSeconds - Elapsed simulation seconds.
+         * @param {boolean} automaticEnabled - Automatic event scheduling enabled.
          * @returns {void}
          */
-        function updateInteractions(deltaSeconds) {
-            if (activeInteraction && ((!$(DOM_ID.ENABLE_AUTOMATIC_INTERACTIONS).checked && !activeInteraction.manual) || simulationClock.timeSeconds - activeInteraction.startTimeSeconds >= activeInteraction.durationSeconds)) {
+        function updateInteractions(deltaSeconds, automaticEnabled) {
+            if (activeInteraction && ((!automaticEnabled && !activeInteraction.manual) || simulationClock.timeSeconds - activeInteraction.startTimeSeconds >= activeInteraction.durationSeconds)) {
                 stopInteraction();
             }
-            if (!activeInteraction && $(DOM_ID.ENABLE_AUTOMATIC_INTERACTIONS).checked && simulationClock.timeSeconds >= nextInteractionTimeSeconds) {
+            if (!activeInteraction && automaticEnabled && simulationClock.timeSeconds >= nextInteractionTimeSeconds) {
                 // The sheep event is eligible only while the walking herd is visible.
                 /** @type {InteractionType[]} */
                 const choices = [INTERACTION_TYPE.CHILD, INTERACTION_TYPE.FAMILY, INTERACTION_TYPE.LAMB, INTERACTION_TYPE.STAR];
@@ -9149,10 +9151,10 @@
      * @param {number} poseTimeSeconds - Figure-local animation time in seconds.
      * @param {number} maryReaction - Dimensionless interaction envelope.
      * @param {number} familyReaction - Dimensionless interaction envelope.
+     * @param {number} automaticReaction - Infant-driven reaction envelope.
      * @returns {void}
      */
-    function updateMaryInteractionPose(actor, poseTimeSeconds, maryReaction, familyReaction) {
-        const automaticReaction = $(DOM_ID.ENABLE_AUTOMATIC_INTERACTIONS).checked ? updateBabyPose(simulationClock.timeSeconds).mary : 0;
+    function updateMaryInteractionPose(actor, poseTimeSeconds, maryReaction, familyReaction, automaticReaction) {
         transformBodyPart(actor, 'head', MARY_HEAD_SWAY_DEGREES * Math.sin(poseTimeSeconds * FAMILY_HEAD_SWAY_RATE) + MARY_CHILD_HEAD_TILT_DEGREES * Math.max(maryReaction, automaticReaction) - MARY_FAMILY_HEAD_TILT_DEGREES * familyReaction);
         const reachAmount = Math.max(maryReaction, automaticReaction);
         transformBodyPart(actor, 'arm', -2 - MARY_ARM_REACH_DEGREES * reachAmount + 1.4 * Math.sin(poseTimeSeconds * FAMILY_ARM_SWAY_RATE));
@@ -9174,10 +9176,11 @@
      * @param {number} poseTimeSeconds - Figure-local animation time in seconds.
      * @param {number} josephReaction - Dimensionless interaction envelope.
      * @param {number} familyReaction - Dimensionless interaction envelope.
+     * @param {number} automaticReaction - Infant-driven reaction envelope.
      * @returns {void}
      */
-    function updateJosephInteractionPose(actor, poseTimeSeconds, josephReaction, familyReaction) {
-        const reachAmount = Math.max(josephReaction, $(DOM_ID.ENABLE_AUTOMATIC_INTERACTIONS).checked ? updateBabyPose(simulationClock.timeSeconds).jose : 0);
+    function updateJosephInteractionPose(actor, poseTimeSeconds, josephReaction, familyReaction, automaticReaction) {
+        const reachAmount = Math.max(josephReaction, automaticReaction);
         transformBodyPart(actor, 'head', JOSEPH_HEAD_SWAY_DEGREES * Math.sin(poseTimeSeconds * FAMILY_HEAD_SWAY_RATE) + JOSEPH_CHILD_HEAD_TILT_DEGREES * reachAmount - JOSEPH_FAMILY_HEAD_TILT_DEGREES * familyReaction);
         transformBodyPart(actor, 'arm', -2 - JOSEPH_ARM_REACH_DEGREES * reachAmount + 1.2 * Math.sin(poseTimeSeconds * FAMILY_ARM_SWAY_RATE));
         transformBodyPart(actor, 'joseFore', -JOSEPH_FOREARM_REACH_DEGREES * reachAmount + 1.4 * Math.sin(poseTimeSeconds * FAMILY_ARM_SWAY_RATE - .25));
@@ -9189,10 +9192,11 @@
      * @param {Actor} actor - Figure whose SVG joints are updated.
      * @param {number} poseTimeSeconds - Figure-local animation time in seconds.
      * @param {number} childReaction - Dimensionless interaction envelope.
+     * @param {boolean} showSaints - Halo visibility.
      * @returns {void}
      */
-    function updateInfantInteractionPose(actor, poseTimeSeconds, childReaction) {
-        actor.bodyParts.babyNimbus.element.setAttribute('opacity', String($(DOM_ID.SHOW_SAINTS).checked ? (.88 + .10 * Math.sin(simulationClock.timeSeconds * 2 * Math.PI / 16)) : 0));
+    function updateInfantInteractionPose(actor, poseTimeSeconds, childReaction, showSaints) {
+        actor.bodyParts.babyNimbus.element.setAttribute('opacity', String(showSaints ? (.88 + .10 * Math.sin(simulationClock.timeSeconds * 2 * Math.PI / 16)) : 0));
         const babyPose = updateBabyPose(simulationClock.timeSeconds);
         const stir = Math.max(childReaction, babyPose.stir);
         const wake = Math.max(babyPose.wake, .75 * childReaction);
@@ -9272,13 +9276,13 @@
         const lambReaction = interactionController.envelope(INTERACTION_TYPE.LAMB, 0, 10);
         const starReaction = interactionController.envelope(INTERACTION_TYPE.STAR, 1, 9);
         if (actor === nativityActors.mary) {
-            updateMaryInteractionPose(actor, poseTimeSeconds, maryReaction, familyReaction);
+            updateMaryInteractionPose(actor, poseTimeSeconds, maryReaction, familyReaction, $(DOM_ID.ENABLE_AUTOMATIC_INTERACTIONS).checked ? updateBabyPose(simulationClock.timeSeconds).mary : 0);
         }
         if (actor === nativityActors.joseph) {
-            updateJosephInteractionPose(actor, poseTimeSeconds, josephReaction, familyReaction);
+            updateJosephInteractionPose(actor, poseTimeSeconds, josephReaction, familyReaction, $(DOM_ID.ENABLE_AUTOMATIC_INTERACTIONS).checked ? updateBabyPose(simulationClock.timeSeconds).jose : 0);
         }
         if (actor === nativityActors.infant) {
-            updateInfantInteractionPose(actor, poseTimeSeconds, childReaction);
+            updateInfantInteractionPose(actor, poseTimeSeconds, childReaction, $(DOM_ID.SHOW_SAINTS).checked);
         }
         if (actor === nativityActors.donkey) {
             updateDonkeyInteractionPose(actor, poseTimeSeconds, josephReaction);
@@ -11617,7 +11621,7 @@
             if (animationScheduler.consumeScheduledUpdate(SUBSYSTEM.WIND, nowMs, frameRateCapHz)) {
                 windUpdateBuffer.flush();
             }
-            interactionController.update(deltaSeconds);
+            interactionController.update(deltaSeconds, $(DOM_ID.ENABLE_AUTOMATIC_INTERACTIONS).checked);
         },
         /**
          * Updates sky and ambient effects according to scheduling flags.

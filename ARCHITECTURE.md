@@ -18,3 +18,6 @@ V1.48.14.9: WindSettings ist ein privater, vor jedem Frame und bei UI-Invalidier
 
 
 V1.48.14.10: Lokale Beleuchtung erhält einen typisierten Snapshot pro updateActors-Aufruf. Route, Umgebungslicht, Heiligenscheine und Lichtstaub werden explizit übergeben. SVG-Rendering und Simulationszustand bleiben unverändert gekoppelt.
+
+
+Interaction scheduling and family pose functions now receive explicit automatic-event, reaction and halo inputs. The dispatcher still reads UI controls; manual feedback remains coupled to the DOM.
