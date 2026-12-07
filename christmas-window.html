@@ -686,7 +686,7 @@
         }
     }
     svgFormattingWhitespace.forEach(node => node.remove());
-    const APP_VERSION = '1.46.93';
+    const APP_VERSION = '1.46.94';
     // Dynamic randomness: native by default; opt in with ?seed=123 before loading.
     // Fixed artwork streams retain their independent seeds.
     function createSeededRandom(seed) {
@@ -6246,13 +6246,16 @@
         const left = [ROUTE_MODE.BOTH, ROUTE_MODE.BEHIND].includes($('route').value) ? 188 : 1028;
         return herdState.herdWaitSeconds <= 0 && herdState.wanderingHerd[0]?.root.style.visibility !== 'hidden' ? smoothShadowProgress((lampX - left + 30) / 60) * smoothShadowProgress((1732 + 30 - lampX) / 60) : 0;
     }
+    function calculateLightFlicker(timeSeconds) {
+        return LOCAL_FLICKER_BASE + LOCAL_FLICKER_PRIMARY_AMPLITUDE * Math.sin(timeSeconds * LOCAL_FLICKER_PRIMARY_RATE) + LOCAL_FLICKER_SECONDARY_AMPLITUDE * Math.sin(timeSeconds * LOCAL_FLICKER_SECONDARY_RATE);
+    }
     const getLightFlicker = (() => {
         let lastFlickerTimeSeconds;
         let cachedFlickerValue;
         return function getLightFlicker() {
             if (lastFlickerTimeSeconds !== simulationClock.timeSeconds) {
                 lastFlickerTimeSeconds = simulationClock.timeSeconds;
-                cachedFlickerValue = LOCAL_FLICKER_BASE + LOCAL_FLICKER_PRIMARY_AMPLITUDE * Math.sin(simulationClock.timeSeconds * LOCAL_FLICKER_PRIMARY_RATE) + LOCAL_FLICKER_SECONDARY_AMPLITUDE * Math.sin(simulationClock.timeSeconds * LOCAL_FLICKER_SECONDARY_RATE);
+                cachedFlickerValue = calculateLightFlicker(lastFlickerTimeSeconds);
             }
             return cachedFlickerValue;
         };
@@ -6285,9 +6288,10 @@
             c.opacity = opacity;
         }
     }
+    let actorLightingFilterSerial = 0;
     function initializeActorLighting(actor) {
         const defs = $('windowSvg').querySelector('defs');
-        const id = 'actorLightFilter_' + (++updateActorLighting.serial);
+        const id = 'actorLightFilter_' + (++actorLightingFilterSerial);
         const filter = createSvgElement(
             'filter',
             { id, x: '-30%', y: '-30%', width: '160%', height: '160%', 'color-interpolation-filters': 'sRGB' },
@@ -6353,10 +6357,6 @@
             lighting.filterEnabled = false;
         }
         const visible = enabled && actor.root.style.visibility !== 'hidden';
-        const rx = getActorBaseShadowRadius(actor) * actor.scale;
-        const ry = Math.max(SHADOW_MIN_RADIUS_Y, SHADOW_BASE_RADIUS_Y * actor.scale);
-        const strength = isFamily ? Math.min(1, warm * FAMILY_SHADOW_STRENGTH_FACTOR) : influence * flicker;
-        const offset = Math.max(-SHADOW_MAX_OFFSET_X, Math.min(SHADOW_MAX_OFFSET_X, (sceneX - (isFamily ? FAMILY_LIGHT_CENTER_X : lampX)) * SHADOW_OFFSET_FACTOR)) * strength;
         if (!visible) {
             for (const node of [lighting.shadow, lighting.cast]) {
                 let cachedShadow = shadowAttributeCache.get(node);
@@ -6371,17 +6371,21 @@
             }
             return;
         }
-        setCachedShadowAttributes(lighting.shadow, sceneX + 0, actor.y + 2, rx, ry, .48);
+        const rx = getActorBaseShadowRadius(actor) * actor.scale;
+        const ry = Math.max(SHADOW_MIN_RADIUS_Y, SHADOW_BASE_RADIUS_Y * actor.scale);
+        const strength = isFamily ? Math.min(1, warm * FAMILY_SHADOW_STRENGTH_FACTOR) : influence * flicker;
+        const offset = Math.max(-SHADOW_MAX_OFFSET_X, Math.min(SHADOW_MAX_OFFSET_X, (sceneX - (isFamily ? FAMILY_LIGHT_CENTER_X : lampX)) * SHADOW_OFFSET_FACTOR)) * strength;
+        const shadowY = actor.y + 2;
+        setCachedShadowAttributes(lighting.shadow, sceneX, shadowY, rx, ry, .48);
         setCachedShadowAttributes(
             lighting.cast,
             sceneX + offset,
-            actor.y + 2,
+            shadowY,
             rx,
             ry,
-            visible ? Math.min(.22, warm * .65) : 0
+            Math.min(.22, warm * .65)
         );
     }
-    updateActorLighting.serial = 0;
     let lanternGroundGlow = null;
     function updateLanternGroundGlow() {
         const group = $('distantWalkingLayer');
