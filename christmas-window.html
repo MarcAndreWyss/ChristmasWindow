@@ -5,6 +5,21 @@
         <meta name="viewport" content="width=device-width,initial-scale=1">
         <title>Adventsfenster – Animationslabor</title>
         <style>
+            /* Interface design tokens (not scene artwork). */
+            :root {
+                --app-background: #101722;
+                --text-primary: #e9e4d8;
+                --header-border: #344052;
+                --text-secondary: #a9b5c4;
+                --panel-background: #192332;
+                --panel-border: #40536b;
+                --accent-color: #e9c879;
+                --control-background: #29384b;
+                --control-text: #fff;
+                --control-border: #53647a;
+                --stage-background: #000;
+            }
+
             /* Global styles and typography */
             * {
                 box-sizing:border-box;
@@ -12,14 +27,14 @@
 
             body {
                 margin:0;
-                background:#101722;
-                color:#e9e4d8;
+                background:var(--app-background);
+                color:var(--text-primary);
                 font:16px system-ui;
             }
 
             header {
                 padding:22px 30px;
-                border-bottom:1px solid #344052;
+                border-bottom:1px solid var(--header-border);
             }
 
             h1 {
@@ -28,7 +43,7 @@
             }
 
             small {
-                color:#a9b5c4;
+                color:var(--text-secondary);
             }
 
             /* Application layout and controls */
@@ -41,11 +56,11 @@
 
             aside {
                 padding:24px;
-                background:#192332;
+                background:var(--panel-background);
             }
 
             .control-panel {
-                border:1px solid #40536b;
+                border:1px solid var(--panel-border);
                 border-radius:7px;
                 padding:9px;
                 margin:8px 0;
@@ -62,7 +77,7 @@
 
             .control-panel output {
                 float:right;
-                color:#e9c879;
+                color:var(--accent-color);
             }
 
             label {
@@ -71,9 +86,9 @@
             }
 
             select,button {
-                background:#29384b;
-                color:#fff;
-                border:1px solid #53647a;
+                background:var(--control-background);
+                color:var(--control-text);
+                border:1px solid var(--control-border);
                 border-radius:6px;
                 padding:10px;
                 width:100%;
@@ -112,7 +127,7 @@
 
             /* Fullscreen and SVG stage */
             #windowStage:fullscreen {
-                background:#000;
+                background:var(--stage-background);
                 position:fixed;
                 inset:0;
                 width:100%;
@@ -124,7 +139,7 @@
             }
 
             #windowStage::backdrop {
-                background:#000;
+                background:var(--stage-background);
             }
 
             #windowSvg {
@@ -142,7 +157,7 @@
                 max-width:100%;
                 max-height:100%;
                 aspect-ratio:16/9;
-                background:#000;
+                background:var(--stage-background);
                 overflow:hidden;
                 clip-path:inset(0);
             }
@@ -153,7 +168,7 @@
 
             /* Developer control groups and diagnostics */
             aside .control-group {
-                border:1px solid #40536b;
+                border:1px solid var(--panel-border);
                 border-radius:8px;
                 margin:12px 0;
                 padding:12px;
@@ -162,7 +177,7 @@
             aside .control-group>summary {
                 cursor:pointer;
                 font-weight:650;
-                color:#e9e4d8;
+                color:var(--text-primary);
             }
 
             aside .control-group[open]>summary {
@@ -179,7 +194,7 @@
 
             aside .control-group h3 {
                 font-size:14px;
-                color:#a9b5c4;
+                color:var(--text-secondary);
                 margin:18px 0 6px;
             }
 
@@ -195,7 +210,7 @@
 
             aside #windowInfo {
                 font-size:13px;
-                color:#a9b5c4;
+                color:var(--text-secondary);
             }
 
             aside #perfStats {
@@ -525,7 +540,39 @@ while (svgWhitespaceWalker.nextNode()) {
 }
 svgFormattingWhitespace.forEach(node => node.remove());
 
-const APP_VERSION = '1.46.34';
+const APP_VERSION = '1.46.35';
+// Shared configuration. Scene coordinates are SVG user units; event times are seconds.
+const SCENE_WIDTH = 1920;
+const SCENE_HEIGHT = 1080;
+const WINDOW_MARGIN = 188;
+const WINDOW_WIDTH = 704;
+const WINDOW_GAP = 136;
+const RIGHT_WINDOW_START = WINDOW_MARGIN + WINDOW_WIDTH + WINDOW_GAP;
+const VISIBLE_SCENE_WIDTH = WINDOW_WIDTH * 2 + WINDOW_GAP;
+const RIGHT_WINDOW_END = SCENE_WIDTH - WINDOW_MARGIN;
+const MILLISECONDS_PER_SECOND = 1000;
+
+const HERD_SPEED = 20;
+const MAX_FRAME_DELTA_SECONDS = .15;
+const BITMAP_SCALE = 2;
+const BITMAP_PIXEL_BUDGET = 24 * 1024 * 1024; // 96 MiB of raw RGBA pixels.
+const BITMAP_PADDING = 12;
+const PERFORMANCE_SAMPLE_INTERVAL_MS = 1000;
+const PERFORMANCE_SAMPLE_LIMIT = 86400;
+const DEFAULT_UPDATE_RATE_HZ = 60;
+const STANDARD_PROFILE_FPS = 30;
+const STANDARD_WEATHER_RATE_HZ = 15;
+const FRAME_TOLERANCE_MS = .5;
+const EVENT_TIMING = Object.freeze({
+    meteorInitialMin: 20, meteorInitialRange: 25,
+    meteorRepeatMin: 45, meteorRepeatRange: 75,
+    interactionInitial: 18, interactionRepeatMin: 25, interactionRepeatRange: 40,
+    windInitial: 12, windRepeatMin: 35, windRepeatRange: 55,
+    windDurationMin: 9, windDurationRange: 5,
+    dustRepeatMin: 90, dustRepeatRange: 90,
+    dustDurationMin: 10, dustDurationRange: 4,
+    herdRepeatMin: 8, herdRepeatRange: 18
+});
 document.getElementById('applicationVersion').textContent = `V${APP_VERSION} · Animationslabor`;
 // Attribute cache is private to the SVG writer.
 const setCachedSvgAttribute = (() => {
@@ -1157,7 +1204,7 @@ for (let i = 0; i < 95; i++) {
     if (y > 15 && y < 390)
         createSvgElement('circle', { cx: x, cy: y, r: .45 + Math.random() * .65, fill: '#e0d9ff', opacity: .18 + Math.random() * .28 }, $('milkyWayLayer'));
 }
-let nextMeteorTime = 20 + Math.random() * 25, meteorPositionX = 0, meteorPositionY = 0, isMeteorActive = false;
+let nextMeteorTime = EVENT_TIMING.meteorInitialMin + Math.random() * EVENT_TIMING.meteorInitialRange, meteorPositionX = 0, meteorPositionY = 0, isMeteorActive = false;
 const constellationPatterns = [[[1120, 110], [1200, 120], [1144, 188], [1160, 191], [1176, 194], [1118, 250], [1208, 260]], [[1490, 80], [1501, 89], [1510, 76], [1520, 93], [1506, 103], [1527, 82], [1494, 97]]];
 for (const pattern of constellationPatterns)
     for (const [x, y] of pattern) {
@@ -1210,7 +1257,7 @@ function updateMeteors(realDt) {
         }
         if (isMeteorActive || meteorClock >= nextMeteorTime) {
             isMeteorActive = false;
-            nextMeteorTime = meteorClock + 45 + Math.random() * 75;
+            nextMeteorTime = meteorClock + EVENT_TIMING.meteorRepeatMin + Math.random() * EVENT_TIMING.meteorRepeatRange;
         }
         return;
     }
@@ -1237,7 +1284,7 @@ function updateMeteors(realDt) {
         meteorElement.setAttribute('opacity', 0);
         isMeteorVisible = false;
         isMeteorActive = false;
-        nextMeteorTime = meteorClock + 45 + Math.random() * 75;
+        nextMeteorTime = meteorClock + EVENT_TIMING.meteorRepeatMin + Math.random() * EVENT_TIMING.meteorRepeatRange;
         return;
     }
     const u = age / 2.5;
@@ -2061,14 +2108,14 @@ function createShepherdGroup() {
         else
             a = createActor('Schaf', gap, y, scale, -1, parent);
         a.poolIndex4627 = i;
-        Object.assign(a, { routeBaseY: a.y, offset: gap, pos: 1850 + gap, travel: Math.random() * 30, speed: 20, rest: 0, nextRest: 8 + Math.random() * 20, lamb, phase: Math.random() * 6.28 });
+        Object.assign(a, { routeBaseY: a.y, offset: gap, pos: 1850 + gap, travel: Math.random() * 30, speed: HERD_SPEED, rest: 0, nextRest: 8 + Math.random() * 20, lamb, phase: Math.random() * 6.28 });
         if (!reuse)
             createWalkingSheep(a, i, lamb);
         wanderingHerd.push(a);
         gap += 120 + Math.random() * 35;
     }
 }
-function updateSheepHerd(dt) { let leader = wanderingHerd[0]; leader.travel += 20 * dt * interactionSpeedFactor; for (let i = 1; i < wanderingHerd.length; i++) {
+function updateSheepHerd(dt) { let leader = wanderingHerd[0]; leader.travel += HERD_SPEED * dt * interactionSpeedFactor; for (let i = 1; i < wanderingHerd.length; i++) {
     let a = wanderingHerd[i], prev = wanderingHerd[i - 1], front = i === 1 ? shepherdPositionX : prev.pos;
     let target = Math.max(shepherdPositionX + a.offset + 12 * Math.sin(simulationTime * .35 + a.phase), front + 105);
     a.nextRest -= dt;
@@ -2587,7 +2634,7 @@ const groundGlowGradient = createSvgElement('radialGradient', { id: 'lanternGrou
 createSvgElement('stop', { offset: 0, 'stop-color': '#ffe0a0', 'stop-opacity': .88 }, groundGlowGradient);
 createSvgElement('stop', { offset: .42, 'stop-color': '#ffd58a', 'stop-opacity': .42 }, groundGlowGradient);
 createSvgElement('stop', { offset: 1, 'stop-color': '#ffd58a', 'stop-opacity': 0 }, groundGlowGradient);
-let activeInteraction = null, nextInteractionTime = 18, interactionSpeedFactor = 1;
+let activeInteraction = null, nextInteractionTime = EVENT_TIMING.interactionInitial, interactionSpeedFactor = 1;
 const interactionLabels = { child: 'Jesuskind bewegt sich', family: 'Maria und Josef', lamb: 'Lamm erwacht', sheep: 'Neugieriges Schaf', star: 'Stern von Bethlehem' };
 
 // ============================================================================
@@ -2599,7 +2646,7 @@ function startInteraction(kind, manual = false) { if (kind === 'sheep' && !isHer
         $('interactionStatus').textContent = 'Bitte warten, bis die Wandergruppe im rechten Fenster ist.';
     return false;
 } activeInteraction = { kind, start: simulationTime, duration: kind === 'sheep' ? 9 : 12, manual, sheep: wanderingHerd[1] }; $('interactionStatus').textContent = interactionLabels[kind]; return true; }
-function stopInteraction() { activeInteraction = null; nextInteractionTime = simulationTime + 25 + Math.random() * 40; $('interactionStatus').textContent = 'Ruhephase'; }
+function stopInteraction() { activeInteraction = null; nextInteractionTime = simulationTime + EVENT_TIMING.interactionRepeatMin + Math.random() * EVENT_TIMING.interactionRepeatRange; $('interactionStatus').textContent = 'Ruhephase'; }
 function getInteractionEnvelope(kind, delay = 0, length = 7) { if (activeInteraction?.kind !== kind)
     return 0; let u = (simulationTime - activeInteraction.start - delay) / length; return u > 0 && u < 1 ? Math.sin(Math.PI * u) ** 2 : 0; }
 function updateInteractions(dt) { if (activeInteraction && ((!$('enableAutomaticInteractions').checked && !activeInteraction.manual) || simulationTime - activeInteraction.start >= activeInteraction.duration))
@@ -2759,10 +2806,10 @@ $('stopTestEvent').onclick = stopInteraction;
         createSvgElement('stop', { offset: 0, 'stop-color': '#b2a783', 'stop-opacity': .19 }, grad);
         createSvgElement('stop', { offset: 1, 'stop-color': '#b2a783', 'stop-opacity': 0 }, grad);
         for (let i = 0; i < 22; i++)
-            createSvgElement('ellipse', { cx: r() * 1920, cy: 570 + r() * 510, rx: 65 + r() * 180, ry: 15 + r() * 50, fill: `url(#${id}G)` }, g);
+            createSvgElement('ellipse', { cx: r() * SCENE_WIDTH, cy: 570 + r() * 510, rx: 65 + r() * 180, ry: 15 + r() * 50, fill: `url(#${id}G)` }, g);
         let marks = ['', '', '', ''];
         for (let i = 0; i < 5500; i++) {
-            let x = r() * 1920, y = 540 + r() * 540, k = .3 + (y - 540) / 540 * .9, l = (2 + r() * 10) * k;
+            let x = r() * SCENE_WIDTH, y = 540 + r() * 540, k = .3 + (y - 540) / 540 * .9, l = (2 + r() * 10) * k;
             marks[i % 4] += `M${f(x)} ${f(y)}q${f(l * .5)} ${f(-r() * 2 * k)} ${f(l)} ${f((r() - .5) * 3 * k)} `;
         }
         marks.forEach((d, i) => createSvgElement('path', { d, fill: 'none', stroke: colors[i], 'stroke-width': 1.2, opacity: [.26, .20, .22, .17][i], 'stroke-linecap': 'round' }, g));
@@ -2770,7 +2817,7 @@ $('stopTestEvent').onclick = stopInteraction;
         const coverColors = ['#52684e', '#667b52', '#829065', '#96936c', '#465e4c'];
         let cover = coverColors.map(() => ''), short = coverColors.map(() => ''), leaves = ['', '', ''];
         for (let i = 0; i < 1100; i++) {
-            let x = r() * 1920, y = 570 + r() * 510, k = .20 + 1.05 * (y - 570) / 510;
+            let x = r() * SCENE_WIDTH, y = 570 + r() * 510, k = .20 + 1.05 * (y - 570) / 510;
             let density = .52 + .30 * Math.sin(x * .013 + y * .021) + .17 * Math.sin(x * .035 - y * .014);
             if (r() > density)
                 continue;
@@ -2796,7 +2843,7 @@ $('stopTestEvent').onclick = stopInteraction;
         const palette = ['#8b9162', '#a49b70', '#465b43', '#748457', '#b2a47a', '#435a49'];
         let blades = palette.map(() => []), patches = ['', '', '', ''], stones = ['', '', ''], shrubs = ['', '', ''];
         for (let i = 0; i < 680; i++) {
-            let cx = r() * 1920, cy = 550 + r() * 530, k = .23 + 1.15 * (cy - 550) / 530;
+            let cx = r() * SCENE_WIDTH, cy = 550 + r() * 530, k = .23 + 1.15 * (cy - 550) / 530;
             let density = .48 + .30 * Math.sin(cx * .018 + cy * .017) + .19 * Math.sin(cx * .009 - cy * .027);
             if (r() > density)
                 continue;
@@ -2933,7 +2980,7 @@ for (let side of [-1, 1]) {
         let n = createSvgElement('path', { d: `M${x} ${y}q${side * 9} ${len * .45} ${side * len * .65} ${len}`, fill: 'none', stroke: i % 3 === 0 ? '#d0b47b' : '#a88a55', 'stroke-width': 1.7, 'stroke-linecap': 'round', 'data-wind-position': `${x} ${y}` }, stableRoofGroup);
     }
 }
-let activeWindGust = null, nextWindTime = simulationTime + 12, cloudDrift = 0;
+let activeWindGust = null, nextWindTime = simulationTime + EVENT_TIMING.windInitial, cloudDrift = 0;
 const windControls = document.createElement('div');
 windControls.className = 'control-panel';
 windControls.innerHTML = '<b>Wind und Staub</b><label><input type="checkbox" id="enableWind" checked> Dynamischer Wind</label><label>Windstärke <input id="windStrength" type="range" min="0" max="1.5" step="0.1" value="1"></label><label><input type="checkbox" id="enableSteadyWind"> Dauerwind (Test)</label><button id="startWindGust">Windstoss testen</button><button id="startDustDevil">Staubwirbel testen</button><small id="windStatus">Windstill</small>';
@@ -2947,18 +2994,18 @@ dustDevilPalette.forEach(([light, dark], i) => { const g = createSvgElement('rad
 const dustDevilBase = createSvgElement('ellipse', { rx: 34, ry: 11, fill: 'url(#dustSandGradient_0)' }, dustDevilGroup);
 const dustDevilParticles = Array.from({ length: 32 }, (_, i) => createSvgElement('ellipse', { rx: (4 + i % 4) * 1.28, ry: (2 + i % 3) * 1.28, fill: 'url(#dustSandGradient_1)', opacity: 0 }, dustDevilGroup));
 const dustDevilRibbons = Array.from({ length: 3 }, (_, i) => createSvgElement('path', { fill: 'none', stroke: ['#b4a17c', '#d1bb91', '#e5d3ad'][i], 'stroke-width': 2.7, 'stroke-linecap': 'round', opacity: 0 }, dustDevilGroup));
-let dustStartTime = -100, dustDevilPositionX = 1200, nextDustTime = simulationTime + 90 + Math.random() * 90, dustDuration = 12, isDustDevilVisible = false;
+let dustStartTime = -100, dustDevilPositionX = 1200, nextDustTime = simulationTime + EVENT_TIMING.dustRepeatMin + Math.random() * EVENT_TIMING.dustRepeatRange, dustDuration = 12, isDustDevilVisible = false;
 
 // ============================================================================
 // Wind and dust events
 // ============================================================================
-function startWindGust() { activeWindGust = { start: simulationTime, duration: 9 + Math.random() * 5, strength: .65 + Math.random() * .35 }; nextWindTime = simulationTime + 35 + Math.random() * 55; }
+function startWindGust() { activeWindGust = { start: simulationTime, duration: EVENT_TIMING.windDurationMin + Math.random() * EVENT_TIMING.windDurationRange, strength: .65 + Math.random() * .35 }; nextWindTime = simulationTime + EVENT_TIMING.windRepeatMin + Math.random() * EVENT_TIMING.windRepeatRange; }
 function getWindStrengthAtPosition(x) { if (!$('enableWind').checked)
     return 0; if ($('enableSteadyWind').checked)
     return (.85 + .15 * Math.sin(simulationTime * 3 + x * .012)) * +$('windStrength').value; if (!activeWindGust)
-    return 0; let u = (simulationTime - activeWindGust.start - x / 1920 * 2.5) / activeWindGust.duration; if (u <= 0 || u >= 1)
+    return 0; let u = (simulationTime - activeWindGust.start - x / SCENE_WIDTH * 2.5) / activeWindGust.duration; if (u <= 0 || u >= 1)
     return 0; return Math.sin(Math.PI * u) ** 2 * activeWindGust.strength * (.85 + .15 * Math.sin(simulationTime * 3 + x * .012)) * +$('windStrength').value; }
-function startDustDevil() { dustStartTime = simulationTime; dustDevilPositionX = 1180 + Math.random() * 240; dustDuration = 10 + Math.random() * 4; nextDustTime = simulationTime + 90 + Math.random() * 90; }
+function startDustDevil() { dustStartTime = simulationTime; dustDevilPositionX = 1180 + Math.random() * 240; dustDuration = EVENT_TIMING.dustDurationMin + Math.random() * EVENT_TIMING.dustDurationRange; nextDustTime = simulationTime + EVENT_TIMING.dustRepeatMin + Math.random() * EVENT_TIMING.dustRepeatRange; }
 $('enableSteadyWind').onchange = () => { if ($('enableSteadyWind').checked)
     $('enableWind').checked = true; };
 $('startWindGust').onclick = () => { $('enableSteadyWind').checked = false; $('enableWind').checked = true; startWindGust(); };
@@ -3193,7 +3240,7 @@ const bitmapCache = (() => {
         }
         status.textContent = 'Cache wird erstellt …';
         let pixels = 0;
-        const scale = 2, budget = 24 * 1024 * 1024;
+        const scale = BITMAP_SCALE, budget = BITMAP_PIXEL_BUDGET;
         try {
             const targets = [...['stableRoofLayer', 'stableWallBoards', 'stableStoneLayer', 'stableDepthLayer', 'stableFloorLayer', 'stableStrawLayer', 'stablePropsLayer'].map($), ...$('windowSvg').querySelectorAll('[data-bitmap-cache]')];
             for (const original of targets) {
@@ -3201,7 +3248,7 @@ const bitmapCache = (() => {
                     return;
                 if (!original)
                     continue;
-                const box = original.getBBox(), x = Math.max(0, Math.floor(box.x) - 12), y = Math.max(0, Math.floor(box.y) - 12), w = Math.min(1920, Math.ceil(box.x + box.width) + 12) - x, h = Math.min(1080, Math.ceil(box.y + box.height) + 12) - y;
+                const box = original.getBBox(), x = Math.max(0, Math.floor(box.x) - BITMAP_PADDING), y = Math.max(0, Math.floor(box.y) - BITMAP_PADDING), w = Math.min(SCENE_WIDTH, Math.ceil(box.x + box.width) + BITMAP_PADDING) - x, h = Math.min(SCENE_HEIGHT, Math.ceil(box.y + box.height) + BITMAP_PADDING) - y;
                 if (w <= 0 || h <= 0)
                     continue;
                 const count = w * h * scale * scale;
@@ -3277,7 +3324,7 @@ let activeSeconds = 0, pausedSeconds = 0, interruptedSeconds = 0, longGapCount =
 // ============================================================================
 // Simulation clock and performance diagnostics
 // ============================================================================
-function updateSimulationClock(now) { const elapsed = Math.max(0, (now - lastClockTick) / 1000); lastClockTick = now; if (document.hidden || elapsed > 1) {
+function updateSimulationClock(now) { const elapsed = Math.max(0, (now - lastClockTick) / MILLISECONDS_PER_SECOND); lastClockTick = now; if (document.hidden || elapsed > 1) {
     if (elapsed > 1) {
         perfStart = now;
         perfLast = perfFrames = perfCPU = perfMax = 0;
@@ -3306,13 +3353,13 @@ $('perfReset').onclick = resetPerformanceMetrics;
 $('perfOn').onchange = () => { $('perfStats').style.display = $('perfOn').checked ? '' : 'none'; resetPerformanceMetrics(); };
 function recordPerformanceSample(now, cpu) { if (!$('perfOn').checked)
     return; perfFrames++; perfTotal++; perfCPU += cpu; perfMax = Math.max(perfMax, cpu); if (perfLast)
-    perfIntervals.push(now - perfLast); perfLast = now; let span = now - perfStart; if (span < 1000)
-    return; let fps = perfFrames * 1000 / span, mean = perfCPU / perfFrames, sorted = perfIntervals.slice().sort((a, b) => a - b), p95 = sorted[Math.max(0, Math.ceil(sorted.length * .95) - 1)] || 0, nodes = $('windowSvg').getElementsByTagName('*').length, mem = performance.memory?.usedJSHeapSize; let row = [new Date().toISOString(), $('perfProfile').value, fps.toFixed(1), mean.toFixed(2), perfMax.toFixed(2), p95.toFixed(1), nodes, mem ? (mem / 1048576).toFixed(1) : '', sceneLamps.length, lightingSvgDefinitions.querySelectorAll('filter[id^=actorLightFilter_]').length, herdGroupCount, APP_VERSION, animationFrameCount * 1000 / span, isLongTaskObserverAvailable ? longTaskCount : "", isLongTaskObserverAvailable ? longTaskDurationMs.toFixed(1) : "", screen.width, screen.height, window.devicePixelRatio, document.fullscreenElement ? 1 : 0, bitmapCache.size, ...Object.keys(subsystemUpdateRates).map(k => ((subsystemUpdateCounts[k] || 0) * 1000 / span).toFixed(1))]; row.push(activeSeconds.toFixed(3), pausedSeconds.toFixed(3), interruptedSeconds.toFixed(3), longGapCount, pauseCount, meteorCount - initialMeteorCount, sceneLamps.filter(l => !l.core.isConnected).length, wanderingHerd.filter(a => !a.root.isConnected).length); if (perfRows.length < 86400)
+    perfIntervals.push(now - perfLast); perfLast = now; let span = now - perfStart; if (span < PERFORMANCE_SAMPLE_INTERVAL_MS)
+    return; let fps = perfFrames * MILLISECONDS_PER_SECOND / span, mean = perfCPU / perfFrames, sorted = perfIntervals.slice().sort((a, b) => a - b), p95 = sorted[Math.max(0, Math.ceil(sorted.length * .95) - 1)] || 0, nodes = $('windowSvg').getElementsByTagName('*').length, mem = performance.memory?.usedJSHeapSize; let row = [new Date().toISOString(), $('perfProfile').value, fps.toFixed(1), mean.toFixed(2), perfMax.toFixed(2), p95.toFixed(1), nodes, mem ? (mem / 1048576).toFixed(1) : '', sceneLamps.length, lightingSvgDefinitions.querySelectorAll('filter[id^=actorLightFilter_]').length, herdGroupCount, APP_VERSION, animationFrameCount * MILLISECONDS_PER_SECOND / span, isLongTaskObserverAvailable ? longTaskCount : "", isLongTaskObserverAvailable ? longTaskDurationMs.toFixed(1) : "", screen.width, screen.height, window.devicePixelRatio, document.fullscreenElement ? 1 : 0, bitmapCache.size, ...Object.keys(subsystemUpdateRates).map(k => ((subsystemUpdateCounts[k] || 0) * MILLISECONDS_PER_SECOND / span).toFixed(1))]; row.push(activeSeconds.toFixed(3), pausedSeconds.toFixed(3), interruptedSeconds.toFixed(3), longGapCount, pauseCount, meteorCount - initialMeteorCount, sceneLamps.filter(l => !l.core.isConnected).length, wanderingHerd.filter(a => !a.root.isConnected).length); if (perfRows.length < PERFORMANCE_SAMPLE_LIMIT)
     perfRows.push(row);
 else {
     perfRows[performanceRingHead] = row;
-    performanceRingHead = (performanceRingHead + 1) % 86400;
-} $('perfStats').textContent = `Szenenupdates: ${row[2]} FPS\nJS pro Update: ${row[3]} ms\nJS Maximum: ${row[4]} ms\nUpdateabstand P95: ${row[5]} ms\nSVG-Elemente: ${nodes}\nJS-Heap: ${mem ? row[7] + ' MB' : 'nicht verfügbar'}\nAusgabe: 1920 × 1080 (SVG)\nLaternen: ${row[8]} · Figurenfilter: ${row[9]}\nWandergruppen: ${row[10]}\nMesspunkte: ${perfRows.length}\nBrowser-rAF: ${row[12].toFixed(1)} Hz · Long Tasks: ${isLongTaskObserverAvailable ? row[13] : "n/a"}\nBitmap-Ebenen: ${row[19]}\nAktiv: ${activeSeconds.toFixed(1)} s · Pause: ${pausedSeconds.toFixed(1)} s · Unterbrechung: ${interruptedSeconds.toFixed(1)} s\nSternschnuppen: ${meteorCount - initialMeteorCount} · ${isMeteorActive ? "aktiv" : !$('starsOn').checked ? "deaktiviert" : "nächste in " + Math.ceil(Math.max(0, nextMeteorTime - meteorClock)) + " s"} · Lange Lücken: ${longGapCount}\nGruppenupdates/s: ${Object.keys(subsystemUpdateRates).map(k => k + ': ' + ((subsystemUpdateCounts[k] || 0) * 1000 / span).toFixed(1)).join(' · ')}`; for (const k in subsystemUpdateCounts)
+    performanceRingHead = (performanceRingHead + 1) % PERFORMANCE_SAMPLE_LIMIT;
+} $('perfStats').textContent = `Szenenupdates: ${row[2]} FPS\nJS pro Update: ${row[3]} ms\nJS Maximum: ${row[4]} ms\nUpdateabstand P95: ${row[5]} ms\nSVG-Elemente: ${nodes}\nJS-Heap: ${mem ? row[7] + ' MB' : 'nicht verfügbar'}\nAusgabe: ${SCENE_WIDTH} × ${SCENE_HEIGHT} (SVG)\nLaternen: ${row[8]} · Figurenfilter: ${row[9]}\nWandergruppen: ${row[10]}\nMesspunkte: ${perfRows.length}\nBrowser-rAF: ${row[12].toFixed(1)} Hz · Long Tasks: ${isLongTaskObserverAvailable ? row[13] : "n/a"}\nBitmap-Ebenen: ${row[19]}\nAktiv: ${activeSeconds.toFixed(1)} s · Pause: ${pausedSeconds.toFixed(1)} s · Unterbrechung: ${interruptedSeconds.toFixed(1)} s\nSternschnuppen: ${meteorCount - initialMeteorCount} · ${isMeteorActive ? "aktiv" : !$('starsOn').checked ? "deaktiviert" : "nächste in " + Math.ceil(Math.max(0, nextMeteorTime - meteorClock)) + " s"} · Lange Lücken: ${longGapCount}\nGruppenupdates/s: ${Object.keys(subsystemUpdateRates).map(k => k + ': ' + ((subsystemUpdateCounts[k] || 0) * MILLISECONDS_PER_SECOND / span).toFixed(1)).join(' · ')}`; for (const k in subsystemUpdateCounts)
     subsystemUpdateCounts[k] = 0; animationFrameCount = longTaskCount = longTaskDurationMs = 0; perfStart = now; perfFrames = 0; perfCPU = 0; perfMax = 0; perfIntervals = []; }
 $('perfExport').onclick = () => { let csv = ['Zeit,Profil_FPS,Updates_FPS,JS_Mittel_ms,JS_Max_ms,Intervall_P95_ms,SVG_Elemente,JS_Heap_MB,Laternen,Figurenfilter,Wandergruppen,Version,RAF_Hz,LongTasks,LongTasks_ms,Screen_W,Screen_H,DPR,Vollbild,Bitmap_Ebenen,' + Object.keys(subsystemUpdateRates).join(',') + ',Aktiv_s,Pause_s,Unterbrechung_s,Lange_Luecken,Pausen,Sternschnuppen,Verwaiste_Laternen,Verwaiste_Gruppenfiguren', ...Array.from({ length: perfRows.length }, (_, i) => perfRows[(performanceRingHead + i) % perfRows.length].join(','))].join('\n'); let url = URL.createObjectURL(new Blob([csv], { type: 'text/csv' })); let a = document.createElement('a'); a.href = url; a.download = 'weihnachtsfenster_v' + APP_VERSION.replaceAll('.', '_') + '_performance.csv'; a.click(); setTimeout(() => URL.revokeObjectURL(url), 1000); };
 
@@ -3320,12 +3367,12 @@ $('perfExport').onclick = () => { let csv = ['Zeit,Profil_FPS,Updates_FPS,JS_Mit
 // Frame scheduling and visibility culling
 // ============================================================================
 // Conservative culling: padded bounds, no stall occlusion assumptions.
-function isWithinVisibleBounds(x, pad, left = 188) { return x + pad >= left && x - pad <= 1732; }
+function isWithinVisibleBounds(x, pad, left = WINDOW_MARGIN) { return x + pad >= left && x - pad <= RIGHT_WINDOW_END; }
 // Wall-clock scheduling; simulation time remains independent of render frequency.
-const nextUpdateTimes = {}, subsystemUpdateCounts = {}, subsystemUpdateRates = { walk: 60, camel: 60, meteor: 60, rest: 30, angel: 30, light: 30, wind: 20, cloud: 30, star: 10, status: 2 };
+const nextUpdateTimes = {}, subsystemUpdateCounts = {}, subsystemUpdateRates = Object.freeze({ walk: 60, camel: 60, meteor: 60, rest: 30, angel: 30, light: 30, wind: 20, cloud: 30, star: 10, status: 2 });
 let forceRenderUpdate = true, accumulatedWindDelta = 0;
-function isUpdateDue(key, now, cap) { let hz = Math.min(cap || 60, subsystemUpdateRates[key]); if (cap === 30 && (key === 'wind' || key === 'cloud'))
-    hz = 15; let step = 1000 / hz, prev = nextUpdateTimes[key]; if (!forceRenderUpdate && prev !== undefined && now + .5 < prev)
+function isUpdateDue(key, now, cap) { let hz = Math.min(cap || DEFAULT_UPDATE_RATE_HZ, subsystemUpdateRates[key]); if (cap === STANDARD_PROFILE_FPS && (key === 'wind' || key === 'cloud'))
+    hz = STANDARD_WEATHER_RATE_HZ; let step = MILLISECONDS_PER_SECOND / hz, prev = nextUpdateTimes[key]; if (!forceRenderUpdate && prev !== undefined && now + FRAME_TOLERANCE_MS < prev)
     return false; nextUpdateTimes[key] = forceRenderUpdate || prev === undefined ? now + step : Math.max(prev + step, now); subsystemUpdateCounts[key] = (subsystemUpdateCounts[key] || 0) + 1; return true; }
 document.querySelector('aside').addEventListener('input', () => { forceRenderUpdate = true; });
 document.querySelector('aside').addEventListener('change', () => { forceRenderUpdate = true; });
@@ -3370,15 +3417,15 @@ function animationFrame(now) { const meteorDt = updateSimulationClock(now); if (
     perfIntervals = [];
     requestAnimationFrame(animationFrame);
     return;
-} let cap = +$('perfProfile').value; if (cap && now + .5 < perfNext) {
+} let cap = +$('perfProfile').value; if (cap && now + FRAME_TOLERANCE_MS < perfNext) {
     requestAnimationFrame(animationFrame);
     return;
 } if (cap) {
-    let step = 1000 / cap;
+    let step = MILLISECONDS_PER_SECOND / cap;
     perfNext = perfNext ? Math.max(perfNext + step, now) : now + step;
 }
 else
-    perfNext = 0; let perfBegin = performance.now(); let dt = Math.min(.15, (now - lastFrameTime) / 1000); lastFrameTime = now; {
+    perfNext = 0; let perfBegin = performance.now(); let dt = Math.min(MAX_FRAME_DELTA_SECONDS, (now - lastFrameTime) / MILLISECONDS_PER_SECOND); lastFrameTime = now; {
     let rate = +$('windowRate').value;
     dt = isPlaying ? dt * rate : 0;
     simulationTime += dt;
@@ -3397,8 +3444,8 @@ else
     }
     else if (walk.parentNode !== $('foregroundWalkingLayer'))
         $('foregroundWalkingLayer').appendChild(walk);
-    setCachedSvgAttribute($('walkingAreaRect'), 'x', (both || behind) ? 188 : 1028);
-    setCachedSvgAttribute($('walkingAreaRect'), 'width', (both || behind) ? 1544 : 704);
+    setCachedSvgAttribute($('walkingAreaRect'), 'x', (both || behind) ? WINDOW_MARGIN : RIGHT_WINDOW_START);
+    setCachedSvgAttribute($('walkingAreaRect'), 'width', (both || behind) ? VISIBLE_SCENE_WIDTH : WINDOW_WIDTH);
     setDisplayIfChanged($('legacyHillShape'), 'none');
     if (herdWaitTime > 0) {
         herdWaitTime -= dt;
@@ -3406,10 +3453,10 @@ else
             createShepherdGroup();
     }
     else {
-        shepherdPositionX -= 20 * dt * interactionSpeedFactor;
+        shepherdPositionX -= HERD_SPEED * dt * interactionSpeedFactor;
         updateSheepHerd(dt);
-        if (hasHerdExited(behind ? 760 : both ? 188 : 1028))
-            herdWaitTime = 8 + Math.random() * 18;
+        if (hasHerdExited(behind ? 760 : both ? WINDOW_MARGIN : RIGHT_WINDOW_START))
+            herdWaitTime = EVENT_TIMING.herdRepeatMin + Math.random() * EVENT_TIMING.herdRepeatRange;
     }
     isPoseBatching = true;
     for (const k of ["walk", "camel"])
@@ -3423,7 +3470,7 @@ else
         const visibility = behind && x < 600 ? 'hidden' : '';
         if (a.root.style.visibility !== visibility)
             a.root.style.visibility = visibility;
-        if (a.root.style.visibility !== 'hidden' && isWithinVisibleBounds(x, 220 * a.scale + 70, (both || behind) ? 188 : 1028)) {
+        if (a.root.style.visibility !== 'hidden' && isWithinVisibleBounds(x, 220 * a.scale + 70, (both || behind) ? WINDOW_MARGIN : RIGHT_WINDOW_START)) {
             renderActor(a, x, true);
         }
         else {
