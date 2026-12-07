@@ -720,6 +720,29 @@
  * Keep the ordering: SVG painter order, random streams and pose batching are
  * observable dependencies. Subsystem interfaces do not imply full isolation.
  *
+ * STATE OWNERSHIP AND DEPENDENCIES
+ * Ownership below describes the current implementation, not enforced isolation.
+ * simulationClock owns playback and simulation seconds; playback controls toggle
+ * it, and runAnimationFrame advances or rebases it. Pose and event code reads it.
+ * frameDeadline owns frame admission; animationScheduler owns subsystem deadlines
+ * and counters. Control events invalidate scheduling; diagnostics reset counters.
+ * performanceMonitor owns wall-clock sampling and returns the meteor delta;
+ * meteor timing is not scaled by the playback rate like ordinary simulation time.
+ * herdState owns active walking actors, leader position and waiting time. Herd
+ * construction and movement mutate it; lighting and status also read it directly.
+ * herdLifecycle owns pooled actors; recycling removes actor lighting resources.
+ * interactionController owns event timing and speed modulation, but can also
+ * mutate the current sheep's rest timer through a borrowed actor reference.
+ * stationaryActors, nativityActors and grazingAnimals hold live scene actors;
+ * pose and lighting functions mutate their SVG nodes and actor-local fields.
+ * poseBatch owns pending joint writes and their applied-value cache; flush before
+ * lighting and always end the batch, including when a pose update throws.
+ * windUpdateBuffer owns elapsed simulation time pending the next wind update;
+ * windState owns the weather event state. Hidden frames discard buffered time.
+ * bitmapCache owns generated image entries and their URLs; asynchronous results
+ * must respect the generation token and release resources when obsolete.
+ * Frozen subsystem interfaces do not freeze the actor objects or DOM they expose.
+ *
  * CHANGE GUIDE
  * For artwork, start with COLORS and the relevant figure or scene factory.
  * For movement, inspect the corresponding pose and update functions as well as
@@ -744,7 +767,7 @@
         }
     }
     svgFormattingWhitespace.forEach(node => node.remove());
-    const APP_VERSION = '1.46.117';
+    const APP_VERSION = '1.46.118';
     // Dynamic randomness: native by default; opt in with ?seed=123 before loading.
     // Fixed artwork streams retain their independent seeds.
     function createSeededRandom(seed) {
@@ -3695,6 +3718,8 @@
             }
         });
     })();
+    // Live actor registries: scene construction populates them; pose and lighting
+    // updates share the same actor objects and their SVG nodes.
     const stationaryActors = [];
     const nativityActors = {};
     // Mutable state owned by the herd subsystem.
@@ -5359,6 +5384,8 @@
         }
     }
     // Bounded reuse: one shepherd and at most eight sheep variants (index and age).
+    // Pool entries are detached actors, not active herd members. take transfers
+    // the actor back to the caller; recycleHerdActors handles lighting cleanup.
     const herdLifecycle = (() => {
         const pool = new Map();
         let groupCount = 0;
@@ -6682,6 +6709,8 @@
     initializeLightingDefinitions();
     // SECTION: Character interaction controller
     // Interaction state is private; rendering consumes envelopes and speed only.
+    // Cross-subsystem exception: a sheep event writes the borrowed actor's rest
+    // timer. Herd replacement must notify this controller to clear that reference.
     const interactionController = (() => {
         let activeInteraction = null;
         let nextInteractionTimeSeconds = EVENT_TIMING.interactionInitial;
@@ -8219,6 +8248,8 @@
     }
     // SECTION: Performance monitoring
     // Private diagnostics state; frame pacing remains owned by the scheduler.
+    // Diagnostics own sampling counters, not simulation time. The wall-clock
+    // delta returned by updateClock also drives meteors, even outside admitted frames.
     const performanceMonitor = (() => {
         let animationFrameCount = 0;
         let longTaskCount = 0;
@@ -8460,6 +8491,8 @@
         return x + padding >= leftBoundary && x - padding <= RIGHT_WINDOW_END;
     }
     // Wall-clock scheduling; simulation time remains independent of render frequency.
+    // Scheduling state is separate from simulation state. Invalidation requests
+    // a refresh; completeFrame clears it only after the admitted frame finishes.
     const animationScheduler = (() => {
         const nextUpdateTimes = {};
         const subsystemUpdateCounts = {};
@@ -8544,6 +8577,8 @@
 
     // SECTION: Main animation loop
     // Frame-stage modules are created once; cross-system state access is explicit.
+    // Bridge the simulation and wind render cadences without losing elapsed time.
+    // The hidden-document branch resets this buffer instead of replaying stale time.
     const windUpdateBuffer = (() => {
         let accumulatedDeltaSeconds = 0;
         return Object.freeze({
@@ -8739,6 +8774,8 @@
             $('windowInfo').textContent = 'Animationsfehler – bitte Seite neu laden.';
         }
     }
+    // Dependency order: interaction speed before herd movement, actor poses before
+    // local lighting, and subsystem counters before performance sampling.
     function runAnimationFrame(nowMs) {
         const meteorDeltaSeconds = performanceMonitor.updateClock(nowMs);
         atmosphereSystem.updateMeteors(meteorDeltaSeconds);
