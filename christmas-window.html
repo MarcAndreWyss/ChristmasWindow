@@ -671,6 +671,55 @@
      * Color validation must pass; intentional color changes require a reviewed baseline.
      */
 
+/*
+ * DEVELOPER GUIDE — architecture and source navigation
+ *
+ * This standalone HTML contains the German controls, CSS, static SVG and one
+ * JavaScript application. The SVG is both the artwork and the render target.
+ * All application state lives inside initializeChristmasWindow; no build step
+ * or external runtime library is required.
+ *
+ * SOURCE MAP (search for these identifiers; this is a thematic index):
+ *   COLORS                         Artwork palette and static paint resolution
+ *   Scene geometry                 Configuration, units and scheduling constants
+ *   setCachedSvgAttribute          DOM writes and attribute caching
+ *   createAnimalFigure             Animal artwork and joint construction
+ *   createHumanFigure              Human artwork and joint construction
+ *   simulationClock                Playback and simulation time
+ *   createActor                    Actor construction and scene state
+ *   updateSky / updateMeteors      Sky effects and wall-clock meteor scheduling
+ *   updateCaravanPose              Distant caravan movement
+ *   Bethlehem architecture         Buildings and window lights
+ *   createShepherdGroup            Herd construction, reuse and movement
+ *   updateAngelPoses               Angels and illuminated dust
+ *   Local lighting                 Actor lighting and contact shadows
+ *   interactionController          Automatic and manual character interactions
+ *   createTerrainAndRoadTextures   Procedural terrain and road artwork
+ *   startWindGust                  Wind and dust events
+ *   bitmapCache                    Optional static layer rasterization
+ *   performanceMonitor             Timing, diagnostics and CSV export
+ *   animationScheduler             Subsystem update cadence
+ *   runAnimationFrame              Frame orchestration
+ *   initializeApplication          Control binding and first frame request
+ *
+ * STARTUP AND FRAME FLOW
+ * The outer function executes immediately. It resolves palette references,
+ * constructs scene resources in source order and creates subsystem interfaces.
+ * initializeApplication binds controls only after those resources exist.
+ * animationFrame catches unexpected errors; runAnimationFrame coordinates
+ * meteor timing, visibility and frame deadlines, simulation time, herd motion,
+ * batched poses, lighting, ambient effects, status and performance sampling.
+ * Keep the ordering: SVG painter order, random streams and pose batching are
+ * observable dependencies. Subsystem interfaces do not imply full isolation.
+ *
+ * CHANGE GUIDE
+ * For artwork, start with COLORS and the relevant figure or scene factory.
+ * For movement, inspect the corresponding pose and update functions as well as
+ * their configuration. For scheduling, distinguish wall-clock milliseconds,
+ * simulation seconds and render cadence. Keep the external regression suite
+ * and TypeScript release gate green; strict typing is a separate workstream.
+ */
+
 (function initializeChristmasWindow() {
     /**
      * Christmas window animation laboratory — standalone SVG application.
@@ -686,7 +735,7 @@
         }
     }
     svgFormattingWhitespace.forEach(node => node.remove());
-    const APP_VERSION = '1.46.113';
+    const APP_VERSION = '1.46.114';
     // Dynamic randomness: native by default; opt in with ?seed=123 before loading.
     // Fixed artwork streams retain their independent seeds.
     function createSeededRandom(seed) {
