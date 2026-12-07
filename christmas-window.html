@@ -49,7 +49,8 @@
             h1 { margin: 2px 0 0; font-size: 22px; font-weight: 600; }
             h2 { margin: 0 0 14px; font-size: 17px; font-weight: 600; }
             small { color: var(--text-secondary); }
-            #applicationVersion { font-size: 13px; font-variant-numeric: tabular-nums; }
+            .application-brand { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+            #applicationVersion { font-size: 17px; font-variant-numeric: tabular-nums; }
 
             /* SECTION: Responsive workspace layout. */
             main {
@@ -286,8 +287,10 @@
                 <button type="button" data-panel="settings" aria-controls="workspaceSettings" aria-pressed="true">Einstellungen</button>
                 <button type="button" data-panel="diagnostics" aria-controls="workspaceDiagnostics" aria-pressed="true">Leistung</button>
             </div>
-            <h1>Weihnachtsfenster</h1>
-            <small id="applicationVersion">1.47.8.5</small>
+            <div class="application-brand">
+                <h1>Weihnachtsfenster</h1>
+                <small id="applicationVersion"></small>
+            </div>
         </header>
         <main id="windowMain">
                 <nav id="workspaceNavigation" class="settings-navigation" aria-label="Einstellungsbereiche">
@@ -1001,7 +1004,7 @@
         }
     }
     svgFormattingWhitespace.forEach(node => node.remove());
-    const APP_VERSION = '1.47.8.5';
+    const APP_VERSION = '1.47.8.6';
     // Dynamic randomness: native by default; opt in with ?seed=123 before loading.
     // Fixed artwork streams retain their independent seeds.
     function createSeededRandom(seed) {
@@ -2469,7 +2472,6 @@
     const GROUND_GLOW_PULSE_AMPLITUDE = .055;
     const GROUND_GLOW_PULSE_RATE = 5.1;
     // SECTION: SVG and DOM helpers, geometry and animal artwork
-    document.getElementById(DOM_ID.APPLICATION_VERSION).textContent = APP_VERSION;
     // Skip redundant DOM writes. Weak keys allow detached SVG nodes to be collected.
     // Cached attributes must not be changed by another writer without invalidation.
     const setCachedSvgAttribute = (() => {
@@ -9592,6 +9594,9 @@
         selectCategory(links[0]);
     }
     function initializeApplication() {
+        const versionLabel = `V${APP_VERSION}`;
+        $(DOM_ID.APPLICATION_VERSION).textContent = versionLabel;
+        document.title = `${document.title} ${versionLabel}`;
         bindWorkspaceControls();
         bindInteractionControls();
         bindWeatherControls();
