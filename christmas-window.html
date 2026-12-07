@@ -84,7 +84,7 @@
             }
             button { margin-top: 8px; cursor: pointer; }
             button:hover { border-color: var(--accent-color); }
-            :is(button, select, input, summary):focus-visible {
+            :is(button, select, input, summary, a, [tabindex]):focus-visible {
                 outline: 2px solid var(--accent-color);
                 outline-offset: 3px;
             }
@@ -155,7 +155,7 @@
             /* SECTION: Developer control groups and diagnostics */
             .settings-navigation { grid-area: navigation; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; padding: 10px; background: var(--panel-background); border: 1px solid var(--panel-border); border-radius: var(--panel-radius); }
             .settings-navigation a { color: var(--text-primary); text-decoration: none; padding: 8px; border: 1px solid var(--panel-border); border-radius: 6px; }
-            .settings-navigation a:hover, .settings-navigation a:focus-visible { color: var(--accent-color); outline: 1px solid var(--accent-color); }
+            .settings-navigation a:hover { color: var(--accent-color); outline: 1px solid var(--accent-color); }
             .settings-section { border-top: 1px solid var(--panel-border); padding: 16px 0; scroll-margin-top: 12px; }
             .settings-section:target { border-top-color: var(--accent-color); }
             .settings-section label { margin: 10px 0 5px; }
@@ -266,8 +266,8 @@
             * { scrollbar-color: var(--control-border) var(--panel-background); }
             .workspace-tools { display:flex; gap:6px; order:1; flex-wrap:wrap; }
             .workspace-tools button { width:auto; margin:0; padding:4px 9px; }
-            .workspace-tools button[aria-pressed="false"] { opacity:.55; }
-            .settings-navigation a[aria-current="true"] { color:var(--accent-color); border-color:var(--accent-color); }
+            .workspace-tools button[aria-pressed="false"] { color:var(--text-secondary); border-style:dashed; }
+            .settings-navigation a[aria-current="true"] { color:var(--accent-color); border-color:var(--accent-color); font-weight:600; }
             .nav-icon { display:inline-block; width:1.6em; }
 
             .panel-width { display:none; }
@@ -291,16 +291,16 @@
         <!-- SECTION: Application header -->
         <header>
             <div class="workspace-tools" role="group" aria-label="Bedienbereiche">
-                <button type="button" data-panel="navigation" aria-pressed="true">Navigation</button>
-                <button type="button" data-panel="settings" aria-pressed="true">Einstellungen</button>
-                <button type="button" data-panel="diagnostics" aria-pressed="true">Performance</button>
+                <button type="button" data-panel="navigation" aria-controls="workspaceNavigation" aria-pressed="true">Navigation</button>
+                <button type="button" data-panel="settings" aria-controls="workspaceSettings" aria-pressed="true">Einstellungen</button>
+                <button type="button" data-panel="diagnostics" aria-controls="workspaceDiagnostics" aria-pressed="true">Performance</button>
             </div>
             <h1>Weihnachtsfenster</h1>
-            <small id="applicationVersion">1.47.7</small>
+            <small id="applicationVersion">1.47.8</small>
         </header>
         <main id="windowMain">
-                <nav class="settings-navigation" aria-label="Einstellungsbereiche">
-                    <label class="panel-width">Breite <input type="range" data-width="nav" min="160" max="300" value="230"></label>
+                <nav id="workspaceNavigation" class="settings-navigation" aria-label="Einstellungsbereiche">
+                    <label class="panel-width">Breite <input type="range" data-width="nav" aria-label="Breite der Navigation" min="160" max="300" value="230"></label>
                     <a href="#settings-0"><span aria-hidden="true" class="nav-icon">☷</span>Simulation</a>
                     <a href="#settings-1"><span aria-hidden="true" class="nav-icon">☀</span>Beleuchtung</a>
                     <a href="#settings-2"><span aria-hidden="true" class="nav-icon">♙</span>Figuren</a>
@@ -658,16 +658,16 @@
                     <label for="windowRate">Geschwindigkeit <output id="windowRateText" for="windowRate">1×</output></label>
                     <input id="windowRate" type="range" min="0.2" max="5" step="0.2" value="1">
                         </div>
-                        <button type="button" id="windowFull">Vollbild</button>
+                        <button type="button" id="windowFull" aria-controls="windowStage">Vollbild</button>
                     </div>
                 </div>
             </div>
             <!-- SECTION: Control panel -->
             <div class="settings-workspace">
-            <aside aria-label="Simulationseinstellungen">
-                <label class="panel-width">Breite <input type="range" data-width="settings" min="280" max="600" value="480"></label>
+            <aside id="workspaceSettings" aria-label="Simulationseinstellungen">
+                <label class="panel-width">Breite <input type="range" data-width="settings" aria-label="Breite der Einstellungen" min="280" max="600" value="480"></label>
                 <section class="settings-section" id="settings-0" aria-labelledby="settings-heading-0">
-                    <h2 id="settings-heading-0">Simulation</h2>
+                    <h2 tabindex="-1" id="settings-heading-0">Simulation</h2>
                     <label for="route">Wegführung</label>
                     <select id="route">
                         <option value="behind" selected>Zur Krippe</option>
@@ -676,7 +676,7 @@
                     </select>
                 </section>
                 <section class="settings-section" id="settings-1" aria-labelledby="settings-heading-1">
-                    <h2 id="settings-heading-1">Beleuchtung</h2>
+                    <h2 tabindex="-1" id="settings-heading-1">Beleuchtung</h2>
                     <label for="lightRate">Lichtintensität <output id="lightText" for="lightRate">100%</output></label>
                     <input id="lightRate" type="range" min="0" max="1.5" step=".05" value="1">
                     <label><input type="checkbox" id="lightsOn" checked> Lichtflackern</label>
@@ -686,7 +686,7 @@
                     <label><input type="checkbox" id="enableLocalLighting" checked> Figurenbeleuchtung und Schatten</label>
                 </section>
                 <section class="settings-section" id="settings-2" aria-labelledby="settings-heading-2">
-                    <h2 id="settings-heading-2">Figuren</h2>
+                    <h2 tabindex="-1" id="settings-heading-2">Figuren</h2>
                     <h3>Engel</h3>
                     <label><input type="checkbox" id="showAngels" checked> Anzeigen</label>
                     <label><input type="checkbox" id="enableAngelFloating" checked> Schweben</label>
@@ -695,14 +695,14 @@
                     <label><input type="checkbox" id="enableAngelLighting" checked> Lichtschein</label>
                 </section>
                 <section class="settings-section" id="settings-3" aria-labelledby="settings-heading-3">
-                    <h2 id="settings-heading-3">Himmel und Wetter</h2>
+                    <h2 tabindex="-1" id="settings-heading-3">Himmel und Wetter</h2>
                     <label><input type="checkbox" id="clouds" checked> Wolken</label>
                     <label><input type="checkbox" id="starsOn" checked> Sterne</label>
                     <label><input type="checkbox" id="enableWind" checked> Wind aktivieren</label>
                     <label>Windstärke <input id="windStrength" type="range" min="0" max="1.5" step="0.1" value="1"></label>
                 </section>
                 <section class="settings-section" id="settings-4" aria-labelledby="settings-heading-4">
-                    <h2 id="settings-heading-4">Ereignisse</h2>
+                    <h2 tabindex="-1" id="settings-heading-4">Ereignisse</h2>
                     <label><input type="checkbox" id="enableAutomaticInteractions" checked> Automatische Interaktionen</label>
                     <button type="button" id="windowReset">Wandergruppe starten</button>
                     <label>Ereignis auswählen <select id="interactionSelection">
@@ -724,15 +724,15 @@
                     <small id="windStatus">Windstill</small>
                 </section>
                 <section class="settings-section" id="settings-6" aria-labelledby="settings-heading-6">
-                    <h2 id="settings-heading-6">System</h2>
+                    <h2 tabindex="-1" id="settings-heading-6">System</h2>
                     <div class="control-panel"><b>Grafik-Cache</b><label><input type="checkbox" id="enableBitmapCache"> Cache aktivieren</label><small id="bitmapCacheStatus">SVG-Original aktiv</small></div>
                     <small>1920 × 1080 · Fensterbreiten: 188 / 704 / 136 / 704 / 188 Pixel</small>
                 </section>
             </aside>
-            <aside class="diagnostics-panel" aria-label="Performancediagnose">
-                <label class="panel-width">Breite <input type="range" data-width="diagnostics" min="280" max="600" value="460"></label>
+            <aside id="workspaceDiagnostics" class="diagnostics-panel" aria-label="Performancediagnose">
+                <label class="panel-width">Breite <input type="range" data-width="diagnostics" aria-label="Breite der Performance-Anzeige" min="280" max="600" value="460"></label>
                 <section class="settings-section" id="settings-5" aria-labelledby="settings-heading-5">
-                    <h2 id="settings-heading-5">Performance</h2>
+                    <h2 tabindex="-1" id="settings-heading-5">Performance</h2>
                     <div class="control-panel">
                         <label>Leistungsprofil<select id="perfProfile">
                             <option value="60">Hoch · max. 60 FPS</option>
@@ -749,7 +749,7 @@
                                 <div class="perf-card"><small>JS-Heap · MiB</small><strong data-perf="HEAP_MIB">–</strong></div>
                             </div>
                             <small>Szenenupdates · letzte 60 Messpunkte</small>
-                            <canvas class="perf-chart" width="320" height="150" aria-label="Verlauf der Szenenupdates in FPS" role="img"></canvas>
+                            <canvas class="perf-chart" width="320" height="150" aria-label="Verlauf der Szenenupdates in FPS" role="img">Aktuelle FPS und weitere Messwerte stehen auch als Text zur Verfügung.</canvas>
                             <small>Animationssubsysteme · Hz (Ist / konfigurierte Obergrenze)</small>
                             <div class="perf-subsystems"></div>
                             <details class="perf-details"><summary>Weitere Messwerte</summary><h3>Simulationsstatus</h3><p id="windowInfo"></p><pre>Messung läuft …</pre></details>
@@ -976,7 +976,7 @@
         }
     }
     svgFormattingWhitespace.forEach(node => node.remove());
-    const APP_VERSION = '1.47.7';
+    const APP_VERSION = '1.47.8';
     // Dynamic randomness: native by default; opt in with ?seed=123 before loading.
     // Fixed artwork streams retain their independent seeds.
     function createSeededRandom(seed) {
@@ -9454,6 +9454,9 @@
         $(DOM_ID.WINDOW_RESET).onclick = resetScene;
         $(DOM_ID.ROUTE).onchange = createShepherdGroup;
         $(DOM_ID.WINDOW_FULL).onclick = toggleFullscreen;
+        document.addEventListener('fullscreenchange', () => {
+            $(DOM_ID.WINDOW_FULL).textContent = document.fullscreenElement ? 'Vollbild beenden' : 'Vollbild';
+        });
     }
     // Scene resources above are initialized in painter order. Bind controls only
     // after all subsystems exist, then schedule the first animation frame.
@@ -9471,7 +9474,7 @@
             workspace.classList.toggle('hide-' + name, !visible);
             document.querySelector('[data-panel="' + name + '"]').setAttribute('aria-pressed', String(visible));
         }
-        function selectCategory(link) {
+        function selectCategory(link, moveFocus = false) {
             const target = link.getAttribute('href');
             links.forEach(item => item.setAttribute('aria-current', String(item === link)));
             if (target === '#settings-5') {
@@ -9482,10 +9485,14 @@
                 sections.forEach(section => section.toggleAttribute('hidden', '#' + section.id !== target));
                 settings.scrollIntoView({block:'nearest'});
             }
+            if (moveFocus) {
+                const heading = document.querySelector(target + ' h2');
+                if (heading instanceof HTMLElement) heading.focus({preventScroll:true});
+            }
         }
         links.forEach(link => link.addEventListener('click', event => {
             event.preventDefault();
-            selectCategory(link);
+            selectCategory(link, true);
         }));
         document.querySelectorAll('.workspace-tools button').forEach(button => {
             button.addEventListener('click', () => {
