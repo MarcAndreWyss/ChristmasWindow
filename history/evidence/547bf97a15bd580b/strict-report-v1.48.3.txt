@@ -1,0 +1,633 @@
+../../tmp/cw1483.js(213,59): error TS2345: Argument of type 'HTMLElement | null' is not assignable to parameter of type 'Node'.
+  Type 'null' is not assignable to type 'Node'.
+../../tmp/cw1483.js(1299,64): error TS2538: Type 'null' cannot be used as an index type.
+../../tmp/cw1483.js(1780,29): error TS7006: Parameter 'id' implicitly has an 'any' type.
+../../tmp/cw1483.js(1813,21): error TS7006: Parameter 'element' implicitly has an 'any' type.
+../../tmp/cw1483.js(1813,30): error TS7006: Parameter 'transform' implicitly has an 'any' type.
+../../tmp/cw1483.js(1814,24): error TS7006: Parameter 'element' implicitly has an 'any' type.
+../../tmp/cw1483.js(1815,21): error TS7006: Parameter 'element' implicitly has an 'any' type.
+../../tmp/cw1483.js(1843,37): error TS7006: Parameter 'defaultStroke' implicitly has an 'any' type.
+../../tmp/cw1483.js(1843,52): error TS7006: Parameter 'defaultWidth' implicitly has an 'any' type.
+../../tmp/cw1483.js(1844,17): error TS7006: Parameter 'parent' implicitly has an 'any' type.
+../../tmp/cw1483.js(1844,25): error TS7006: Parameter 'd' implicitly has an 'any' type.
+../../tmp/cw1483.js(1844,28): error TS7006: Parameter 'fill' implicitly has an 'any' type.
+../../tmp/cw1483.js(1847,17): error TS7053: Element implicitly has an 'any' type because expression of type '"stroke-linejoin"' can't be used to index type '{ d: any; fill: any; stroke: any; 'stroke-width': any; 'stroke-linecap': string; }'.
+  Property 'stroke-linejoin' does not exist on type '{ d: any; fill: any; stroke: any; 'stroke-width': any; 'stroke-linecap': string; }'.
+../../tmp/cw1483.js(1899,35): error TS7006: Parameter 'parent' implicitly has an 'any' type.
+../../tmp/cw1483.js(1899,43): error TS7006: Parameter 'id' implicitly has an 'any' type.
+../../tmp/cw1483.js(1899,47): error TS7006: Parameter 'colors' implicitly has an 'any' type.
+../../tmp/cw1483.js(1899,55): error TS7006: Parameter 'y1' implicitly has an 'any' type.
+../../tmp/cw1483.js(1899,59): error TS7006: Parameter 'y2' implicitly has an 'any' type.
+../../tmp/cw1483.js(1901,25): error TS7006: Parameter 'color' implicitly has an 'any' type.
+../../tmp/cw1483.js(1901,32): error TS7006: Parameter 'index' implicitly has an 'any' type.
+../../tmp/cw1483.js(1905,33): error TS7006: Parameter 'rootElement' implicitly has an 'any' type.
+../../tmp/cw1483.js(1909,34): error TS7006: Parameter 'context' implicitly has an 'any' type.
+../../tmp/cw1483.js(1909,43): error TS7006: Parameter 'name' implicitly has an 'any' type.
+../../tmp/cw1483.js(1909,49): error TS7006: Parameter 'x' implicitly has an 'any' type.
+../../tmp/cw1483.js(1909,52): error TS7006: Parameter 'y' implicitly has an 'any' type.
+../../tmp/cw1483.js(1949,32): error TS7006: Parameter 'context' implicitly has an 'any' type.
+../../tmp/cw1483.js(1949,41): error TS7006: Parameter 'partName' implicitly has an 'any' type.
+../../tmp/cw1483.js(1967,35): error TS7006: Parameter 'context' implicitly has an 'any' type.
+../../tmp/cw1483.js(1967,44): error TS7006: Parameter 'legIndex' implicitly has an 'any' type.
+../../tmp/cw1483.js(1967,56): error TS7031: Binding element 'x' implicitly has an 'any' type.
+../../tmp/cw1483.js(1967,59): error TS7031: Binding element 'y' implicitly has an 'any' type.
+../../tmp/cw1483.js(1967,62): error TS7031: Binding element 'upperLegLength' implicitly has an 'any' type.
+../../tmp/cw1483.js(1967,78): error TS7031: Binding element 'lowerLegLength' implicitly has an 'any' type.
+../../tmp/cw1483.js(1967,94): error TS7031: Binding element 'fillColor' implicitly has an 'any' type.
+../../tmp/cw1483.js(1967,109): error TS7031: Binding element 'isAnimal' implicitly has an 'any' type.
+../../tmp/cw1483.js(1995,27): error TS7006: Parameter 'legRig' implicitly has an 'any' type.
+../../tmp/cw1483.js(1995,35): error TS7006: Parameter 'hipAngleRadians' implicitly has an 'any' type.
+../../tmp/cw1483.js(1995,52): error TS7006: Parameter 'kneeAngleRadians' implicitly has an 'any' type.
+../../tmp/cw1483.js(1995,70): error TS7006: Parameter 'footAngleRadians' implicitly has an 'any' type.
+../../tmp/cw1483.js(2008,30): error TS7006: Parameter 'p' implicitly has an 'any' type.
+../../tmp/cw1483.js(2008,33): error TS7006: Parameter 'v' implicitly has an 'any' type.
+../../tmp/cw1483.js(2008,36): error TS7006: Parameter 'w' implicitly has an 'any' type.
+../../tmp/cw1483.js(2009,29): error TS7006: Parameter 'p' implicitly has an 'any' type.
+../../tmp/cw1483.js(2009,40): error TS7006: Parameter 'v' implicitly has an 'any' type.
+../../tmp/cw1483.js(2010,22): error TS7006: Parameter 'p' implicitly has an 'any' type.
+../../tmp/cw1483.js(2010,25): error TS7006: Parameter 'q' implicitly has an 'any' type.
+../../tmp/cw1483.js(2010,28): error TS7006: Parameter 't' implicitly has an 'any' type.
+../../tmp/cw1483.js(2014,23): error TS7006: Parameter 'sign' implicitly has an 'any' type.
+../../tmp/cw1483.js(2025,34): error TS7006: Parameter 'u' implicitly has an 'any' type.
+../../tmp/cw1483.js(2025,37): error TS7006: Parameter 'v' implicitly has an 'any' type.
+../../tmp/cw1483.js(2029,32): error TS7006: Parameter 'context' implicitly has an 'any' type.
+../../tmp/cw1483.js(2029,41): error TS7006: Parameter 'timeSeconds' implicitly has an 'any' type.
+../../tmp/cw1483.js(2029,54): error TS7006: Parameter 'strideScale' implicitly has an 'any' type.
+../../tmp/cw1483.js(2070,38): error TS7006: Parameter 'context' implicitly has an 'any' type.
+../../tmp/cw1483.js(2070,47): error TS7006: Parameter 'actorType' implicitly has an 'any' type.
+../../tmp/cw1483.js(2070,58): error TS7006: Parameter 'wool' implicitly has an 'any' type.
+../../tmp/cw1483.js(2070,64): error TS7006: Parameter 'don' implicitly has an 'any' type.
+../../tmp/cw1483.js(2070,69): error TS7006: Parameter 'c' implicitly has an 'any' type.
+../../tmp/cw1483.js(2121,38): error TS7006: Parameter 'context' implicitly has an 'any' type.
+../../tmp/cw1483.js(2121,47): error TS7006: Parameter 'wool' implicitly has an 'any' type.
+../../tmp/cw1483.js(2121,53): error TS7006: Parameter 'c' implicitly has an 'any' type.
+../../tmp/cw1483.js(2153,33): error TS7006: Parameter 'context' implicitly has an 'any' type.
+../../tmp/cw1483.js(2153,42): error TS7006: Parameter 'actorType' implicitly has an 'any' type.
+../../tmp/cw1483.js(2168,38): error TS7006: Parameter 'parent' implicitly has an 'any' type.
+../../tmp/cw1483.js(2168,46): error TS7006: Parameter 'pathData' implicitly has an 'any' type.
+../../tmp/cw1483.js(2168,56): error TS7006: Parameter 'stroke' implicitly has an 'any' type.
+../../tmp/cw1483.js(2168,64): error TS7006: Parameter 'width' implicitly has an 'any' type.
+../../tmp/cw1483.js(2177,29): error TS7006: Parameter 'context' implicitly has an 'any' type.
+../../tmp/cw1483.js(2177,38): error TS7006: Parameter 'drawStyledPath' implicitly has an 'any' type.
+../../tmp/cw1483.js(2303,33): error TS7006: Parameter 'context' implicitly has an 'any' type.
+../../tmp/cw1483.js(2303,42): error TS7006: Parameter 'drawStyledPath' implicitly has an 'any' type.
+../../tmp/cw1483.js(2303,58): error TS7006: Parameter 'bodyGroup' implicitly has an 'any' type.
+../../tmp/cw1483.js(2400,25): error TS7006: Parameter 'context' implicitly has an 'any' type.
+../../tmp/cw1483.js(2485,31): error TS7006: Parameter 'context' implicitly has an 'any' type.
+../../tmp/cw1483.js(2485,40): error TS7006: Parameter 'drawStyledPath' implicitly has an 'any' type.
+../../tmp/cw1483.js(2607,35): error TS7006: Parameter 'context' implicitly has an 'any' type.
+../../tmp/cw1483.js(2607,44): error TS7006: Parameter 'drawStyledPath' implicitly has an 'any' type.
+../../tmp/cw1483.js(2607,60): error TS7006: Parameter 'bodyGroup' implicitly has an 'any' type.
+../../tmp/cw1483.js(2739,32): error TS7006: Parameter 'context' implicitly has an 'any' type.
+../../tmp/cw1483.js(2739,41): error TS7006: Parameter 'drawStyledPath' implicitly has an 'any' type.
+../../tmp/cw1483.js(2820,27): error TS7006: Parameter 'context' implicitly has an 'any' type.
+../../tmp/cw1483.js(2878,33): error TS7006: Parameter 'context' implicitly has an 'any' type.
+../../tmp/cw1483.js(2878,42): error TS7006: Parameter 'drawStyledPath' implicitly has an 'any' type.
+../../tmp/cw1483.js(2948,37): error TS7006: Parameter 'context' implicitly has an 'any' type.
+../../tmp/cw1483.js(2948,46): error TS7006: Parameter 'drawStyledPath' implicitly has an 'any' type.
+../../tmp/cw1483.js(2948,62): error TS7006: Parameter 'bodyGroup' implicitly has an 'any' type.
+../../tmp/cw1483.js(3043,29): error TS7006: Parameter 'context' implicitly has an 'any' type.
+../../tmp/cw1483.js(3162,44): error TS7006: Parameter 'gaitPhase' implicitly has an 'any' type.
+../../tmp/cw1483.js(3162,55): error TS7006: Parameter 'swingProgress' implicitly has an 'any' type.
+../../tmp/cw1483.js(3169,36): error TS7006: Parameter 'actor' implicitly has an 'any' type.
+../../tmp/cw1483.js(3169,43): error TS7006: Parameter 'isWalking' implicitly has an 'any' type.
+../../tmp/cw1483.js(3205,38): error TS7006: Parameter 'actor' implicitly has an 'any' type.
+../../tmp/cw1483.js(3205,45): error TS7006: Parameter 'isWalking' implicitly has an 'any' type.
+../../tmp/cw1483.js(3230,33): error TS7006: Parameter 'actor' implicitly has an 'any' type.
+../../tmp/cw1483.js(3230,40): error TS7006: Parameter 'poseTimeSeconds' implicitly has an 'any' type.
+../../tmp/cw1483.js(3230,57): error TS7006: Parameter 'isWalking' implicitly has an 'any' type.
+../../tmp/cw1483.js(3248,33): error TS7006: Parameter 'context' implicitly has an 'any' type.
+../../tmp/cw1483.js(3379,38): error TS7006: Parameter 'context' implicitly has an 'any' type.
+../../tmp/cw1483.js(3379,47): error TS7006: Parameter 'actorType' implicitly has an 'any' type.
+../../tmp/cw1483.js(3379,58): error TS7006: Parameter 'mary' implicitly has an 'any' type.
+../../tmp/cw1483.js(3415,38): error TS7006: Parameter 'context' implicitly has an 'any' type.
+../../tmp/cw1483.js(3415,49): error TS7031: Binding element 'mary' implicitly has an 'any' type.
+../../tmp/cw1483.js(3415,55): error TS7031: Binding element 'jose' implicitly has an 'any' type.
+../../tmp/cw1483.js(3415,61): error TS7031: Binding element 'robe' implicitly has an 'any' type.
+../../tmp/cw1483.js(3415,67): error TS7031: Binding element 'shade' implicitly has an 'any' type.
+../../tmp/cw1483.js(3415,74): error TS7031: Binding element 'light' implicitly has an 'any' type.
+../../tmp/cw1483.js(3415,81): error TS7031: Binding element 'trim' implicitly has an 'any' type.
+../../tmp/cw1483.js(3455,32): error TS7006: Parameter 'context' implicitly has an 'any' type.
+../../tmp/cw1483.js(3455,41): error TS7006: Parameter 'actorType' implicitly has an 'any' type.
+../../tmp/cw1483.js(3504,20): error TS7006: Parameter 'nowMs' implicitly has an 'any' type.
+../../tmp/cw1483.js(3505,31): error TS7006: Parameter 'nowMs' implicitly has an 'any' type.
+../../tmp/cw1483.js(3511,21): error TS7006: Parameter 'deltaSeconds' implicitly has an 'any' type.
+../../tmp/cw1483.js(3511,35): error TS7006: Parameter 'playbackRate' implicitly has an 'any' type.
+../../tmp/cw1483.js(3520,11): error TS7034: Variable 'stationaryActors' implicitly has type 'any[]' in some locations where its type cannot be determined.
+../../tmp/cw1483.js(3531,62): error TS2339: Property 'y' does not exist on type 'never'.
+../../tmp/cw1483.js(3532,72): error TS2339: Property 'root' does not exist on type 'never'.
+../../tmp/cw1483.js(3541,120): error TS7006: Parameter 'parent' implicitly has an 'any' type.
+../../tmp/cw1483.js(3554,21): error TS7053: Element implicitly has an 'any' type because expression of type 'string' can't be used to index type '{}'.
+  No index signature with a parameter of type 'string' was found on type '{}'.
+../../tmp/cw1483.js(3571,11): error TS7034: Variable 'skyStars' implicitly has type 'any[]' in some locations where its type cannot be determined.
+../../tmp/cw1483.js(3631,9): error TS7034: Variable 'cloudBoundingBoxes' implicitly has type 'any[]' in some locations where its type cannot be determined.
+../../tmp/cw1483.js(3634,24): error TS7006: Parameter 'cloudUpdateDue' implicitly has an 'any' type.
+../../tmp/cw1483.js(3634,40): error TS7006: Parameter 'starUpdateDue' implicitly has an 'any' type.
+../../tmp/cw1483.js(3658,27): error TS7005: Variable 'skyStars' implicitly has an 'any[]' type.
+../../tmp/cw1483.js(3663,35): error TS7005: Variable 'cloudBoundingBoxes' implicitly has an 'any[]' type.
+../../tmp/cw1483.js(3673,17): error TS2339: Property 'isMeteorVisible' does not exist on type '{ nextMeteorTimeSeconds: number; meteorPositionX: number; meteorPositionY: number; isMeteorActive: boolean; }'.
+../../tmp/cw1483.js(3674,17): error TS2339: Property 'meteorClockSeconds' does not exist on type '{ nextMeteorTimeSeconds: number; meteorPositionX: number; meteorPositionY: number; isMeteorActive: boolean; }'.
+../../tmp/cw1483.js(3675,17): error TS2339: Property 'meteorCount' does not exist on type '{ nextMeteorTimeSeconds: number; meteorPositionX: number; meteorPositionY: number; isMeteorActive: boolean; }'.
+../../tmp/cw1483.js(3677,17): error TS2339: Property 'meteorStartSeconds' does not exist on type '{ nextMeteorTimeSeconds: number; meteorPositionX: number; meteorPositionY: number; isMeteorActive: boolean; }'.
+../../tmp/cw1483.js(3678,17): error TS2339: Property 'meteorAngle' does not exist on type '{ nextMeteorTimeSeconds: number; meteorPositionX: number; meteorPositionY: number; isMeteorActive: boolean; }'.
+../../tmp/cw1483.js(3679,17): error TS2339: Property 'meteorLength' does not exist on type '{ nextMeteorTimeSeconds: number; meteorPositionX: number; meteorPositionY: number; isMeteorActive: boolean; }'.
+../../tmp/cw1483.js(3680,17): error TS2339: Property 'meteorBrightness' does not exist on type '{ nextMeteorTimeSeconds: number; meteorPositionX: number; meteorPositionY: number; isMeteorActive: boolean; }'.
+../../tmp/cw1483.js(3681,17): error TS2339: Property 'meteorDX' does not exist on type '{ nextMeteorTimeSeconds: number; meteorPositionX: number; meteorPositionY: number; isMeteorActive: boolean; }'.
+../../tmp/cw1483.js(3682,17): error TS2339: Property 'meteorDY' does not exist on type '{ nextMeteorTimeSeconds: number; meteorPositionX: number; meteorPositionY: number; isMeteorActive: boolean; }'.
+../../tmp/cw1483.js(3686,21): error TS2339: Property 'meteorCount' does not exist on type '{ nextMeteorTimeSeconds: number; meteorPositionX: number; meteorPositionY: number; isMeteorActive: boolean; }'.
+../../tmp/cw1483.js(3687,21): error TS2339: Property 'meteorStartSeconds' does not exist on type '{ nextMeteorTimeSeconds: number; meteorPositionX: number; meteorPositionY: number; isMeteorActive: boolean; }'.
+../../tmp/cw1483.js(3687,54): error TS2339: Property 'meteorClockSeconds' does not exist on type '{ nextMeteorTimeSeconds: number; meteorPositionX: number; meteorPositionY: number; isMeteorActive: boolean; }'.
+../../tmp/cw1483.js(3691,21): error TS2339: Property 'meteorDX' does not exist on type '{ nextMeteorTimeSeconds: number; meteorPositionX: number; meteorPositionY: number; isMeteorActive: boolean; }'.
+../../tmp/cw1483.js(3692,21): error TS2339: Property 'meteorDY' does not exist on type '{ nextMeteorTimeSeconds: number; meteorPositionX: number; meteorPositionY: number; isMeteorActive: boolean; }'.
+../../tmp/cw1483.js(3695,21): error TS2339: Property 'meteorAngle' does not exist on type '{ nextMeteorTimeSeconds: number; meteorPositionX: number; meteorPositionY: number; isMeteorActive: boolean; }'.
+../../tmp/cw1483.js(3695,75): error TS2339: Property 'meteorDY' does not exist on type '{ nextMeteorTimeSeconds: number; meteorPositionX: number; meteorPositionY: number; isMeteorActive: boolean; }'.
+../../tmp/cw1483.js(3695,97): error TS2339: Property 'meteorDX' does not exist on type '{ nextMeteorTimeSeconds: number; meteorPositionX: number; meteorPositionY: number; isMeteorActive: boolean; }'.
+../../tmp/cw1483.js(3696,21): error TS2339: Property 'meteorLength' does not exist on type '{ nextMeteorTimeSeconds: number; meteorPositionX: number; meteorPositionY: number; isMeteorActive: boolean; }'.
+../../tmp/cw1483.js(3697,21): error TS2339: Property 'meteorBrightness' does not exist on type '{ nextMeteorTimeSeconds: number; meteorPositionX: number; meteorPositionY: number; isMeteorActive: boolean; }'.
+../../tmp/cw1483.js(3698,55): error TS2339: Property 'meteorLength' does not exist on type '{ nextMeteorTimeSeconds: number; meteorPositionX: number; meteorPositionY: number; isMeteorActive: boolean; }'.
+../../tmp/cw1483.js(3699,72): error TS2339: Property 'meteorLength' does not exist on type '{ nextMeteorTimeSeconds: number; meteorPositionX: number; meteorPositionY: number; isMeteorActive: boolean; }'.
+../../tmp/cw1483.js(3702,57): error TS2339: Property 'meteorClockSeconds' does not exist on type '{ nextMeteorTimeSeconds: number; meteorPositionX: number; meteorPositionY: number; isMeteorActive: boolean; }'.
+../../tmp/cw1483.js(3704,28): error TS7006: Parameter 'realDeltaSeconds' implicitly has an 'any' type.
+../../tmp/cw1483.js(3705,21): error TS2339: Property 'meteorClockSeconds' does not exist on type '{ nextMeteorTimeSeconds: number; meteorPositionX: number; meteorPositionY: number; isMeteorActive: boolean; }'.
+../../tmp/cw1483.js(3707,29): error TS2339: Property 'isMeteorVisible' does not exist on type '{ nextMeteorTimeSeconds: number; meteorPositionX: number; meteorPositionY: number; isMeteorActive: boolean; }'.
+../../tmp/cw1483.js(3709,29): error TS2339: Property 'isMeteorVisible' does not exist on type '{ nextMeteorTimeSeconds: number; meteorPositionX: number; meteorPositionY: number; isMeteorActive: boolean; }'.
+../../tmp/cw1483.js(3711,59): error TS2339: Property 'meteorClockSeconds' does not exist on type '{ nextMeteorTimeSeconds: number; meteorPositionX: number; meteorPositionY: number; isMeteorActive: boolean; }'.
+../../tmp/cw1483.js(3717,56): error TS2339: Property 'meteorClockSeconds' does not exist on type '{ nextMeteorTimeSeconds: number; meteorPositionX: number; meteorPositionY: number; isMeteorActive: boolean; }'.
+../../tmp/cw1483.js(3723,40): error TS2339: Property 'meteorClockSeconds' does not exist on type '{ nextMeteorTimeSeconds: number; meteorPositionX: number; meteorPositionY: number; isMeteorActive: boolean; }'.
+../../tmp/cw1483.js(3723,73): error TS2339: Property 'meteorStartSeconds' does not exist on type '{ nextMeteorTimeSeconds: number; meteorPositionX: number; meteorPositionY: number; isMeteorActive: boolean; }'.
+../../tmp/cw1483.js(3726,25): error TS2339: Property 'isMeteorVisible' does not exist on type '{ nextMeteorTimeSeconds: number; meteorPositionX: number; meteorPositionY: number; isMeteorActive: boolean; }'.
+../../tmp/cw1483.js(3732,121): error TS2339: Property 'meteorDX' does not exist on type '{ nextMeteorTimeSeconds: number; meteorPositionX: number; meteorPositionY: number; isMeteorActive: boolean; }'.
+../../tmp/cw1483.js(3732,192): error TS2339: Property 'meteorDY' does not exist on type '{ nextMeteorTimeSeconds: number; meteorPositionX: number; meteorPositionY: number; isMeteorActive: boolean; }'.
+../../tmp/cw1483.js(3732,224): error TS2339: Property 'meteorAngle' does not exist on type '{ nextMeteorTimeSeconds: number; meteorPositionX: number; meteorPositionY: number; isMeteorActive: boolean; }'.
+../../tmp/cw1483.js(3733,59): error TS2339: Property 'meteorBrightness' does not exist on type '{ nextMeteorTimeSeconds: number; meteorPositionX: number; meteorPositionY: number; isMeteorActive: boolean; }'.
+../../tmp/cw1483.js(3734,21): error TS2339: Property 'isMeteorVisible' does not exist on type '{ nextMeteorTimeSeconds: number; meteorPositionX: number; meteorPositionY: number; isMeteorActive: boolean; }'.
+../../tmp/cw1483.js(3740,57): error TS2339: Property 'meteorClockSeconds' does not exist on type '{ nextMeteorTimeSeconds: number; meteorPositionX: number; meteorPositionY: number; isMeteorActive: boolean; }'.
+../../tmp/cw1483.js(3751,26): error TS7006: Parameter 'parent' implicitly has an 'any' type.
+../../tmp/cw1483.js(3751,34): error TS7006: Parameter 'j' implicitly has an 'any' type.
+../../tmp/cw1483.js(3751,37): error TS7006: Parameter 'far' implicitly has an 'any' type.
+../../tmp/cw1483.js(3751,42): error TS7006: Parameter 'front' implicitly has an 'any' type.
+../../tmp/cw1483.js(3751,49): error TS7006: Parameter 'offset' implicitly has an 'any' type.
+../../tmp/cw1483.js(3895,38): error TS7006: Parameter 'sceneX' implicitly has an 'any' type.
+../../tmp/cw1483.js(3899,32): error TS7006: Parameter 'timeSeconds' implicitly has an 'any' type.
+../../tmp/cw1483.js(3899,45): error TS7006: Parameter 'camelIndex' implicitly has an 'any' type.
+../../tmp/cw1483.js(3919,30): error TS7006: Parameter 'camelGroup' implicitly has an 'any' type.
+../../tmp/cw1483.js(3919,42): error TS7006: Parameter 'camelIndex' implicitly has an 'any' type.
+../../tmp/cw1483.js(3919,54): error TS7006: Parameter 'timeSeconds' implicitly has an 'any' type.
+../../tmp/cw1483.js(3919,67): error TS7006: Parameter 'scale' implicitly has an 'any' type.
+../../tmp/cw1483.js(3919,74): error TS7006: Parameter 'sceneX' implicitly has an 'any' type.
+../../tmp/cw1483.js(3973,11): error TS7034: Variable 'sceneLamps' implicitly has type 'any[]' in some locations where its type cannot be determined.
+../../tmp/cw1483.js(3974,25): error TS7006: Parameter 'parent' implicitly has an 'any' type.
+../../tmp/cw1483.js(3974,33): error TS7006: Parameter 'x' implicitly has an 'any' type.
+../../tmp/cw1483.js(3974,36): error TS7006: Parameter 'y' implicitly has an 'any' type.
+../../tmp/cw1483.js(3974,39): error TS7006: Parameter 'radius' implicitly has an 'any' type.
+../../tmp/cw1483.js(4000,29): error TS7006: Parameter 'pathData' implicitly has an 'any' type.
+../../tmp/cw1483.js(4000,39): error TS7006: Parameter 'fill' implicitly has an 'any' type.
+../../tmp/cw1483.js(4062,29): error TS7006: Parameter 'parent' implicitly has an 'any' type.
+../../tmp/cw1483.js(4062,37): error TS7006: Parameter 'pathData' implicitly has an 'any' type.
+../../tmp/cw1483.js(4062,47): error TS7006: Parameter 'fill' implicitly has an 'any' type.
+../../tmp/cw1483.js(4076,35): error TS7006: Parameter 'parentGroup' implicitly has an 'any' type.
+../../tmp/cw1483.js(4076,48): error TS7006: Parameter 'textureId' implicitly has an 'any' type.
+../../tmp/cw1483.js(4076,59): error TS7006: Parameter 'outlinePath' implicitly has an 'any' type.
+../../tmp/cw1483.js(4076,74): error TS7031: Binding element 'x' implicitly has an 'any' type.
+../../tmp/cw1483.js(4076,77): error TS7031: Binding element 'y' implicitly has an 'any' type.
+../../tmp/cw1483.js(4076,80): error TS7031: Binding element 'width' implicitly has an 'any' type.
+../../tmp/cw1483.js(4076,87): error TS7031: Binding element 'height' implicitly has an 'any' type.
+../../tmp/cw1483.js(4076,95): error TS7031: Binding element 'colors' implicitly has an 'any' type.
+../../tmp/cw1483.js(4099,31): error TS7006: Parameter 'parentGroup' implicitly has an 'any' type.
+../../tmp/cw1483.js(4099,46): error TS7031: Binding element 'x' implicitly has an 'any' type.
+../../tmp/cw1483.js(4099,49): error TS7031: Binding element 'y' implicitly has an 'any' type.
+../../tmp/cw1483.js(4099,52): error TS7031: Binding element 'width' implicitly has an 'any' type.
+../../tmp/cw1483.js(4099,59): error TS7031: Binding element 'height' implicitly has an 'any' type.
+../../tmp/cw1483.js(4099,67): error TS7031: Binding element 'isArched' implicitly has an 'any' type.
+../../tmp/cw1483.js(4103,28): error TS7005: Variable 'sceneLamps' implicitly has an 'any[]' type.
+../../tmp/cw1483.js(4109,32): error TS7031: Binding element 'x' implicitly has an 'any' type.
+../../tmp/cw1483.js(4109,35): error TS7031: Binding element 'y' implicitly has an 'any' type.
+../../tmp/cw1483.js(4109,38): error TS7031: Binding element 'width' implicitly has an 'any' type.
+../../tmp/cw1483.js(4109,45): error TS7031: Binding element 'height' implicitly has an 'any' type.
+../../tmp/cw1483.js(4109,53): error TS7031: Binding element 'houseIndex' implicitly has an 'any' type.
+../../tmp/cw1483.js(4109,65): error TS7031: Binding element 'roof' implicitly has an 'any' type.
+../../tmp/cw1483.js(4109,71): error TS7031: Binding element 'windows' implicitly has an 'any' type.
+../../tmp/cw1483.js(4208,33): error TS7006: Parameter 'relativeX' implicitly has an 'any' type.
+../../tmp/cw1483.js(4208,44): error TS7006: Parameter 'relativeY' implicitly has an 'any' type.
+../../tmp/cw1483.js(4208,55): error TS7006: Parameter 'width' implicitly has an 'any' type.
+../../tmp/cw1483.js(4208,62): error TS7006: Parameter 'height' implicitly has an 'any' type.
+../../tmp/cw1483.js(4259,27): error TS7006: Parameter 'context' implicitly has an 'any' type.
+../../tmp/cw1483.js(4259,36): error TS7006: Parameter 'rootGroup' implicitly has an 'any' type.
+../../tmp/cw1483.js(4259,47): error TS7006: Parameter 'drawStyledPath' implicitly has an 'any' type.
+../../tmp/cw1483.js(4259,65): error TS7031: Binding element 'horn' implicitly has an 'any' type.
+../../tmp/cw1483.js(4259,71): error TS7031: Binding element 'face' implicitly has an 'any' type.
+../../tmp/cw1483.js(4259,77): error TS7031: Binding element 'muzzle' implicitly has an 'any' type.
+../../tmp/cw1483.js(4259,85): error TS7031: Binding element 'coat' implicitly has an 'any' type.
+../../tmp/cw1483.js(4259,93): error TS7006: Parameter 'fur' implicitly has an 'any' type.
+../../tmp/cw1483.js(4326,23): error TS7006: Parameter 'actor' implicitly has an 'any' type.
+../../tmp/cw1483.js(4333,23): error TS7006: Parameter 'id' implicitly has an 'any' type.
+../../tmp/cw1483.js(4333,27): error TS7006: Parameter 'stops' implicitly has an 'any' type.
+../../tmp/cw1483.js(4349,35): error TS7006: Parameter 'parent' implicitly has an 'any' type.
+../../tmp/cw1483.js(4349,43): error TS7006: Parameter 'id' implicitly has an 'any' type.
+../../tmp/cw1483.js(4349,47): error TS7006: Parameter 'clipOutline' implicitly has an 'any' type.
+../../tmp/cw1483.js(4349,62): error TS7031: Binding element 'x' implicitly has an 'any' type.
+../../tmp/cw1483.js(4349,65): error TS7031: Binding element 'y' implicitly has an 'any' type.
+../../tmp/cw1483.js(4349,68): error TS7031: Binding element 'w' implicitly has an 'any' type.
+../../tmp/cw1483.js(4349,71): error TS7031: Binding element 'h' implicitly has an 'any' type.
+../../tmp/cw1483.js(4349,74): error TS7031: Binding element 'count' implicitly has an 'any' type.
+../../tmp/cw1483.js(4473,31): error TS7006: Parameter 'context' implicitly has an 'any' type.
+../../tmp/cw1483.js(4473,40): error TS7006: Parameter 'rootGroup' implicitly has an 'any' type.
+../../tmp/cw1483.js(4473,51): error TS7006: Parameter 'drawStyledPath' implicitly has an 'any' type.
+../../tmp/cw1483.js(4473,67): error TS7006: Parameter 'nextRandom' implicitly has an 'any' type.
+../../tmp/cw1483.js(4570,27): error TS7006: Parameter 'actor' implicitly has an 'any' type.
+../../tmp/cw1483.js(4684,25): error TS7006: Parameter 'drawStyledPath' implicitly has an 'any' type.
+../../tmp/cw1483.js(4684,41): error TS7006: Parameter 'parent' implicitly has an 'any' type.
+../../tmp/cw1483.js(4684,49): error TS7006: Parameter 'nextRandom' implicitly has an 'any' type.
+../../tmp/cw1483.js(4684,63): error TS7031: Binding element 'x' implicitly has an 'any' type.
+../../tmp/cw1483.js(4684,66): error TS7031: Binding element 'y' implicitly has an 'any' type.
+../../tmp/cw1483.js(4684,69): error TS7031: Binding element 'width' implicitly has an 'any' type.
+../../tmp/cw1483.js(4684,76): error TS7031: Binding element 'height' implicitly has an 'any' type.
+../../tmp/cw1483.js(4684,84): error TS7031: Binding element 'highlightColor' implicitly has an 'any' type.
+../../tmp/cw1483.js(4684,100): error TS7031: Binding element 'shadowColor' implicitly has an 'any' type.
+../../tmp/cw1483.js(4703,32): error TS7006: Parameter 'actor' implicitly has an 'any' type.
+../../tmp/cw1483.js(4833,33): error TS7006: Parameter 'actor' implicitly has an 'any' type.
+../../tmp/cw1483.js(4833,40): error TS7006: Parameter 'sheepIndex' implicitly has an 'any' type.
+../../tmp/cw1483.js(4842,32): error TS7006: Parameter 'parent' implicitly has an 'any' type.
+../../tmp/cw1483.js(4842,40): error TS7006: Parameter 'd' implicitly has an 'any' type.
+../../tmp/cw1483.js(4842,43): error TS7006: Parameter 'fill' implicitly has an 'any' type.
+../../tmp/cw1483.js(4966,36): error TS7006: Parameter 't' implicitly has an 'any' type.
+../../tmp/cw1483.js(4971,45): error TS7006: Parameter 'u' implicitly has an 'any' type.
+../../tmp/cw1483.js(4971,48): error TS7006: Parameter 'v' implicitly has an 'any' type.
+../../tmp/cw1483.js(4975,41): error TS2345: Argument of type 'string | null' is not assignable to parameter of type 'string'.
+  Type 'null' is not assignable to type 'string'.
+../../tmp/cw1483.js(4991,33): error TS7006: Parameter 'actor' implicitly has an 'any' type.
+../../tmp/cw1483.js(4991,40): error TS7006: Parameter 'sheepIndex' implicitly has an 'any' type.
+../../tmp/cw1483.js(4991,52): error TS7006: Parameter 'isLamb' implicitly has an 'any' type.
+../../tmp/cw1483.js(5000,32): error TS7006: Parameter 'parent' implicitly has an 'any' type.
+../../tmp/cw1483.js(5000,40): error TS7006: Parameter 'd' implicitly has an 'any' type.
+../../tmp/cw1483.js(5000,43): error TS7006: Parameter 'fill' implicitly has an 'any' type.
+../../tmp/cw1483.js(5031,34): error TS2345: Argument of type '{ legIndex: number | boolean; x: number | boolean; y: number; upperLegLength: number; lowerLegLength: number; isAnimal: boolean; usesDeformableSheepLeg: boolean; skin: SVGPathElement; light: SVGPathElement; hoof: SVGPathElement; split: SVGPathElement; }' is not assignable to parameter of type 'never'.
+../../tmp/cw1483.js(5149,41): error TS7006: Parameter 'localX' implicitly has an 'any' type.
+../../tmp/cw1483.js(5149,49): error TS7006: Parameter 'localY' implicitly has an 'any' type.
+../../tmp/cw1483.js(5156,37): error TS2345: Argument of type 'string | null' is not assignable to parameter of type 'string'.
+  Type 'null' is not assignable to type 'string'.
+../../tmp/cw1483.js(5172,35): error TS7006: Parameter 'lightUpdateDue' implicitly has an 'any' type.
+../../tmp/cw1483.js(5172,51): error TS7006: Parameter 'starUpdateDue' implicitly has an 'any' type.
+../../tmp/cw1483.js(5172,66): error TS7006: Parameter 'restPoseUpdateDue' implicitly has an 'any' type.
+../../tmp/cw1483.js(5178,30): error TS7005: Variable 'sceneLamps' implicitly has an 'any[]' type.
+../../tmp/cw1483.js(5200,30): error TS2339: Property 'poseGraze' does not exist on type '{ actorType: ActorType; x: number; y: number; scale: number; direction: number; root: SVGGElement; bodyParts: {}; legRigs: never[]; seed: number; }'.
+../../tmp/cw1483.js(5216,19): error TS7006: Parameter 'key' implicitly has an 'any' type.
+../../tmp/cw1483.js(5216,24): error TS7006: Parameter 'actor' implicitly has an 'any' type.
+../../tmp/cw1483.js(5217,18): error TS7006: Parameter 'key' implicitly has an 'any' type.
+../../tmp/cw1483.js(5220,29): error TS7006: Parameter 'herdIndex' implicitly has an 'any' type.
+../../tmp/cw1483.js(5220,40): error TS7006: Parameter 'isLamb' implicitly has an 'any' type.
+../../tmp/cw1483.js(5226,32): error TS7006: Parameter 'parent' implicitly has an 'any' type.
+../../tmp/cw1483.js(5228,19): error TS2339: Property 'lightingResources' does not exist on type 'never'.
+../../tmp/cw1483.js(5229,19): error TS2339: Property 'lightingResources' does not exist on type 'never'.
+../../tmp/cw1483.js(5230,19): error TS2339: Property 'root' does not exist on type 'never'.
+../../tmp/cw1483.js(5231,19): error TS2339: Property 'lightingResources' does not exist on type 'never'.
+../../tmp/cw1483.js(5233,15): error TS2339: Property 'root' does not exist on type 'never'.
+../../tmp/cw1483.js(5234,35): error TS2339: Property 'actorType' does not exist on type 'never'.
+../../tmp/cw1483.js(5234,99): error TS2339: Property 'herdPoolIndex' does not exist on type 'never'.
+../../tmp/cw1483.js(5234,116): error TS2339: Property 'lamb' does not exist on type 'never'.
+../../tmp/cw1483.js(5238,38): error TS7006: Parameter 'leader' implicitly has an 'any' type.
+../../tmp/cw1483.js(5297,38): error TS2345: Argument of type 'any' is not assignable to parameter of type 'never'.
+../../tmp/cw1483.js(5302,26): error TS7005: Variable 'sceneLamps' implicitly has an 'any[]' type.
+../../tmp/cw1483.js(5339,42): error TS2345: Argument of type 'any' is not assignable to parameter of type 'never'.
+../../tmp/cw1483.js(5343,30): error TS7006: Parameter 'a' implicitly has an 'any' type.
+../../tmp/cw1483.js(5343,33): error TS7006: Parameter 'target' implicitly has an 'any' type.
+../../tmp/cw1483.js(5343,41): error TS7006: Parameter 'deltaSeconds' implicitly has an 'any' type.
+../../tmp/cw1483.js(5356,41): error TS7006: Parameter 'a' implicitly has an 'any' type.
+../../tmp/cw1483.js(5356,44): error TS7006: Parameter 'target' implicitly has an 'any' type.
+../../tmp/cw1483.js(5356,52): error TS7006: Parameter 'front' implicitly has an 'any' type.
+../../tmp/cw1483.js(5356,59): error TS7006: Parameter 'isFirstFollower' implicitly has an 'any' type.
+../../tmp/cw1483.js(5356,76): error TS7006: Parameter 'previousActor' implicitly has an 'any' type.
+../../tmp/cw1483.js(5363,30): error TS7006: Parameter 'deltaSeconds' implicitly has an 'any' type.
+../../tmp/cw1483.js(5364,15): error TS7005: Variable 'leader' implicitly has an 'any' type.
+../../tmp/cw1483.js(5367,19): error TS7005: Variable 'a' implicitly has an 'any' type.
+../../tmp/cw1483.js(5368,19): error TS7005: Variable 'previousActor' implicitly has an 'any' type.
+../../tmp/cw1483.js(5389,9): error TS7053: Element implicitly has an 'any' type because expression of type 'string' can't be used to index type '{}'.
+  No index signature with a parameter of type 'string' was found on type '{}'.
+../../tmp/cw1483.js(5392,33): error TS2339: Property 'donkey' does not exist on type '{}'.
+../../tmp/cw1483.js(5393,29): error TS2339: Property 'ox' does not exist on type '{}'.
+../../tmp/cw1483.js(5394,61): error TS2339: Property 'ox' does not exist on type '{}'.
+../../tmp/cw1483.js(5394,85): error TS2339: Property 'infant' does not exist on type '{}'.
+../../tmp/cw1483.js(5395,38): error TS2339: Property 'restingLamb' does not exist on type '{}'.
+../../tmp/cw1483.js(5402,31): error TS7006: Parameter 'pathData' implicitly has an 'any' type.
+../../tmp/cw1483.js(5402,41): error TS7006: Parameter 'fill' implicitly has an 'any' type.
+../../tmp/cw1483.js(5427,13): error TS2322: Type 'string | null' is not assignable to type 'string | number'.
+  Type 'null' is not assignable to type 'string | number'.
+../../tmp/cw1483.js(5472,69): error TS2339: Property 'infant' does not exist on type '{}'.
+../../tmp/cw1483.js(5473,74): error TS2339: Property 'infant' does not exist on type '{}'.
+../../tmp/cw1483.js(5474,35): error TS2339: Property 'donkey' does not exist on type '{}'.
+../../tmp/cw1483.js(5474,58): error TS2339: Property 'ox' does not exist on type '{}'.
+../../tmp/cw1483.js(5479,36): error TS7006: Parameter 'actor' implicitly has an 'any' type.
+../../tmp/cw1483.js(5479,43): error TS7006: Parameter 'sceneX' implicitly has an 'any' type.
+../../tmp/cw1483.js(5482,33): error TS7006: Parameter 'actor' implicitly has an 'any' type.
+../../tmp/cw1483.js(5482,40): error TS7006: Parameter 'sceneX' implicitly has an 'any' type.
+../../tmp/cw1483.js(5485,37): error TS7006: Parameter 'actor' implicitly has an 'any' type.
+../../tmp/cw1483.js(5485,44): error TS7006: Parameter 'poseTimeSeconds' implicitly has an 'any' type.
+../../tmp/cw1483.js(5515,28): error TS7006: Parameter 'lagSeconds' implicitly has an 'any' type.
+../../tmp/cw1483.js(5533,27): error TS7006: Parameter 'lagSeconds' implicitly has an 'any' type.
+../../tmp/cw1483.js(5542,39): error TS7006: Parameter 'actor' implicitly has an 'any' type.
+../../tmp/cw1483.js(5542,46): error TS7006: Parameter 'poseTimeSeconds' implicitly has an 'any' type.
+../../tmp/cw1483.js(5542,63): error TS7006: Parameter 'sceneX' implicitly has an 'any' type.
+../../tmp/cw1483.js(5542,71): error TS7006: Parameter 'isWalking' implicitly has an 'any' type.
+../../tmp/cw1483.js(5566,26): error TS7006: Parameter 'actor' implicitly has an 'any' type.
+../../tmp/cw1483.js(5566,33): error TS7006: Parameter 'sceneX' implicitly has an 'any' type.
+../../tmp/cw1483.js(5566,41): error TS7006: Parameter 'isWalking' implicitly has an 'any' type.
+../../tmp/cw1483.js(5603,29): error TS7006: Parameter 'parentGroup' implicitly has an 'any' type.
+../../tmp/cw1483.js(5603,42): error TS7006: Parameter 'pathData' implicitly has an 'any' type.
+../../tmp/cw1483.js(5603,52): error TS7006: Parameter 'strokeColor' implicitly has an 'any' type.
+../../tmp/cw1483.js(5707,25): error TS7006: Parameter 'x1' implicitly has an 'any' type.
+../../tmp/cw1483.js(5707,29): error TS7006: Parameter 'y1' implicitly has an 'any' type.
+../../tmp/cw1483.js(5707,33): error TS7006: Parameter 'x2' implicitly has an 'any' type.
+../../tmp/cw1483.js(5707,37): error TS7006: Parameter 'y2' implicitly has an 'any' type.
+../../tmp/cw1483.js(5707,41): error TS7006: Parameter 'width' implicitly has an 'any' type.
+../../tmp/cw1483.js(5717,24): error TS7006: Parameter 't' implicitly has an 'any' type.
+../../tmp/cw1483.js(5718,22): error TS7006: Parameter 't' implicitly has an 'any' type.
+../../tmp/cw1483.js(5719,36): error TS7006: Parameter 't' implicitly has an 'any' type.
+../../tmp/cw1483.js(5719,39): error TS7006: Parameter 'o' implicitly has an 'any' type.
+../../tmp/cw1483.js(5720,23): error TS7006: Parameter 'side' implicitly has an 'any' type.
+../../tmp/cw1483.js(5789,41): error TS7006: Parameter 't' implicitly has an 'any' type.
+../../tmp/cw1483.js(5789,44): error TS7006: Parameter 'v' implicitly has an 'any' type.
+../../tmp/cw1483.js(5790,27): error TS7006: Parameter 'v' implicitly has an 'any' type.
+../../tmp/cw1483.js(5822,47): error TS2345: Argument of type 'string' is not assignable to parameter of type 'never'.
+../../tmp/cw1483.js(5904,11): error TS7034: Variable 'angels' implicitly has type 'any[]' in some locations where its type cannot be determined.
+../../tmp/cw1483.js(5905,31): error TS7006: Parameter 'root' implicitly has an 'any' type.
+../../tmp/cw1483.js(5905,37): error TS7006: Parameter 'wings' implicitly has an 'any' type.
+../../tmp/cw1483.js(5905,44): error TS7006: Parameter 'feathers' implicitly has an 'any' type.
+../../tmp/cw1483.js(5988,30): error TS7006: Parameter 'root' implicitly has an 'any' type.
+../../tmp/cw1483.js(5988,36): error TS7006: Parameter 'isGoldenAngel' implicitly has an 'any' type.
+../../tmp/cw1483.js(6058,30): error TS7006: Parameter 'root' implicitly has an 'any' type.
+../../tmp/cw1483.js(6058,36): error TS7006: Parameter 'isGoldenAngel' implicitly has an 'any' type.
+../../tmp/cw1483.js(6058,53): error TS7031: Binding element 'robeColor' implicitly has an 'any' type.
+../../tmp/cw1483.js(6058,64): error TS7031: Binding element 'angelOutlineColor' implicitly has an 'any' type.
+../../tmp/cw1483.js(6058,83): error TS7031: Binding element 'robeShadowColor' implicitly has an 'any' type.
+../../tmp/cw1483.js(6058,100): error TS7031: Binding element 'robeTrimColor' implicitly has an 'any' type.
+../../tmp/cw1483.js(6108,34): error TS7006: Parameter 'root' implicitly has an 'any' type.
+../../tmp/cw1483.js(6108,42): error TS7031: Binding element 'robeColor' implicitly has an 'any' type.
+../../tmp/cw1483.js(6108,53): error TS7031: Binding element 'angelOutlineColor' implicitly has an 'any' type.
+../../tmp/cw1483.js(6108,72): error TS7031: Binding element 'robeShadowColor' implicitly has an 'any' type.
+../../tmp/cw1483.js(6108,89): error TS7031: Binding element 'robeHighlightColor' implicitly has an 'any' type.
+../../tmp/cw1483.js(6108,109): error TS7031: Binding element 'robeTrimColor' implicitly has an 'any' type.
+../../tmp/cw1483.js(6159,26): error TS7006: Parameter 'x' implicitly has an 'any' type.
+../../tmp/cw1483.js(6159,29): error TS7006: Parameter 'y' implicitly has an 'any' type.
+../../tmp/cw1483.js(6159,32): error TS7006: Parameter 'direction' implicitly has an 'any' type.
+../../tmp/cw1483.js(6159,43): error TS7006: Parameter 'robeColor' implicitly has an 'any' type.
+../../tmp/cw1483.js(6159,54): error TS7006: Parameter 'periodSeconds' implicitly has an 'any' type.
+../../tmp/cw1483.js(6171,15): error TS7034: Variable 'wings' implicitly has type 'any[]' in some locations where its type cannot be determined.
+../../tmp/cw1483.js(6172,15): error TS7034: Variable 'feathers' implicitly has type 'any[]' in some locations where its type cannot be determined.
+../../tmp/cw1483.js(6173,32): error TS7005: Variable 'wings' implicitly has an 'any[]' type.
+../../tmp/cw1483.js(6173,39): error TS7005: Variable 'feathers' implicitly has an 'any[]' type.
+../../tmp/cw1483.js(6180,13): error TS7005: Variable 'wings' implicitly has an 'any[]' type.
+../../tmp/cw1483.js(6181,13): error TS7005: Variable 'feathers' implicitly has an 'any[]' type.
+../../tmp/cw1483.js(6232,31): error TS7006: Parameter 'timeSeconds' implicitly has an 'any' type.
+../../tmp/cw1483.js(6233,27): error TS7005: Variable 'angels' implicitly has an 'any[]' type.
+../../tmp/cw1483.js(6242,34): error TS7006: Parameter 'wing' implicitly has an 'any' type.
+../../tmp/cw1483.js(6242,40): error TS7006: Parameter 'i' implicitly has an 'any' type.
+../../tmp/cw1483.js(6243,37): error TS7006: Parameter 'feather' implicitly has an 'any' type.
+../../tmp/cw1483.js(6243,46): error TS7006: Parameter 'i' implicitly has an 'any' type.
+../../tmp/cw1483.js(6266,29): error TS7005: Variable 'stationaryActors' implicitly has an 'any[]' type.
+../../tmp/cw1483.js(6273,36): error TS7006: Parameter 'timeSeconds' implicitly has an 'any' type.
+../../tmp/cw1483.js(6304,35): error TS7006: Parameter 'progress' implicitly has an 'any' type.
+../../tmp/cw1483.js(6308,37): error TS7006: Parameter 'lampX' implicitly has an 'any' type.
+../../tmp/cw1483.js(6312,36): error TS7006: Parameter 'timeSeconds' implicitly has an 'any' type.
+../../tmp/cw1483.js(6316,13): error TS7034: Variable 'lastFlickerTimeSeconds' implicitly has type 'any' in some locations where its type cannot be determined.
+../../tmp/cw1483.js(6317,13): error TS7034: Variable 'cachedFlickerValue' implicitly has type 'any' in some locations where its type cannot be determined.
+../../tmp/cw1483.js(6319,17): error TS7005: Variable 'lastFlickerTimeSeconds' implicitly has an 'any' type.
+../../tmp/cw1483.js(6323,20): error TS7005: Variable 'cachedFlickerValue' implicitly has an 'any' type.
+../../tmp/cw1483.js(6327,40): error TS7006: Parameter 'node' implicitly has an 'any' type.
+../../tmp/cw1483.js(6327,46): error TS7006: Parameter 'cx' implicitly has an 'any' type.
+../../tmp/cw1483.js(6327,50): error TS7006: Parameter 'cy' implicitly has an 'any' type.
+../../tmp/cw1483.js(6327,54): error TS7006: Parameter 'rx' implicitly has an 'any' type.
+../../tmp/cw1483.js(6327,58): error TS7006: Parameter 'ry' implicitly has an 'any' type.
+../../tmp/cw1483.js(6327,62): error TS7006: Parameter 'opacity' implicitly has an 'any' type.
+../../tmp/cw1483.js(6357,49): error TS7006: Parameter 'actor' implicitly has an 'any' type.
+../../tmp/cw1483.js(6386,37): error TS7006: Parameter 'lighting' implicitly has an 'any' type.
+../../tmp/cw1483.js(6386,47): error TS7006: Parameter 'enabled' implicitly has an 'any' type.
+../../tmp/cw1483.js(6386,56): error TS7006: Parameter 'updateMatrix' implicitly has an 'any' type.
+../../tmp/cw1483.js(6386,70): error TS7006: Parameter 'warmLightIntensity' implicitly has an 'any' type.
+../../tmp/cw1483.js(6386,90): error TS7006: Parameter 'coolTintIntensity' implicitly has an 'any' type.
+../../tmp/cw1483.js(6388,39): error TS7006: Parameter 'coefficient' implicitly has an 'any' type.
+../../tmp/cw1483.js(6396,39): error TS7006: Parameter 'actor' implicitly has an 'any' type.
+../../tmp/cw1483.js(6403,40): error TS7006: Parameter 'actor' implicitly has an 'any' type.
+../../tmp/cw1483.js(6403,47): error TS7006: Parameter 'lighting' implicitly has an 'any' type.
+../../tmp/cw1483.js(6403,57): error TS7006: Parameter 'enabled' implicitly has an 'any' type.
+../../tmp/cw1483.js(6416,33): error TS7006: Parameter 'actor' implicitly has an 'any' type.
+../../tmp/cw1483.js(6416,40): error TS7006: Parameter 'lighting' implicitly has an 'any' type.
+../../tmp/cw1483.js(6416,50): error TS7006: Parameter 'enabled' implicitly has an 'any' type.
+../../tmp/cw1483.js(6416,59): error TS7006: Parameter 'sceneX' implicitly has an 'any' type.
+../../tmp/cw1483.js(6416,67): error TS7006: Parameter 'isFamily' implicitly has an 'any' type.
+../../tmp/cw1483.js(6416,77): error TS7006: Parameter 'lampX' implicitly has an 'any' type.
+../../tmp/cw1483.js(6416,84): error TS7006: Parameter 'warmLightIntensity' implicitly has an 'any' type.
+../../tmp/cw1483.js(6416,104): error TS7006: Parameter 'lampInfluence' implicitly has an 'any' type.
+../../tmp/cw1483.js(6416,119): error TS7006: Parameter 'flickerIntensity' implicitly has an 'any' type.
+../../tmp/cw1483.js(6448,34): error TS7006: Parameter 'actor' implicitly has an 'any' type.
+../../tmp/cw1483.js(6448,41): error TS7006: Parameter 'sceneX' implicitly has an 'any' type.
+../../tmp/cw1483.js(6451,26): error TS7005: Variable 'stationaryActors' implicitly has an 'any[]' type.
+../../tmp/cw1483.js(6472,13): error TS7034: Variable 'lanternGroundGlow' implicitly has type 'any' in some locations where its type cannot be determined.
+../../tmp/cw1483.js(6475,24): error TS7005: Variable 'lanternGroundGlow' implicitly has an 'any' type.
+../../tmp/cw1483.js(6539,13): error TS7034: Variable 'activeInteraction' implicitly has type 'any' in some locations where its type cannot be determined.
+../../tmp/cw1483.js(6553,35): error TS7006: Parameter 'kind' implicitly has an 'any' type.
+../../tmp/cw1483.js(6578,41): error TS7006: Parameter 'kind' implicitly has an 'any' type.
+../../tmp/cw1483.js(6579,17): error TS7005: Variable 'activeInteraction' implicitly has an 'any' type.
+../../tmp/cw1483.js(6582,72): error TS7005: Variable 'activeInteraction' implicitly has an 'any' type.
+../../tmp/cw1483.js(6585,37): error TS7006: Parameter 'deltaSeconds' implicitly has an 'any' type.
+../../tmp/cw1483.js(6586,17): error TS7005: Variable 'activeInteraction' implicitly has an 'any' type.
+../../tmp/cw1483.js(6589,18): error TS7005: Variable 'activeInteraction' implicitly has an 'any' type.
+../../tmp/cw1483.js(6600,17): error TS7005: Variable 'activeInteraction' implicitly has an 'any' type.
+../../tmp/cw1483.js(6606,17): error TS7005: Variable 'activeInteraction' implicitly has an 'any' type.
+../../tmp/cw1483.js(6609,22): error TS7005: Variable 'activeInteraction' implicitly has an 'any' type.
+../../tmp/cw1483.js(6614,25): error TS7006: Parameter 'kind' implicitly has an 'any' type.
+../../tmp/cw1483.js(6617,35): error TS7005: Variable 'activeInteraction' implicitly has an 'any' type.
+../../tmp/cw1483.js(6617,55): error TS7053: Element implicitly has an 'any' type because expression of type 'any' can't be used to index type '{ child: string; family: string; lamb: string; sheep: string; star: string; }'.
+../../tmp/cw1483.js(6624,29): error TS7006: Parameter 'timeSeconds' implicitly has an 'any' type.
+../../tmp/cw1483.js(6630,27): error TS7006: Parameter 'delaySeconds' implicitly has an 'any' type.
+../../tmp/cw1483.js(6630,41): error TS7006: Parameter 'durationSeconds' implicitly has an 'any' type.
+../../tmp/cw1483.js(6644,40): error TS7006: Parameter 'actor' implicitly has an 'any' type.
+../../tmp/cw1483.js(6644,47): error TS7006: Parameter 'poseTimeSeconds' implicitly has an 'any' type.
+../../tmp/cw1483.js(6644,64): error TS7006: Parameter 'maryReaction' implicitly has an 'any' type.
+../../tmp/cw1483.js(6644,78): error TS7006: Parameter 'familyReaction' implicitly has an 'any' type.
+../../tmp/cw1483.js(6661,42): error TS7006: Parameter 'actor' implicitly has an 'any' type.
+../../tmp/cw1483.js(6661,49): error TS7006: Parameter 'poseTimeSeconds' implicitly has an 'any' type.
+../../tmp/cw1483.js(6661,66): error TS7006: Parameter 'josephReaction' implicitly has an 'any' type.
+../../tmp/cw1483.js(6661,82): error TS7006: Parameter 'familyReaction' implicitly has an 'any' type.
+../../tmp/cw1483.js(6669,42): error TS7006: Parameter 'actor' implicitly has an 'any' type.
+../../tmp/cw1483.js(6669,49): error TS7006: Parameter 'poseTimeSeconds' implicitly has an 'any' type.
+../../tmp/cw1483.js(6669,66): error TS7006: Parameter 'childReaction' implicitly has an 'any' type.
+../../tmp/cw1483.js(6691,42): error TS7006: Parameter 'actor' implicitly has an 'any' type.
+../../tmp/cw1483.js(6691,49): error TS7006: Parameter 'poseTimeSeconds' implicitly has an 'any' type.
+../../tmp/cw1483.js(6691,66): error TS7006: Parameter 'josephReaction' implicitly has an 'any' type.
+../../tmp/cw1483.js(6695,38): error TS7006: Parameter 'actor' implicitly has an 'any' type.
+../../tmp/cw1483.js(6695,45): error TS7006: Parameter 'poseTimeSeconds' implicitly has an 'any' type.
+../../tmp/cw1483.js(6695,62): error TS7006: Parameter 'josephReaction' implicitly has an 'any' type.
+../../tmp/cw1483.js(6704,47): error TS7006: Parameter 'actor' implicitly has an 'any' type.
+../../tmp/cw1483.js(6704,54): error TS7006: Parameter 'poseTimeSeconds' implicitly has an 'any' type.
+../../tmp/cw1483.js(6704,71): error TS7006: Parameter 'lambReaction' implicitly has an 'any' type.
+../../tmp/cw1483.js(6715,36): error TS7006: Parameter 'actor' implicitly has an 'any' type.
+../../tmp/cw1483.js(6715,43): error TS7006: Parameter 'poseTimeSeconds' implicitly has an 'any' type.
+../../tmp/cw1483.js(6722,38): error TS2339: Property 'mary' does not exist on type '{}'.
+../../tmp/cw1483.js(6725,38): error TS2339: Property 'joseph' does not exist on type '{}'.
+../../tmp/cw1483.js(6728,38): error TS2339: Property 'infant' does not exist on type '{}'.
+../../tmp/cw1483.js(6731,38): error TS2339: Property 'donkey' does not exist on type '{}'.
+../../tmp/cw1483.js(6734,38): error TS2339: Property 'ox' does not exist on type '{}'.
+../../tmp/cw1483.js(6737,38): error TS2339: Property 'restingLamb' does not exist on type '{}'.
+../../tmp/cw1483.js(6776,23): error TS7006: Parameter 'g' implicitly has an 'any' type.
+../../tmp/cw1483.js(6776,26): error TS7006: Parameter 'd' implicitly has an 'any' type.
+../../tmp/cw1483.js(6776,29): error TS7006: Parameter 'c' implicitly has an 'any' type.
+../../tmp/cw1483.js(6776,32): error TS7006: Parameter 'w' implicitly has an 'any' type.
+../../tmp/cw1483.js(6789,23): error TS7006: Parameter 'parent' implicitly has an 'any' type.
+../../tmp/cw1483.js(6789,31): error TS7006: Parameter 'x' implicitly has an 'any' type.
+../../tmp/cw1483.js(6789,34): error TS7006: Parameter 'y' implicitly has an 'any' type.
+../../tmp/cw1483.js(6789,37): error TS7006: Parameter 'scale' implicitly has an 'any' type.
+../../tmp/cw1483.js(6829,38): error TS7006: Parameter 'n' implicitly has an 'any' type.
+../../tmp/cw1483.js(6865,23): error TS7006: Parameter 'parent' implicitly has an 'any' type.
+../../tmp/cw1483.js(6865,31): error TS7006: Parameter 'x' implicitly has an 'any' type.
+../../tmp/cw1483.js(6865,34): error TS7006: Parameter 'y' implicitly has an 'any' type.
+../../tmp/cw1483.js(6865,37): error TS7006: Parameter 'scale' implicitly has an 'any' type.
+../../tmp/cw1483.js(6876,23): error TS7006: Parameter 'parent' implicitly has an 'any' type.
+../../tmp/cw1483.js(6876,31): error TS7006: Parameter 'x' implicitly has an 'any' type.
+../../tmp/cw1483.js(6876,34): error TS7006: Parameter 'y' implicitly has an 'any' type.
+../../tmp/cw1483.js(6876,37): error TS7006: Parameter 'scale' implicitly has an 'any' type.
+../../tmp/cw1483.js(6951,34): error TS7006: Parameter 'n' implicitly has an 'any' type.
+../../tmp/cw1483.js(6956,42): error TS7006: Parameter 'g' implicitly has an 'any' type.
+../../tmp/cw1483.js(6956,45): error TS7006: Parameter 'id' implicitly has an 'any' type.
+../../tmp/cw1483.js(7004,34): error TS7006: Parameter 'g' implicitly has an 'any' type.
+../../tmp/cw1483.js(7063,40): error TS7006: Parameter 'g' implicitly has an 'any' type.
+../../tmp/cw1483.js(7092,76): error TS2345: Argument of type 'string' is not assignable to parameter of type 'never'.
+../../tmp/cw1483.js(7152,38): error TS7006: Parameter 'g' implicitly has an 'any' type.
+../../tmp/cw1483.js(7186,32): error TS7006: Parameter 'p' implicitly has an 'any' type.
+../../tmp/cw1483.js(7186,35): error TS7006: Parameter 'near' implicitly has an 'any' type.
+../../tmp/cw1483.js(7186,41): error TS7006: Parameter 'tex' implicitly has an 'any' type.
+../../tmp/cw1483.js(7224,32): error TS7006: Parameter 'edges' implicitly has an 'any' type.
+../../tmp/cw1483.js(7224,39): error TS7006: Parameter 'near' implicitly has an 'any' type.
+../../tmp/cw1483.js(7224,45): error TS7006: Parameter 'g' implicitly has an 'any' type.
+../../tmp/cw1483.js(7283,34): error TS7006: Parameter 'p' implicitly has an 'any' type.
+../../tmp/cw1483.js(7283,37): error TS7006: Parameter 'near' implicitly has an 'any' type.
+../../tmp/cw1483.js(7293,27): error TS7006: Parameter 't' implicitly has an 'any' type.
+../../tmp/cw1483.js(7308,28): error TS7006: Parameter 'pts' implicitly has an 'any' type.
+../../tmp/cw1483.js(7308,44): error TS7006: Parameter 'a' implicitly has an 'any' type.
+../../tmp/cw1483.js(7308,47): error TS7006: Parameter 'i' implicitly has an 'any' type.
+../../tmp/cw1483.js(7342,34): error TS7006: Parameter 'n' implicitly has an 'any' type.
+../../tmp/cw1483.js(7348,28): error TS7053: Element implicitly has an 'any' type because expression of type 'any' can't be used to index type '{ "#405467": ("#4b5e70" | "#344657")[]; "#53676b": ("#607477" | "#46595e")[]; "#69776b": ("#788477" | "#59685d")[]; "#727b58": ("#808765" | "#626d51")[]; }'.
+../../tmp/cw1483.js(7476,9): error TS2322: Type '{ startTimeSeconds: number; durationSeconds: number; strength: number; }' is not assignable to type 'null'.
+../../tmp/cw1483.js(7483,40): error TS7006: Parameter 'sceneX' implicitly has an 'any' type.
+../../tmp/cw1483.js(7493,86): error TS2339: Property 'startTimeSeconds' does not exist on type 'never'.
+../../tmp/cw1483.js(7493,187): error TS2339: Property 'durationSeconds' does not exist on type 'never'.
+../../tmp/cw1483.js(7500,56): error TS2339: Property 'strength' does not exist on type 'never'.
+../../tmp/cw1483.js(7533,41): error TS7006: Parameter 'element' implicitly has an 'any' type.
+../../tmp/cw1483.js(7533,50): error TS7006: Parameter 'transform' implicitly has an 'any' type.
+../../tmp/cw1483.js(7539,42): error TS7006: Parameter 'node' implicitly has an 'any' type.
+../../tmp/cw1483.js(7539,48): error TS7006: Parameter 'createMetadata' implicitly has an 'any' type.
+../../tmp/cw1483.js(7549,25): error TS7006: Parameter 'deltaSeconds' implicitly has an 'any' type.
+../../tmp/cw1483.js(7578,26): error TS7006: Parameter 'h' implicitly has an 'any' type.
+../../tmp/cw1483.js(7579,28): error TS7006: Parameter 'h' implicitly has an 'any' type.
+../../tmp/cw1483.js(7618,28): error TS7006: Parameter 'pathData' implicitly has an 'any' type.
+../../tmp/cw1483.js(7618,38): error TS7006: Parameter 'fill' implicitly has an 'any' type.
+../../tmp/cw1483.js(7696,24): error TS7006: Parameter 'x' implicitly has an 'any' type.
+../../tmp/cw1483.js(7696,27): error TS7006: Parameter 'y' implicitly has an 'any' type.
+../../tmp/cw1483.js(7696,30): error TS7006: Parameter 'scale' implicitly has an 'any' type.
+../../tmp/cw1483.js(7909,15): error TS7034: Variable 'bitmapCacheEntries' implicitly has type 'any[]' in some locations where its type cannot be determined.
+../../tmp/cw1483.js(7913,37): error TS7006: Parameter 'originalLayer' implicitly has an 'any' type.
+../../tmp/cw1483.js(7924,45): error TS7006: Parameter 'node' implicitly has an 'any' type.
+../../tmp/cw1483.js(7950,33): error TS7005: Variable 'bitmapCacheEntries' implicitly has an 'any[]' type.
+../../tmp/cw1483.js(7957,41): error TS7006: Parameter 'original' implicitly has an 'any' type.
+../../tmp/cw1483.js(7957,116): error TS7006: Parameter 'requestGeneration' implicitly has an 'any' type.
+../../tmp/cw1483.js(8140,40): error TS7006: Parameter 'nowMs' implicitly has an 'any' type.
+../../tmp/cw1483.js(8174,13): error TS7034: Variable 'sampleFrameIntervalsMs' implicitly has type 'any[]' in some locations where its type cannot be determined.
+../../tmp/cw1483.js(8175,13): error TS7034: Variable 'sampleRows' implicitly has type 'any[]' in some locations where its type cannot be determined.
+../../tmp/cw1483.js(8179,46): error TS2339: Property 'meteorCount' does not exist on type '{ nextMeteorTimeSeconds: number; meteorPositionX: number; meteorPositionY: number; isMeteorActive: boolean; }'.
+../../tmp/cw1483.js(8215,42): error TS7006: Parameter 'nowMs' implicitly has an 'any' type.
+../../tmp/cw1483.js(8215,49): error TS7006: Parameter 'cpuDurationMs' implicitly has an 'any' type.
+../../tmp/cw1483.js(8242,40): error TS7006: Parameter 'sampleDurationMs' implicitly has an 'any' type.
+../../tmp/cw1483.js(8245,44): error TS7005: Variable 'sampleFrameIntervalsMs' implicitly has an 'any[]' type.
+../../tmp/cw1483.js(8277,43): error TS2339: Property 'meteorCount' does not exist on type '{ nextMeteorTimeSeconds: number; meteorPositionX: number; meteorPositionY: number; isMeteorActive: boolean; }'.
+../../tmp/cw1483.js(8278,36): error TS7005: Variable 'sceneLamps' implicitly has an 'any[]' type.
+../../tmp/cw1483.js(8279,84): error TS2339: Property 'root' does not exist on type 'never'.
+../../tmp/cw1483.js(8282,47): error TS7053: Element implicitly has an 'any' type because expression of type 'string' can't be used to index type '{ TIMESTAMP: string; PROFILE: any; UPDATE_FPS: string; MEAN_CPU_MS: string; MAX_CPU_MS: string; INTERVAL_P95_MS: any; SVG_NODE_COUNT: any; HEAP_MIB: string; LAMP_COUNT: number; ACTOR_FILTER_COUNT: any; ... 9 more ...; BITMAP_LAYER_COUNT: number; }'.
+  No index signature with a parameter of type 'string' was found on type '{ TIMESTAMP: string; PROFILE: any; UPDATE_FPS: string; MEAN_CPU_MS: string; MAX_CPU_MS: string; INTERVAL_P95_MS: any; SVG_NODE_COUNT: any; HEAP_MIB: string; LAMP_COUNT: number; ACTOR_FILTER_COUNT: any; ... 9 more ...; BITMAP_LAYER_COUNT: number; }'.
+../../tmp/cw1483.js(8284,49): error TS7053: Element implicitly has an 'any' type because expression of type 'string' can't be used to index type '{ ACTIVE_SECONDS: string; PAUSED_SECONDS: string; INTERRUPTED_SECONDS: string; LONG_GAP_COUNT: number; PAUSE_COUNT: number; METEOR_COUNT: number; ORPHAN_LAMP_COUNT: number; ORPHAN_ACTOR_COUNT: number; }'.
+  No index signature with a parameter of type 'string' was found on type '{ ACTIVE_SECONDS: string; PAUSED_SECONDS: string; INTERRUPTED_SECONDS: string; LONG_GAP_COUNT: number; PAUSE_COUNT: number; METEOR_COUNT: number; ORPHAN_LAMP_COUNT: number; ORPHAN_ACTOR_COUNT: number; }'.
+../../tmp/cw1483.js(8288,38): error TS7006: Parameter 'row' implicitly has an 'any' type.
+../../tmp/cw1483.js(8339,36): error TS7006: Parameter 'value' implicitly has an 'any' type.
+../../tmp/cw1483.js(8347,39): error TS7006: Parameter 'row' implicitly has an 'any' type.
+../../tmp/cw1483.js(8347,44): error TS7006: Parameter 'sceneStatus' implicitly has an 'any' type.
+../../tmp/cw1483.js(8382,193): error TS2339: Property 'meteorClockSeconds' does not exist on type '{ nextMeteorTimeSeconds: number; meteorPositionX: number; meteorPositionY: number; isMeteorActive: boolean; }'.
+../../tmp/cw1483.js(8398,37): error TS7053: Element implicitly has an 'any' type because expression of type 'string' can't be used to index type 'Readonly<{ walk: "Wandergruppen"; camel: "Karawane"; meteor: "Sternschnuppen"; rest: "Ruhende Figuren"; angel: "Engel"; light: "Beleuchtung"; wind: "Wind"; cloud: "Wolken"; star: "Sterne"; status: "Status"; }>'.
+  No index signature with a parameter of type 'string' was found on type 'Readonly<{ walk: "Wandergruppen"; camel: "Karawane"; meteor: "Sternschnuppen"; rest: "Ruhende Figuren"; angel: "Engel"; light: "Beleuchtung"; wind: "Wind"; cloud: "Wolken"; star: "Sterne"; status: "Status"; }>'.
+../../tmp/cw1483.js(8400,29): error TS7053: Element implicitly has an 'any' type because expression of type 'string' can't be used to index type 'Readonly<{ walk: 60; camel: 60; meteor: 60; rest: 30; angel: 30; light: 30; wind: 20; cloud: 30; star: 10; status: 2; }>'.
+  No index signature with a parameter of type 'string' was found on type 'Readonly<{ walk: 60; camel: 60; meteor: 60; rest: 30; angel: 30; light: 30; wind: 20; cloud: 30; star: 10; status: 2; }>'.
+../../tmp/cw1483.js(8401,50): error TS2345: Argument of type 'string | null' is not assignable to parameter of type 'string'.
+  Type 'null' is not assignable to type 'string'.
+../../tmp/cw1483.js(8414,13): error TS7034: Variable 'dashboardView' implicitly has type 'any' in some locations where its type cannot be determined.
+../../tmp/cw1483.js(8415,41): error TS7006: Parameter 'view' implicitly has an 'any' type.
+../../tmp/cw1483.js(8415,47): error TS7006: Parameter 'row' implicitly has an 'any' type.
+../../tmp/cw1483.js(8415,52): error TS7006: Parameter 'details' implicitly has an 'any' type.
+../../tmp/cw1483.js(8415,61): error TS7006: Parameter 'status' implicitly has an 'any' type.
+../../tmp/cw1483.js(8422,44): error TS7006: Parameter 'view' implicitly has an 'any' type.
+../../tmp/cw1483.js(8422,50): error TS7006: Parameter 'row' implicitly has an 'any' type.
+../../tmp/cw1483.js(8425,32): error TS7053: Element implicitly has an 'any' type because expression of type 'any' can't be used to index type 'Readonly<{ walk: 60; camel: 60; meteor: 60; rest: 30; angel: 30; light: 30; wind: 20; cloud: 30; star: 10; status: 2; }>'.
+../../tmp/cw1483.js(8434,69): error TS7005: Variable 'sampleRows' implicitly has an 'any[]' type.
+../../tmp/cw1483.js(8437,39): error TS7006: Parameter 'view' implicitly has an 'any' type.
+../../tmp/cw1483.js(8437,45): error TS7006: Parameter 'fpsHistory' implicitly has an 'any' type.
+../../tmp/cw1483.js(8460,33): error TS7006: Parameter 'fps' implicitly has an 'any' type.
+../../tmp/cw1483.js(8460,38): error TS7006: Parameter 'index' implicitly has an 'any' type.
+../../tmp/cw1483.js(8471,45): error TS7006: Parameter 'row' implicitly has an 'any' type.
+../../tmp/cw1483.js(8472,18): error TS7005: Variable 'dashboardView' implicitly has an 'any' type.
+../../tmp/cw1483.js(8480,51): error TS7005: Variable 'sampleRows' implicitly has an 'any[]' type.
+../../tmp/cw1483.js(8485,115): error TS7005: Variable 'sampleRows' implicitly has an 'any[]' type.
+../../tmp/cw1483.js(8503,34): error TS7006: Parameter 'now' implicitly has an 'any' type.
+../../tmp/cw1483.js(8525,39): error TS7006: Parameter 'nowMs' implicitly has an 'any' type.
+../../tmp/cw1483.js(8525,46): error TS7006: Parameter 'frameRateCapHz' implicitly has an 'any' type.
+../../tmp/cw1483.js(8544,36): error TS7006: Parameter 'x' implicitly has an 'any' type.
+../../tmp/cw1483.js(8544,39): error TS7006: Parameter 'padding' implicitly has an 'any' type.
+../../tmp/cw1483.js(8555,41): error TS7006: Parameter 'subsystemKey' implicitly has an 'any' type.
+../../tmp/cw1483.js(8555,55): error TS7006: Parameter 'nowMs' implicitly has an 'any' type.
+../../tmp/cw1483.js(8555,62): error TS7006: Parameter 'frameRateCapHz' implicitly has an 'any' type.
+../../tmp/cw1483.js(8556,83): error TS7053: Element implicitly has an 'any' type because expression of type 'any' can't be used to index type 'Readonly<{ walk: 60; camel: 60; meteor: 60; rest: 30; angel: 30; light: 30; wind: 20; cloud: 30; star: 10; status: 2; }>'.
+../../tmp/cw1483.js(8561,40): error TS7053: Element implicitly has an 'any' type because expression of type 'any' can't be used to index type '{}'.
+../../tmp/cw1483.js(8565,13): error TS7053: Element implicitly has an 'any' type because expression of type 'any' can't be used to index type '{}'.
+../../tmp/cw1483.js(8569,30): error TS7006: Parameter 'subsystemKey' implicitly has an 'any' type.
+../../tmp/cw1483.js(8571,13): error TS7053: Element implicitly has an 'any' type because expression of type 'any' can't be used to index type '{}'.
+../../tmp/cw1483.js(8571,52): error TS7053: Element implicitly has an 'any' type because expression of type 'any' can't be used to index type '{}'.
+../../tmp/cw1483.js(8575,35): error TS7006: Parameter 'enabled' implicitly has an 'any' type.
+../../tmp/cw1483.js(8576,19): error TS7006: Parameter 'subsystemKey' implicitly has an 'any' type.
+../../tmp/cw1483.js(8576,42): error TS7053: Element implicitly has an 'any' type because expression of type 'any' can't be used to index type '{}'.
+../../tmp/cw1483.js(8577,79): error TS7053: Element implicitly has an 'any' type because expression of type 'string' can't be used to index type '{}'.
+  No index signature with a parameter of type 'string' was found on type '{}'.
+../../tmp/cw1483.js(8589,13): error TS18047: 'controls' is possibly 'null'.
+../../tmp/cw1483.js(8592,28): error TS7006: Parameter 'boundaryX' implicitly has an 'any' type.
+../../tmp/cw1483.js(8594,46): error TS2339: Property 'positionX' does not exist on type 'never'.
+../../tmp/cw1483.js(8654,24): error TS7006: Parameter 'deltaSeconds' implicitly has an 'any' type.
+../../tmp/cw1483.js(8660,23): error TS7006: Parameter 'meteorDeltaSeconds' implicitly has an 'any' type.
+../../tmp/cw1483.js(8662,63): error TS2339: Property 'meteorClockSeconds' does not exist on type '{ nextMeteorTimeSeconds: number; meteorPositionX: number; meteorPositionY: number; isMeteorActive: boolean; }'.
+../../tmp/cw1483.js(8668,34): error TS7006: Parameter 'deltaSeconds' implicitly has an 'any' type.
+../../tmp/cw1483.js(8668,48): error TS7006: Parameter 'nowMs' implicitly has an 'any' type.
+../../tmp/cw1483.js(8668,55): error TS7006: Parameter 'frameRateCapHz' implicitly has an 'any' type.
+../../tmp/cw1483.js(8676,36): error TS7006: Parameter 'cloudUpdateDue' implicitly has an 'any' type.
+../../tmp/cw1483.js(8676,52): error TS7006: Parameter 'starUpdateDue' implicitly has an 'any' type.
+../../tmp/cw1483.js(8676,67): error TS7006: Parameter 'lightUpdateDue' implicitly has an 'any' type.
+../../tmp/cw1483.js(8676,83): error TS7006: Parameter 'restPoseUpdateDue' implicitly has an 'any' type.
+../../tmp/cw1483.js(8684,41): error TS7006: Parameter 'actor' implicitly has an 'any' type.
+../../tmp/cw1483.js(8684,48): error TS7006: Parameter 'useBothRoutes' implicitly has an 'any' type.
+../../tmp/cw1483.js(8684,63): error TS7006: Parameter 'useBehindRoute' implicitly has an 'any' type.
+../../tmp/cw1483.js(8704,27): error TS7006: Parameter 'useBothRoutes' implicitly has an 'any' type.
+../../tmp/cw1483.js(8704,42): error TS7006: Parameter 'useBehindRoute' implicitly has an 'any' type.
+../../tmp/cw1483.js(8726,25): error TS7006: Parameter 'deltaSeconds' implicitly has an 'any' type.
+../../tmp/cw1483.js(8726,39): error TS7006: Parameter 'useBothRoutes' implicitly has an 'any' type.
+../../tmp/cw1483.js(8726,54): error TS7006: Parameter 'useBehindRoute' implicitly has an 'any' type.
+../../tmp/cw1483.js(8741,26): error TS7006: Parameter 'restPoseUpdateDue' implicitly has an 'any' type.
+../../tmp/cw1483.js(8741,45): error TS7006: Parameter 'useBothRoutes' implicitly has an 'any' type.
+../../tmp/cw1483.js(8741,60): error TS7006: Parameter 'useBehindRoute' implicitly has an 'any' type.
+../../tmp/cw1483.js(8746,37): error TS7005: Variable 'stationaryActors' implicitly has an 'any[]' type.
+../../tmp/cw1483.js(8784,20): error TS7006: Parameter 'lightUpdateDue' implicitly has an 'any' type.
+../../tmp/cw1483.js(8814,22): error TS7006: Parameter 'lightUpdateDue' implicitly has an 'any' type.
+../../tmp/cw1483.js(8817,37): error TS7005: Variable 'stationaryActors' implicitly has an 'any[]' type.
+../../tmp/cw1483.js(8826,50): error TS2339: Property 'actorType' does not exist on type 'never'.
+../../tmp/cw1483.js(8826,122): error TS2339: Property 'positionX' does not exist on type 'never'.
+../../tmp/cw1483.js(8832,16): error TS7006: Parameter 'statusUpdateDue' implicitly has an 'any' type.
+../../tmp/cw1483.js(8832,33): error TS7006: Parameter 'rate' implicitly has an 'any' type.
+../../tmp/cw1483.js(8835,290): error TS2339: Property 'lamb' does not exist on type 'never'.
+../../tmp/cw1483.js(8843,29): error TS7006: Parameter 'nowMs' implicitly has an 'any' type.
+../../tmp/cw1483.js(8852,13): error TS2531: Object is possibly 'null'.
+../../tmp/cw1483.js(8857,32): error TS7006: Parameter 'nowMs' implicitly has an 'any' type.
+../../tmp/cw1483.js(8975,37): error TS7006: Parameter 'control' implicitly has an 'any' type.
+../../tmp/cw1483.js(8975,46): error TS7006: Parameter 'visible' implicitly has an 'any' type.
+../../tmp/cw1483.js(8981,33): error TS7006: Parameter 'category' implicitly has an 'any' type.
+../../tmp/cw1483.js(8990,80): error TS7006: Parameter 'event' implicitly has an 'any' type.

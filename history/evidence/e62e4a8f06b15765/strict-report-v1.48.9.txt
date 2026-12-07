@@ -1,0 +1,227 @@
+../../tmp/cw-1.48.9.js(213,59): error TS2345: Argument of type 'HTMLElement | null' is not assignable to parameter of type 'Node'.
+  Type 'null' is not assignable to type 'Node'.
+../../tmp/cw-1.48.9.js(1321,64): error TS2538: Type 'null' cannot be used as an index type.
+../../tmp/cw-1.48.9.js(1769,48): error TS2345: Argument of type 'Record<string, string> | undefined' is not assignable to parameter of type 'Record<string, string>'.
+  Type 'undefined' is not assignable to type 'Record<string, string>'.
+../../tmp/cw-1.48.9.js(1771,17): error TS18048: 'cachedAttributes' is possibly 'undefined'.
+../../tmp/cw-1.48.9.js(1773,17): error TS18048: 'cachedAttributes' is possibly 'undefined'.
+../../tmp/cw-1.48.9.js(1946,35): error TS7006: Parameter 'parent' implicitly has an 'any' type.
+../../tmp/cw-1.48.9.js(1946,43): error TS7006: Parameter 'id' implicitly has an 'any' type.
+../../tmp/cw-1.48.9.js(1946,47): error TS7006: Parameter 'colors' implicitly has an 'any' type.
+../../tmp/cw-1.48.9.js(1946,55): error TS7006: Parameter 'y1' implicitly has an 'any' type.
+../../tmp/cw-1.48.9.js(1946,59): error TS7006: Parameter 'y2' implicitly has an 'any' type.
+../../tmp/cw-1.48.9.js(1948,25): error TS7006: Parameter 'color' implicitly has an 'any' type.
+../../tmp/cw-1.48.9.js(1948,32): error TS7006: Parameter 'index' implicitly has an 'any' type.
+../../tmp/cw-1.48.9.js(2096,30): error TS7006: Parameter 'p' implicitly has an 'any' type.
+../../tmp/cw-1.48.9.js(2096,33): error TS7006: Parameter 'v' implicitly has an 'any' type.
+../../tmp/cw-1.48.9.js(2096,36): error TS7006: Parameter 'w' implicitly has an 'any' type.
+../../tmp/cw-1.48.9.js(2097,29): error TS7006: Parameter 'p' implicitly has an 'any' type.
+../../tmp/cw-1.48.9.js(2097,40): error TS7006: Parameter 'v' implicitly has an 'any' type.
+../../tmp/cw-1.48.9.js(2098,22): error TS7006: Parameter 'p' implicitly has an 'any' type.
+../../tmp/cw-1.48.9.js(2098,25): error TS7006: Parameter 'q' implicitly has an 'any' type.
+../../tmp/cw-1.48.9.js(2098,28): error TS7006: Parameter 't' implicitly has an 'any' type.
+../../tmp/cw-1.48.9.js(2102,23): error TS7006: Parameter 'sign' implicitly has an 'any' type.
+../../tmp/cw-1.48.9.js(2113,34): error TS7006: Parameter 'u' implicitly has an 'any' type.
+../../tmp/cw-1.48.9.js(2113,37): error TS7006: Parameter 'v' implicitly has an 'any' type.
+../../tmp/cw-1.48.9.js(2285,38): error TS7006: Parameter 'parent' implicitly has an 'any' type.
+../../tmp/cw-1.48.9.js(2285,46): error TS7006: Parameter 'pathData' implicitly has an 'any' type.
+../../tmp/cw-1.48.9.js(2285,56): error TS7006: Parameter 'stroke' implicitly has an 'any' type.
+../../tmp/cw-1.48.9.js(2285,64): error TS7006: Parameter 'width' implicitly has an 'any' type.
+../../tmp/cw-1.48.9.js(3239,17): error TS18047: 'p' is possibly 'null'.
+../../tmp/cw-1.48.9.js(3240,17): error TS18047: 'p' is possibly 'null'.
+../../tmp/cw-1.48.9.js(5308,32): error TS7006: Parameter 'parent' implicitly has an 'any' type.
+../../tmp/cw-1.48.9.js(5308,40): error TS7006: Parameter 'd' implicitly has an 'any' type.
+../../tmp/cw-1.48.9.js(5308,43): error TS7006: Parameter 'fill' implicitly has an 'any' type.
+../../tmp/cw-1.48.9.js(5437,45): error TS7006: Parameter 'u' implicitly has an 'any' type.
+../../tmp/cw-1.48.9.js(5437,48): error TS7006: Parameter 'v' implicitly has an 'any' type.
+../../tmp/cw-1.48.9.js(5441,41): error TS2345: Argument of type 'string | null' is not assignable to parameter of type 'string'.
+  Type 'null' is not assignable to type 'string'.
+../../tmp/cw-1.48.9.js(5473,32): error TS7006: Parameter 'parent' implicitly has an 'any' type.
+../../tmp/cw-1.48.9.js(5473,40): error TS7006: Parameter 'd' implicitly has an 'any' type.
+../../tmp/cw-1.48.9.js(5473,43): error TS7006: Parameter 'fill' implicitly has an 'any' type.
+../../tmp/cw-1.48.9.js(5623,41): error TS7006: Parameter 'localX' implicitly has an 'any' type.
+../../tmp/cw-1.48.9.js(5623,49): error TS7006: Parameter 'localY' implicitly has an 'any' type.
+../../tmp/cw-1.48.9.js(5630,37): error TS2345: Argument of type 'string | null' is not assignable to parameter of type 'string'.
+  Type 'null' is not assignable to type 'string'.
+../../tmp/cw-1.48.9.js(5681,17): error TS2722: Cannot invoke an object which is possibly 'undefined'.
+../../tmp/cw-1.48.9.js(5741,97): error TS2345: Argument of type 'number | undefined' is not assignable to parameter of type 'number'.
+  Type 'undefined' is not assignable to type 'number'.
+../../tmp/cw-1.48.9.js(5804,32): error TS18048: 'leader' is possibly 'undefined'.
+../../tmp/cw-1.48.9.js(5805,13): error TS18048: 'leader' is possibly 'undefined'.
+../../tmp/cw-1.48.9.js(5806,13): error TS18048: 'leader' is possibly 'undefined'.
+../../tmp/cw-1.48.9.js(5811,9): error TS18048: 'leader' is possibly 'undefined'.
+../../tmp/cw-1.48.9.js(5812,9): error TS18048: 'leader' is possibly 'undefined'.
+../../tmp/cw-1.48.9.js(5812,29): error TS18048: 'leader' is possibly 'undefined'.
+../../tmp/cw-1.48.9.js(5813,38): error TS2345: Argument of type 'Actor | undefined' is not assignable to parameter of type 'Actor'.
+  Type 'undefined' is not assignable to type 'Actor'.
+    Type 'undefined' is not assignable to type 'Point2D'.
+../../tmp/cw-1.48.9.js(5815,37): error TS2345: Argument of type 'Actor | undefined' is not assignable to parameter of type 'Actor'.
+  Type 'undefined' is not assignable to type 'Actor'.
+    Type 'undefined' is not assignable to type 'Point2D'.
+../../tmp/cw-1.48.9.js(5818,47): error TS18048: 'leader' is possibly 'undefined'.
+../../tmp/cw-1.48.9.js(5833,36): error TS18048: 'a' is possibly 'undefined'.
+../../tmp/cw-1.48.9.js(5834,31): error TS2769: No overload matches this call.
+  Overload 1 of 4, '(target: {}, source: { x: number; y: number; scale: number; direction: number; seed: number; headRest: number; }): { x: number; y: number; scale: number; direction: number; seed: number; headRest: number; }', gave the following error.
+    Argument of type 'Actor | undefined' is not assignable to parameter of type '{}'.
+      Type 'undefined' is not assignable to type '{}'.
+  Overload 2 of 4, '(target: object, ...sources: any[]): any', gave the following error.
+    Argument of type 'Actor | undefined' is not assignable to parameter of type 'object'.
+      Type 'undefined' is not assignable to type 'object'.
+../../tmp/cw-1.48.9.js(5835,17): error TS18048: 'a' is possibly 'undefined'.
+../../tmp/cw-1.48.9.js(5840,13): error TS18048: 'a' is possibly 'undefined'.
+../../tmp/cw-1.48.9.js(5841,27): error TS2769: No overload matches this call.
+  Overload 1 of 4, '(target: {}, source: { routeBaseY: number; offset: number; positionX: number; travel: number; speed: number; rest: number; nextRest: number; lamb: boolean; phase: number; }): { routeBaseY: number; ... 7 more ...; phase: number; }', gave the following error.
+    Argument of type 'Actor | undefined' is not assignable to parameter of type '{}'.
+      Type 'undefined' is not assignable to type '{}'.
+  Overload 2 of 4, '(target: object, ...sources: any[]): any', gave the following error.
+    Argument of type 'Actor | undefined' is not assignable to parameter of type 'object'.
+      Type 'undefined' is not assignable to type 'object'.
+../../tmp/cw-1.48.9.js(5842,29): error TS18048: 'a' is possibly 'undefined'.
+../../tmp/cw-1.48.9.js(5853,36): error TS2345: Argument of type 'Actor | undefined' is not assignable to parameter of type 'Actor'.
+  Type 'undefined' is not assignable to type 'Actor'.
+    Type 'undefined' is not assignable to type 'Point2D'.
+../../tmp/cw-1.48.9.js(5855,42): error TS2345: Argument of type 'Actor | undefined' is not assignable to parameter of type 'Actor'.
+  Type 'undefined' is not assignable to type 'Actor'.
+    Type 'undefined' is not assignable to type 'Point2D'.
+../../tmp/cw-1.48.9.js(5867,9): error TS18048: 'a.nextRest' is possibly 'undefined'.
+../../tmp/cw-1.48.9.js(5868,13): error TS18048: 'a.nextRest' is possibly 'undefined'.
+../../tmp/cw-1.48.9.js(5868,32): error TS18048: 'a.rest' is possibly 'undefined'.
+../../tmp/cw-1.48.9.js(5868,47): error TS18048: 'a.positionX' is possibly 'undefined'.
+../../tmp/cw-1.48.9.js(5872,13): error TS18048: 'a.rest' is possibly 'undefined'.
+../../tmp/cw-1.48.9.js(5873,34): error TS18048: 'a.rest' is possibly 'undefined'.
+../../tmp/cw-1.48.9.js(5874,17): error TS18048: 'a.positionX' is possibly 'undefined'.
+../../tmp/cw-1.48.9.js(5889,28): error TS18048: 'a.rest' is possibly 'undefined'.
+../../tmp/cw-1.48.9.js(5889,126): error TS18048: 'a.positionX' is possibly 'undefined'.
+../../tmp/cw-1.48.9.js(5890,13): error TS18048: 'a.positionX' is possibly 'undefined'.
+../../tmp/cw-1.48.9.js(5891,51): error TS2345: Argument of type 'number | undefined' is not assignable to parameter of type 'number'.
+  Type 'undefined' is not assignable to type 'number'.
+../../tmp/cw-1.48.9.js(5902,9): error TS18048: 'leader.travel' is possibly 'undefined'.
+../../tmp/cw-1.48.9.js(5907,67): error TS18048: 'a.offset' is possibly 'undefined'.
+../../tmp/cw-1.48.9.js(5907,128): error TS18048: 'a.phase' is possibly 'undefined'.
+../../tmp/cw-1.48.9.js(5907,138): error TS18048: 'front' is possibly 'undefined'.
+../../tmp/cw-1.48.9.js(5909,72): error TS2345: Argument of type 'number | undefined' is not assignable to parameter of type 'number'.
+  Type 'undefined' is not assignable to type 'number'.
+../../tmp/cw-1.48.9.js(5910,13): error TS18048: 'a.speed' is possibly 'undefined'.
+../../tmp/cw-1.48.9.js(5910,40): error TS18048: 'a.speed' is possibly 'undefined'.
+../../tmp/cw-1.48.9.js(5911,48): error TS18048: 'a.rest' is possibly 'undefined'.
+../../tmp/cw-1.48.9.js(5912,35): error TS18048: 'a.speed' is possibly 'undefined'.
+../../tmp/cw-1.48.9.js(5912,71): error TS18048: 'a.positionX' is possibly 'undefined'.
+../../tmp/cw-1.48.9.js(5912,85): error TS18048: 'front' is possibly 'undefined'.
+../../tmp/cw-1.48.9.js(5913,13): error TS18048: 'a.positionX' is possibly 'undefined'.
+../../tmp/cw-1.48.9.js(5914,13): error TS18048: 'a.travel' is possibly 'undefined'.
+../../tmp/cw-1.48.9.js(5939,31): error TS7006: Parameter 'pathData' implicitly has an 'any' type.
+../../tmp/cw-1.48.9.js(5939,41): error TS7006: Parameter 'fill' implicitly has an 'any' type.
+../../tmp/cw-1.48.9.js(5964,13): error TS2322: Type 'string | null' is not assignable to type 'string | number'.
+  Type 'null' is not assignable to type 'string | number'.
+../../tmp/cw-1.48.9.js(6317,23): error TS7006: Parameter 'side' implicitly has an 'any' type.
+../../tmp/cw-1.48.9.js(6388,27): error TS7006: Parameter 'v' implicitly has an 'any' type.
+../../tmp/cw-1.48.9.js(6420,47): error TS2345: Argument of type 'string' is not assignable to parameter of type 'never'.
+../../tmp/cw-1.48.9.js(6502,11): error TS7034: Variable 'angels' implicitly has type 'any[]' in some locations where its type cannot be determined.
+../../tmp/cw-1.48.9.js(6503,31): error TS7006: Parameter 'root' implicitly has an 'any' type.
+../../tmp/cw-1.48.9.js(6503,37): error TS7006: Parameter 'wings' implicitly has an 'any' type.
+../../tmp/cw-1.48.9.js(6503,44): error TS7006: Parameter 'feathers' implicitly has an 'any' type.
+../../tmp/cw-1.48.9.js(6586,30): error TS7006: Parameter 'root' implicitly has an 'any' type.
+../../tmp/cw-1.48.9.js(6586,36): error TS7006: Parameter 'isGoldenAngel' implicitly has an 'any' type.
+../../tmp/cw-1.48.9.js(6656,30): error TS7006: Parameter 'root' implicitly has an 'any' type.
+../../tmp/cw-1.48.9.js(6656,36): error TS7006: Parameter 'isGoldenAngel' implicitly has an 'any' type.
+../../tmp/cw-1.48.9.js(6656,53): error TS7031: Binding element 'robeColor' implicitly has an 'any' type.
+../../tmp/cw-1.48.9.js(6656,64): error TS7031: Binding element 'angelOutlineColor' implicitly has an 'any' type.
+../../tmp/cw-1.48.9.js(6656,83): error TS7031: Binding element 'robeShadowColor' implicitly has an 'any' type.
+../../tmp/cw-1.48.9.js(6656,100): error TS7031: Binding element 'robeTrimColor' implicitly has an 'any' type.
+../../tmp/cw-1.48.9.js(6706,34): error TS7006: Parameter 'root' implicitly has an 'any' type.
+../../tmp/cw-1.48.9.js(6706,42): error TS7031: Binding element 'robeColor' implicitly has an 'any' type.
+../../tmp/cw-1.48.9.js(6706,53): error TS7031: Binding element 'angelOutlineColor' implicitly has an 'any' type.
+../../tmp/cw-1.48.9.js(6706,72): error TS7031: Binding element 'robeShadowColor' implicitly has an 'any' type.
+../../tmp/cw-1.48.9.js(6706,89): error TS7031: Binding element 'robeHighlightColor' implicitly has an 'any' type.
+../../tmp/cw-1.48.9.js(6706,109): error TS7031: Binding element 'robeTrimColor' implicitly has an 'any' type.
+../../tmp/cw-1.48.9.js(6757,26): error TS7006: Parameter 'x' implicitly has an 'any' type.
+../../tmp/cw-1.48.9.js(6757,29): error TS7006: Parameter 'y' implicitly has an 'any' type.
+../../tmp/cw-1.48.9.js(6757,32): error TS7006: Parameter 'direction' implicitly has an 'any' type.
+../../tmp/cw-1.48.9.js(6757,43): error TS7006: Parameter 'robeColor' implicitly has an 'any' type.
+../../tmp/cw-1.48.9.js(6757,54): error TS7006: Parameter 'periodSeconds' implicitly has an 'any' type.
+../../tmp/cw-1.48.9.js(6769,15): error TS7034: Variable 'wings' implicitly has type 'any[]' in some locations where its type cannot be determined.
+../../tmp/cw-1.48.9.js(6770,15): error TS7034: Variable 'feathers' implicitly has type 'any[]' in some locations where its type cannot be determined.
+../../tmp/cw-1.48.9.js(6771,32): error TS7005: Variable 'wings' implicitly has an 'any[]' type.
+../../tmp/cw-1.48.9.js(6771,39): error TS7005: Variable 'feathers' implicitly has an 'any[]' type.
+../../tmp/cw-1.48.9.js(6778,13): error TS7005: Variable 'wings' implicitly has an 'any[]' type.
+../../tmp/cw-1.48.9.js(6779,13): error TS7005: Variable 'feathers' implicitly has an 'any[]' type.
+../../tmp/cw-1.48.9.js(6850,27): error TS7005: Variable 'angels' implicitly has an 'any[]' type.
+../../tmp/cw-1.48.9.js(6859,34): error TS7006: Parameter 'wing' implicitly has an 'any' type.
+../../tmp/cw-1.48.9.js(6859,40): error TS7006: Parameter 'i' implicitly has an 'any' type.
+../../tmp/cw-1.48.9.js(6860,37): error TS7006: Parameter 'feather' implicitly has an 'any' type.
+../../tmp/cw-1.48.9.js(6860,46): error TS7006: Parameter 'i' implicitly has an 'any' type.
+../../tmp/cw-1.48.9.js(7040,13): error TS18047: 'actor.root.parentNode' is possibly 'null'.
+../../tmp/cw-1.48.9.js(7046,13): error TS18047: 'actor.root.parentNode' is possibly 'null'.
+../../tmp/cw-1.48.9.js(7171,298): error TS18048: 'flickerIntensity' is possibly 'undefined'.
+../../tmp/cw-1.48.9.js(7173,32): error TS2345: Argument of type 'ActorLightingResources | null | undefined' is not assignable to parameter of type 'ActorLightingResources'.
+  Type 'undefined' is not assignable to type 'ActorLightingResources'.
+../../tmp/cw-1.48.9.js(7174,42): error TS2345: Argument of type 'ActorLightingResources | null | undefined' is not assignable to parameter of type 'ActorLightingResources'.
+  Type 'undefined' is not assignable to type 'ActorLightingResources'.
+../../tmp/cw-1.48.9.js(7175,35): error TS2345: Argument of type 'ActorLightingResources | null | undefined' is not assignable to parameter of type 'ActorLightingResources'.
+  Type 'undefined' is not assignable to type 'ActorLightingResources'.
+../../tmp/cw-1.48.9.js(7179,13): error TS7034: Variable 'lanternGroundGlow' implicitly has type 'any' in some locations where its type cannot be determined.
+../../tmp/cw-1.48.9.js(7186,24): error TS7005: Variable 'lanternGroundGlow' implicitly has an 'any' type.
+../../tmp/cw-1.48.9.js(7335,57): error TS2345: Argument of type 'number | undefined' is not assignable to parameter of type 'number'.
+  Type 'undefined' is not assignable to type 'number'.
+../../tmp/cw-1.48.9.js(7348,25): error TS7006: Parameter 'kind' implicitly has an 'any' type.
+../../tmp/cw-1.48.9.js(7453,9): error TS18047: 'actor.bodyParts.babyMouth.element.lastElementChild' is possibly 'null'.
+../../tmp/cw-1.48.9.js(7570,23): error TS7006: Parameter 'g' implicitly has an 'any' type.
+../../tmp/cw-1.48.9.js(7570,26): error TS7006: Parameter 'd' implicitly has an 'any' type.
+../../tmp/cw-1.48.9.js(7570,29): error TS7006: Parameter 'c' implicitly has an 'any' type.
+../../tmp/cw-1.48.9.js(7570,32): error TS7006: Parameter 'w' implicitly has an 'any' type.
+../../tmp/cw-1.48.9.js(7631,38): error TS7006: Parameter 'n' implicitly has an 'any' type.
+../../tmp/cw-1.48.9.js(7927,76): error TS2345: Argument of type 'string' is not assignable to parameter of type 'never'.
+../../tmp/cw-1.48.9.js(8149,13): error TS18047: 'p.parentNode' is possibly 'null'.
+../../tmp/cw-1.48.9.js(8211,28): error TS7053: Element implicitly has an 'any' type because expression of type 'any' can't be used to index type '{ "#405467": ("#4b5e70" | "#344657")[]; "#53676b": ("#607477" | "#46595e")[]; "#69776b": ("#788477" | "#59685d")[]; "#727b58": ("#808765" | "#626d51")[]; }'.
+../../tmp/cw-1.48.9.js(8496,26): error TS7006: Parameter 'h' implicitly has an 'any' type.
+../../tmp/cw-1.48.9.js(8497,28): error TS7006: Parameter 'h' implicitly has an 'any' type.
+../../tmp/cw-1.48.9.js(9106,40): error TS7006: Parameter 'nowMs' implicitly has an 'any' type.
+../../tmp/cw-1.48.9.js(9140,13): error TS7034: Variable 'sampleFrameIntervalsMs' implicitly has type 'any[]' in some locations where its type cannot be determined.
+../../tmp/cw-1.48.9.js(9141,13): error TS7034: Variable 'sampleRows' implicitly has type 'any[]' in some locations where its type cannot be determined.
+../../tmp/cw-1.48.9.js(9181,42): error TS7006: Parameter 'nowMs' implicitly has an 'any' type.
+../../tmp/cw-1.48.9.js(9181,49): error TS7006: Parameter 'cpuDurationMs' implicitly has an 'any' type.
+../../tmp/cw-1.48.9.js(9208,40): error TS7006: Parameter 'sampleDurationMs' implicitly has an 'any' type.
+../../tmp/cw-1.48.9.js(9211,44): error TS7005: Variable 'sampleFrameIntervalsMs' implicitly has an 'any[]' type.
+../../tmp/cw-1.48.9.js(9248,47): error TS7053: Element implicitly has an 'any' type because expression of type 'string' can't be used to index type '{ TIMESTAMP: string; PROFILE: any; UPDATE_FPS: string; MEAN_CPU_MS: string; MAX_CPU_MS: string; INTERVAL_P95_MS: any; SVG_NODE_COUNT: any; HEAP_MIB: string; LAMP_COUNT: number; ACTOR_FILTER_COUNT: any; ... 9 more ...; BITMAP_LAYER_COUNT: number; }'.
+  No index signature with a parameter of type 'string' was found on type '{ TIMESTAMP: string; PROFILE: any; UPDATE_FPS: string; MEAN_CPU_MS: string; MAX_CPU_MS: string; INTERVAL_P95_MS: any; SVG_NODE_COUNT: any; HEAP_MIB: string; LAMP_COUNT: number; ACTOR_FILTER_COUNT: any; ... 9 more ...; BITMAP_LAYER_COUNT: number; }'.
+../../tmp/cw-1.48.9.js(9250,49): error TS7053: Element implicitly has an 'any' type because expression of type 'string' can't be used to index type '{ ACTIVE_SECONDS: string; PAUSED_SECONDS: string; INTERRUPTED_SECONDS: string; LONG_GAP_COUNT: number; PAUSE_COUNT: number; METEOR_COUNT: number; ORPHAN_LAMP_COUNT: number; ORPHAN_ACTOR_COUNT: number; }'.
+  No index signature with a parameter of type 'string' was found on type '{ ACTIVE_SECONDS: string; PAUSED_SECONDS: string; INTERRUPTED_SECONDS: string; LONG_GAP_COUNT: number; PAUSE_COUNT: number; METEOR_COUNT: number; ORPHAN_LAMP_COUNT: number; ORPHAN_ACTOR_COUNT: number; }'.
+../../tmp/cw-1.48.9.js(9254,38): error TS7006: Parameter 'row' implicitly has an 'any' type.
+../../tmp/cw-1.48.9.js(9305,36): error TS7006: Parameter 'value' implicitly has an 'any' type.
+../../tmp/cw-1.48.9.js(9313,39): error TS7006: Parameter 'row' implicitly has an 'any' type.
+../../tmp/cw-1.48.9.js(9313,44): error TS7006: Parameter 'sceneStatus' implicitly has an 'any' type.
+../../tmp/cw-1.48.9.js(9380,13): error TS7034: Variable 'dashboardView' implicitly has type 'any' in some locations where its type cannot be determined.
+../../tmp/cw-1.48.9.js(9381,41): error TS7006: Parameter 'view' implicitly has an 'any' type.
+../../tmp/cw-1.48.9.js(9381,47): error TS7006: Parameter 'row' implicitly has an 'any' type.
+../../tmp/cw-1.48.9.js(9381,52): error TS7006: Parameter 'details' implicitly has an 'any' type.
+../../tmp/cw-1.48.9.js(9381,61): error TS7006: Parameter 'status' implicitly has an 'any' type.
+../../tmp/cw-1.48.9.js(9388,44): error TS7006: Parameter 'view' implicitly has an 'any' type.
+../../tmp/cw-1.48.9.js(9388,50): error TS7006: Parameter 'row' implicitly has an 'any' type.
+../../tmp/cw-1.48.9.js(9391,32): error TS7053: Element implicitly has an 'any' type because expression of type 'any' can't be used to index type 'Readonly<{ walk: 60; camel: 60; meteor: 60; rest: 30; angel: 30; light: 30; wind: 20; cloud: 30; star: 10; status: 2; }>'.
+../../tmp/cw-1.48.9.js(9400,69): error TS7005: Variable 'sampleRows' implicitly has an 'any[]' type.
+../../tmp/cw-1.48.9.js(9403,39): error TS7006: Parameter 'view' implicitly has an 'any' type.
+../../tmp/cw-1.48.9.js(9403,45): error TS7006: Parameter 'fpsHistory' implicitly has an 'any' type.
+../../tmp/cw-1.48.9.js(9426,33): error TS7006: Parameter 'fps' implicitly has an 'any' type.
+../../tmp/cw-1.48.9.js(9426,38): error TS7006: Parameter 'index' implicitly has an 'any' type.
+../../tmp/cw-1.48.9.js(9437,45): error TS7006: Parameter 'row' implicitly has an 'any' type.
+../../tmp/cw-1.48.9.js(9438,18): error TS7005: Variable 'dashboardView' implicitly has an 'any' type.
+../../tmp/cw-1.48.9.js(9446,51): error TS7005: Variable 'sampleRows' implicitly has an 'any[]' type.
+../../tmp/cw-1.48.9.js(9451,115): error TS7005: Variable 'sampleRows' implicitly has an 'any[]' type.
+../../tmp/cw-1.48.9.js(9469,34): error TS7006: Parameter 'now' implicitly has an 'any' type.
+../../tmp/cw-1.48.9.js(9592,13): error TS18047: 'controls' is possibly 'null'.
+../../tmp/cw-1.48.9.js(9602,19): error TS2532: Object is possibly 'undefined'.
+../../tmp/cw-1.48.9.js(9726,42): error TS2345: Argument of type 'number | undefined' is not assignable to parameter of type 'number'.
+  Type 'undefined' is not assignable to type 'number'.
+../../tmp/cw-1.48.9.js(9726,152): error TS18048: 'actor.routeBaseY' is possibly 'undefined'.
+../../tmp/cw-1.48.9.js(9727,46): error TS18048: 'x' is possibly 'undefined'.
+../../tmp/cw-1.48.9.js(9731,79): error TS2345: Argument of type 'number | undefined' is not assignable to parameter of type 'number'.
+  Type 'undefined' is not assignable to type 'number'.
+../../tmp/cw-1.48.9.js(9732,39): error TS2345: Argument of type 'number | undefined' is not assignable to parameter of type 'number'.
+  Type 'undefined' is not assignable to type 'number'.
+../../tmp/cw-1.48.9.js(9896,44): error TS2345: Argument of type 'number | undefined' is not assignable to parameter of type 'number'.
+  Type 'undefined' is not assignable to type 'number'.
+../../tmp/cw-1.48.9.js(9933,13): error TS2531: Object is possibly 'null'.
+../../tmp/cw-1.48.9.js(10061,37): error TS7006: Parameter 'control' implicitly has an 'any' type.
+../../tmp/cw-1.48.9.js(10061,46): error TS7006: Parameter 'visible' implicitly has an 'any' type.
+../../tmp/cw-1.48.9.js(10067,33): error TS7006: Parameter 'category' implicitly has an 'any' type.
+../../tmp/cw-1.48.9.js(10076,80): error TS7006: Parameter 'event' implicitly has an 'any' type.

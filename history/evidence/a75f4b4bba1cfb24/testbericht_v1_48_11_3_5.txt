@@ -1,0 +1,36 @@
+Strict TypeScript: PASS
+Assertions: 23 Any identifier occurrences: 0
+1935 DomElementMap[K]
+1942 DomElementMap[K]
+2699 [string, string[]][]
+3026 [string, string, number, number][]
+3143 [string, string[]][]
+3150 [string, string[]][]
+3384 [string, string[]][]
+3971 ActorType[]
+4786 [number, number, number, number, string, CityWindowDescription[]][]
+5194 [number, number, boolean][]
+5449 [string, number, number, number][]
+5490 [number, number, boolean][]
+5665 [number, number, boolean][]
+6004 WalkingLeader
+6047 WalkingSheep
+6110 [string, ActorType, number, number, number, number][]
+7965 [number, number, number][]
+7973 [number, number, number][]
+8448 [SVGPathElement, boolean][]
+9517 Performance & {memory?: {usedJSHeapSize: number}}
+9622 (keyof typeof PERFORMANCE_FIXED_COLUMNS)[]
+9623 SubsystemKey[]
+9624 (keyof typeof PERFORMANCE_SUMMARY_COLUMNS)[]
+[]
+PASS: 888 definitions, 49 groups, 976 resolved references
+PASS JavaScript syntax
+PASS Static IDs unique
+PASS Static SVG references: []
+INFO: baseline source identical except version: False
+PASS 30,003 numerical comparisons
+PASS Color validation
+PASS dashboard chart: 6 exact drawing trace comparisons
+PASS dashboard history: 6 empty, partial, full and wrapped ring cases
+PASS navigation: initial selection, hide settings, category selection, focus, diagnostics hide/show and refresh (mock DOM)

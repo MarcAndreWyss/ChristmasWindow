@@ -1,0 +1,12 @@
+PASS: 888 definitions, 49 groups, 976 resolved references
+PASS JavaScript syntax
+PASS Static IDs unique
+PASS Static SVG references: []
+INFO: baseline source identical except version: False
+PASS 30,003 numerical comparisons
+PASS Color validation
+Regression exit: 0
+PASS dashboard chart: 6 exact drawing trace comparisons
+PASS dashboard history: 6 empty, partial, full and wrapped ring cases
+PASS navigation: initial selection, hide settings, category selection, focus, diagnostics hide/show and refresh (mock DOM)
+Dashboard exit: 0

@@ -1,0 +1,46 @@
+
+=== typescript ===
+Version 5.8.3
+PASS
+
+=== colors ===
+Palette and literal hex colors match reference
+PASS
+
+=== animationslabor ===
+Runtime source matches reference; scene motion observed
+PASS
+
+=== interactions ===
+Route and event controls exercised without browser errors
+PASS
+
+=== browser ===
+Browser controls and DOM IDs passed
+Browser exit: 0
+=== performance ===
+[
+  {
+    "elapsed_s": 0.06,
+    "JSHeapUsedSize": 20896760,
+    "Nodes": 7491,
+    "TaskDuration": 0.064676,
+    "ScriptDuration": 0.001505
+  },
+  {
+    "elapsed_s": 2.12,
+    "JSHeapUsedSize": 25778264,
+    "Nodes": 7565,
+    "TaskDuration": 2.097652,
+    "ScriptDuration": 0.067037
+  },
+  {
+    "elapsed_s": 4.19,
+    "JSHeapUsedSize": 7185528,
+    "Nodes": 6667,
+    "TaskDuration": 4.098417,
+    "ScriptDuration": 0.133196
+  }
+]
+Measurement only; no validated performance or leak thresholds
+Performance exit: 0

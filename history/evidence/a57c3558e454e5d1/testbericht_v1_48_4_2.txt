@@ -1,0 +1,20 @@
+Regular TypeScript exit: 0
+PASS: 888 definitions, 49 groups, 976 resolved references
+PASS JavaScript syntax
+PASS Static IDs unique
+PASS Static SVG references: []
+INFO: baseline source identical except version: False
+PASS 30,003 numerical comparisons
+PASS Color validation
+Regression exit: 0
+PASS dashboard chart: 6 exact drawing trace comparisons
+PASS dashboard history: 6 empty, partial, full and wrapped ring cases
+PASS navigation: initial selection, hide settings, category selection, focus, diagnostics hide/show and refresh (mock DOM)
+Dashboard exit: 0
+/tmp/strict4842-old:506
+/tmp/strict4842-new:458
+ 527118 christmas-window-v1.48.4.1.html
+ 532831 christmas-window-v1.48.4.2.html
+1059949 total
+PASS HTML/CSS/static SVG identical
+PASS executable source identical after normalizing version and five explicit opacity conversions

@@ -15,3 +15,7 @@ Run tests before release, document actual results and perform visual review. Upd
 See `test-report.txt` for current results and `CHANGELOG.md` for history. Explicitly identify missing checks. Do not suppress regression failures by replacing reference values. Verify repeatability before interpreting cross-version SVG comparisons.
 
 Targeted settings and browser tests cover angel, wind, lighting, interaction and diagnostics changes. Wind source tests reverse the settings-access refactor before comparing selected function bodies.
+
+## Repository history
+
+Every version increment must include a corresponding English changelog entry documenting changes, validation and limitations. Historical snapshots must not be rewritten.

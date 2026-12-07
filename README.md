@@ -24,3 +24,7 @@ On Linux/macOS use `python3` and `.venv/bin/python`. Optionally set `CHROMIUM_PA
 - Performance: Chromium CDP heap, DOM nodes, task and script time; no validated thresholds or leak conclusions.
 
 See `test-report.txt` for actual results. Visual and extended runtime checks remain separate release requirements.
+
+## Repository migration
+
+Open `christmas-window.html` locally. See VERSION_HISTORY.md, TEST_HISTORY.md and history/COMMIT_MAP.csv for reconstructed provenance.

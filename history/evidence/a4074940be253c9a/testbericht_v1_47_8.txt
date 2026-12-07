@@ -1,0 +1,33 @@
+PASS: 888 definitions, 49 groups, 976 resolved references
+PASS Configuration dependencies
+PASS Clock pause, rate, rebase and delta cap
+PASS Frame deadlines and reset
+PASS Subsystem scheduling, invalidation and counters
+PASS Pool ownership and wind buffer
+PASS 40,000 seeded comparisons and invalid seeds
+PASS Fullscreen rejection
+PASS Bitmap failures, cancellation and ownership transfer
+PASS exact pose call traces: 2800
+PASS terrain variant 0 310 410521
+PASS terrain variant 1 310 410656
+PASS terrain variant 2 310 410769
+PASS lighting and shadow traces: 3360
+PASS JavaScript syntax
+PASS TypeScript release gate
+PASS No TypeScript suppression directives
+PASS Baseline supplied for release
+PASS Static IDs unique
+PASS Static SVG references: []
+PASS Central DOM IDs unique
+PASS Central DOM keys resolve
+PASS Literal DOM references (83): []
+PASS Direct event assignments unique
+INFO: baseline source identical except version: False
+PASS svg structure unchanged from baseline (CSS comments excluded)
+PASS 30,003 numerical comparisons
+PASS Color validation
+PASS Extended regression suite
+PASS compare_poses.cjs
+PASS compare_terrain.cjs
+PASS compare_lighting.cjs
+PASS: 4 aria-controls targets and 7 category focus targets

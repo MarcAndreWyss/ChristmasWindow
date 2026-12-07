@@ -1,0 +1,9 @@
+PASS JavaScript syntax
+PASS Static IDs unique
+PASS Static SVG references: []
+PASS Baseline identical except version
+PASS 30,003 numerical comparisons
+SKIP browser checks: Page.goto: net::ERR_BLOCKED_BY_ADMINISTRATOR at file:///mnt/data/animationslabor_v1_46_52.html
+Call log:
+  - navigating to "file:///mnt/data/animationslabor_v1_46_52.html", waiting until "domcontentloaded"
+

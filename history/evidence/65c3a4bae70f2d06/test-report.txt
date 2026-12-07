@@ -1,0 +1,4 @@
+V1.48.14.9
+PASS: JavaScript syntax, TypeScript 5.8.3 strict/noUnused, colors, wind_settings (four function bodies), weather_browser, angel_settings, angel_browser, browser.
+Browser: Chromium via set_content; no captured page/console errors in these smoke tests.
+NOT RUN: interactions, performance, global animationslabor source comparison (expected mismatch for intentional refactoring), full visual comparison, long-term tests.
