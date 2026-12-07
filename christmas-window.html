@@ -853,7 +853,7 @@
         }
     }
     svgFormattingWhitespace.forEach(node => node.remove());
-    const APP_VERSION = '1.46.126.3';
+    const APP_VERSION = '1.46.126.4';
     // Dynamic randomness: native by default; opt in with ?seed=123 before loading.
     // Fixed artwork streams retain their independent seeds.
     function createSeededRandom(seed) {
@@ -8072,7 +8072,9 @@
         if (active) {
             const ageSeconds = simulationClock.timeSeconds - dustState.dustStartTimeSeconds;
             const fade = Math.sin(Math.PI * dustProgress) ** DUST_DEVIL_FADE_EXPONENT;
-            const height = DUST_DEVIL_MAX_HEIGHT * Math.min(1, dustProgress * DUST_DEVIL_GROWTH_GAIN, (1 - dustProgress) * DUST_DEVIL_SHRINK_GAIN);
+            const growthFactor = dustProgress * DUST_DEVIL_GROWTH_GAIN;
+            const shrinkFactor = (1 - dustProgress) * DUST_DEVIL_SHRINK_GAIN;
+            const height = DUST_DEVIL_MAX_HEIGHT * Math.min(1, growthFactor, shrinkFactor);
             const x = dustState.dustDevilPositionX + dustProgress * DUST_DEVIL_TRAVEL_DISTANCE;
             const y = calculateRoadYAtSceneX(x) + Math.sin(dustProgress * DUST_DEVIL_GROUND_SWAY_RATE) * DUST_DEVIL_GROUND_SWAY_DISTANCE;
             const bend = h => h * (DUST_DEVIL_BEND_BASE + DUST_DEVIL_BEND_AMPLITUDE * Math.sin(ageSeconds * DUST_DEVIL_BEND_RATE + h * DUST_DEVIL_BEND_HEIGHT_PHASE));
@@ -8087,7 +8089,10 @@
                 particle.setAttribute('cx', (x + bend(h) + Math.sin(a) * radius(h)).toFixed(2));
                 particle.setAttribute('cy', (y - height * h + depth * 3).toFixed(2));
                 setCachedSvgAttribute(particle, 'fill', `url(#dustSandGradient_${h < .28 ? 0 : h < .67 ? 1 : 2})`);
-                particle.setAttribute('opacity', (fade * (.32 + .28 * (depth + 1) / 2) * Math.min(1, h * 12, (1 - h) * 5)).toFixed(3));
+                // Near-side particles are brighter; fade particles at both vertical ends.
+                const depthOpacity = .32 + .28 * (depth + 1) / 2;
+                const verticalOpacity = Math.min(1, h * 12, (1 - h) * 5);
+                particle.setAttribute('opacity', (fade * depthOpacity * verticalOpacity).toFixed(3));
             });
             dustDevilRibbons.forEach((ribbon, i) => {
                 let d = '';
@@ -8924,7 +8929,13 @@
                 upperIndex = middleIndex;
             }
         }
-        return routePoints[lowerIndex].y + (routePoints[upperIndex].y - routePoints[lowerIndex].y) * (sceneX - routePoints[lowerIndex].x) / (routePoints[upperIndex].x - routePoints[lowerIndex].x);
+        const lowerPoint = routePoints[lowerIndex];
+        const upperPoint = routePoints[upperIndex];
+        const segmentHeight = upperPoint.y - lowerPoint.y;
+        const segmentWidth = upperPoint.x - lowerPoint.x;
+        const horizontalOffset = sceneX - lowerPoint.x;
+        // Multiply before dividing to preserve the original floating-point result.
+        return lowerPoint.y + segmentHeight * horizontalOffset / segmentWidth;
     }
 
     // SECTION: Main animation loop
@@ -9066,13 +9077,19 @@
     const lightingSystem = Object.freeze({
         updateStar(lightUpdateDue) {
             if (lightUpdateDue) {
-                const pulse = BETHLEHEM_INNER_BASE + BETHLEHEM_INNER_EVENT_GAIN * interactionController.envelope(INTERACTION_TYPE.STAR, 0, BETHLEHEM_EVENT_DURATION_SECONDS) + BETHLEHEM_INNER_PRIMARY_AMPLITUDE * Math.sin(simulationClock.timeSeconds * 2 * Math.PI / BETHLEHEM_INNER_PRIMARY_PERIOD_SECONDS) + BETHLEHEM_INNER_SECONDARY_AMPLITUDE * Math.sin(simulationClock.timeSeconds * 2 * Math.PI / BETHLEHEM_INNER_SECONDARY_PERIOD_SECONDS);
-                const outer = BETHLEHEM_OUTER_BASE + BETHLEHEM_OUTER_EVENT_GAIN * interactionController.envelope(INTERACTION_TYPE.STAR, 0, BETHLEHEM_EVENT_DURATION_SECONDS) + BETHLEHEM_OUTER_AMPLITUDE * Math.sin(simulationClock.timeSeconds * 2 * Math.PI / BETHLEHEM_OUTER_PERIOD_SECONDS);
+                const eventBrightness = BETHLEHEM_INNER_EVENT_GAIN * interactionController.envelope(INTERACTION_TYPE.STAR, 0, BETHLEHEM_EVENT_DURATION_SECONDS);
+                const primaryPulse = BETHLEHEM_INNER_PRIMARY_AMPLITUDE * Math.sin(simulationClock.timeSeconds * 2 * Math.PI / BETHLEHEM_INNER_PRIMARY_PERIOD_SECONDS);
+                const secondaryPulse = BETHLEHEM_INNER_SECONDARY_AMPLITUDE * Math.sin(simulationClock.timeSeconds * 2 * Math.PI / BETHLEHEM_INNER_SECONDARY_PERIOD_SECONDS);
+                const pulse = BETHLEHEM_INNER_BASE + eventBrightness + primaryPulse + secondaryPulse;
+                const outerEventBrightness = BETHLEHEM_OUTER_EVENT_GAIN * interactionController.envelope(INTERACTION_TYPE.STAR, 0, BETHLEHEM_EVENT_DURATION_SECONDS);
+                // The outer halo uses the same wave for brightness and radius.
+                const outerHaloWave = Math.sin(simulationClock.timeSeconds * 2 * Math.PI / BETHLEHEM_OUTER_PERIOD_SECONDS);
+                const outer = BETHLEHEM_OUTER_BASE + outerEventBrightness + BETHLEHEM_OUTER_AMPLITUDE * outerHaloWave;
                 setCachedSvgAttribute($(DOM_ID.OUTER_STAR_HALO), 'opacity', outer);
                 setCachedSvgAttribute(
                     $(DOM_ID.OUTER_STAR_HALO),
                     'r',
-                    BETHLEHEM_HALO_BASE_RADIUS + BETHLEHEM_HALO_RADIUS_AMPLITUDE * Math.sin(simulationClock.timeSeconds * 2 * Math.PI / BETHLEHEM_OUTER_PERIOD_SECONDS)
+                    BETHLEHEM_HALO_BASE_RADIUS + BETHLEHEM_HALO_RADIUS_AMPLITUDE * outerHaloWave
                 );
                 setCachedSvgAttribute(
                     $(DOM_ID.SKY_BEAM_VEIL),
