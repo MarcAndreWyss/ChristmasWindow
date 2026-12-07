@@ -1,20 +1,41 @@
 name: Quality checks
 on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
 jobs:
   tests:
-    runs-on: ubuntu-latest
+    name: Application quality checks
+    runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - name: Checkout repository
+        uses: actions/checkout@v5
+      - name: Set up Python
+        uses: actions/setup-python@v6
         with:
           python-version: "3.12"
-      - uses: actions/setup-node@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v5
         with:
           node-version: "22"
-      - run: npm install -g typescript@5.8.3
-      - run: pip install -r requirements.txt
-      - run: python -m playwright install --with-deps chromium
-      - run: python run_all_tests.py
+      - name: Install TypeScript
+        run: npm install -g typescript@5.8.3
+      - name: Install Python dependencies
+        run: python -m pip install -r requirements.txt
+      - name: Install Playwright Chromium
+        run: python -m playwright install --with-deps chromium
+      - name: Run application tests
+        shell: bash
+        run: |
+          set -o pipefail
+          python -u run_all_tests.py 2>&1 | tee ci-test-report.txt
         env:
           CW_APP: ${{ github.workspace }}/christmas-window.html
+      - name: Upload test report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: quality-check-report
+          path: ci-test-report.txt
+          if-no-files-found: warn
+          retention-days: 30
