@@ -767,7 +767,7 @@
         }
     }
     svgFormattingWhitespace.forEach(node => node.remove());
-    const APP_VERSION = '1.46.125';
+    const APP_VERSION = '1.46.125.1';
     // Dynamic randomness: native by default; opt in with ?seed=123 before loading.
     // Fixed artwork streams retain their independent seeds.
     function createSeededRandom(seed) {
@@ -2129,6 +2129,21 @@
     const STAR_TWINKLE_BASE = .65;
     const STAR_TWINKLE_AMPLITUDE = .3;
     const STAR_IDLE_BRIGHTNESS = .85;
+    const STAR_TWINKLE_BASE_RATE = .4;
+    const STAR_TWINKLE_RATE_STEP = .1;
+    const STAR_TWINKLE_RATE_VARIANTS = 7;
+    const STAR_TWINKLE_PHASE_STEP_RADIANS = 2;
+    // Stationary grazing sheep: rates in radians per second, angles in degrees.
+    const GRAZING_HEAD_RATE = .22;
+    const GRAZING_HEAD_BIAS = .55;
+    const GRAZING_HEAD_GAIN = 1.5;
+    const GRAZING_BLINK_RATE = 1.1;
+    const GRAZING_BLINK_SHARPNESS = 180;
+    const GRAZING_BLINK_CLOSURE = .94;
+    const GRAZING_JAW_ANGLE_DEGREES = 1.6;
+    const GRAZING_JAW_RATE = 5;
+    const GRAZING_JAW_BASE_FACTOR = .3;
+    const GRAZING_JAW_GRAZE_FACTOR = .7;
     const LOCAL_FLICKER_BASE = .91;
     const LOCAL_FLICKER_PRIMARY_AMPLITUDE = .05;
     const LOCAL_FLICKER_PRIMARY_RATE = 5.1;
@@ -5512,11 +5527,16 @@
         drawSheepPath(h, 'M 21.37 15.87 Q 23.45 16.26 25.14 18.73 Q 22.8 18.34 21.37 15.87 Z', COLORS.walkingSheep.nostrilFill, 'none');
         drawSheepPath(h, 'M 32.17 15.59 Q 30.61 16.5 29.83 18.32 Q 31.65 17.67 32.17 15.59 Z', COLORS.walkingSheep.nostrilFill, 'none');
         drawSheepPath(h, 'M 27 18.5 Q 27.2 20 27 22', 'none', COLORS.walkingSheep.philtrumLine, .7);
-        const x = 580;
-        const y = 300;
-        const ang = -8;
-        const rad = degreesToRadians(ang);
-        const formatRotatedHeadPoint = (u, v) => [x + 1.25 * (u * Math.cos(rad) - v * Math.sin(rad)), y + 1.25 * (u * Math.sin(rad) + v * Math.cos(rad))].join(' ');
+        const headPivotX = 580;
+        const headPivotY = 300;
+        const headAngleDegrees = -8;
+        const headAngleRadians = degreesToRadians(headAngleDegrees);
+        const headScale = 1.25;
+        // Rotate local head coordinates, then scale and translate into figure coordinates.
+        const formatRotatedHeadPoint = (localX, localY) => [
+            headPivotX + headScale * (localX * Math.cos(headAngleRadians) - localY * Math.sin(headAngleRadians)),
+            headPivotY + headScale * (localX * Math.sin(headAngleRadians) + localY * Math.cos(headAngleRadians))
+        ].join(' ');
         const top = formatRotatedHeadPoint(-8, -15);
         const bottom = formatRotatedHeadPoint(-10, 15);
         neck.setAttribute('d', `M 510 280 Q 535 267 550 285 Q 579 275 ${top} Q ${formatRotatedHeadPoint(0, 0)} ${bottom} Q 575 353 546 369 Q 525 382 511 350 Z`);
@@ -5542,32 +5562,32 @@
         setInputValueIfChanged($('lightText'), Math.round(intensity * 100) + '%');
         setDisplayIfChanged($('starLayer'), $('starsOn').checked ? '' : 'none');
         if (lightUpdateDue) {
-            for (let l of sceneLamps) {
-                const q = simulationClock.timeSeconds + l.seed;
-                const f = active ? (LAMP_FLICKER_BASE + LAMP_FLICKER_PRIMARY_AMPLITUDE * Math.sin(q * LAMP_FLICKER_PRIMARY_RATE) + LAMP_FLICKER_SECONDARY_AMPLITUDE * Math.sin(q * LAMP_FLICKER_SECONDARY_RATE)) * (LAMP_ENVELOPE_BASE + LAMP_ENVELOPE_AMPLITUDE * Math.sin(q * LAMP_ENVELOPE_RATE)) : LAMP_IDLE_BRIGHTNESS;
-                setCachedSvgAttribute(l.core, 'opacity', Math.min(1, f * intensity));
-                setCachedSvgAttribute(l.halo, 'opacity', Math.min(LAMP_HALO_MAX, f * intensity * (l.town ? TOWN_LAMP_HALO_FACTOR : STABLE_LAMP_HALO_FACTOR)));
+            for (let lamp of sceneLamps) {
+                const lampTimeSeconds = simulationClock.timeSeconds + lamp.seed;
+                const flickerBrightness = active ? (LAMP_FLICKER_BASE + LAMP_FLICKER_PRIMARY_AMPLITUDE * Math.sin(lampTimeSeconds * LAMP_FLICKER_PRIMARY_RATE) + LAMP_FLICKER_SECONDARY_AMPLITUDE * Math.sin(lampTimeSeconds * LAMP_FLICKER_SECONDARY_RATE)) * (LAMP_ENVELOPE_BASE + LAMP_ENVELOPE_AMPLITUDE * Math.sin(lampTimeSeconds * LAMP_ENVELOPE_RATE)) : LAMP_IDLE_BRIGHTNESS;
+                setCachedSvgAttribute(lamp.core, 'opacity', Math.min(1, flickerBrightness * intensity));
+                setCachedSvgAttribute(lamp.halo, 'opacity', Math.min(LAMP_HALO_MAX, flickerBrightness * intensity * (lamp.town ? TOWN_LAMP_HALO_FACTOR : STABLE_LAMP_HALO_FACTOR)));
             }
         }
-        let i = 0;
+        let starIndex = 0;
         if (starUpdateDue) {
             for (let star of $('starLayer').children) {
                 if (star === meteorElement) {
                     continue;
                 }
-                star.setAttribute('opacity', active ? STAR_TWINKLE_BASE + STAR_TWINKLE_AMPLITUDE * Math.sin(simulationClock.timeSeconds * (.4 + i % 7 * .1) + i++ * 2) : STAR_IDLE_BRIGHTNESS);
+                star.setAttribute('opacity', active ? STAR_TWINKLE_BASE + STAR_TWINKLE_AMPLITUDE * Math.sin(simulationClock.timeSeconds * (STAR_TWINKLE_BASE_RATE + starIndex % STAR_TWINKLE_RATE_VARIANTS * STAR_TWINKLE_RATE_STEP) + starIndex++ * STAR_TWINKLE_PHASE_STEP_RADIANS) : STAR_IDLE_BRIGHTNESS);
             }
         }
         if (restPoseUpdateDue) {
-            for (let a of grazingAnimals) {
-                renderStationaryActor(a, a.x);
-                const q = simulationClock.timeSeconds + a.seed;
-                const graze = clamp((Math.sin(q * .22) + .55) * 1.5, 0, 1);
-                transformBodyPart(a, 'body');
-                a.poseGraze(graze * graze * (3 - 2 * graze));
-                const blink = Math.pow(Math.max(0, Math.cos(q * 1.1)), 180);
-                transformBodyPart(a, 'eye', 0, 0, 0, 1, 1 - .94 * blink);
-                transformBodyPart(a, 'jaw', 0, 0, 1.6 * Math.sin(q * 5) * (.3 + .7 * graze));
+            for (let grazingActor of grazingAnimals) {
+                renderStationaryActor(grazingActor, grazingActor.x);
+                const poseTimeSeconds = simulationClock.timeSeconds + grazingActor.seed;
+                const grazingAmount = clamp((Math.sin(poseTimeSeconds * GRAZING_HEAD_RATE) + GRAZING_HEAD_BIAS) * GRAZING_HEAD_GAIN, 0, 1);
+                transformBodyPart(grazingActor, 'body');
+                grazingActor.poseGraze(grazingAmount * grazingAmount * (3 - 2 * grazingAmount));
+                const blinkAmount = Math.pow(Math.max(0, Math.cos(poseTimeSeconds * GRAZING_BLINK_RATE)), GRAZING_BLINK_SHARPNESS);
+                transformBodyPart(grazingActor, 'eye', 0, 0, 0, 1, 1 - GRAZING_BLINK_CLOSURE * blinkAmount);
+                transformBodyPart(grazingActor, 'jaw', 0, 0, GRAZING_JAW_ANGLE_DEGREES * Math.sin(poseTimeSeconds * GRAZING_JAW_RATE) * (GRAZING_JAW_BASE_FACTOR + GRAZING_JAW_GRAZE_FACTOR * grazingAmount));
             }
         }
     }
