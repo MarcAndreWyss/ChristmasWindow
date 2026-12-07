@@ -1,4 +1,4 @@
-# Christmas Window – V1.48.14.15
+# Christmas Window – V1.48.14.16
 
 The HTML file runs independently and offline. Python, Node.js and Chromium are development-only dependencies.
 
@@ -14,13 +14,16 @@ npm install -g typescript@5.8.3
 
 On Linux/macOS use `python3` and `.venv/bin/python`. Optionally set `CHROMIUM_PATH` to an existing Chromium executable. `CW_APP` and `CW_REF` override file paths. `CW_PERF_SECONDS` controls measurement duration (default 10 seconds; e.g. 7200 for extended testing). Do not use Python `-O`, because tests use assertions.
 
+The runner discovers `tests/test_*.py`, applies a default 120-second timeout per process (`--timeout` overrides it; performance duration is added), and writes `ci-test-report.json` (`--report` overrides the path). `CW_PREVIOUS_REF` overrides the previous animation comparison reference.
+
 ## Test scope
 
-- TypeScript: syntax and strict compiler diagnostics; no compiler API audit for directly any-typed identifiers.
+- TypeScript: syntax and strict compiler diagnostics; compiler API audit for directly any-typed identifiers (not nested any types).
+- Localization: catalog key and placeholder parity, static markers and selected dynamic controls.
 - Colors: exact central palette and hexadecimal literal comparison, not pixel comparison.
 - Animation: controlled frame timestamps and random seed; repeatability check before comparing rendered SVG attributes against previous and technical reference releases.
 - Interactions: routes, manual events, stop feedback and weather triggers; not exhaustive semantic coverage.
-- Browser: initialization, unique IDs, pause, language, profiles and switches. Content loading does not verify file navigation or persistence.
+- Browser: initialization, unique IDs, pause, language, profiles and switches. Separate offline file navigation test; persistence is not exhaustively verified.
 - Performance: Chromium CDP heap, DOM nodes, task and script time; no validated thresholds or leak conclusions.
 
 See [consistency audit](docs/reports/CONSISTENCY_AUDIT.md) and GitHub Actions for fresh CI reports. Visual and extended runtime checks remain separate release requirements.

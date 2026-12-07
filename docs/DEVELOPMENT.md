@@ -8,11 +8,11 @@ Use English for identifiers, comments, technical documentation, changelogs, test
 
 ## Engineering and release policy
 
-Keep standalone HTML free of runtime dependencies. Preserve JSDoc, the central palette, SVG drawing order and economical DOM access. Use TypeScript 5.8.3 with strict, noUnusedLocals and noUnusedParameters. The one-off compiler API audit is documented in the [consistency audit](reports/CONSISTENCY_AUDIT.md); reproducible automation and original external release audits remain outstanding.
+Keep standalone HTML free of runtime dependencies. Preserve JSDoc, the central palette, SVG drawing order and economical DOM access. Use TypeScript 5.8.3 with strict, noUnusedLocals and noUnusedParameters. The one-off compiler API audit is documented in the [consistency audit](reports/CONSISTENCY_AUDIT.md); the direct-identifier check is now automated with fixtures; original external release audits remain outstanding.
 
 Run tests before release, document actual results and perform visual review. Update reference files only after deliberate review. The authoritative historical V1.26 reference (Animation Lab) is available at `reference/animationslabor_v1_26.html` but has not been behaviorally validated; V1.48.14.5 is a technical comparison baseline, not evidence of historically correct motion.
 
-See the [consistency audit](reports/CONSISTENCY_AUDIT.md) and [changelog](../CHANGELOG.md) for historical evidence; use GitHub Actions artifacts for fresh CI results. The regression test currently compares V1.48.14.13 and V1.48.14.5; baseline selection automation is planned. Explicitly identify missing checks. Do not suppress regression failures by replacing reference values. Verify repeatability before interpreting cross-version SVG comparisons.
+See the [consistency audit](reports/CONSISTENCY_AUDIT.md) and [changelog](../CHANGELOG.md) for historical evidence; use GitHub Actions artifacts for fresh CI results. The regression test currently compares V1.48.14.13 and V1.48.14.5; both references can be overridden using `CW_PREVIOUS_REF` and `CW_REF`. Explicitly identify missing checks. Do not suppress regression failures by replacing reference values. Verify repeatability before interpreting cross-version SVG comparisons.
 
 Targeted settings and browser tests cover angel, wind, lighting, interaction and diagnostics changes. Wind source tests reverse the settings-access refactor before comparing selected function bodies.
 
