@@ -1,4 +1,5 @@
 """Deterministic screenshot capture and exact RGB comparison; never update baselines."""
+import hashlib
 import json
 import os
 import platform
@@ -60,6 +61,13 @@ def compare(reference, actual, diff):
 def main():
     scenarios = json.loads((VISUAL / 'scenarios.json').read_text())
     assert scenarios and len({s['id'] for s in scenarios}) == len(scenarios)
+    baselines = VISUAL / 'baselines'
+    expected = {s['id'] + '.png' for s in scenarios}
+    manifest = dict(line.split()[::-1] for line in (baselines / 'SHA256SUMS').read_text().splitlines())
+    assert set(manifest) == expected, 'Baseline manifest does not match scenarios'
+    assert {p.name for p in baselines.glob('*.png')} == expected, 'Missing or unexpected baseline PNGs'
+    for name, digest in manifest.items():
+        assert hashlib.sha256((baselines / name).read_bytes()).hexdigest() == digest, f'Baseline checksum mismatch: {name}'
     if OUTPUT.exists():
         shutil.rmtree(OUTPUT)
     OUTPUT.mkdir()
@@ -85,24 +93,19 @@ def main():
                 changed = compare(actual, repeat, OUTPUT / f'{name}-repeat-diff.png')
                 result = {'scenario': name, 'repeat_changed_pixels': changed}
                 baseline = VISUAL / 'baselines' / f'{name}.png'
-                if baseline.exists():
-                    if changed:
-                        failures.append(f'{name}: {changed} non-repeatable pixels')
-                    changed = compare(baseline, actual, OUTPUT / f'{name}-diff.png')
-                    if changed:
-                        shutil.copyfile(baseline, OUTPUT / f'{name}-reference.png')
-                        failures.append(f'{name}: {changed} changed pixels')
-                    result['baseline_changed_pixels'] = changed
-                elif os.environ.get('CW_VISUAL_REQUIRE_BASELINES') == '1':
-                    failures.append(f'{name}: missing approved baseline')
-                else:
-                    print(f'{name}: candidate only; no approved baseline; repeat difference: {changed} pixels', flush=True)
+                if changed:
+                    failures.append(f'{name}: {changed} non-repeatable pixels')
+                changed = compare(baseline, actual, OUTPUT / f'{name}-diff.png')
+                if changed:
+                    shutil.copyfile(baseline, OUTPUT / f'{name}-reference.png')
+                    failures.append(f'{name}: {changed} changed pixels')
+                result['baseline_changed_pixels'] = changed
                 results.append(result)
                 (OUTPUT / 'results.json').write_text(json.dumps(results, indent=2))
         finally:
             browser.close()
     assert not failures, '\n'.join(failures)
-    print('Capture completed; existing baselines checked with zero pixel tolerance. Candidate results require review.')
+    print('All approved baselines checked with zero pixel tolerance.')
 
 
 if __name__ == '__main__':
