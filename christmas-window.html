@@ -686,7 +686,7 @@
         }
     }
     svgFormattingWhitespace.forEach(node => node.remove());
-    const APP_VERSION = '1.46.106';
+    const APP_VERSION = '1.46.107';
     // Dynamic randomness: native by default; opt in with ?seed=123 before loading.
     // Fixed artwork streams retain their independent seeds.
     function createSeededRandom(seed) {
@@ -3796,6 +3796,26 @@
     meteorState.meteorDX = 320;
     meteorState.meteorDY = 0;
     const meteorTail = meteorElement.querySelector('path');
+    function startMeteor() {
+        meteorState.isMeteorActive = true;
+        meteorState.meteorCount++;
+        meteorState.meteorStartSeconds = meteorState.meteorClockSeconds;
+        const left = nextSceneRandom() < .5;
+        const dir = nextSceneRandom() < .5 ? 1 : -1;
+        // Left pane: use a lateral sky corridor, avoiding the central star.
+        meteorState.meteorDX = dir * (left ? 135 : 320);
+        meteorState.meteorDY = left ? 65 + nextSceneRandom() * 20 : 95 + nextSceneRandom() * 40;
+        meteorState.meteorPositionY = left ? 42 + nextSceneRandom() * 12 : 45 + nextSceneRandom() * 75;
+        meteorState.meteorPositionX = left ? (dir > 0 ? 245 : 425) : (1028 + (dir > 0 ? 185 : 519));
+        meteorState.meteorAngle = radiansToDegrees(Math.atan2(meteorState.meteorDY, meteorState.meteorDX));
+        meteorState.meteorLength = left ? 65 + nextSceneRandom() * 15 : 135 + nextSceneRandom() * 30;
+        meteorState.meteorBrightness = METEOR_BRIGHTNESS_MIN + nextSceneRandom() * METEOR_BRIGHTNESS_RANGE;
+        meteorTail.setAttribute('d', `M-${meteorState.meteorLength} 0L0 0`);
+        $('meteorTailGradient').setAttribute('x1', -meteorState.meteorLength);
+    }
+    function scheduleNextMeteor() {
+        meteorState.nextMeteorTimeSeconds = meteorState.meteorClockSeconds + EVENT_TIMING.meteorRepeatMin + nextSceneRandom() * EVENT_TIMING.meteorRepeatRange;
+    }
     function updateMeteors(realDeltaSeconds) {
         meteorState.meteorClockSeconds += realDeltaSeconds;
         if (!$('starsOn').checked) {
@@ -3805,7 +3825,7 @@
             }
             if (meteorState.isMeteorActive || meteorState.meteorClockSeconds >= meteorState.nextMeteorTimeSeconds) {
                 meteorState.isMeteorActive = false;
-                meteorState.nextMeteorTimeSeconds = meteorState.meteorClockSeconds + EVENT_TIMING.meteorRepeatMin + nextSceneRandom() * EVENT_TIMING.meteorRepeatRange;
+                scheduleNextMeteor();
             }
             return;
         }
@@ -3813,28 +3833,14 @@
             return;
         }
         if (!meteorState.isMeteorActive) {
-            meteorState.isMeteorActive = true;
-            meteorState.meteorCount++;
-            meteorState.meteorStartSeconds = meteorState.meteorClockSeconds;
-            const left = nextSceneRandom() < .5;
-            const dir = nextSceneRandom() < .5 ? 1 : -1;
-            // Left pane: use a lateral sky corridor, avoiding the central star.
-            meteorState.meteorDX = dir * (left ? 135 : 320);
-            meteorState.meteorDY = left ? 65 + nextSceneRandom() * 20 : 95 + nextSceneRandom() * 40;
-            meteorState.meteorPositionY = left ? 42 + nextSceneRandom() * 12 : 45 + nextSceneRandom() * 75;
-            meteorState.meteorPositionX = left ? (dir > 0 ? 245 : 425) : (1028 + (dir > 0 ? 185 : 519));
-            meteorState.meteorAngle = radiansToDegrees(Math.atan2(meteorState.meteorDY, meteorState.meteorDX));
-            meteorState.meteorLength = left ? 65 + nextSceneRandom() * 15 : 135 + nextSceneRandom() * 30;
-            meteorState.meteorBrightness = METEOR_BRIGHTNESS_MIN + nextSceneRandom() * METEOR_BRIGHTNESS_RANGE;
-            meteorTail.setAttribute('d', `M-${meteorState.meteorLength} 0L0 0`);
-            $('meteorTailGradient').setAttribute('x1', -meteorState.meteorLength);
+            startMeteor();
         }
         const age = meteorState.meteorClockSeconds - meteorState.meteorStartSeconds;
         if (age >= METEOR_DURATION_SECONDS) {
             meteorElement.setAttribute('opacity', 0);
             meteorState.isMeteorVisible = false;
             meteorState.isMeteorActive = false;
-            meteorState.nextMeteorTimeSeconds = meteorState.meteorClockSeconds + EVENT_TIMING.meteorRepeatMin + nextSceneRandom() * EVENT_TIMING.meteorRepeatRange;
+            scheduleNextMeteor();
             return;
         }
         const u = age / METEOR_DURATION_SECONDS;
@@ -5432,6 +5438,26 @@
             gap += 120 + nextSceneRandom() * 35;
         }
     }
+    function updateSheepRest(a, target, deltaSeconds) {
+        a.nextRest -= deltaSeconds;
+        if (a.nextRest <= 0 && a.rest <= 0 && a.positionX - target < 35) {
+            a.rest = (a.lamb ? 1.5 : 0.7) + nextSceneRandom() * 1.6;
+            a.nextRest = 15 + nextSceneRandom() * 25;
+        }
+        if (a.rest > 0) {
+            a.rest = Math.max(0, a.rest - deltaSeconds);
+            if (a.positionX - target > 65) {
+                a.rest = 0;
+            }
+        }
+    }
+    function calculateSheepDesiredSpeed(a, target, front, isFirstFollower, previousActor) {
+        let desiredSpeed = a.rest > 0 ? 0 : Math.max(0, Math.min(a.lamb ? 39 : 33, 20 * interactionController.speedFactor + (a.positionX - target) * .65));
+        if (a.positionX - front < 105) {
+            desiredSpeed = Math.min(desiredSpeed, isFirstFollower ? 20 * interactionController.speedFactor : previousActor.speed);
+        }
+        return desiredSpeed;
+    }
     function updateSheepHerd(deltaSeconds) {
         const leader = herdState.wanderingHerd[0];
         leader.travel += HERD_SPEED * deltaSeconds * interactionController.speedFactor;
@@ -5440,21 +5466,8 @@
             const previousActor = herdState.wanderingHerd[i - 1];
             const front = i === 1 ? herdState.shepherdPositionX : previousActor.positionX;
             const target = Math.max(herdState.shepherdPositionX + a.offset + 12 * Math.sin(simulationClock.timeSeconds * .35 + a.phase), front + 105);
-            a.nextRest -= deltaSeconds;
-            if (a.nextRest <= 0 && a.rest <= 0 && a.positionX - target < 35) {
-                a.rest = (a.lamb ? 1.5 : 0.7) + nextSceneRandom() * 1.6;
-                a.nextRest = 15 + nextSceneRandom() * 25;
-            }
-            if (a.rest > 0) {
-                a.rest = Math.max(0, a.rest - deltaSeconds);
-                if (a.positionX - target > 65) {
-                    a.rest = 0;
-                }
-            }
-            let desiredSpeed = a.rest > 0 ? 0 : Math.max(0, Math.min(a.lamb ? 39 : 33, 20 * interactionController.speedFactor + (a.positionX - target) * .65));
-            if (a.positionX - front < 105) {
-                desiredSpeed = Math.min(desiredSpeed, i === 1 ? 20 * interactionController.speedFactor : previousActor.speed);
-            }
+            updateSheepRest(a, target, deltaSeconds);
+            const desiredSpeed = calculateSheepDesiredSpeed(a, target, front, i === 1, previousActor);
             a.speed += (desiredSpeed - a.speed) * Math.min(1, deltaSeconds * 3);
             a.headRest = (a.headRest || 0) + ((a.rest > 0 ? 1 : 0) - (a.headRest || 0)) * (1 - Math.exp(-deltaSeconds * 3));
             const step = Math.min(a.speed * deltaSeconds, Math.max(0, a.positionX - front - 100));
