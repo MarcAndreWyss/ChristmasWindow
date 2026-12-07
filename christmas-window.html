@@ -242,13 +242,24 @@
 
             /* Compact preview rule must not override the fullscreen dimensions. */
             #windowStage:fullscreen #windowSvg { width: min(100vw, calc(100vh * 16 / 9)); }
+            /* Performance dashboard: bounded history, no animated UI effects. */
+            .perf-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; margin:8px 0; }
+            .perf-card { background:var(--app-background); border:1px solid var(--panel-border); border-radius:6px; padding:9px; min-width:0; }
+            .perf-card strong { display:block; color:var(--accent-color); font-size:22px; font-variant-numeric:tabular-nums; overflow-wrap:anywhere; }
+            .perf-chart { width:100%; height:100px; display:block; }
+            .perf-subsystem { display:grid; grid-template-columns: minmax(80px,1fr) minmax(30px,1fr) 64px; gap:6px; align-items:center; font-size:12px; }
+            .perf-subsystem meter { width:100%; accent-color:var(--accent-color); }
+            .perf-details { margin:10px 0; }
+            .perf-details summary { cursor:pointer; color:var(--text-secondary); }
+            aside #perfStats { font:inherit; white-space:normal; }
+            #perfStats pre { white-space:pre-wrap; font:12px/1.5 monospace; overflow-wrap:anywhere; }
         </style>
     </head>
     <body>
         <!-- SECTION: Application header -->
         <header>
             <h1>Weihnachtsfenster</h1>
-            <small id="applicationVersion">1.47.4.1</small>
+            <small id="applicationVersion">1.47.5</small>
         </header>
         <main id="windowMain">
                 <nav class="settings-navigation" aria-label="Einstellungsbereiche">
@@ -691,7 +702,19 @@
                             <option value="0">Unbegrenzt</option>
                         </select></label>
                         <label><input type="checkbox" id="perfOn" checked> Diagnose anzeigen</label>
-                        <div id="perfStats">Messung läuft …</div>
+                        <div id="perfStats">
+                            <div class="perf-grid">
+                                <div class="perf-card"><small>Szenenupdates · FPS</small><strong data-perf="UPDATE_FPS">–</strong></div>
+                                <div class="perf-card"><small>JS pro Update · ms</small><strong data-perf="MEAN_CPU_MS">–</strong></div>
+                                <div class="perf-card"><small>Intervall P95 · ms</small><strong data-perf="INTERVAL_P95_MS">–</strong></div>
+                                <div class="perf-card"><small>JS-Heap · MiB</small><strong data-perf="HEAP_MIB">–</strong></div>
+                            </div>
+                            <small>Szenenupdates · letzte 60 Messpunkte</small>
+                            <canvas class="perf-chart" width="320" height="100" aria-label="Verlauf der Szenenupdates in FPS" role="img"></canvas>
+                            <small>Animationssubsysteme · Hz (Ist / konfigurierte Obergrenze)</small>
+                            <div class="perf-subsystems"></div>
+                            <details class="perf-details"><summary>Weitere Messwerte</summary><pre>Messung läuft …</pre></details>
+                        </div>
                         <button type="button" id="perfReset">Messung zurücksetzen</button>
                         <button type="button" id="perfExport">CSV exportieren</button>
                         <small>FPS = Szenenupdates, nicht garantierte Monitorbilder. CPU-Zeit ohne GPU/Rendering.</small>
@@ -914,7 +937,7 @@
         }
     }
     svgFormattingWhitespace.forEach(node => node.remove());
-    const APP_VERSION = '1.47.4.1';
+    const APP_VERSION = '1.47.5';
     // Dynamic randomness: native by default; opt in with ?seed=123 before loading.
     // Fixed artwork streams retain their independent seeds.
     function createSeededRandom(seed) {
@@ -8737,7 +8760,7 @@
             sampleFrameIntervalsMs = [];
             sampleRows = [];
             performanceRingHead = 0;
-            $(DOM_ID.PERF_STATS).textContent = 'Messung läuft …';
+            renderPerformanceDashboard(null);
         }
         // Diagnostic controls remain private to the performance monitor.
         function handlePerformanceToggle() {
@@ -8767,7 +8790,7 @@
             }
             const row = collectPerformanceRow(sampleDurationMs);
             storePerformanceRow(row);
-            $(DOM_ID.PERF_STATS).textContent = formatPerformanceRow(row);
+            renderPerformanceDashboard(row);
             animationScheduler.resetCounts();
             animationFrameCount = longTaskCount = longTaskDurationMs = 0;
             sampleStartTimeMs = nowMs;
@@ -8875,6 +8898,70 @@
         ].join(',');
         function formatPerformanceRow(row) {
             return `Szenenupdates: ${row[PERFORMANCE_COLUMN.UPDATE_FPS]} FPS\nJS pro Update: ${row[PERFORMANCE_COLUMN.MEAN_CPU_MS]} ms\nJS Maximum: ${row[PERFORMANCE_COLUMN.MAX_CPU_MS]} ms\nUpdateabstand P95: ${row[PERFORMANCE_COLUMN.INTERVAL_P95_MS]} ms\nSVG-Elemente: ${row[PERFORMANCE_COLUMN.SVG_NODE_COUNT]}\nJS-Heap: ${row[PERFORMANCE_COLUMN.HEAP_MIB] !== '' ? row[PERFORMANCE_COLUMN.HEAP_MIB] + ' MB' : 'nicht verfügbar'}\nAusgabe: ${SCENE_WIDTH} × ${SCENE_HEIGHT} (SVG)\nLaternen: ${row[PERFORMANCE_COLUMN.LAMP_COUNT]} · Figurenfilter: ${row[PERFORMANCE_COLUMN.ACTOR_FILTER_COUNT]}\nWandergruppen: ${row[PERFORMANCE_COLUMN.HERD_COUNT]}\nMesspunkte: ${sampleRows.length}\nBrowser-rAF: ${row[PERFORMANCE_COLUMN.RAF_HZ].toFixed(1)} Hz · Long Tasks: ${isLongTaskObserverAvailable ? row[PERFORMANCE_COLUMN.LONG_TASK_COUNT] : "n/a"}\nBitmap-Ebenen: ${row[PERFORMANCE_COLUMN.BITMAP_LAYER_COUNT]}\nAktiv: ${activeSeconds.toFixed(1)} s · Pause: ${pausedSeconds.toFixed(1)} s · Unterbrechung: ${interruptedSeconds.toFixed(1)} s\nSternschnuppen: ${meteorState.meteorCount - initialMeteorCount} · ${meteorState.isMeteorActive ? "aktiv" : !$(DOM_ID.STARS_ON).checked ? "deaktiviert" : "nächste in " + Math.ceil(Math.max(0, meteorState.nextMeteorTimeSeconds - meteorState.meteorClockSeconds)) + " s"} · Lange Lücken: ${longGapCount}\nGruppenupdates/s: ${Object.keys(subsystemUpdateRatesHz).map(subsystemKey => subsystemKey + ': ' + row[Object.keys(PERFORMANCE_FIXED_COLUMNS).length + Object.keys(subsystemUpdateRatesHz).indexOf(subsystemKey)]).join(' · ')}`;
+        }
+        // Reuse the CSV ring; no additional history, timer or animation loop.
+        const DASHBOARD_HISTORY_LIMIT = 60;
+        const DASHBOARD_SUBSYSTEM_LABELS = Object.freeze({walk:'Wandergruppe',camel:'Karawane',meteor:'Sternschnuppen',rest:'Ruheposen',angel:'Engel',light:'Beleuchtung',wind:'Wind',cloud:'Wolken',star:'Sterne',status:'Status'});
+        function renderPerformanceDashboard(row) {
+            const dashboard = $(DOM_ID.PERF_STATS);
+            for (const element of dashboard.querySelectorAll('[data-perf]')) {
+                const value = row?.[PERFORMANCE_COLUMN[element.getAttribute('data-perf')]];
+                element.textContent = value == null || value === '' ? '–' : String(value);
+            }
+            dashboard.querySelector('pre').textContent = row ? formatPerformanceRow(row) : 'Messung läuft …';
+            const subsystems = dashboard.querySelector('.perf-subsystems');
+            if (!subsystems.children.length) {
+                for (const key of Object.keys(subsystemUpdateRatesHz)) {
+                    const item = document.createElement('div');
+                    item.className = 'perf-subsystem';
+                    const label = document.createElement('span');
+                    label.textContent = DASHBOARD_SUBSYSTEM_LABELS[key];
+                    const meter = document.createElement('meter');
+                    meter.max = subsystemUpdateRatesHz[key];
+                    meter.setAttribute('aria-label', label.textContent);
+                    const value = document.createElement('span');
+                    item.append(label, meter, value);
+                    subsystems.append(item);
+                }
+            }
+            Object.keys(subsystemUpdateRatesHz).forEach((key, index) => {
+                const item = subsystems.children[index];
+                const measured = row ? Number(row[Object.keys(PERFORMANCE_FIXED_COLUMNS).length + index]) : 0;
+                const target = subsystemUpdateRatesHz[key];
+                const meter = item.querySelector('meter');
+                meter.max = Math.max(target, measured);
+                meter.value = measured;
+                item.lastElementChild.textContent = row ? `${measured.toFixed(1)} / ${target}` : `– / ${target}`;
+            });
+            const canvas = dashboard.querySelector('canvas');
+            const context = canvas.getContext('2d');
+            if (!context) return;
+            const count = Math.min(sampleRows.length, DASHBOARD_HISTORY_LIMIT);
+            const values = Array.from({length:count}, (_, index) => Number(sampleRows[(performanceRingHead + sampleRows.length - count + index) % sampleRows.length][PERFORMANCE_COLUMN.UPDATE_FPS]));
+            const width = canvas.width, height = canvas.height;
+            const left = 34, top = 12, bottom = height - 12;
+            const maximum = Math.max(30, ...values);
+            context.clearRect(0, 0, width, height);
+            context.font = '11px system-ui';
+            const theme = getComputedStyle(dashboard);
+            context.fillStyle = theme.getPropertyValue('--text-secondary').trim();
+            context.strokeStyle = theme.getPropertyValue('--panel-border').trim();
+            for (const fraction of [0, .5, 1]) {
+                const y = bottom - fraction * (bottom - top);
+                context.fillText((maximum * fraction).toFixed(0), 0, y + 3);
+                context.beginPath(); context.moveTo(left, y); context.lineTo(width - 4, y); context.stroke();
+            }
+            context.strokeStyle = theme.getPropertyValue('--accent-color').trim();
+            context.fillStyle = context.strokeStyle;
+            context.lineWidth = 1.5;
+            context.beginPath();
+            values.forEach((value, index) => {
+                const x = width - 4 - (count - 1 - index) * (width - left - 4) / (DASHBOARD_HISTORY_LIMIT - 1);
+                const y = bottom - value / maximum * (bottom - top);
+                if (index === 0) context.moveTo(x, y); else context.lineTo(x, y);
+                if (count === 1) context.fillRect(x - 2, y - 2, 4, 4);
+            });
+            context.stroke();
         }
         // The export URL is temporary and revoked after the download is initiated.
         function exportPerformanceCsv() {
