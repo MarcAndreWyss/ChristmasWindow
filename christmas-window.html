@@ -758,8 +758,94 @@
      * Simulation time, wall-clock scheduling and render cadence are distinct.
      */
     // SECTION: Startup and application identity
+    // Static DOM contract: IDs match the HTML/SVG markup; keep UI and scene lookups centralized.
+    const DOM_ID = Object.freeze({
+        ANGEL_LAYER: 'angelLayer',
+        APPLICATION_VERSION: 'applicationVersion',
+        BEAM_ON: 'beamOn',
+        BETHLEHEM_LAYER: 'bethlehemLayer',
+        BITMAP_CACHE_STATUS: 'bitmapCacheStatus',
+        CARAVAN_LAYER: 'caravanLayer',
+        CLOUD_LAYER: 'cloudLayer',
+        CLOUDS: 'clouds',
+        CONSTELLATION_LAYER: 'constellationLayer',
+        DISTANT_WALKING_LAYER: 'distantWalkingLayer',
+        ENABLE_ANGEL_CLOTH_MOVEMENT: 'enableAngelClothMovement',
+        ENABLE_ANGEL_FLOATING: 'enableAngelFloating',
+        ENABLE_ANGEL_LIGHTING: 'enableAngelLighting',
+        ENABLE_ANGEL_WING_MOVEMENT: 'enableAngelWingMovement',
+        ENABLE_AUTOMATIC_INTERACTIONS: 'enableAutomaticInteractions',
+        ENABLE_BITMAP_CACHE: 'enableBitmapCache',
+        ENABLE_LOCAL_LIGHTING: 'enableLocalLighting',
+        ENABLE_STEADY_WIND: 'enableSteadyWind',
+        ENABLE_WIND: 'enableWind',
+        FOG_LAYER: 'fogLayer',
+        FOREGROUND_WALKING_LAYER: 'foregroundWalkingLayer',
+        GRAZING_ANIMAL_LAYER: 'grazingAnimalLayer',
+        HIGH_CLOUD_LAYER: 'highCloudLayer',
+        HOLY_FAMILY_LAYER: 'holyFamilyLayer',
+        ILLUMINATED_DUST_LAYER: 'illuminatedDustLayer',
+        INNER_STAR_HALO: 'innerStarHalo',
+        INTERACTION_SELECTION: 'interactionSelection',
+        INTERACTION_STATUS: 'interactionStatus',
+        INTERIOR_BEAM_LAYER: 'interiorBeamLayer',
+        LEGACY_HILL_SHAPE: 'legacyHillShape',
+        LIGHT_RATE: 'lightRate',
+        LIGHT_TEXT: 'lightText',
+        LIGHTS_ON: 'lightsOn',
+        LOW_CLOUD_LAYER: 'lowCloudLayer',
+        MAIN_ROAD_SURFACE: 'mainRoadSurface',
+        MAIN_ROAD_VERGE_LAYER: 'mainRoadVergeLayer',
+        METEOR_LAYER: 'meteorLayer',
+        METEOR_TAIL_GRADIENT: 'meteorTailGradient',
+        MILKY_WAY_LAYER: 'milkyWayLayer',
+        OUTER_STAR_HALO: 'outerStarHalo',
+        PERF_EXPORT: 'perfExport',
+        PERF_ON: 'perfOn',
+        PERF_PROFILE: 'perfProfile',
+        PERF_RESET: 'perfReset',
+        PERF_STATS: 'perfStats',
+        ROOF_THATCH_LAYER: 'roofThatchLayer',
+        ROUTE: 'route',
+        SHADOW_LAYER: 'shadowLayer',
+        SHOW_ANGELS: 'showAngels',
+        SHOW_ILLUMINATED_DUST: 'showIlluminatedDust',
+        SHOW_SAINTS: 'showSaints',
+        SKY_BEAM_LAYER: 'skyBeamLayer',
+        SKY_BEAM_VEIL: 'skyBeamVeil',
+        STABLE_BACKDROP: 'stableBackdrop',
+        STABLE_DEPTH_LAYER: 'stableDepthLayer',
+        STABLE_FLOOR_LAYER: 'stableFloorLayer',
+        STABLE_PROPS_LAYER: 'stablePropsLayer',
+        STABLE_ROOF_LAYER: 'stableRoofLayer',
+        STABLE_STONE_LAYER: 'stableStoneLayer',
+        STABLE_STRAW_LAYER: 'stableStrawLayer',
+        STABLE_WALL_BOARDS: 'stableWallBoards',
+        STABLE_WARM_GLOW: 'stableWarmGlow',
+        STAR_LAYER: 'starLayer',
+        STAR_RAY_LAYER: 'starRayLayer',
+        STARS_ON: 'starsOn',
+        START_DUST_DEVIL: 'startDustDevil',
+        START_TEST_EVENT: 'startTestEvent',
+        START_TEST_METEOR: 'startTestMeteor',
+        START_WIND_GUST: 'startWindGust',
+        STOP_TEST_EVENT: 'stopTestEvent',
+        TERRAIN_LAYER: 'terrainLayer',
+        TWINKLING_STAR_LAYER: 'twinklingStarLayer',
+        WALKING_AREA_RECT: 'walkingAreaRect',
+        WIND_STATUS: 'windStatus',
+        WIND_STRENGTH: 'windStrength',
+        WINDOW_FULL: 'windowFull',
+        WINDOW_INFO: 'windowInfo',
+        WINDOW_PAUSE: 'windowPause',
+        WINDOW_RATE: 'windowRate',
+        WINDOW_RATE_TEXT: 'windowRateText',
+        WINDOW_RESET: 'windowReset',
+        WINDOW_STAGE: 'windowStage',
+        WINDOW_SVG: 'windowSvg'
+    });
     // Remove formatting-only text nodes so scene traversal sees only meaningful content.
-    const svgWhitespaceWalker = document.createTreeWalker(document.getElementById('windowSvg'), NodeFilter.SHOW_TEXT);
+    const svgWhitespaceWalker = document.createTreeWalker(document.getElementById(DOM_ID.WINDOW_SVG), NodeFilter.SHOW_TEXT);
     const svgFormattingWhitespace = [];
     while (svgWhitespaceWalker.nextNode()) {
         if (!/** @type {Text} */ (svgWhitespaceWalker.currentNode).data.trim()) {
@@ -767,7 +853,7 @@
         }
     }
     svgFormattingWhitespace.forEach(node => node.remove());
-    const APP_VERSION = '1.46.126.2';
+    const APP_VERSION = '1.46.126.3';
     // Dynamic randomness: native by default; opt in with ?seed=123 before loading.
     // Fixed artwork streams retain their independent seeds.
     function createSeededRandom(seed) {
@@ -2235,7 +2321,7 @@
     const GROUND_GLOW_PULSE_AMPLITUDE = .055;
     const GROUND_GLOW_PULSE_RATE = 5.1;
     // SECTION: SVG and DOM helpers, geometry and animal artwork
-    document.getElementById('applicationVersion').textContent = `V${APP_VERSION} · Animationslabor`;
+    document.getElementById(DOM_ID.APPLICATION_VERSION).textContent = `V${APP_VERSION} · Animationslabor`;
     // Skip redundant DOM writes. Weak keys allow detached SVG nodes to be collected.
     // Cached attributes must not be changed by another writer without invalidation.
     const setCachedSvgAttribute = (() => {
@@ -2274,7 +2360,7 @@
                 return cachedElement;
             }
             const found = document.getElementById(id);
-            if (found && (found.closest('aside') || found.id === 'windowSvg')) {
+            if (found && (found.closest('aside') || found.id === DOM_ID.WINDOW_SVG)) {
                 uiElementCache.set(id, found);
             }
             return found;
@@ -4008,7 +4094,7 @@
                 r,
                 fill: i % 7 === 0 ? COLORS.stars.blueStar : i % 4 === 0 ? COLORS.stars.amberStar : COLORS.stars.neutralStar
             },
-            $('twinklingStarLayer')
+            $(DOM_ID.TWINKLING_STAR_LAYER)
         );
         skyStars.push({
             node,
@@ -4030,7 +4116,7 @@
                     fill: COLORS.stars.faintVioletStar,
                     opacity: .18 + nextSceneRandom() * .28
                 },
-                $('milkyWayLayer')
+                $(DOM_ID.MILKY_WAY_LAYER)
             );
         }
     }
@@ -4049,20 +4135,20 @@
                 cy: y,
                 r: 1.8,
                 fill: COLORS.stars.constellationStar
-            }, $('constellationLayer'));
+            }, $(DOM_ID.CONSTELLATION_LAYER));
             skyStars.push({ node, period: 9 + nextSceneRandom() * 11, phase: nextSceneRandom() * 6.283, base: .8 });
         }
     }
     const cloudBoundsCache = new WeakMap();
-    const cloudShapes = [...$('highCloudLayer').children, ...$('lowCloudLayer').children];
+    const cloudShapes = [...$(DOM_ID.HIGH_CLOUD_LAYER).children, ...$(DOM_ID.LOW_CLOUD_LAYER).children];
     let cloudBoundingBoxes = [];
 
     // SECTION: Sky animation and meteor scheduling
     function updateSky(cloudUpdateDue, starUpdateDue) {
         if (cloudUpdateDue) {
             const offsets = [(simulationClock.timeSeconds * HIGH_CLOUD_SPEED + windState.cloudDrift * HIGH_CLOUD_WIND_FACTOR) % CLOUD_WRAP_DISTANCE - CLOUD_START_OFFSET, (simulationClock.timeSeconds * LOW_CLOUD_SPEED + windState.cloudDrift * LOW_CLOUD_WIND_FACTOR) % CLOUD_WRAP_DISTANCE - CLOUD_START_OFFSET];
-            $('highCloudLayer').setAttribute('transform', `translate(${offsets[0]} 0)`);
-            $('lowCloudLayer').setAttribute('transform', `translate(${offsets[1]} 0)`);
+            $(DOM_ID.HIGH_CLOUD_LAYER).setAttribute('transform', `translate(${offsets[0]} 0)`);
+            $(DOM_ID.LOW_CLOUD_LAYER).setAttribute('transform', `translate(${offsets[1]} 0)`);
             cloudBoundingBoxes = cloudShapes.map((p, i) => {
                 let b = cloudBoundsCache.get(p);
                 if (!b) {
@@ -4073,20 +4159,20 @@
                 }
                 const x = b.x + offsets[i < 2 ? 0 : 1];
                 const warmth = Math.max(0, 1 - Math.hypot(x + b.width / 2 - 535, b.y + b.height / 2 - 154) / CLOUD_WARMTH_RADIUS);
-                if ($('clouds').checked && isWithinVisibleBounds(x + b.width / 2, b.width / 2 + 20)) {
+                if ($(DOM_ID.CLOUDS).checked && isWithinVisibleBounds(x + b.width / 2, b.width / 2 + 20)) {
                     p.setAttribute('fill', `rgb(${Math.round(COLORS.cloudLighting.redBase + COLORS.cloudLighting.redWarmth * warmth)},${Math.round(COLORS.cloudLighting.greenBase + COLORS.cloudLighting.greenWarmth * warmth)},${Math.round(COLORS.cloudLighting.blueBase - COLORS.cloudLighting.blueWarmth * warmth)})`);
                 }
                 return { x, y: b.y, w: b.width, h: b.height };
             });
-            $('fogLayer').setAttribute('transform', `translate(${FOG_SWAY_DISTANCE * Math.sin(simulationClock.timeSeconds * 6.283 / FOG_CYCLE_SECONDS)} 0)`);
-            $('fogLayer').style.display = $('clouds').checked ? '' : 'none';
+            $(DOM_ID.FOG_LAYER).setAttribute('transform', `translate(${FOG_SWAY_DISTANCE * Math.sin(simulationClock.timeSeconds * 6.283 / FOG_CYCLE_SECONDS)} 0)`);
+            $(DOM_ID.FOG_LAYER).style.display = $(DOM_ID.CLOUDS).checked ? '' : 'none';
         }
         if (starUpdateDue) {
             for (let a of skyStars) {
                 let x = a.x ?? (a.x = +a.node.getAttribute('cx'));
                 let y = a.y ?? (a.y = +a.node.getAttribute('cy'));
                 let cloudCoverage = 0;
-                if ($('clouds').checked) {
+                if ($(DOM_ID.CLOUDS).checked) {
                     for (let b of cloudBoundingBoxes) {
                         const normalizedEllipseDistanceSquared = ((x - b.x - b.w / 2) / (b.w / 2)) ** 2 + ((y - b.y - b.h / 2) / (b.h / 2)) ** 2;
                         cloudCoverage = Math.max(cloudCoverage, Math.max(0, 1 - normalizedEllipseDistanceSquared));
@@ -4096,7 +4182,7 @@
             }
         }
     }
-    const meteorElement = $('meteorLayer');
+    const meteorElement = $(DOM_ID.METEOR_LAYER);
     meteorState.isMeteorVisible = false;
     meteorState.meteorClockSeconds = 0;
     meteorState.meteorCount = 0;
@@ -4123,14 +4209,14 @@
         meteorState.meteorLength = isLeftPane ? 65 + nextSceneRandom() * 15 : 135 + nextSceneRandom() * 30;
         meteorState.meteorBrightness = METEOR_BRIGHTNESS_MIN + nextSceneRandom() * METEOR_BRIGHTNESS_RANGE;
         meteorTail.setAttribute('d', `M-${meteorState.meteorLength} 0L0 0`);
-        $('meteorTailGradient').setAttribute('x1', -meteorState.meteorLength);
+        $(DOM_ID.METEOR_TAIL_GRADIENT).setAttribute('x1', -meteorState.meteorLength);
     }
     function scheduleNextMeteor() {
         meteorState.nextMeteorTimeSeconds = meteorState.meteorClockSeconds + EVENT_TIMING.meteorRepeatMinSeconds + nextSceneRandom() * EVENT_TIMING.meteorRepeatRangeSeconds;
     }
     function updateMeteors(realDeltaSeconds) {
         meteorState.meteorClockSeconds += realDeltaSeconds;
-        if (!$('starsOn').checked) {
+        if (!$(DOM_ID.STARS_ON).checked) {
             if (meteorState.isMeteorVisible) {
                 meteorElement.setAttribute('opacity', 0);
                 meteorState.isMeteorVisible = false;
@@ -4161,7 +4247,7 @@
         meteorState.isMeteorVisible = true;
     }
     function triggerTestMeteor() {
-        if (meteorState.isMeteorActive || !$('starsOn').checked || !simulationClock.playing) {
+        if (meteorState.isMeteorActive || !$(DOM_ID.STARS_ON).checked || !simulationClock.playing) {
             return;
         }
         meteorState.nextMeteorTimeSeconds = meteorState.meteorClockSeconds;
@@ -4172,7 +4258,7 @@
         const g = createSvgElement(
             'g',
             { transform: `translate(${i * 100} 0)`, fill: COLORS.camels.caravanBase, stroke: 'none' },
-            $('caravanLayer')
+            $(DOM_ID.CARAVAN_LAYER)
         );
         const P = createStyledPathDrawer('none', .65, { roundedJoin: true });
         const makeLeg = (parent, j, far, front, offset) => createSvgElement(
@@ -4420,7 +4506,7 @@
         );
         sceneLamps.push({ halo, core, seed: nextSceneRandom() * 50 });
     }
-    const town = $('bethlehemLayer');
+    const town = $(DOM_ID.BETHLEHEM_LAYER);
 
     // SECTION: Bethlehem architecture and window lights
     /** @param {string} [stroke] - SVG stroke paint. */
@@ -4464,7 +4550,7 @@
         0
     );
     for (const terrainSurface of [rollingTerrain, lowerTerrain, settlementTerrain]) {
-        $('terrainLayer').appendChild(terrainSurface);
+        $(DOM_ID.TERRAIN_LAYER).appendChild(terrainSurface);
     }
     const road = `M 1437 548
         L 1453 548
@@ -4674,7 +4760,7 @@
                 stroke: [COLORS.town.torchOchre, COLORS.town.torchGold, COLORS.town.torchShadow][i % 3],
                 'stroke-width': 1 + i % 3
             },
-            $('stableStrawLayer')
+            $(DOM_ID.STABLE_STRAW_LAYER)
         );
     }
 
@@ -5252,7 +5338,7 @@
         actor.legRigs = [];
         actor.resting = true;
     }
-    const grazingAnimals = [createActor(ACTOR_TYPE.SHEEP, 1250, 1015, .7488, -1, $('grazingAnimalLayer')), createActor(ACTOR_TYPE.SHEEP, 1520, 1050, .8352, 1, $('grazingAnimalLayer'))];
+    const grazingAnimals = [createActor(ACTOR_TYPE.SHEEP, 1250, 1015, .7488, -1, $(DOM_ID.GRAZING_ANIMAL_LAYER)), createActor(ACTOR_TYPE.SHEEP, 1520, 1050, .8352, 1, $(DOM_ID.GRAZING_ANIMAL_LAYER))];
     function createGrazingSheep(actor, sheepIndex) {
         const context = createActorContext(actor.root);
         const rootGroup = actor.root;
@@ -5593,10 +5679,10 @@
 
     // SECTION: Lighting and ambient effects
     function updateAmbientEffects(lightUpdateDue, starUpdateDue, restPoseUpdateDue) {
-        const intensity = +$('lightRate').value;
-        const active = $('lightsOn').checked;
-        setInputValueIfChanged($('lightText'), Math.round(intensity * 100) + '%');
-        setDisplayIfChanged($('starLayer'), $('starsOn').checked ? '' : 'none');
+        const intensity = +$(DOM_ID.LIGHT_RATE).value;
+        const active = $(DOM_ID.LIGHTS_ON).checked;
+        setInputValueIfChanged($(DOM_ID.LIGHT_TEXT), Math.round(intensity * 100) + '%');
+        setDisplayIfChanged($(DOM_ID.STAR_LAYER), $(DOM_ID.STARS_ON).checked ? '' : 'none');
         if (lightUpdateDue) {
             for (let lamp of sceneLamps) {
                 const lampTimeSeconds = simulationClock.timeSeconds + lamp.seed;
@@ -5607,7 +5693,7 @@
         }
         let starIndex = 0;
         if (starUpdateDue) {
-            for (let star of $('starLayer').children) {
+            for (let star of $(DOM_ID.STAR_LAYER).children) {
                 if (star === meteorElement) {
                     continue;
                 }
@@ -5694,7 +5780,7 @@
         );
     }
     function createShepherdGroup() {
-        const parent = $('distantWalkingLayer');
+        const parent = $(DOM_ID.DISTANT_WALKING_LAYER);
         recycleHerdActors(parent);
         if (herdLifecycle.groupCount > 0) {
             interactionController.onHerdReplaced();
@@ -5808,18 +5894,18 @@
         ['infant', ACTOR_TYPE.INFANT, 535, 1025, .67, 1],
         ['restingLamb', ACTOR_TYPE.SHEEP, 355, 1040, .72, 1]
     ]) {
-        const actor = createActor(...actorArguments, $('holyFamilyLayer'));
+        const actor = createActor(...actorArguments, $(DOM_ID.HOLY_FAMILY_LAYER));
         nativityActors[role] = actor;
         stationaryActors.push(actor);
     }
     createDonkey(nativityActors.donkey);
     createOx(nativityActors.ox);
-    $('holyFamilyLayer').insertBefore(nativityActors.ox.root, nativityActors.infant.root);
+    $(DOM_ID.HOLY_FAMILY_LAYER).insertBefore(nativityActors.ox.root, nativityActors.infant.root);
     createRestingLamb(nativityActors.restingLamb);
     const manger = createSvgElement(
         'g',
         { stroke: COLORS.manger.outline, 'stroke-width': 1.5, 'stroke-linejoin': 'round' },
-        $('holyFamilyLayer')
+        $(DOM_ID.HOLY_FAMILY_LAYER)
     );
     /** @param {string} [stroke] - SVG stroke paint. */
     const createMangerPath = (pathData, fill, stroke = COLORS.manger.defaultWoodOutline, strokeWidth = 1.5) => createSvgElement(
@@ -5852,7 +5938,7 @@
             'stroke-width': 1.5,
             'stroke-linejoin': 'round'
         },
-        $('holyFamilyLayer')
+        $(DOM_ID.HOLY_FAMILY_LAYER)
     );
     const frontStart = manger.children.length;
     createMangerPath('M 482 964 L 588 964 L 580 975 L 490 975 Z', COLORS.manger.frontUpperBoard, COLORS.manger.frontUpperOutline, 1.5);
@@ -5892,10 +5978,10 @@
             mangerFront
         );
     }
-    $('holyFamilyLayer').insertBefore(manger, nativityActors.infant.root);
-    $('holyFamilyLayer').insertBefore(mangerFront, nativityActors.infant.root.nextSibling);
+    $(DOM_ID.HOLY_FAMILY_LAYER).insertBefore(manger, nativityActors.infant.root);
+    $(DOM_ID.HOLY_FAMILY_LAYER).insertBefore(mangerFront, nativityActors.infant.root.nextSibling);
     for (let a of [nativityActors.donkey, nativityActors.ox]) {
-        createSvgEllipse($('shadowLayer'), a.x, a.y, 75 * a.scale, 9, COLORS.actorShadows.groundContactShadow);
+        createSvgEllipse($(DOM_ID.SHADOW_LAYER), a.x, a.y, 75 * a.scale, 9, COLORS.actorShadows.groundContactShadow);
     }
     createShepherdGroup();
     // Named entry points distinguish stationary and walking poses at call sites.
@@ -6015,8 +6101,8 @@
     }
     // SECTION: Stable architecture and angel construction
     // Decorative architecture and independently animated angels.
-    const stableStoneGroup = $('stableStoneLayer');
-    const stableRoofGroup = $('stableRoofLayer');
+    const stableStoneGroup = $(DOM_ID.STABLE_STONE_LAYER);
+    const stableRoofGroup = $(DOM_ID.STABLE_ROOF_LAYER);
     // Local deterministic random stream: does not change the actors' random behaviour.
     let timberRandomSeed = 130;
     function nextTimberRandom() {
@@ -6041,13 +6127,13 @@
     for (let x = 270; x < 830; x += 34 + nextTimberRandom() * 24) {
         const y = 350 + Math.abs(x - 535) * .75;
         drawTimberLine(
-            $('stableWallBoards'),
+            $(DOM_ID.STABLE_WALL_BOARDS),
             `M ${x} ${y} q ${-8 - nextTimberRandom() * 9} 110 ${-6 + nextTimberRandom() * 12} 235 t ${-10 + nextTimberRandom() * 20} ${990 - y - 235}`,
             COLORS.stableArchitecture.wallBoardSeam,
             2,
             .65
         );
-        drawTimberLine($('stableWallBoards'), `M ${x + 5} ${y + 12} q -8 150 0 300`, COLORS.stableArchitecture.wallBoardGrain, 1, .22);
+        drawTimberLine($(DOM_ID.STABLE_WALL_BOARDS), `M ${x + 5} ${y + 12} q -8 150 0 300`, COLORS.stableArchitecture.wallBoardGrain, 1, .22);
     }
     // Advance the seeded stream to keep subsequent timber geometry deterministic.
     for (let sideIndex = 0; sideIndex < 2; sideIndex++) {
@@ -6263,8 +6349,8 @@
     }
     // Static architectural depth and weathering.
     {
-        const wall = $('stableWallBoards');
-        const depth = $('stableDepthLayer');
+        const wall = $(DOM_ID.STABLE_WALL_BOARDS);
+        const depth = $(DOM_ID.STABLE_DEPTH_LAYER);
         let seed = 4611;
         const nextRandom = () => ((seed = advanceRandomSeed(seed)) / 4294967296);
         for (let x = 325; x < 755; x += 22 + nextRandom() * 25) {
@@ -6285,7 +6371,7 @@
                 drawTimberLine(depth, `M ${xx} ${565 + 42 * t} L ${xx} ${896 - 84 * t}`, COLORS.stableArchitecture.sideWallSeam, 1.5, .45);
             }
         }
-        const roof = $('roofThatchLayer');
+        const roof = $(DOM_ID.ROOF_THATCH_LAYER);
         for (const side of [-1, 1]) {
             const span = side === 1 ? 349 : 339;
             let d = '';
@@ -6580,7 +6666,7 @@
     }
 
     function createAngel(x, y, direction, robeColor, periodSeconds) {
-        const root = createSvgElement('g', {}, $('angelLayer'));
+        const root = createSvgElement('g', {}, $(DOM_ID.ANGEL_LAYER));
         const isGoldenAngel = direction === 1;
         const robeTrimColor = isGoldenAngel ? COLORS.angelBody.goldenRobeTrim : COLORS.angelBody.silverRobeTrim;
         const robeShadowColor = isGoldenAngel ? COLORS.angelBody.goldenRobeShadow : COLORS.angelBody.silverRobeShadow;
@@ -6619,7 +6705,7 @@
     createAngel(365, 255, 1, COLORS.angelLighting.warmRobe, 9);
     createAngel(715, 235, -1, COLORS.angelLighting.coolRobe, 13);
     // Fixed pool: soft, irregularly drifting motes; no per-particle filters.
-    const illuminatedDustLayer = $('illuminatedDustLayer');
+    const illuminatedDustLayer = $(DOM_ID.ILLUMINATED_DUST_LAYER);
     illuminatedDustLayer.setAttribute('pointer-events', 'none');
     // Independent seeded parameters: no correlation between height and lateral position.
     const illuminatedDustParticles = (() => {
@@ -6655,16 +6741,16 @@
     function updateAngelPoses(timeSeconds) {
         for (let angel of angels) {
             const phaseTimeSeconds = timeSeconds + angel.seed;
-            const floatOffsetY = $('enableAngelFloating').checked ? ANGEL_FLOAT_AMPLITUDE * Math.sin(phaseTimeSeconds * 2 * Math.PI / angel.period) : 0;
-            setDisplayIfChanged(angel.root, $('showAngels').checked ? '' : 'none');
-            if (!$('showAngels').checked) {
+            const floatOffsetY = $(DOM_ID.ENABLE_ANGEL_FLOATING).checked ? ANGEL_FLOAT_AMPLITUDE * Math.sin(phaseTimeSeconds * 2 * Math.PI / angel.period) : 0;
+            setDisplayIfChanged(angel.root, $(DOM_ID.SHOW_ANGELS).checked ? '' : 'none');
+            if (!$(DOM_ID.SHOW_ANGELS).checked) {
                 continue;
             }
             angel.root.setAttribute('transform', `translate(${angel.x} ${angel.y + floatOffsetY}) scale(${angel.direction * .82} .82)`);
-            const wingAngleDegrees = $('enableAngelWingMovement').checked ? (angel.direction === 1 ? ANGEL_WING_SWAY_RIGHT_DEGREES : ANGEL_WING_SWAY_LEFT_DEGREES) * Math.sin(phaseTimeSeconds * ANGEL_WING_PRIMARY_RATE) + ANGEL_WING_SECONDARY_SWAY_DEGREES * Math.sin(phaseTimeSeconds * ANGEL_WING_SECONDARY_RATE) : 0;
+            const wingAngleDegrees = $(DOM_ID.ENABLE_ANGEL_WING_MOVEMENT).checked ? (angel.direction === 1 ? ANGEL_WING_SWAY_RIGHT_DEGREES : ANGEL_WING_SWAY_LEFT_DEGREES) * Math.sin(phaseTimeSeconds * ANGEL_WING_PRIMARY_RATE) + ANGEL_WING_SECONDARY_SWAY_DEGREES * Math.sin(phaseTimeSeconds * ANGEL_WING_SECONDARY_RATE) : 0;
             angel.wings.forEach((wing, i) => wing.setAttribute('transform', `rotate(${(i ? 1 : -1) * wingAngleDegrees} ${i ? 12 : -12} -5)`));
             angel.feathers.forEach((feather, i) => feather.setAttribute('transform', `rotate(${(i ? 1 : -1) * wingAngleDegrees * ANGEL_FEATHER_ROTATION_FACTOR} ${i ? 12 : -12} -5) skewX(${(i ? 1 : -1) * wingAngleDegrees * ANGEL_FEATHER_SKEW_FACTOR})`));
-            const clothOffset = $('enableAngelClothMovement').checked ? ANGEL_CLOTH_SWAY_AMPLITUDE * Math.sin(phaseTimeSeconds * ANGEL_CLOTH_SWAY_RATE) + getWindStrengthAtPosition(angel.x) * ANGEL_CLOTH_WIND_AMPLITUDE * angel.direction : 0;
+            const clothOffset = $(DOM_ID.ENABLE_ANGEL_CLOTH_MOVEMENT).checked ? ANGEL_CLOTH_SWAY_AMPLITUDE * Math.sin(phaseTimeSeconds * ANGEL_CLOTH_SWAY_RATE) + getWindStrengthAtPosition(angel.x) * ANGEL_CLOTH_WIND_AMPLITUDE * angel.direction : 0;
             angel.robe.setAttribute('d', `M -15 -8
                 Q -20 -5 -20 5
                 Q -15 19 -17 30
@@ -6682,19 +6768,19 @@
                 angel.next = timeSeconds + ANGEL_BLINK_MIN_SECONDS + nextSceneRandom() * ANGEL_BLINK_RANGE_SECONDS;
             }
             angel.eyes.setAttribute('transform', `translate(0 -33) scale(1 ${1 - .9 * Math.exp(-Math.pow((timeSeconds - angel.blink - ANGEL_BLINK_CENTER_SECONDS) / ANGEL_BLINK_WIDTH_SECONDS, 2))}) translate(0 33)`);
-            angel.halo.setAttribute('opacity', $('enableAngelLighting').checked ? ANGEL_HALO_BASE + ANGEL_HALO_PULSE_AMPLITUDE * Math.sin(phaseTimeSeconds * ANGEL_HALO_PULSE_RATE) : 0);
+            angel.halo.setAttribute('opacity', $(DOM_ID.ENABLE_ANGEL_LIGHTING).checked ? ANGEL_HALO_BASE + ANGEL_HALO_PULSE_AMPLITUDE * Math.sin(phaseTimeSeconds * ANGEL_HALO_PULSE_RATE) : 0);
         }
     }
     function updateSaintNimbusVisibility() {
         for (const actor of stationaryActors) {
             const saintNimbus = actor.bodyParts.saintNimbus?.element;
             if (saintNimbus) {
-                setDisplayIfChanged(saintNimbus, $('showSaints').checked ? '' : 'none');
+                setDisplayIfChanged(saintNimbus, $(DOM_ID.SHOW_SAINTS).checked ? '' : 'none');
             }
         }
     }
     function updateIlluminatedDust(timeSeconds) {
-        const visible = $('showIlluminatedDust').checked && $('beamOn').checked;
+        const visible = $(DOM_ID.SHOW_ILLUMINATED_DUST).checked && $(DOM_ID.BEAM_ON).checked;
         if (visible !== isIlluminatedDustVisible) {
             isIlluminatedDustVisible = visible;
             illuminatedDustLayer.style.display = visible ? '' : 'none';
@@ -6729,7 +6815,7 @@
         return progress * progress * (3 - 2 * progress);
     }
     function calculateLampInfluence(lampX) {
-        const leftBoundaryX = [ROUTE_MODE.BOTH, ROUTE_MODE.BEHIND].includes($('route').value) ? WINDOW_MARGIN : RIGHT_WINDOW_START;
+        const leftBoundaryX = [ROUTE_MODE.BOTH, ROUTE_MODE.BEHIND].includes($(DOM_ID.ROUTE).value) ? WINDOW_MARGIN : RIGHT_WINDOW_START;
         return herdQueries.isMoving && herdQueries.isShepherdNotHidden ? smoothShadowProgress((lampX - leftBoundaryX + LAMP_EDGE_FADE_HALF_WIDTH) / LAMP_EDGE_FADE_WIDTH) * smoothShadowProgress((RIGHT_WINDOW_END + LAMP_EDGE_FADE_HALF_WIDTH - lampX) / LAMP_EDGE_FADE_WIDTH) : 0;
     }
     function calculateLightFlicker(timeSeconds) {
@@ -6778,7 +6864,7 @@
     const initializeActorLighting = (() => {
         let actorLightingFilterSerial = 0;
         return function initializeActorLighting(actor) {
-            const defs = $('windowSvg').querySelector('defs');
+            const defs = $(DOM_ID.WINDOW_SVG).querySelector('defs');
             const id = 'actorLightFilter_' + (++actorLightingFilterSerial);
             const filter = createSvgElement(
                 'filter',
@@ -6869,8 +6955,8 @@
         );
     }
     function updateActorLighting(actor, sceneX, refreshColorMatrix = true) {
-        const enabled = $('enableLocalLighting').checked;
-        const lightPower = $('lightsOn').checked ? +$('lightRate').value : 0;
+        const enabled = $(DOM_ID.ENABLE_LOCAL_LIGHTING).checked;
+        const lightPower = $(DOM_ID.LIGHTS_ON).checked ? +$(DOM_ID.LIGHT_RATE).value : 0;
         const isFamily = stationaryActors.includes(actor);
         const isShepherd = actor.actorType === ACTOR_TYPE.SHEPHERD;
         const lampX = herdQueries.shepherdPositionX - SHEPHERD_LAMP_OFFSET_X;
@@ -6894,7 +6980,7 @@
     const updateLanternGroundGlow = (() => {
         let lanternGroundGlow = null;
         return function updateLanternGroundGlow() {
-            const group = $('distantWalkingLayer');
+            const group = $(DOM_ID.DISTANT_WALKING_LAYER);
             let glow = lanternGroundGlow;
             if (!glow || glow.parentNode !== group) {
                 glow = group.querySelector('[data-lantern-ground]');
@@ -6913,12 +6999,12 @@
             setCachedSvgAttribute(
                 glow,
                 'opacity',
-                $('enableLocalLighting').checked && $('lightsOn').checked && herdQueries.isShepherdNotHidden ? calculateLampInfluence(herdQueries.shepherdPositionX - SHEPHERD_LAMP_OFFSET_X) * Math.min(GROUND_GLOW_MAX, +$('lightRate').value * (GROUND_GLOW_BASE + GROUND_GLOW_PULSE_AMPLITUDE * Math.sin(simulationClock.timeSeconds * GROUND_GLOW_PULSE_RATE))) : 0
+                $(DOM_ID.ENABLE_LOCAL_LIGHTING).checked && $(DOM_ID.LIGHTS_ON).checked && herdQueries.isShepherdNotHidden ? calculateLampInfluence(herdQueries.shepherdPositionX - SHEPHERD_LAMP_OFFSET_X) * Math.min(GROUND_GLOW_MAX, +$(DOM_ID.LIGHT_RATE).value * (GROUND_GLOW_BASE + GROUND_GLOW_PULSE_AMPLITUDE * Math.sin(simulationClock.timeSeconds * GROUND_GLOW_PULSE_RATE))) : 0
             );
         };
     })();
     // Create shared lighting definitions in their original SVG insertion order.
-    const lightingSvgDefinitions = $('windowSvg').querySelector('defs');
+    const lightingSvgDefinitions = $(DOM_ID.WINDOW_SVG).querySelector('defs');
     function initializeLightingDefinitions() {
         const contactShadowGradient = createSvgElement('radialGradient', { id: 'contactShadowGradient' }, lightingSvgDefinitions);
         createSvgElement(
@@ -6976,7 +7062,7 @@
         function startInteraction(kind, isManual = false) {
             if (kind === INTERACTION_TYPE.SHEEP && !isHerdInteractionVisible()) {
                 if (isManual) {
-                    $('interactionStatus').textContent = 'Bitte warten, bis die Wandergruppe im rechten Fenster ist.';
+                    $(DOM_ID.INTERACTION_STATUS).textContent = 'Bitte warten, bis die Wandergruppe im rechten Fenster ist.';
                 }
                 return false;
             }
@@ -6987,13 +7073,13 @@
                 manual: isManual,
                 sheep: herdQueries.firstFollowingActor
             };
-            $('interactionStatus').textContent = interactionLabels[kind];
+            $(DOM_ID.INTERACTION_STATUS).textContent = interactionLabels[kind];
             return true;
         }
         function stopInteraction() {
             activeInteraction = null;
             nextInteractionTimeSeconds = simulationClock.timeSeconds + EVENT_TIMING.interactionRepeatMinSeconds + nextSceneRandom() * EVENT_TIMING.interactionRepeatRangeSeconds;
-            $('interactionStatus').textContent = 'Ruhephase';
+            $(DOM_ID.INTERACTION_STATUS).textContent = 'Ruhephase';
         }
         // A squared sine starts and ends at zero with zero slope, avoiding abrupt pose changes.
         function getInteractionEnvelope(kind, delaySeconds = 0, durationSeconds = INTERACTION_ENVELOPE_DURATION_SECONDS) {
@@ -7004,10 +7090,10 @@
             return interactionProgress > 0 && interactionProgress < 1 ? Math.sin(Math.PI * interactionProgress) ** 2 : 0;
         }
         function updateInteractions(deltaSeconds) {
-            if (activeInteraction && ((!$('enableAutomaticInteractions').checked && !activeInteraction.manual) || simulationClock.timeSeconds - activeInteraction.startTimeSeconds >= activeInteraction.durationSeconds)) {
+            if (activeInteraction && ((!$(DOM_ID.ENABLE_AUTOMATIC_INTERACTIONS).checked && !activeInteraction.manual) || simulationClock.timeSeconds - activeInteraction.startTimeSeconds >= activeInteraction.durationSeconds)) {
                 stopInteraction();
             }
-            if (!activeInteraction && $('enableAutomaticInteractions').checked && simulationClock.timeSeconds >= nextInteractionTimeSeconds) {
+            if (!activeInteraction && $(DOM_ID.ENABLE_AUTOMATIC_INTERACTIONS).checked && simulationClock.timeSeconds >= nextInteractionTimeSeconds) {
                 // The sheep event is eligible only while the walking herd is visible.
                 /** @type {InteractionType[]} */
                 const choices = [INTERACTION_TYPE.CHILD, INTERACTION_TYPE.FAMILY, INTERACTION_TYPE.LAMB, INTERACTION_TYPE.STAR];
@@ -7061,7 +7147,7 @@
         };
     }
     function updateMaryInteractionPose(actor, poseTimeSeconds, maryReaction, familyReaction) {
-        const automaticReaction = $('enableAutomaticInteractions').checked ? updateBabyPose(simulationClock.timeSeconds).mary : 0;
+        const automaticReaction = $(DOM_ID.ENABLE_AUTOMATIC_INTERACTIONS).checked ? updateBabyPose(simulationClock.timeSeconds).mary : 0;
         transformBodyPart(actor, 'head', MARY_HEAD_SWAY_DEGREES * Math.sin(poseTimeSeconds * FAMILY_HEAD_SWAY_RATE) + MARY_CHILD_HEAD_TILT_DEGREES * Math.max(maryReaction, automaticReaction) - MARY_FAMILY_HEAD_TILT_DEGREES * familyReaction);
         const reachAmount = Math.max(maryReaction, automaticReaction);
         transformBodyPart(actor, 'arm', -2 - MARY_ARM_REACH_DEGREES * reachAmount + 1.4 * Math.sin(poseTimeSeconds * FAMILY_ARM_SWAY_RATE));
@@ -7078,7 +7164,7 @@
         );
     }
     function updateJosephInteractionPose(actor, poseTimeSeconds, josephReaction, familyReaction) {
-        const reachAmount = Math.max(josephReaction, $('enableAutomaticInteractions').checked ? updateBabyPose(simulationClock.timeSeconds).jose : 0);
+        const reachAmount = Math.max(josephReaction, $(DOM_ID.ENABLE_AUTOMATIC_INTERACTIONS).checked ? updateBabyPose(simulationClock.timeSeconds).jose : 0);
         transformBodyPart(actor, 'head', JOSEPH_HEAD_SWAY_DEGREES * Math.sin(poseTimeSeconds * FAMILY_HEAD_SWAY_RATE) + JOSEPH_CHILD_HEAD_TILT_DEGREES * reachAmount - JOSEPH_FAMILY_HEAD_TILT_DEGREES * familyReaction);
         transformBodyPart(actor, 'arm', -2 - JOSEPH_ARM_REACH_DEGREES * reachAmount + 1.2 * Math.sin(poseTimeSeconds * FAMILY_ARM_SWAY_RATE));
         transformBodyPart(actor, 'joseFore', -JOSEPH_FOREARM_REACH_DEGREES * reachAmount + 1.4 * Math.sin(poseTimeSeconds * FAMILY_ARM_SWAY_RATE - .25));
@@ -7086,7 +7172,7 @@
         transformBodyPart(actor, 'joseClothFolds', .2 * Math.sin(poseTimeSeconds * FAMILY_ARM_SWAY_RATE) + .4 * reachAmount);
     }
     function updateInfantInteractionPose(actor, poseTimeSeconds, childReaction) {
-        actor.bodyParts.babyNimbus.element.setAttribute('opacity', $('showSaints').checked ? (.88 + .10 * Math.sin(simulationClock.timeSeconds * 2 * Math.PI / 16)) : 0);
+        actor.bodyParts.babyNimbus.element.setAttribute('opacity', $(DOM_ID.SHOW_SAINTS).checked ? (.88 + .10 * Math.sin(simulationClock.timeSeconds * 2 * Math.PI / 16)) : 0);
         const babyPose = updateBabyPose(simulationClock.timeSeconds);
         const stir = Math.max(childReaction, babyPose.stir);
         const wake = Math.max(babyPose.wake, .75 * childReaction);
@@ -7162,22 +7248,22 @@
     }
     // Manual interaction controls delegate to the interaction controller.
     function bindInteractionControls() {
-        $('startTestEvent').onclick = startSelectedInteraction;
-        $('stopTestEvent').onclick = interactionController.stop;
-        $('startTestMeteor').onclick = triggerTestMeteor;
+        $(DOM_ID.START_TEST_EVENT).onclick = startSelectedInteraction;
+        $(DOM_ID.STOP_TEST_EVENT).onclick = interactionController.stop;
+        $(DOM_ID.START_TEST_METEOR).onclick = triggerTestMeteor;
     }
     function startSelectedInteraction() {
-        interactionController.startManual($('interactionSelection').value);
+        interactionController.startManual($(DOM_ID.INTERACTION_SELECTION).value);
     }
     // SECTION: Procedural landscape and road artwork
     // Fixed, seeded landscape details; never reparent moving actors.
     (() => {
-        const svg = $('windowSvg');
-        const road = $('mainRoadSurface');
+        const svg = $(DOM_ID.WINDOW_SVG);
+        const road = $(DOM_ID.MAIN_ROAD_SURFACE);
         const ground = createSvgElement('g', { id: 'landscapeDetailsLayer', 'pointer-events': 'none' }, svg);
         svg.insertBefore(ground, road);
         const distant = createSvgElement('g', { id: 'distantPlantsLayer', 'pointer-events': 'none' }, svg);
-        svg.insertBefore(distant, $('bethlehemLayer'));
+        svg.insertBefore(distant, $(DOM_ID.BETHLEHEM_LAYER));
         const relief = createSvgElement('g', { 'pointer-events': 'none' }, svg);
         svg.insertBefore(relief, distant);
         for (const [d, c, o] of [
@@ -7359,15 +7445,15 @@
     })();
     // Coherent static terrain and irregular painted road margins.
     function createTerrainAndRoadTextures() {
-        const svg = $('windowSvg');
-        const main = $('mainRoadSurface');
+        const svg = $(DOM_ID.WINDOW_SVG);
+        const main = $(DOM_ID.MAIN_ROAD_SURFACE);
         const far = distantRoadSurface;
         let seed = 413;
         const nextRandom = () => ((seed = advanceRandomSeed(seed)) / 4294967296);
         const formatCoordinate = n => n.toFixed(2);
         const defs = createSvgElement('defs', {}, svg);
         const colors = [COLORS.terrainRoad.groundTextureOlive, COLORS.terrainRoad.groundTextureSand, COLORS.terrainRoad.groundTextureGreen, COLORS.terrainRoad.groundTextureOchre];
-        const terrain = $('terrainLayer');
+        const terrain = $(DOM_ID.TERRAIN_LAYER);
         const surfaces = [...terrain.children, ...svg.children].filter(n => n.tagName.toLowerCase() === 'path' && [COLORS.terrainRoad.rollingGround, COLORS.terrainRoad.lowerGround, COLORS.terrainRoad.foregroundGround].includes(n.getAttribute('fill')));
         function drawGroundLightAndGrain(g, id) {
             const grad = createSvgElement('radialGradient', { id: id + 'G' }, defs);
@@ -7751,7 +7837,7 @@
     createTerrainAndRoadTextures();
     // Terrain depth, olive foliage and sparse roadside stones.
     (() => {
-        const svg = $('windowSvg');
+        const svg = $(DOM_ID.WINDOW_SVG);
         const defs = createSvgElement('defs', {}, svg);
         let seed = 417;
         const nextRandom = () => ((seed = advanceRandomSeed(seed)) / 4294967296);
@@ -7770,8 +7856,8 @@
             [[0, shades[0]], [.48, base], [1, shades[1]]].forEach(([offset, c]) => createSvgElement('stop', { offset, 'stop-color': c }, gr));
             p.setAttribute('fill', `url(#${id})`);
         });
-        const main = $('mainRoadSurface');
-        const layer = $('mainRoadVergeLayer');
+        const main = $(DOM_ID.MAIN_ROAD_SURFACE);
+        const layer = $(DOM_ID.MAIN_ROAD_VERGE_LAYER);
         const len = main.getTotalLength();
         const rocks = ['', '', ''];
         const grass = ['', ''];
@@ -7847,9 +7933,9 @@
         cloudDrift: 0
     };
     const treeCrowns = [...document.querySelectorAll('[data-tree-crown]')];
-    const dustDevilGroup = createSvgElement('g', { 'pointer-events': 'none', display: 'none' }, $('windowSvg'));
-    $('windowSvg').insertBefore(dustDevilGroup, $('distantWalkingLayer'));
-    const dustSvgDefinitions = $('windowSvg').querySelector('defs');
+    const dustDevilGroup = createSvgElement('g', { 'pointer-events': 'none', display: 'none' }, $(DOM_ID.WINDOW_SVG));
+    $(DOM_ID.WINDOW_SVG).insertBefore(dustDevilGroup, $(DOM_ID.DISTANT_WALKING_LAYER));
+    const dustSvgDefinitions = $(DOM_ID.WINDOW_SVG).querySelector('defs');
     const dustDevilPalette = [[COLORS.dustDevil.dustSand, COLORS.dustDevil.dustShadow], [COLORS.dustDevil.dustLight, COLORS.dustDevil.dustSand], [COLORS.dustDevil.dustCream, COLORS.dustDevil.dustLight]];
     dustDevilPalette.forEach(([light, dark], i) => {
         const g = createSvgElement('radialGradient', { id: 'dustSandGradient_' + i }, dustSvgDefinitions);
@@ -7897,11 +7983,11 @@
         windState.nextWindTimeSeconds = simulationClock.timeSeconds + EVENT_TIMING.windRepeatMinSeconds + nextSceneRandom() * EVENT_TIMING.windRepeatRangeSeconds;
     }
     function getWindStrengthAtPosition(sceneX) {
-        if (!$('enableWind').checked) {
+        if (!$(DOM_ID.ENABLE_WIND).checked) {
             return 0;
         }
-        if ($('enableSteadyWind').checked) {
-            return (WIND_WAVE_BASE + WIND_WAVE_AMPLITUDE * Math.sin(simulationClock.timeSeconds * WIND_WAVE_ANGULAR_RATE + sceneX * WIND_WAVE_SPATIAL_RATE)) * +$('windStrength').value;
+        if ($(DOM_ID.ENABLE_STEADY_WIND).checked) {
+            return (WIND_WAVE_BASE + WIND_WAVE_AMPLITUDE * Math.sin(simulationClock.timeSeconds * WIND_WAVE_ANGULAR_RATE + sceneX * WIND_WAVE_SPATIAL_RATE)) * +$(DOM_ID.WIND_STRENGTH).value;
         }
         if (!windState.activeWindGust) {
             return 0;
@@ -7913,7 +7999,7 @@
         const gustEnvelope = Math.sin(Math.PI * gustProgress) ** 2;
         const windWavePhaseRadians = simulationClock.timeSeconds * WIND_WAVE_ANGULAR_RATE + sceneX * WIND_WAVE_SPATIAL_RATE;
         const windWaveFactor = WIND_WAVE_BASE + WIND_WAVE_AMPLITUDE * Math.sin(windWavePhaseRadians);
-        return gustEnvelope * windState.activeWindGust.strength * windWaveFactor * +$('windStrength').value;
+        return gustEnvelope * windState.activeWindGust.strength * windWaveFactor * +$(DOM_ID.WIND_STRENGTH).value;
     }
     function startDustDevil() {
         dustState.dustStartTimeSeconds = simulationClock.timeSeconds;
@@ -7923,24 +8009,24 @@
     }
     // Weather controls coordinate checkbox state with weather commands.
     function handleSteadyWindChange() {
-        if ($('enableSteadyWind').checked) {
-            $('enableWind').checked = true;
+        if ($(DOM_ID.ENABLE_STEADY_WIND).checked) {
+            $(DOM_ID.ENABLE_WIND).checked = true;
         }
     }
     function handleManualWindGust() {
-        $('enableSteadyWind').checked = false;
-        $('enableWind').checked = true;
+        $(DOM_ID.ENABLE_STEADY_WIND).checked = false;
+        $(DOM_ID.ENABLE_WIND).checked = true;
         startWindGust();
     }
     function handleManualDustDevil() {
-        $('enableWind').checked = true;
+        $(DOM_ID.ENABLE_WIND).checked = true;
         startWindGust();
         startDustDevil();
     }
     function bindWeatherControls() {
-        $('enableSteadyWind').onchange = handleSteadyWindChange;
-        $('startWindGust').onclick = handleManualWindGust;
-        $('startDustDevil').onclick = handleManualDustDevil;
+        $(DOM_ID.ENABLE_STEADY_WIND).onchange = handleSteadyWindChange;
+        $(DOM_ID.START_WIND_GUST).onclick = handleManualWindGust;
+        $(DOM_ID.START_DUST_DEVIL).onclick = handleManualDustDevil;
     }
     // Wind rendering caches are private to this subsystem.
     const { setCachedWindTransform, getOrCreateWindMetadata } = (() => {
@@ -7963,7 +8049,7 @@
         return { setCachedWindTransform, getOrCreateWindMetadata };
     })();
     function updateWind(deltaSeconds) {
-        if ($('enableWind').checked && simulationClock.timeSeconds >= windState.nextWindTimeSeconds) {
+        if ($(DOM_ID.ENABLE_WIND).checked && simulationClock.timeSeconds >= windState.nextWindTimeSeconds) {
             startWindGust();
         }
         const windStrength = getWindStrengthAtPosition(SCENE_WIDTH / 2);
@@ -7978,7 +8064,7 @@
             startDustDevil();
         }
         const dustProgress = (simulationClock.timeSeconds - dustState.dustStartTimeSeconds) / dustState.dustDurationSeconds;
-        const active = $('enableWind').checked && dustProgress >= 0 && dustProgress < 1;
+        const active = $(DOM_ID.ENABLE_WIND).checked && dustProgress >= 0 && dustProgress < 1;
         if (active !== dustState.isDustDevilVisible) {
             dustState.isDustDevilVisible = active;
             dustDevilGroup.setAttribute('display', active ? 'inline' : 'none');
@@ -8014,12 +8100,12 @@
                 ribbon.setAttribute('opacity', fade * (.22 + i * .06));
             });
         }
-        $('windStatus').textContent = windStrength > WIND_STATUS_THRESHOLD ? ($('enableSteadyWind').checked ? 'Dauerwind · ' : 'Windstoss · ') + Math.round(windStrength * 100) + ' %' : 'Windstill';
+        $(DOM_ID.WIND_STATUS).textContent = windStrength > WIND_STATUS_THRESHOLD ? ($(DOM_ID.ENABLE_STEADY_WIND).checked ? 'Dauerwind · ' : 'Windstoss · ') + Math.round(windStrength * 100) + ' %' : 'Windstill';
     }
     // SECTION: Stable floor, vessels and bedding
     // Floor details are painted below the light and family actors.
-    const stableFloorGroup = createSvgElement('g', { id: 'stableFloorLayer', 'pointer-events': 'none' }, $('windowSvg'));
-    $('windowSvg').insertBefore(stableFloorGroup, $('stableStrawLayer'));
+    const stableFloorGroup = createSvgElement('g', { id: 'stableFloorLayer', 'pointer-events': 'none' }, $(DOM_ID.WINDOW_SVG));
+    $(DOM_ID.WINDOW_SVG).insertBefore(stableFloorGroup, $(DOM_ID.STABLE_STRAW_LAYER));
     let floorRandomSeed = 34127;
     function nextFloorRandom() {
         floorRandomSeed = advanceRandomSeed(floorRandomSeed);
@@ -8095,8 +8181,8 @@
         }
     }
     // Vessels staggered beside the left post, clear of the resting lamb.
-    const stablePropsGroup = createSvgElement('g', { id: 'stablePropsLayer' }, $('windowSvg'));
-    $('windowSvg').insertBefore(stablePropsGroup, $('illuminatedDustLayer'));
+    const stablePropsGroup = createSvgElement('g', { id: 'stablePropsLayer' }, $(DOM_ID.WINDOW_SVG));
+    $(DOM_ID.WINDOW_SVG).insertBefore(stablePropsGroup, $(DOM_ID.ILLUMINATED_DUST_LAYER));
     // Hand-drawn earthenware and woven basket, static batched textures.
     let propRandomSeed = 397;
     function nextPropRandom() {
@@ -8428,9 +8514,9 @@
         async function updateBitmapCache() {
             // Invalidate pending asynchronous work before restoring the original SVG layers.
             const generation = ++bitmapCacheGeneration;
-            const enabled = $('enableBitmapCache').checked;
+            const enabled = $(DOM_ID.ENABLE_BITMAP_CACHE).checked;
             clearBitmapCache();
-            const status = $('bitmapCacheStatus');
+            const status = $(DOM_ID.BITMAP_CACHE_STATUS);
             if (!enabled) {
                 status.textContent = 'SVG-Original aktiv';
                 return;
@@ -8441,14 +8527,14 @@
             const budget = BITMAP_PIXEL_BUDGET;
             try {
                 const targets = [...[
-                    'stableRoofLayer',
-                    'stableWallBoards',
-                    'stableStoneLayer',
-                    'stableDepthLayer',
-                    'stableFloorLayer',
-                    'stableStrawLayer',
-                    'stablePropsLayer'
-                ].map($), ...$('windowSvg').querySelectorAll('[data-bitmap-cache]')];
+                    DOM_ID.STABLE_ROOF_LAYER,
+                    DOM_ID.STABLE_WALL_BOARDS,
+                    DOM_ID.STABLE_STONE_LAYER,
+                    DOM_ID.STABLE_DEPTH_LAYER,
+                    DOM_ID.STABLE_FLOOR_LAYER,
+                    DOM_ID.STABLE_STRAW_LAYER,
+                    DOM_ID.STABLE_PROPS_LAYER
+                ].map($), ...$(DOM_ID.WINDOW_SVG).querySelectorAll('[data-bitmap-cache]')];
                 for (const original of targets) {
                     if (generation !== bitmapCacheGeneration) {
                         return;
@@ -8482,7 +8568,7 @@
                     return;
                 }
                 clearBitmapCache();
-                $('enableBitmapCache').checked = false;
+                $(DOM_ID.ENABLE_BITMAP_CACHE).checked = false;
                 status.textContent = 'Cache nicht verfügbar – SVG aktiv';
                 console.warn('Bitmap-Cache', error);
             }
@@ -8495,7 +8581,7 @@
     })();
     // Cache control delegates resource ownership to the bitmap subsystem.
     function bindBitmapCacheControls() {
-        $('enableBitmapCache').onchange = bitmapCache.update;
+        $(DOM_ID.ENABLE_BITMAP_CACHE).onchange = bitmapCache.update;
     }
     // SECTION: Performance monitoring
     // Private diagnostics state; frame pacing remains owned by the scheduler.
@@ -8509,7 +8595,7 @@
         try {
             if (typeof PerformanceObserver !== 'undefined' && PerformanceObserver.supportedEntryTypes?.includes('longtask')) {
                 new PerformanceObserver(list => {
-                    if ($('perfOn').checked && !document.hidden) {
+                    if ($(DOM_ID.PERF_ON).checked && !document.hidden) {
                         for (const e of list.getEntries()) {
                             longTaskCount++;
                             longTaskDurationMs += e.duration;
@@ -8543,7 +8629,7 @@
                     animationFrameCount = longTaskCount = longTaskDurationMs = 0;
                     animationScheduler.resetCounts();
                 }
-                if ($('perfOn').checked) {
+                if ($(DOM_ID.PERF_ON).checked) {
                     interruptedSeconds += elapsedWallSeconds;
                     if (elapsedWallSeconds > PERFORMANCE_LONG_GAP_SECONDS) {
                         longGapCount++;
@@ -8551,7 +8637,7 @@
                 }
                 return 0;
             }
-            if ($('perfOn').checked) {
+            if ($(DOM_ID.PERF_ON).checked) {
                 if (simulationClock.playing) {
                     activeSeconds += elapsedWallSeconds;
                 }
@@ -8585,21 +8671,21 @@
             sampleFrameIntervalsMs = [];
             sampleRows = [];
             performanceRingHead = 0;
-            $('perfStats').textContent = 'Messung läuft …';
+            $(DOM_ID.PERF_STATS).textContent = 'Messung läuft …';
         }
         // Diagnostic controls remain private to the performance monitor.
         function handlePerformanceToggle() {
-            $('perfStats').style.display = $('perfOn').checked ? '' : 'none';
+            $(DOM_ID.PERF_STATS).style.display = $(DOM_ID.PERF_ON).checked ? '' : 'none';
             resetPerformanceMetrics();
         }
         function bindControls() {
-            $('perfProfile').onchange = resetPerformanceMetrics;
-            $('perfReset').onclick = resetPerformanceMetrics;
-            $('perfOn').onchange = handlePerformanceToggle;
-            $('perfExport').onclick = exportPerformanceCsv;
+            $(DOM_ID.PERF_PROFILE).onchange = resetPerformanceMetrics;
+            $(DOM_ID.PERF_RESET).onclick = resetPerformanceMetrics;
+            $(DOM_ID.PERF_ON).onchange = handlePerformanceToggle;
+            $(DOM_ID.PERF_EXPORT).onclick = exportPerformanceCsv;
         }
         function recordPerformanceSample(nowMs, cpuDurationMs) {
-            if (!$('perfOn').checked) {
+            if (!$(DOM_ID.PERF_ON).checked) {
                 return;
             }
             sampleFrameCount++;
@@ -8630,11 +8716,11 @@
             const meanCpuMs = sampleCpuTotalMs / sampleFrameCount;
             const sortedFrameIntervals = sampleFrameIntervalsMs.slice().sort((leftInterval, rightInterval) => leftInterval - rightInterval);
             const frameIntervalP95Ms = sortedFrameIntervals[Math.max(0, Math.ceil(sortedFrameIntervals.length * PERFORMANCE_INTERVAL_PERCENTILE) - 1)] || 0;
-            const svgNodeCount = $('windowSvg').getElementsByTagName('*').length;
+            const svgNodeCount = $(DOM_ID.WINDOW_SVG).getElementsByTagName('*').length;
             const usedHeapBytes = /** @type {Performance & {memory?: {usedJSHeapSize: number}}} */ (performance).memory?.usedJSHeapSize;
             const row = [
                 new Date().toISOString(),
-                $('perfProfile').value,
+                $(DOM_ID.PERF_PROFILE).value,
                 fps.toFixed(1),
                 meanCpuMs.toFixed(2),
                 sampleCpuMaxMs.toFixed(2),
@@ -8692,7 +8778,7 @@
             BITMAP_LAYER_COUNT: 19,
         });
         function displayPerformanceRow(row, sampleDurationMs) {
-            $('perfStats').textContent = `Szenenupdates: ${row[PERFORMANCE_COLUMN.UPDATE_FPS]} FPS\nJS pro Update: ${row[PERFORMANCE_COLUMN.MEAN_CPU_MS]} ms\nJS Maximum: ${row[PERFORMANCE_COLUMN.MAX_CPU_MS]} ms\nUpdateabstand P95: ${row[PERFORMANCE_COLUMN.INTERVAL_P95_MS]} ms\nSVG-Elemente: ${row[PERFORMANCE_COLUMN.SVG_NODE_COUNT]}\nJS-Heap: ${row[PERFORMANCE_COLUMN.HEAP_MIB] !== '' ? row[PERFORMANCE_COLUMN.HEAP_MIB] + ' MB' : 'nicht verfügbar'}\nAusgabe: ${SCENE_WIDTH} × ${SCENE_HEIGHT} (SVG)\nLaternen: ${row[PERFORMANCE_COLUMN.LAMP_COUNT]} · Figurenfilter: ${row[PERFORMANCE_COLUMN.ACTOR_FILTER_COUNT]}\nWandergruppen: ${row[PERFORMANCE_COLUMN.HERD_COUNT]}\nMesspunkte: ${sampleRows.length}\nBrowser-rAF: ${row[PERFORMANCE_COLUMN.RAF_HZ].toFixed(1)} Hz · Long Tasks: ${isLongTaskObserverAvailable ? row[PERFORMANCE_COLUMN.LONG_TASK_COUNT] : "n/a"}\nBitmap-Ebenen: ${row[PERFORMANCE_COLUMN.BITMAP_LAYER_COUNT]}\nAktiv: ${activeSeconds.toFixed(1)} s · Pause: ${pausedSeconds.toFixed(1)} s · Unterbrechung: ${interruptedSeconds.toFixed(1)} s\nSternschnuppen: ${meteorState.meteorCount - initialMeteorCount} · ${meteorState.isMeteorActive ? "aktiv" : !$('starsOn').checked ? "deaktiviert" : "nächste in " + Math.ceil(Math.max(0, meteorState.nextMeteorTimeSeconds - meteorState.meteorClockSeconds)) + " s"} · Lange Lücken: ${longGapCount}\nGruppenupdates/s: ${Object.keys(subsystemUpdateRates).map(subsystemKey => subsystemKey + ': ' + (animationScheduler.count(subsystemKey) * MILLISECONDS_PER_SECOND / sampleDurationMs).toFixed(1)).join(' · ')}`;
+            $(DOM_ID.PERF_STATS).textContent = `Szenenupdates: ${row[PERFORMANCE_COLUMN.UPDATE_FPS]} FPS\nJS pro Update: ${row[PERFORMANCE_COLUMN.MEAN_CPU_MS]} ms\nJS Maximum: ${row[PERFORMANCE_COLUMN.MAX_CPU_MS]} ms\nUpdateabstand P95: ${row[PERFORMANCE_COLUMN.INTERVAL_P95_MS]} ms\nSVG-Elemente: ${row[PERFORMANCE_COLUMN.SVG_NODE_COUNT]}\nJS-Heap: ${row[PERFORMANCE_COLUMN.HEAP_MIB] !== '' ? row[PERFORMANCE_COLUMN.HEAP_MIB] + ' MB' : 'nicht verfügbar'}\nAusgabe: ${SCENE_WIDTH} × ${SCENE_HEIGHT} (SVG)\nLaternen: ${row[PERFORMANCE_COLUMN.LAMP_COUNT]} · Figurenfilter: ${row[PERFORMANCE_COLUMN.ACTOR_FILTER_COUNT]}\nWandergruppen: ${row[PERFORMANCE_COLUMN.HERD_COUNT]}\nMesspunkte: ${sampleRows.length}\nBrowser-rAF: ${row[PERFORMANCE_COLUMN.RAF_HZ].toFixed(1)} Hz · Long Tasks: ${isLongTaskObserverAvailable ? row[PERFORMANCE_COLUMN.LONG_TASK_COUNT] : "n/a"}\nBitmap-Ebenen: ${row[PERFORMANCE_COLUMN.BITMAP_LAYER_COUNT]}\nAktiv: ${activeSeconds.toFixed(1)} s · Pause: ${pausedSeconds.toFixed(1)} s · Unterbrechung: ${interruptedSeconds.toFixed(1)} s\nSternschnuppen: ${meteorState.meteorCount - initialMeteorCount} · ${meteorState.isMeteorActive ? "aktiv" : !$(DOM_ID.STARS_ON).checked ? "deaktiviert" : "nächste in " + Math.ceil(Math.max(0, meteorState.nextMeteorTimeSeconds - meteorState.meteorClockSeconds)) + " s"} · Lange Lücken: ${longGapCount}\nGruppenupdates/s: ${Object.keys(subsystemUpdateRates).map(subsystemKey => subsystemKey + ': ' + (animationScheduler.count(subsystemKey) * MILLISECONDS_PER_SECOND / sampleDurationMs).toFixed(1)).join(' · ')}`;
         }
         // The export URL is temporary and revoked after the download is initiated.
         function exportPerformanceCsv() {
@@ -8710,7 +8796,7 @@
         }
         // The animation loop reports lifecycle events without accessing counters.
         function countFrame() {
-            if (!document.hidden && $('perfOn').checked) {
+            if (!document.hidden && $(DOM_ID.PERF_ON).checked) {
                 animationFrameCount++;
             }
         }
@@ -8722,7 +8808,7 @@
             sampleFrameIntervalsMs = [];
         }
         function countPause() {
-            if ($('perfOn').checked) {
+            if ($(DOM_ID.PERF_ON).checked) {
                 pauseCount++;
             }
         }
@@ -8808,7 +8894,7 @@
     }
     // Ground anchors follow the actual painted road, sampled once.
     const sampledRoadRoute = (() => {
-        const path = $('mainRoadSurface');
+        const path = $(DOM_ID.MAIN_ROAD_SURFACE);
         const len = path.getTotalLength();
         const points = [];
         for (let i = 0; i <= Math.ceil(len / 3); i++) {
@@ -8871,7 +8957,7 @@
             interactionController.update(deltaSeconds);
         },
         updateSkyAndAmbientEffects(cloudUpdateDue, starUpdateDue, lightUpdateDue, restPoseUpdateDue) {
-            setDisplayIfChanged($('cloudLayer'), $('clouds').checked ? '' : 'none');
+            setDisplayIfChanged($(DOM_ID.CLOUD_LAYER), $(DOM_ID.CLOUDS).checked ? '' : 'none');
             updateSky(cloudUpdateDue, starUpdateDue);
             updateAmbientEffects(lightUpdateDue, starUpdateDue, restPoseUpdateDue);
         },
@@ -8899,26 +8985,26 @@
 
     const herdSystem = Object.freeze({
         updateRouteLayers(useBothRoutes, useBehindRoute) {
-            const walk = $('distantWalkingLayer');
+            const walk = $(DOM_ID.DISTANT_WALKING_LAYER);
             if (useBehindRoute || useBothRoutes) {
-                if (walk.parentNode !== $('windowSvg') || walk.nextElementSibling !== $('stableBackdrop')) {
-                    $('windowSvg').insertBefore(walk, $('stableBackdrop'));
+                if (walk.parentNode !== $(DOM_ID.WINDOW_SVG) || walk.nextElementSibling !== $(DOM_ID.STABLE_BACKDROP)) {
+                    $(DOM_ID.WINDOW_SVG).insertBefore(walk, $(DOM_ID.STABLE_BACKDROP));
                 }
             }
-            else if (walk.parentNode !== $('foregroundWalkingLayer')) {
-                $('foregroundWalkingLayer').appendChild(walk);
+            else if (walk.parentNode !== $(DOM_ID.FOREGROUND_WALKING_LAYER)) {
+                $(DOM_ID.FOREGROUND_WALKING_LAYER).appendChild(walk);
             }
             setCachedSvgAttribute(
-                $('walkingAreaRect'),
+                $(DOM_ID.WALKING_AREA_RECT),
                 'x',
                 (useBothRoutes || useBehindRoute) ? WINDOW_MARGIN : RIGHT_WINDOW_START
             );
             setCachedSvgAttribute(
-                $('walkingAreaRect'),
+                $(DOM_ID.WALKING_AREA_RECT),
                 'width',
                 (useBothRoutes || useBehindRoute) ? VISIBLE_SCENE_WIDTH : WINDOW_WIDTH
             );
-            setDisplayIfChanged($('legacyHillShape'), 'none');
+            setDisplayIfChanged($(DOM_ID.LEGACY_HILL_SHAPE), 'none');
         },
         advanceMovement(deltaSeconds, useBothRoutes, useBehindRoute) {
             if (herdState.herdWaitSeconds > 0) {
@@ -8952,7 +9038,7 @@
 
     const caravanSystem = Object.freeze({
         updatePoses() {
-            Array.prototype.forEach.call($('caravanLayer').children, (camelGroup, camelIndex) => {
+            Array.prototype.forEach.call($(DOM_ID.CARAVAN_LAYER).children, (camelGroup, camelIndex) => {
                 const pose = updateCaravanPose(simulationClock.timeSeconds, camelIndex);
                 const sceneX = pose.x;
                 const groundY = calculateCaravanGroundY(sceneX) + pose.lateral;
@@ -8982,22 +9068,22 @@
             if (lightUpdateDue) {
                 const pulse = BETHLEHEM_INNER_BASE + BETHLEHEM_INNER_EVENT_GAIN * interactionController.envelope(INTERACTION_TYPE.STAR, 0, BETHLEHEM_EVENT_DURATION_SECONDS) + BETHLEHEM_INNER_PRIMARY_AMPLITUDE * Math.sin(simulationClock.timeSeconds * 2 * Math.PI / BETHLEHEM_INNER_PRIMARY_PERIOD_SECONDS) + BETHLEHEM_INNER_SECONDARY_AMPLITUDE * Math.sin(simulationClock.timeSeconds * 2 * Math.PI / BETHLEHEM_INNER_SECONDARY_PERIOD_SECONDS);
                 const outer = BETHLEHEM_OUTER_BASE + BETHLEHEM_OUTER_EVENT_GAIN * interactionController.envelope(INTERACTION_TYPE.STAR, 0, BETHLEHEM_EVENT_DURATION_SECONDS) + BETHLEHEM_OUTER_AMPLITUDE * Math.sin(simulationClock.timeSeconds * 2 * Math.PI / BETHLEHEM_OUTER_PERIOD_SECONDS);
-                setCachedSvgAttribute($('outerStarHalo'), 'opacity', outer);
+                setCachedSvgAttribute($(DOM_ID.OUTER_STAR_HALO), 'opacity', outer);
                 setCachedSvgAttribute(
-                    $('outerStarHalo'),
+                    $(DOM_ID.OUTER_STAR_HALO),
                     'r',
                     BETHLEHEM_HALO_BASE_RADIUS + BETHLEHEM_HALO_RADIUS_AMPLITUDE * Math.sin(simulationClock.timeSeconds * 2 * Math.PI / BETHLEHEM_OUTER_PERIOD_SECONDS)
                 );
                 setCachedSvgAttribute(
-                    $('skyBeamVeil'),
+                    $(DOM_ID.SKY_BEAM_VEIL),
                     'transform',
                     `translate(${BETHLEHEM_BEAM_SWAY_DISTANCE * Math.sin(simulationClock.timeSeconds * BETHLEHEM_BEAM_SWAY_RATE)} 0)`
                 );
-                setCachedSvgAttribute($('innerStarHalo'), 'opacity', pulse);
-                setCachedSvgAttribute($('starRayLayer'), 'opacity', BETHLEHEM_RAY_BASE + BETHLEHEM_RAY_GAIN * pulse);
-                setCachedSvgAttribute($('stableWarmGlow'), 'opacity', BETHLEHEM_STABLE_GLOW_BASE + BETHLEHEM_STABLE_GLOW_GAIN * pulse);
-                for (let id of ['skyBeamLayer', 'interiorBeamLayer']) {
-                    setDisplayIfChanged($(id), $('beamOn').checked ? '' : 'none');
+                setCachedSvgAttribute($(DOM_ID.INNER_STAR_HALO), 'opacity', pulse);
+                setCachedSvgAttribute($(DOM_ID.STAR_RAY_LAYER), 'opacity', BETHLEHEM_RAY_BASE + BETHLEHEM_RAY_GAIN * pulse);
+                setCachedSvgAttribute($(DOM_ID.STABLE_WARM_GLOW), 'opacity', BETHLEHEM_STABLE_GLOW_BASE + BETHLEHEM_STABLE_GLOW_GAIN * pulse);
+                for (let id of [DOM_ID.SKY_BEAM_LAYER, DOM_ID.INTERIOR_BEAM_LAYER]) {
+                    setDisplayIfChanged($(id), $(DOM_ID.BEAM_ON).checked ? '' : 'none');
                     setCachedSvgAttribute($(id), 'opacity', pulse);
                 }
             }
@@ -9011,7 +9097,7 @@
                 for (const actor of grazingAnimals) {
                     updateActorLighting(actor, actor.x);
                 }
-                setDisplayIfChanged($('shadowLayer'), !$('enableLocalLighting').checked ? '' : 'none');
+                setDisplayIfChanged($(DOM_ID.SHADOW_LAYER), !$(DOM_ID.ENABLE_LOCAL_LIGHTING).checked ? '' : 'none');
             }
             for (const actor of herdState.wanderingHerd) {
                 updateActorLighting(actor, actor.actorType === ACTOR_TYPE.SHEPHERD ? herdState.shepherdPositionX : actor.positionX, lightUpdateDue);
@@ -9022,8 +9108,8 @@
     const frameStatusSystem = Object.freeze({
         update(statusUpdateDue, rate) {
             if (statusUpdateDue) {
-                $('windowRateText').value = rate.toFixed(1) + '×';
-                $('windowInfo').textContent = herdState.herdWaitSeconds > 0 ? 'Nächste Gruppe in ' + Math.ceil(herdState.herdWaitSeconds) + ' s' : 'Hirte mit ' + (herdState.wanderingHerd.length - 1) + ' Schafen' + (herdState.wanderingHerd.some(a => a.lamb) ? ' (mit Lamm)' : '');
+                $(DOM_ID.WINDOW_RATE_TEXT).value = rate.toFixed(1) + '×';
+                $(DOM_ID.WINDOW_INFO).textContent = herdState.herdWaitSeconds > 0 ? 'Nächste Gruppe in ' + Math.ceil(herdState.herdWaitSeconds) + ' s' : 'Hirte mit ' + (herdState.wanderingHerd.length - 1) + ' Schafen' + (herdState.wanderingHerd.some(a => a.lamb) ? ' (mit Lamm)' : '');
             }
         },
     });
@@ -9037,7 +9123,7 @@
         }
         catch (error) {
             console.error('Animation stopped after an unexpected frame error.', error);
-            $('windowInfo').textContent = 'Animationsfehler – bitte Seite neu laden.';
+            $(DOM_ID.WINDOW_INFO).textContent = 'Animationsfehler – bitte Seite neu laden.';
         }
     }
     // Dependency order: interaction speed before herd movement, actor poses before
@@ -9056,7 +9142,7 @@
             requestAnimationFrame(animationFrame);
             return;
         }
-        const frameRateCap = +$('perfProfile').value;
+        const frameRateCap = +$(DOM_ID.PERF_PROFILE).value;
         if (!frameDeadline.advance(nowMs, frameRateCap)) {
             requestAnimationFrame(animationFrame);
             return;
@@ -9064,7 +9150,7 @@
         const frameCpuStartMs = performance.now();
         let deltaSeconds = simulationClock.consumeFrameDelta(nowMs);
         {
-            const rate = +$('windowRate').value;
+            const rate = +$(DOM_ID.WINDOW_RATE).value;
             deltaSeconds = simulationClock.advance(deltaSeconds, rate);
             const restPoseUpdateDue = animationScheduler.consumeScheduledUpdate(SUBSYSTEM.REST_POSE, nowMs, frameRateCap);
             const lightUpdateDue = animationScheduler.consumeScheduledUpdate(SUBSYSTEM.LIGHTING, nowMs, frameRateCap);
@@ -9073,8 +9159,8 @@
             const angelUpdateDue = animationScheduler.consumeScheduledUpdate(SUBSYSTEM.ANGEL, nowMs, frameRateCap);
             const statusUpdateDue = animationScheduler.consumeScheduledUpdate(SUBSYSTEM.STATUS, nowMs, frameRateCap);
             atmosphereSystem.updateWindAndInteraction(deltaSeconds, nowMs, frameRateCap);
-            const useBothRoutes = $('route').value === ROUTE_MODE.BOTH;
-            const useBehindRoute = $('route').value === ROUTE_MODE.BEHIND;
+            const useBothRoutes = $(DOM_ID.ROUTE).value === ROUTE_MODE.BOTH;
+            const useBehindRoute = $(DOM_ID.ROUTE).value === ROUTE_MODE.BEHIND;
             herdSystem.updateRouteLayers(useBothRoutes, useBehindRoute);
             herdSystem.advanceMovement(deltaSeconds, useBothRoutes, useBehindRoute);
             // Commit joint transforms before actor lighting; discard pending writes on failure.
@@ -9107,7 +9193,7 @@
         if (!simulationClock.playing) {
             performanceMonitor.countPause();
         }
-        $('windowPause').textContent = simulationClock.playing ? 'Pause' : 'Abspielen';
+        $(DOM_ID.WINDOW_PAUSE).textContent = simulationClock.playing ? 'Pause' : 'Abspielen';
     }
     function resetScene() {
         interactionController.stop();
@@ -9120,7 +9206,7 @@
                 await document.exitFullscreen();
             }
             else {
-                await $('windowStage').requestFullscreen();
+                await $(DOM_ID.WINDOW_STAGE).requestFullscreen();
             }
         }
         catch (error) {
@@ -9128,10 +9214,10 @@
         }
     }
     function bindPlaybackControls() {
-        $('windowPause').onclick = togglePlayback;
-        $('windowReset').onclick = resetScene;
-        $('route').onchange = createShepherdGroup;
-        $('windowFull').onclick = toggleFullscreen;
+        $(DOM_ID.WINDOW_PAUSE).onclick = togglePlayback;
+        $(DOM_ID.WINDOW_RESET).onclick = resetScene;
+        $(DOM_ID.ROUTE).onchange = createShepherdGroup;
+        $(DOM_ID.WINDOW_FULL).onclick = toggleFullscreen;
     }
     // Scene resources above are initialized in painter order. Bind controls only
     // after all subsystems exist, then schedule the first animation frame.
