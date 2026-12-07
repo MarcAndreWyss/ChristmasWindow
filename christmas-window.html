@@ -1137,7 +1137,8 @@
      * Handle expected errors explicitly; do not silently ignore unexpected failures.
      * Avoid allocations and unnecessary DOM writes in animation hot paths.
      * Keep tests outside the runtime; verify syntax, references, behavior and performance.
-     * Run test_animationslabor.py with the previous stable HTML before releasing.
+     * Run tests/test_animationslabor.py from the repository before releasing.
+     * See docs/DEVELOPMENT.md for baseline selection and repository release policy.
      * Color validation must pass; intentional color changes require a reviewed baseline.
      * RELEASE TYPE GATE: extract the inline script and run TypeScript 5.8.3 or a reviewed successor:
      * tsc --allowJs --checkJs --noEmit --strict --noUnusedLocals --noUnusedParameters
@@ -1157,32 +1158,33 @@
  * All application state lives inside initializeChristmasWindow; no build step
  * or external runtime library is required.
  *
- * SOURCE MAP (in file order; search for SECTION: followed by the title):
+ * SOURCE MAP (JavaScript sections in file order; search for SECTION: followed by the title):
  *   01. Startup and application identity
- *   02. Artwork palette
- *   03. Central configuration
- *   04. SVG and DOM helpers, geometry and animal artwork
- *   05. Human figures: Mary, Joseph, shepherd and infant
- *   06. Simulation clock and herd state
- *   07. Actor construction and scene state
- *   08. Sky animation and meteor scheduling
- *   09. Distant caravan animation
- *   10. Bethlehem architecture and window lights
- *   11. Foreground animal construction and poses
- *   12. Lighting and ambient effects
- *   13. Wandering herd lifecycle and object reuse
- *   14. Stable architecture and angel construction
- *   15. Angel animation and illuminated dust
- *   16. Local lighting and contact shadows
- *   17. Character interaction controller
- *   18. Procedural landscape and road artwork
- *   19. Wind and dust events
- *   20. Stable floor, vessels and bedding
- *   21. Bitmap cache
- *   22. Performance monitoring
- *   23. Frame scheduling and visibility culling
- *   24. Main animation loop
- *   25. Playback controls and application startup
+ *   02. Shared JSDoc contracts
+ *   03. Artwork palette
+ *   04. Central configuration
+ *   05. SVG and DOM helpers, geometry and animal artwork
+ *   06. Human figures: Mary, Joseph, shepherd and infant
+ *   07. Simulation clock and herd state
+ *   08. Actor construction and scene state
+ *   09. Sky animation and meteor scheduling
+ *   10. Distant caravan animation
+ *   11. Bethlehem architecture and window lights
+ *   12. Foreground animal construction and poses
+ *   13. Lighting and ambient effects
+ *   14. Wandering herd lifecycle and object reuse
+ *   15. Stable architecture and angel construction
+ *   16. Angel animation and illuminated dust
+ *   17. Local lighting and contact shadows
+ *   18. Character interaction controller
+ *   19. Procedural landscape and road artwork
+ *   20. Wind and dust events
+ *   21. Stable floor, vessels and bedding
+ *   22. Bitmap cache
+ *   23. Performance monitoring
+ *   24. Frame scheduling and visibility culling
+ *   25. Main animation loop
+ *   26. Playback controls and application startup
  * SUBSECTION: marks a configuration group or a nested implementation area.
  * CSS and HTML precede this script; SVG layer order is documented at the viewport.
  *
@@ -1239,17 +1241,22 @@
  * performance impact can be measured; neither dependency is a proven defect.
  *
  * KNOWN LIMITATIONS
- * The original standalone animation reference and historical external audits
- * are unavailable. The replacement tests use V1.48.14.5 as a technical reference,
- * not as proof of historically correct movement or visual fidelity.
+ * Animation Lab V1.26 is the historical animation reference, available in
+ * reference/animationslabor_v1_26.html. Its motion has not been validated against
+ * the current application. The regression tests compare V1.48.14.13 and
+ * V1.48.14.5 as technical references, not as proof of historical motion fidelity.
+ * Original external release audits remain unavailable.
  * Strict compiler diagnostics do not prove complete type safety.
  * Browser heap measurements are optional and do not measure GPU memory.
  *
  * VALIDATION STATUS
- * Consult the project test-report.txt for actual results and DEVELOPMENT.md
- * for release checks. Source comparison and smoke tests are not a full visual
- * regression. Compiler API any audit, historical comparison, visual review
- * and extended resource benchmarking remain open until separately verified.
+ * Consult docs/reports/CONSISTENCY_AUDIT.md for prior results, GitHub Actions
+ * for fresh CI results, and docs/DEVELOPMENT.md for release checks.
+ * The embedded rules govern runtime engineering; repository policy is documented
+ * externally. Source comparison and smoke tests are not a full visual
+ * regression. A one-off compiler API audit is recorded in docs/reports/CONSISTENCY_AUDIT.md;
+ * reproducible automation, historical comparison, visual review and extended
+ * resource benchmarking remain open.
  *
  * CHANGE GUIDE
  * For artwork, start with COLORS and the relevant figure or scene factory.
@@ -1371,7 +1378,7 @@
         }
     }
     svgFormattingWhitespace.forEach(node => node.remove());
-    const APP_VERSION = '1.48.14.14';
+    const APP_VERSION = '1.48.14.15';
     // SUBSECTION: Internationalization — presentation only, never CSV or SVG geometry.
     let uiLocale = {language: 'en', decimalSeparator: '.'};
     const GERMAN_MESSAGES = Object.freeze({

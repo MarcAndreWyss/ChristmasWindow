@@ -1,6 +1,0 @@
-V1.48.14.8
-PASS: JavaScript syntax and strict TypeScript 5.8.3, noUnusedLocals/noUnusedParameters.
-PASS: Angel settings wiring and exact pose source comparison after reversing intended substitutions (V1.48.14.7).
-PASS: Palette and literal hex colors (V1.48.14.5).
-PASS: Chromium smoke test toggling all five angel controls; no page errors or invalid angel transforms.
-NOT RUN: full suite, visual regression, performance and long-term tests. Existing whole-source animation comparison remains unsuitable for intentional refactoring and is expected to fail.

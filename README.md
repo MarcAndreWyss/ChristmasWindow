@@ -1,4 +1,4 @@
-# Christmas Window – V1.48.14.14
+# Christmas Window – V1.48.14.15
 
 The HTML file runs independently and offline. Python, Node.js and Chromium are development-only dependencies.
 
@@ -23,12 +23,14 @@ On Linux/macOS use `python3` and `.venv/bin/python`. Optionally set `CHROMIUM_PA
 - Browser: initialization, unique IDs, pause, language, profiles and switches. Content loading does not verify file navigation or persistence.
 - Performance: Chromium CDP heap, DOM nodes, task and script time; no validated thresholds or leak conclusions.
 
-See `docs/reports/test-report.txt` for the archived test results and GitHub Actions for fresh CI reports. Visual and extended runtime checks remain separate release requirements.
+See [consistency audit](docs/reports/CONSISTENCY_AUDIT.md) and GitHub Actions for fresh CI reports. Visual and extended runtime checks remain separate release requirements.
 
 ## Version history
 
-Open `christmas-window.html` locally. See [version history](docs/VERSION_HISTORY.md), [version inventory](docs/VERSION_INVENTORY.csv) and [test history](docs/TEST_HISTORY.md).
+Open `christmas-window.html` locally. Git tags and trees provide historical snapshots; see [changelog](CHANGELOG.md) for release notes.
+
+See the [development roadmap](docs/DEVELOPMENT.md#development-roadmap) for planned quality and stability work.
 
 ## Repository layout
 
-See [development rules](docs/DEVELOPMENT.md), [architecture](docs/ARCHITECTURE.md) and [version history](docs/VERSION_HISTORY.md). Active Python tests are in `tests/`; historical evidence and references remain in `history/` and `reference/`.
+See [development rules](docs/DEVELOPMENT.md), [architecture](docs/ARCHITECTURE.md). Active Python tests are in `tests/`; active regression and animation references remain in `reference/`. Historical evidence remains in prior Git commits.
