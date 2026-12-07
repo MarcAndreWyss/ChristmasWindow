@@ -1340,7 +1340,7 @@
         }
     }
     svgFormattingWhitespace.forEach(node => node.remove());
-    const APP_VERSION = '1.48.11.2';
+    const APP_VERSION = '1.48.11.3';
     // Dynamic randomness: native by default; opt in with ?seed=123 before loading.
     // Fixed artwork streams retain their independent seeds.
     /**
@@ -5052,12 +5052,22 @@
      * @property {number} meteorDX - Horizontal travel in scene units.
      * @property {number} meteorDY - Vertical travel in scene units.
      */
-    const meteorState = /** @type {MeteorState} */ ({
+    /** @type {MeteorState} */
+    const meteorState = {
         nextMeteorTimeSeconds: EVENT_TIMING.meteorInitialMinSeconds + nextSceneRandom() * EVENT_TIMING.meteorInitialRangeSeconds,
         meteorPositionX: 0,
         meteorPositionY: 0,
-        isMeteorActive: false
-    });
+        isMeteorActive: false,
+        isMeteorVisible: false,
+        meteorClockSeconds: 0,
+        meteorCount: 0,
+        meteorStartSeconds: 0,
+        meteorAngle: 0,
+        meteorLength: 150,
+        meteorBrightness: 1,
+        meteorDX: 320,
+        meteorDY: 0
+    };
     const constellationPatterns = [[[1120, 110], [1200, 120], [1144, 188], [1160, 191], [1176, 194], [1118, 250], [1208, 260]], [[1490, 80], [1501, 89], [1510, 76], [1520, 93], [1506, 103], [1527, 82], [1494, 97]]];
     for (const pattern of constellationPatterns) {
         for (const [x, y] of pattern) {
@@ -5109,8 +5119,8 @@
         }
         if (starUpdateDue) {
             for (let a of skyStars) {
-                let x = a.x ?? (a.x = +/** @type {string} */ (a.node.getAttribute('cx')));
-                let y = a.y ?? (a.y = +/** @type {string} */ (a.node.getAttribute('cy')));
+                let x = a.x ?? (a.x = Number(a.node.getAttribute('cx')));
+                let y = a.y ?? (a.y = Number(a.node.getAttribute('cy')));
                 let cloudCoverage = 0;
                 if ($(DOM_ID.CLOUDS).checked) {
                     for (let b of cloudBoundingBoxes) {
@@ -5123,16 +5133,7 @@
         }
     }
     const meteorElement = $(DOM_ID.METEOR_LAYER);
-    meteorState.isMeteorVisible = false;
-    meteorState.meteorClockSeconds = 0;
-    meteorState.meteorCount = 0;
     // Active wall-clock scheduler, one meteor at a time.
-    meteorState.meteorStartSeconds = 0;
-    meteorState.meteorAngle = 0;
-    meteorState.meteorLength = 150;
-    meteorState.meteorBrightness = 1;
-    meteorState.meteorDX = 320;
-    meteorState.meteorDY = 0;
     const meteorTail = meteorElement.querySelector('path');
     /**
      * Initializes a meteor trajectory and updates its tail geometry.
@@ -10181,7 +10182,9 @@
                     throw new Error('Bitmap cache: 2D canvas context unavailable');
                 }
                 context.drawImage(sourceImage, 0, 0);
-                const blob = await /** @type {Promise<Blob>} */ (new Promise((resolve, reject) => canvas.toBlob(pngBlob => pngBlob ? resolve(pngBlob) : reject(Error('PNG fehlgeschlagen')), 'image/png')));
+                /** @type {Promise<Blob>} */
+                const pngResult = new Promise((resolve, reject) => canvas.toBlob(pngBlob => pngBlob ? resolve(pngBlob) : reject(Error('PNG fehlgeschlagen')), 'image/png'));
+                const blob = await pngResult;
                 if (requestGeneration !== bitmapCacheGeneration) {
                     return false;
                 }
