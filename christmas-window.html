@@ -1338,7 +1338,7 @@
         }
     }
     svgFormattingWhitespace.forEach(node => node.remove());
-    const APP_VERSION = '1.48.4';
+    const APP_VERSION = '1.48.4.1';
     // Dynamic randomness: native by default; opt in with ?seed=123 before loading.
     // Fixed artwork streams retain their independent seeds.
     /**
@@ -1431,7 +1431,7 @@
     /** @typedef {ActorPoseResources & {rootElement: SVGGElement}} ActorContext */
     /**
      * Initial actor state; lifecycle and lighting fields are added by their owners.
-     * @typedef {ActorPlacement & ActorPoseResources & {actorType: ActorType, root: SVGGElement, seed: number, poseGraze?: (amount: number) => void}} Actor
+     * @typedef {ActorPlacement & ActorPoseResources & {actorType: ActorType, root: SVGGElement, seed: number, poseGraze?: (amount: number) => void, resting?: boolean}} Actor
      */
     /** @typedef {() => number} RandomSource - Returns a value in [0, 1). */
     // Central artwork palette, grouped by scene responsibility.
@@ -3279,6 +3279,15 @@
             transformBodyPart(context, 'foot' + legRig.legIndex, -(hipAngleRadians + kneeAngleRadians) * DEGREES_PER_RADIAN);
         }
     }
+    /**
+     * Builds fallback animal head artwork and facial joints.
+     * @param {ActorContext} context - Figure construction context.
+     * @param {ActorType} actorType - Animal species.
+     * @param {boolean} wool - Whether to use sheep features.
+     * @param {boolean} don - Whether to use donkey ears.
+     * @param {string} c - Base coat paint.
+     * @returns {void}
+     */
     function createGenericAnimalHead(context, actorType, wool, don, c) {
         const headGroup = createBodyPartGroup(context, 'head', 560, 300);
         createSvgPath(headGroup, 'M 535 305 Q 540 250 580 239 L 620 267 594 327 Z', c);
@@ -3330,6 +3339,13 @@
             );
         }
     }
+    /**
+     * Builds fallback animal body and optional fleece artwork.
+     * @param {ActorContext} context - Figure construction context.
+     * @param {boolean} wool - Whether to add fleece.
+     * @param {string} c - Base coat paint.
+     * @returns {void}
+     */
     function createGenericAnimalBody(context, wool, c) {
         const bodyGroup = createBodyPartGroup(context, 'body', 465, 330);
         createSvgEllipse(bodyGroup, 465, 320, 125, 70, c);
@@ -3392,6 +3408,12 @@
     }
 
     // SECTION: Human figures: Mary, Joseph, shepherd and infant
+    /**
+     * Builds the head artwork and registers facial joints for Mary.
+     * @param {ActorContext} context - Figure construction context.
+     * @param {ReturnType<typeof createStyledPathDrawer>} drawStyledPath - Path factory with figure-specific stroke defaults.
+     * @returns {void}
+     */
     function createMaryHead(context, drawStyledPath) {
         // Head layer and neck pivot.
         const headGroup = createBodyPartGroup(context, 'head', 480, 245);
@@ -3518,6 +3540,13 @@
             scaledHeadGroup
         );
     }
+    /**
+     * Builds the layered clothing artwork for Mary.
+     * @param {ActorContext} context - Figure construction context.
+     * @param {ReturnType<typeof createStyledPathDrawer>} drawStyledPath - Path factory with figure-specific stroke defaults.
+     * @param {Element} bodyGroup - Parent group for clothing artwork.
+     * @returns {void}
+     */
     function createMaryClothing(context, drawStyledPath, bodyGroup) {
         // Robe hem and fabric layers; preserve paint order.
         const hem = createBodyPartGroup(context, 'robeHem', 480, 350, bodyGroup);
@@ -3705,6 +3734,12 @@
         );
         createRoundedStrokePath(hand, 'M 477 329 L 469 335 M 481 332 L 474 338', COLORS.maryBody.rightFingerCreases, .8);
     }
+    /**
+     * Builds the head artwork and registers facial joints for Joseph.
+     * @param {ActorContext} context - Figure construction context.
+     * @param {ReturnType<typeof createStyledPathDrawer>} drawStyledPath - Path factory with figure-specific stroke defaults.
+     * @returns {void}
+     */
     function createJosephHead(context, drawStyledPath) {
         // Head layer and neck pivot.
         const headGroup = createBodyPartGroup(context, 'head', 480, 245);
@@ -3827,6 +3862,13 @@
         createRoundedStrokePath(scaledHeadGroup, 'M 477 229 Q 484 231 491 228', COLORS.josephHead.lipLine, 1.3);
         createRoundedStrokePath(scaledHeadGroup, 'M 464 212 q 3 2 6 1 M 496 211 q 3 1 5 -1', COLORS.josephHead.cheekLines, .8);
     }
+    /**
+     * Builds the layered clothing artwork for Joseph.
+     * @param {ActorContext} context - Figure construction context.
+     * @param {ReturnType<typeof createStyledPathDrawer>} drawStyledPath - Path factory with figure-specific stroke defaults.
+     * @param {Element} bodyGroup - Parent group for clothing artwork.
+     * @returns {void}
+     */
     function createJosephClothing(context, drawStyledPath, bodyGroup) {
         // Robe hem and fabric layers; preserve paint order.
         const hem = createBodyPartGroup(context, 'robeHem', 480, 350, bodyGroup);
@@ -3939,13 +3981,13 @@
             COLORS.josephClothing.chestPanelOutline,
             .65
         );
-        for (const [d, c, w, o] of [
+        for (const [d, c, w, o] of /** @type {[string, string, number, number][]} */ ([
             ['M 450 268 Q 459 281 455 300 Q 452 316 450 326', COLORS.josephClothing.chestPanelOuterFold, 1.1, .48],
             ['M 467 255 Q 475 272 465 292 Q 460 309 457 324', COLORS.josephClothing.chestPanelInnerFold, 1.15, .34],
             ['M 461 263 Q 466 279 460 294', COLORS.josephClothing.chestPanelMiddleFold, .9, .42]
-        ]) {
+        ])) {
             const l = drawStyledPath(bodyGroup, d, 'none', c, w);
-            l.setAttribute('opacity', o);
+            l.setAttribute('opacity', String(o));
         }
         let chestWeave = '';
         for (let i = 0; i < 42; i++) {
@@ -3959,6 +4001,12 @@
         createRoundedStrokePath(bodyGroup, 'M 454 330 Q 480 338 508 329', COLORS.josephClothing.beltSeam, 1.3);
     }
 
+    /**
+     * Builds the staff artwork and registers its joint.
+     * @param {ActorContext} context - Figure construction context.
+     * @param {ReturnType<typeof createStyledPathDrawer>} drawStyledPath - Path factory with figure-specific stroke defaults.
+     * @returns {void}
+     */
     function createJosephStaff(context, drawStyledPath) {
         // Fixed staff and grip: sleeve, palm, shaft, then overlapping fingers.
         const staff = createSvgElement('g', {}, context.rootElement);
@@ -4103,6 +4151,12 @@
         );
         createRoundedStrokePath(hand, 'M 484 331 L 477 337 M 488 334 L 482 340', COLORS.josephBody.fingerCreases, .8);
     }
+    /**
+     * Builds the head artwork and registers facial joints for Shepherd.
+     * @param {ActorContext} context - Figure construction context.
+     * @param {ReturnType<typeof createStyledPathDrawer>} drawStyledPath - Path factory with figure-specific stroke defaults.
+     * @returns {void}
+     */
     function createShepherdHead(context, drawStyledPath) {
         // Head layer and neck pivot.
         const headGroup = createBodyPartGroup(context, 'head', 480, 245);
@@ -4173,6 +4227,13 @@
         drawStyledPath(headGroup, 'M 477 224 Q 484 219 490 223 Q 497 219 504 225 Q 498 229 490 227 Q 483 230 477 224 Z', COLORS.shepherdHead.moustache);
         createRoundedStrokePath(headGroup, 'M 483 231 Q 490 233 497 230', COLORS.shepherdHead.lipLine, 1.1);
     }
+    /**
+     * Builds the layered clothing artwork for Shepherd.
+     * @param {ActorContext} context - Figure construction context.
+     * @param {ReturnType<typeof createStyledPathDrawer>} drawStyledPath - Path factory with figure-specific stroke defaults.
+     * @param {Element} bodyGroup - Parent group for clothing artwork.
+     * @returns {void}
+     */
     function createShepherdClothing(context, drawStyledPath, bodyGroup) {
         // Robe hem and fabric layers; preserve paint order.
         const hem = createBodyPartGroup(context, 'robeHem', 480, 350, bodyGroup);
@@ -4614,6 +4675,13 @@
             const fingers = createBodyPartGroup(context, 'babyFingers', 481, 340, armGroup);
             createRoundedStrokePath(fingers, 'M 482 339 l 4 3 M 480 342 l 4 3', COLORS.infant.fingerLines, .8);
     }
+    /**
+     * Builds fallback human head artwork.
+     * @param {ActorContext} context - Figure construction context.
+     * @param {string} actorType - Requested figure name.
+     * @param {boolean} mary - Whether to use the Marian veil.
+     * @returns {void}
+     */
     function createFallbackHumanHead(context, actorType, mary) {
         const headGroup = createBodyPartGroup(context, 'head', 480, 245);
         if (actorType !== ACTOR_TYPE.SHEPHERD) {
@@ -4650,6 +4718,12 @@
             1.8
         );
     }
+    /**
+     * Builds fallback human clothing and registers its moving layers.
+     * @param {ActorContext} context - Figure construction context.
+     * @param {{mary: boolean, jose: boolean, robe: string, shade: string, light: string, trim: string}} options - Figure flags and clothing paints.
+     * @returns {void}
+     */
     function createFallbackHumanBody(context, { mary, jose, robe, shade, light, trim }) {
         const bodyGroup = createBodyPartGroup(context, 'body', 480, 330);
         createSvgPath(bodyGroup, 'M 450 245 Q 480 230 510 245 L 545 423 Q 480 446 415 423 Z', robe);
@@ -5504,6 +5578,15 @@
     }
 
     // SECTION: Foreground animal construction and poses
+    /**
+     * Builds the ox head, horns, facial joints and clipped fur.
+     * @param {ActorContext} context - Figure construction context.
+     * @param {Element} rootGroup - Parent SVG group.
+     * @param {ReturnType<typeof createStyledPathDrawer>} drawStyledPath - Path factory with figure-specific stroke defaults.
+     * @param {{horn: string, face: string, muzzle: string, coat: string}} paints - Gradient paints for the head.
+     * @param {(parent: Element, id: string, clipOutline: string, region: {x: number, y: number, w: number, h: number, count: number}) => void} fur - Clipped fur texture builder.
+     * @returns {void}
+     */
     function createOxHead(context, rootGroup, drawStyledPath, { horn, face, muzzle, coat }, fur) {
         const headRig = createBodyPartGroup(context, 'head', 495, 377, rootGroup);
         const headGroup = createSvgElement(
@@ -5571,6 +5654,11 @@
         }
         drawStyledPath(nostrilGroup, 'M 492 356 q 8 -3 16 0 M 485 373 q 15 3 29 0', 'none', COLORS.oxHead.muzzleHighlight, .9);
     }
+    /**
+     * Rebuilds the Ox SVG artwork and pose resources.
+     * @param {Actor} actor - Actor whose artwork and joint registry are rebuilt.
+     * @returns {void}
+     */
     function createOx(actor) {
         const context = createActorContext(actor.root);
         const r = actor.root;
@@ -5578,6 +5666,12 @@
         r.setAttribute('stroke-width', '1.7');
         const drawStyledPath = createStyledPathDrawer(COLORS.oxBody.defaultOutline, 2.1, { roundedJoin: true });
         const defs = createSvgElement('defs', {}, r);
+        /**
+         * Creates a radial gradient and returns its SVG paint reference.
+         * @param {string} id - SVG gradient identifier.
+         * @param {[number, string][]} stops - Normalized offsets and stop paints.
+         * @returns {string}
+         */
         function grad(id, stops) {
             const n = createSvgElement('radialGradient', { id, cx: '.38', cy: '.24', r: '.85' }, defs);
             for (const [offset, color] of stops) {
@@ -5594,6 +5688,14 @@
             seed = advanceRandomSeed(seed);
             return randomSeedToUnitInterval(seed);
         };
+        /**
+         * Draws clipped fur strokes using the local seeded random source.
+         * @param {Element} parent - Destination SVG element.
+         * @param {string} id - Clip path identifier.
+         * @param {string} clipOutline - SVG clip path data.
+         * @param {{x: number, y: number, w: number, h: number, count: number}} region - Texture bounds in SVG user units and sample count.
+         * @returns {void}
+         */
         function createFurTexture(parent, id, clipOutline, { x, y, w, h, count }) {
             const c = createSvgElement('clipPath', { id }, defs);
             drawStyledPath(c, clipOutline, COLORS.shared.clipMaskWhite, 'none');
@@ -5718,6 +5820,14 @@
         actor.bodyParts = context.bodyParts;
         actor.legRigs = context.legRigs;
     }
+    /**
+     * Builds the donkey head and facial joints.
+     * @param {ActorContext} context - Figure construction context.
+     * @param {Element} rootGroup - Parent SVG group.
+     * @param {ReturnType<typeof createStyledPathDrawer>} drawStyledPath - Path factory with figure-specific stroke defaults.
+     * @param {RandomSource} nextRandom - Random source for artwork details.
+     * @returns {void}
+     */
     function createDonkeyHead(context, rootGroup, drawStyledPath, nextRandom) {
         const headRig = createBodyPartGroup(context, 'head', 495, 285, rootGroup);
         const headGroup = createSvgElement(
@@ -5815,6 +5925,11 @@
         );
         drawStyledPath(jawGroup, 'M 496 303 Q 508 307 520 302', 'none', COLORS.donkeyHead.chinHighlight, .9);
     }
+    /**
+     * Rebuilds the Donkey SVG artwork and pose resources.
+     * @param {Actor} actor - Actor whose artwork and joint registry are rebuilt.
+     * @returns {void}
+     */
     function createDonkey(actor) {
         const context = createActorContext(actor.root);
         const rootGroup = actor.root;
@@ -5929,6 +6044,14 @@
         actor.bodyParts = context.bodyParts;
         actor.legRigs = context.legRigs;
     }
+    /**
+     * Draws randomized fleece curls within an elliptical region.
+     * @param {ReturnType<typeof createStyledPathDrawer>} drawStyledPath - Path factory with figure-specific stroke defaults.
+     * @param {Element} parent - Destination SVG element.
+     * @param {RandomSource} nextRandom - Random source for texture sampling.
+     * @param {{x: number, y: number, width: number, height: number, highlightColor: string, shadowColor: string, count?: number}} region - Texture bounds in SVG user units, paints and optional sample count.
+     * @returns {void}
+     */
     function drawFleece(drawStyledPath, parent, nextRandom, { x, y, width, height, highlightColor, shadowColor, count = 90 }) {
         const paths = ['', '', ''];
         for (let i = 0; i < count; i++) {
@@ -5948,6 +6071,11 @@
             n.setAttribute('opacity', i === 0 ? '.36' : '.55');
         });
     }
+    /**
+     * Rebuilds the RestingLamb SVG artwork and pose resources.
+     * @param {Actor} actor - Actor whose artwork and joint registry are rebuilt.
+     * @returns {void}
+     */
     function createRestingLamb(actor) {
         const context = createActorContext(actor.root);
         const rootGroup = actor.root;
@@ -6078,6 +6206,12 @@
         actor.resting = true;
     }
     const grazingAnimals = [createActor(ACTOR_TYPE.SHEEP, { x: 1250, y: 1015, scale: .7488, direction: -1 }, $(DOM_ID.GRAZING_ANIMAL_LAYER)), createActor(ACTOR_TYPE.SHEEP, { x: 1520, y: 1050, scale: .8352, direction: 1 }, $(DOM_ID.GRAZING_ANIMAL_LAYER))];
+    /**
+     * Rebuilds the GrazingSheep SVG artwork and pose resources.
+     * @param {Actor} actor - Actor whose artwork and joint registry are rebuilt.
+     * @param {number} sheepIndex - Index selecting the coat variant.
+     * @returns {void}
+     */
     function createGrazingSheep(actor, sheepIndex) {
         const context = createActorContext(actor.root);
         const rootGroup = actor.root;
@@ -6236,6 +6370,13 @@
         actor.bodyParts = context.bodyParts;
         actor.legRigs = [];
     }
+    /**
+     * Rebuilds the WalkingSheep SVG artwork and pose resources.
+     * @param {Actor} actor - Actor whose artwork and joint registry are rebuilt.
+     * @param {number} sheepIndex - Index selecting the coat variant.
+     * @param {boolean} isLamb - Whether to use lamb proportions and colors.
+     * @returns {void}
+     */
     function createWalkingSheep(actor, sheepIndex, isLamb) {
         const context = createActorContext(actor.root);
         const rootGroup = actor.root;
