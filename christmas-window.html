@@ -636,7 +636,7 @@
         }
     }
     svgFormattingWhitespace.forEach(node => node.remove());
-    const APP_VERSION = '1.46.67';
+    const APP_VERSION = '1.46.68';
     // Central artwork palette, grouped by scene responsibility.
     // Keep independent paint roles separate even when their values match.
     // Gradient stops are ordered from the first SVG stop to the last.
@@ -1665,6 +1665,28 @@
     const STANDARD_PROFILE_FPS = 30;
     const STANDARD_WEATHER_RATE_HZ = 15;
     const FRAME_TOLERANCE_MS = .5;
+    // Tunable meteor, wind, dust and herd parameters; geometry stays in drawing code.
+    const METEOR_DURATION_SECONDS = 2.5;
+    const METEOR_BRIGHTNESS_MIN = .8;
+    const METEOR_BRIGHTNESS_RANGE = .2;
+    const WIND_GUST_STRENGTH_MIN = .65;
+    const WIND_GUST_STRENGTH_RANGE = .35;
+    const WIND_WAVE_BASE = .85;
+    const WIND_WAVE_AMPLITUDE = .15;
+    const WIND_WAVE_ANGULAR_RATE = 3;
+    const WIND_WAVE_SPATIAL_RATE = .012;
+    const WIND_CROSS_SCENE_DELAY_SECONDS = 2.5;
+    const DUST_SPAWN_MIN_X = 1180;
+    const DUST_SPAWN_RANGE_X = 240;
+    const CLOUD_WIND_DRIFT_RATE = 4;
+    const TREE_WIND_MAX_SKEW_DEGREES = 7;
+    const DUST_TRIGGER_WIND_THRESHOLD = .35;
+    const HERD_EXIT_ACTOR_MARGIN = 100;
+    const HERD_EXIT_BOUNDARY_MARGIN = 150;
+    const HERD_BEHIND_EXIT_X = 760;
+    const HERD_BEHIND_HIDE_X = 600;
+    const HERD_ROUTE_MAX_OFFSET = 15;
+    const HERD_ROUTE_REFERENCE_Y = 865;
     const EVENT_TIMING = Object.freeze({
         meteorInitialMin: 20, meteorInitialRange: 25,
         meteorRepeatMin: 45, meteorRepeatRange: 75,
@@ -3394,19 +3416,19 @@
             meteorState.meteorPositionX = left ? (dir > 0 ? 245 : 425) : (1028 + (dir > 0 ? 185 : 519));
             meteorState.meteorAngle = radiansToDegrees(Math.atan2(meteorState.meteorDY, meteorState.meteorDX));
             meteorState.meteorLength = left ? 65 + Math.random() * 15 : 135 + Math.random() * 30;
-            meteorState.meteorBrightness = .8 + Math.random() * .2;
+            meteorState.meteorBrightness = METEOR_BRIGHTNESS_MIN + Math.random() * METEOR_BRIGHTNESS_RANGE;
             meteorTail.setAttribute('d', `M-${meteorState.meteorLength} 0L0 0`);
             $('meteorTailGradient').setAttribute('x1', -meteorState.meteorLength);
         }
         const age = meteorState.meteorClockSeconds - meteorState.meteorStartSeconds;
-        if (age >= 2.5) {
+        if (age >= METEOR_DURATION_SECONDS) {
             meteorElement.setAttribute('opacity', 0);
             meteorState.isMeteorVisible = false;
             meteorState.isMeteorActive = false;
             meteorState.nextMeteorTimeSeconds = meteorState.meteorClockSeconds + EVENT_TIMING.meteorRepeatMin + Math.random() * EVENT_TIMING.meteorRepeatRange;
             return;
         }
-        const u = age / 2.5;
+        const u = age / METEOR_DURATION_SECONDS;
         meteorElement.setAttribute('transform', `translate(${meteorState.meteorPositionX + u * meteorState.meteorDX} ${meteorState.meteorPositionY + u * meteorState.meteorDY}) rotate(${meteorState.meteorAngle})`);
         meteorElement.setAttribute('opacity', meteorState.meteorBrightness * Math.min(1, u * 8, (1 - u) * 4));
         meteorState.isMeteorVisible = true;
@@ -6593,7 +6615,7 @@
         windState.activeWindGust = {
             startTimeSeconds: simulationTimeSeconds,
             durationSeconds: EVENT_TIMING.windDurationMin + Math.random() * EVENT_TIMING.windDurationRange,
-            strength: .65 + Math.random() * .35
+            strength: WIND_GUST_STRENGTH_MIN + Math.random() * WIND_GUST_STRENGTH_RANGE
         };
         windState.nextWindTimeSeconds = simulationTimeSeconds + EVENT_TIMING.windRepeatMin + Math.random() * EVENT_TIMING.windRepeatRange;
     }
@@ -6602,20 +6624,20 @@
             return 0;
         }
         if ($('enableSteadyWind').checked) {
-            return (.85 + .15 * Math.sin(simulationTimeSeconds * 3 + x * .012)) * +$('windStrength').value;
+            return (WIND_WAVE_BASE + WIND_WAVE_AMPLITUDE * Math.sin(simulationTimeSeconds * WIND_WAVE_ANGULAR_RATE + x * WIND_WAVE_SPATIAL_RATE)) * +$('windStrength').value;
         }
         if (!windState.activeWindGust) {
             return 0;
         }
-        const u = (simulationTimeSeconds - windState.activeWindGust.startTimeSeconds - x / SCENE_WIDTH * 2.5) / windState.activeWindGust.durationSeconds;
+        const u = (simulationTimeSeconds - windState.activeWindGust.startTimeSeconds - x / SCENE_WIDTH * WIND_CROSS_SCENE_DELAY_SECONDS) / windState.activeWindGust.durationSeconds;
         if (u <= 0 || u >= 1) {
             return 0;
         }
-        return Math.sin(Math.PI * u) ** 2 * windState.activeWindGust.strength * (.85 + .15 * Math.sin(simulationTimeSeconds * 3 + x * .012)) * +$('windStrength').value;
+        return Math.sin(Math.PI * u) ** 2 * windState.activeWindGust.strength * (WIND_WAVE_BASE + WIND_WAVE_AMPLITUDE * Math.sin(simulationTimeSeconds * WIND_WAVE_ANGULAR_RATE + x * WIND_WAVE_SPATIAL_RATE)) * +$('windStrength').value;
     }
     function startDustDevil() {
         dustState.dustStartTimeSeconds = simulationTimeSeconds;
-        dustState.dustDevilPositionX = 1180 + Math.random() * 240;
+        dustState.dustDevilPositionX = DUST_SPAWN_MIN_X + Math.random() * DUST_SPAWN_RANGE_X;
         dustState.dustDurationSeconds = EVENT_TIMING.dustDurationMin + Math.random() * EVENT_TIMING.dustDurationRange;
         dustState.nextDustTimeSeconds = simulationTimeSeconds + EVENT_TIMING.dustRepeatMin + Math.random() * EVENT_TIMING.dustRepeatRange;
     }
@@ -6658,14 +6680,14 @@
             startWindGust();
         }
         const w = getWindStrengthAtPosition(960);
-        windState.cloudDrift += deltaSeconds * w * 4;
+        windState.cloudDrift += deltaSeconds * w * CLOUD_WIND_DRIFT_RATE;
         // Animate whole tree crowns; individual foliage and straw remain static.
         for (let n of treeCrowns) {
             const m = getWindMetadata(n, () => ({ x: /** @type {SVGGElement} */ (n.parentNode).transform.baseVal.getItem(0).matrix.e }));
             const local = getWindStrengthAtPosition(m.x);
-            setCachedWindTransform(n, `translate(0 -42) skewX(${-local * 7}) translate(0 42)`);
+            setCachedWindTransform(n, `translate(0 -42) skewX(${-local * TREE_WIND_MAX_SKEW_DEGREES}) translate(0 42)`);
         }
-        if (simulationTimeSeconds >= dustState.nextDustTimeSeconds && w > .35) {
+        if (simulationTimeSeconds >= dustState.nextDustTimeSeconds && w > DUST_TRIGGER_WIND_THRESHOLD) {
             startDustDevil();
         }
         const u = (simulationTimeSeconds - dustState.dustStartTimeSeconds) / dustState.dustDurationSeconds;
@@ -7306,7 +7328,7 @@
     });
     function hasHerdExited(boundaryX) {
         for (let i = 1; i < herdState.wanderingHerd.length; i++) {
-            if (!(herdState.wanderingHerd[i].positionX + 100 < boundaryX - 150)) {
+            if (!(herdState.wanderingHerd[i].positionX + HERD_EXIT_ACTOR_MARGIN < boundaryX - HERD_EXIT_BOUNDARY_MARGIN)) {
                 return false;
             }
         }
@@ -7404,7 +7426,7 @@
             else {
                 herdState.shepherdPositionX -= HERD_SPEED * deltaSeconds * interactionController.speedFactor;
                 updateSheepHerd(deltaSeconds);
-                if (hasHerdExited(behind ? 760 : both ? WINDOW_MARGIN : RIGHT_WINDOW_START)) {
+                if (hasHerdExited(behind ? HERD_BEHIND_EXIT_X : both ? WINDOW_MARGIN : RIGHT_WINDOW_START)) {
                     herdState.herdWaitSeconds = EVENT_TIMING.herdRepeatMin + Math.random() * EVENT_TIMING.herdRepeatRange;
                 }
             }
@@ -7420,8 +7442,8 @@
             }
             for (let a of herdState.wanderingHerd) {
                 const x = a.actorType === 'Hirte' ? herdState.shepherdPositionX : a.positionX;
-                a.y = getRoadY(x) + (a.actorType === 'Schaf' ? Math.max(-15, Math.min(15, a.routeBaseY - 865)) : 0);
-                const visibility = behind && x < 600 ? 'hidden' : '';
+                a.y = getRoadY(x) + (a.actorType === 'Schaf' ? Math.max(-HERD_ROUTE_MAX_OFFSET, Math.min(HERD_ROUTE_MAX_OFFSET, a.routeBaseY - HERD_ROUTE_REFERENCE_Y)) : 0);
+                const visibility = behind && x < HERD_BEHIND_HIDE_X ? 'hidden' : '';
                 if (a.root.style.visibility !== visibility) {
                     a.root.style.visibility = visibility;
                 }
