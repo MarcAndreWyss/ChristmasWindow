@@ -3,38 +3,38 @@
 /**
  * Christmas window animation laboratory — standalone SVG application.
  * The scene is constructed in painter order; initialization order is significant.
- * This revision formats and labels the existing code without changing its logic.
- * SVG IDs and legacy identifiers remain stable for compatibility.
+ * This revision uses descriptive names for internal functions and shared state.
+ * SVG IDs and external identifiers remain stable for compatibility.
  * Simulation time, wall-clock scheduling and render cadence are distinct.
  */
-const VERSION436 = '1.46.28';
-const attrCache436 = new WeakMap();
-function attr436(n, k, v) { v = String(v); let c = attrCache436.get(n); if (!c) {
+const APP_VERSION = '1.46.29';
+const svgAttributeCache = new WeakMap();
+function setCachedSvgAttribute(n, k, v) { v = String(v); let c = svgAttributeCache.get(n); if (!c) {
     c = Object.create(null);
-    attrCache436.set(n, c);
+    svgAttributeCache.set(n, c);
 } if (c[k] !== v) {
     n.setAttribute(k, v);
     c[k] = v;
 } }
-function display4626(n, v) { if (n.style.display !== v)
+function setDisplayIfChanged(n, v) { if (n.style.display !== v)
     n.style.display = v; }
-function value4626(n, v) { if (n.value !== v)
+function setInputValueIfChanged(n, v) { if (n.value !== v)
     n.value = v; }
-const packCache436 = new WeakMap();
-const uiCache4615 = new Map();
-const $ = id => { const n = uiCache4615.get(id); if (n?.isConnected)
+const actorTransformCache = new WeakMap();
+const uiElementCache = new Map();
+const $ = id => { const n = uiElementCache.get(id); if (n?.isConnected)
     return n; const found = document.getElementById(id); if (found && (found.closest('aside') || found.id === 'windowSvg'))
-    uiCache4615.set(id, found); return found; }, ns = 'http://www.w3.org/2000/svg';
+    uiElementCache.set(id, found); return found; }, ns = 'http://www.w3.org/2000/svg';
 let parts = {};
-const poseQueue377 = new Map(), poseLast377 = new WeakMap();
-let batching377 = false;
-function flushPose377() { for (const [n, raw] of poseQueue377) {
+const pendingPoseTransforms = new Map(), appliedPoseTransforms = new WeakMap();
+let isPoseBatching = false;
+function flushPoseTransforms() { for (const [n, raw] of pendingPoseTransforms) {
     const v = raw === null ? "" : raw;
-    if (poseLast377.get(n) !== v) {
+    if (appliedPoseTransforms.get(n) !== v) {
         n.setAttribute("transform", v);
-        poseLast377.set(n, v);
+        appliedPoseTransforms.set(n, v);
     }
-} poseQueue377.clear(); }
+} pendingPoseTransforms.clear(); }
 function el(tag, a, parent) { let n = document.createElementNS(ns, tag); for (let k in a)
     n.setAttribute(k, a[k]); parent.append(n); return n; }
 let groupParent = null;
@@ -43,21 +43,21 @@ function path(p, d, f) { return el('path', { d, fill: f }, p); }
 function ellipse(p, cx, cy, rx, ry, fill) { return el('ellipse', { cx, cy, rx, ry, fill }, p); }
 function circle(p, cx, cy, r, fill) { return el('circle', { cx, cy, r, fill }, p); }
 function move(n, a = 0, dx = 0, dy = 0, sx = 1, sy = 1) { let q = parts[n]; if (q) {
-    if (batching377 && a === 0 && dx === 0 && dy === 0 && sx === 1 && sy === 1) {
-        poseQueue377.set(q.n, null);
+    if (isPoseBatching && a === 0 && dx === 0 && dy === 0 && sx === 1 && sy === 1) {
+        pendingPoseTransforms.set(q.n, null);
         return;
     }
     let v = `translate(${dx} ${dy}) translate(${q.x} ${q.y}) rotate(${a}) scale(${sx} ${sy}) translate(${-q.x} ${-q.y})`;
-    if (batching377)
-        poseQueue377.set(q.n, v);
+    if (isPoseBatching)
+        pendingPoseTransforms.set(q.n, v);
     else {
         q.n.setAttribute('transform', v);
-        poseLast377.delete(q.n);
+        appliedPoseTransforms.delete(q.n);
     }
 } }
 let rigs = [];
 function leg(i, x, y, l1, l2, c, animal) { let upper = g('leg' + i, x, y); path(upper, `M${x - 12} ${y - 8} Q${x + 14} ${y - 8} ${x + 12} ${y + 12} L${x + 8} ${y + l1} H${x - 8}Z`, c); let lower = g('knee' + i, x, y + l1, upper); path(lower, `M${x - 8} ${y + l1 - 6} H${x + 8} L${x + 6} ${y + l1 + l2} H${x - 6}Z`, c); let foot = g('foot' + i, x, y + l1 + l2, lower); path(foot, `M${x - 7} ${y + l1 + l2 - 8} H${x + 7} L${x + (animal ? 10 : 22)} ${y + l1 + l2 + 3} H${x - 9}Z`, '#40352e'); rigs.push({ i, x, y, l1, l2, animal }); }
-function drawSheepLeg142(r, hip, knee, footAngle) {
+function drawSheepLeg(r, hip, knee, footAngle) {
     const { x, y, l1, l2 } = r, a = hip, b = hip + knee;
     const A = [x, y], B = [x - l1 * Math.sin(a), y + l1 * Math.cos(a)], C = [B[0] - l2 * Math.sin(b), B[1] + l2 * Math.cos(b)];
     const n1 = [Math.cos(a), Math.sin(a)], n2 = [Math.cos(b), Math.sin(b)];
@@ -96,7 +96,7 @@ function gait(t, k, travel, position = null) { let stride = 48 * k, cycle = t / 
     let knee = bend * Math.acos(Math.max(-1, Math.min(1, (d * d - r.l1 * r.l1 - r.l2 * r.l2) / (2 * r.l1 * r.l2))));
     let hip = Math.atan2(-x, y) - Math.atan2(r.l2 * Math.sin(knee), r.l1 + r.l2 * Math.cos(knee));
     if (r.sheep142) {
-        drawSheepLeg142(r, hip, knee, p < stance ? 0 : .20 * Math.sin(2 * Math.PI * (p - stance) / (1 - stance)));
+        drawSheepLeg(r, hip, knee, p < stance ? 0 : .20 * Math.sin(2 * Math.PI * (p - stance) / (1 - stance)));
         continue;
     }
     let deg = 180 / Math.PI;
@@ -138,7 +138,7 @@ function faceLine(p, d, stroke, width) { return el('path', { d, fill: 'none', st
 // ============================================================================
 // Human figures: Mary, Joseph, shepherd and infant
 // ============================================================================
-function mary144() {
+function createMary() {
     const P = (p, d, f, st = 'none', w = 1.4) => el('path', { d, fill: f, stroke: st, 'stroke-width': w, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, p);
     const b = g('body', 480, 330), defs = el('defs', {}, b);
     for (const [id, colors] of [['maryBlue144', ['#244b69', '#497fa3', '#315b7c']], ['maryFace144', ['#c48e69', '#efc49c', '#d6a17b']], ['maryVeil144', ['#8aa8b9', '#d5dfdb', '#a5bdc9']]]) {
@@ -212,7 +212,7 @@ function mary144() {
     P(hand, 'M486 325 Q481 322 476 326 L467 332 Q464 335 468 337 L475 334 Q469 339 473 341 L480 337 Q476 342 480 342 Q487 338 491 333Z', '#e0b18b', '#a77b60', 1);
     faceLine(hand, 'M477 329 L469 335 M481 332 L474 338', '#a77b60', .8);
 }
-function jose145() {
+function createJoseph() {
     const P = (p, d, f, st = 'none', w = 1.4) => el('path', { d, fill: f, stroke: st, 'stroke-width': w, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, p);
     const b = g('body', 480, 330), defs = el('defs', {}, b);
     for (const [id, colors] of [['joseRobe145', ['#865a3e', '#b18154', '#9d704a']], ['joseFace145', ['#c48e69', '#efc49c', '#d6a17b']], ['joseUnused145', ['#8aa8b9', '#d5dfdb', '#a5bdc9']]]) {
@@ -323,7 +323,7 @@ function jose145() {
     P(hand, 'M494 327 Q488 324 482 329 L474 335 Q472 339 477 340 L484 336 Q480 342 484 343 Q492 340 500 334Z', '#d8a783', '#a77b60', 1.1);
     faceLine(hand, 'M484 331 L477 337 M488 334 L482 340', '#a77b60', .8);
 }
-function shepherd146() {
+function createShepherd() {
     const P = (p, d, f, st = 'none', w = 1.3) => el('path', { d, fill: f, stroke: st, 'stroke-width': w, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, p);
     const b = g('body', 480, 330), defs = el('defs', {}, b);
     for (const [id, cs] of [['herdCloth146', ['#55583f', '#858363', '#69694e']], ['herdCape146', ['#64503b', '#9a805b', '#766346']], ['herdSkin146', ['#b98561', '#e6ba91', '#c89670']]]) {
@@ -423,7 +423,7 @@ function shepherd146() {
     P(grip, 'M541 320 Q548 317 554 321 L556 329 Q551 335 545 331Z', 'url(#herdSkin146)', '#986d50');
     faceLine(grip, 'M548 322l5 2 M548 326l5 2', '#a47656', .9);
 }
-function shepherdPose146(a, q, walk) {
+function updateShepherdPose(a, q, walk) {
     let phase = (a.travel ?? 0) / (48 / .65 * a.scale) * 2 * Math.PI, s = walk ? Math.sin(phase) : 0;
     for (const r of rigs) {
         const p = (((a.travel ?? 0) / a.scale / (48 / .65) + r.i * .5) % 1 + 1) % 1, u = Math.max(0, (p - .65) / .35);
@@ -441,7 +441,7 @@ function shepherdPose146(a, q, walk) {
     move('body');
     move('head', 2 * Math.sin(q * .45) - 5 * Math.pow(Math.max(0, Math.sin(q * .19)), 8), 0, 0, .90, .90);
     move('robeHem', 2.5 * s);
-    move('herdCape', 3 * Math.sin(phase - .6) + windAt133(a.x || 0) * 2);
+    move('herdCape', 3 * Math.sin(phase - .6) + getWindStrengthAtPosition(a.x || 0) * 2);
     move('herdFarArm', -7 * s);
     // Keep the hand, staff and lantern aligned; small staff swing around the grip.
     const stride = 48 / .65, p = ((a.travel ?? 0) / a.scale / stride) % 1, u = Math.max(0, (p - .65) / .35);
@@ -458,15 +458,15 @@ function shepherdPose146(a, q, walk) {
 }
 function human(f) {
     if (f === 'Hirte') {
-        shepherd146();
+        createShepherd();
         return;
     }
     if (f === 'Josef') {
-        jose145();
+        createJoseph();
         return;
     }
     if (f === 'Maria') {
-        mary144();
+        createMary();
         return;
     }
     let baby = f === 'Jesuskind', mary = f === 'Maria', robe = mary ? '#367db2' : f === 'Josef' ? '#a65a36' : '#8b8550';
@@ -589,92 +589,92 @@ function human(f) {
     if (f === 'Hirte')
         path(a, 'M553 440V240 Q553 220 570 225 Q585 230 578 244', 'none');
 }
-let wPlaying = true, wTime = 0, wLast = performance.now(), wCast = [], wGroup = [], wX = 1900, wWait = 0;
+let isPlaying = true, simulationTime = 0, lastFrameTime = performance.now(), stationaryActors = [], wanderingHerd = [], shepherdPositionX = 1900, herdWaitTime = 0;
 
 // ============================================================================
 // Actor construction and scene state
 // ============================================================================
-function wActor(f, x, y, scale, dir, parent) { let save = parts, sr = rigs, sp = groupParent; let root = el('g', { stroke: '#30251e', 'stroke-width': 3, 'stroke-linejoin': 'round' }, parent); parts = {}; rigs = []; groupParent = root; (['Esel', 'Ochse', 'Schaf'].includes(f) ? animal : human)(f); if (f === 'Schaf') {
+function createActor(f, x, y, scale, dir, parent) { let save = parts, sr = rigs, sp = groupParent; let root = el('g', { stroke: '#30251e', 'stroke-width': 3, 'stroke-linejoin': 'round' }, parent); parts = {}; rigs = []; groupParent = root; (['Esel', 'Ochse', 'Schaf'].includes(f) ? animal : human)(f); if (f === 'Schaf') {
     let palettes = [['#d8c8ab', '#b9a78e'], ['#d3c3a7', '#b5a38b'], ['#dfceb3', '#c0ad95']];
     let colors = palettes[Math.floor(Math.random() * palettes.length)];
     for (let i = 0; i < 4; i++)
         for (let n of ['leg', 'knee'])
             parts[n + i]?.n?.querySelector('path')?.setAttribute('fill', colors[i % 2 ? 0 : 1]);
 } let a = { f, x, y, scale, dir, root, parts, rigs, seed: Math.random() * 20 }; parts = save; rigs = sr; groupParent = sp; return a; }
-let skyStars120 = [];
+let skyStars = [];
 for (let i = 0; i < 205; i++) {
     let x = 188 + Math.random() * 1544, y = 25 + Math.random() * 365, r = .42 + Math.pow(Math.random(), 2.5) * 2.15;
     let node = el('circle', { cx: x, cy: y, r, fill: i % 7 === 0 ? '#c9dbff' : i % 4 === 0 ? '#f3d6a3' : '#e8e5db' }, $('twinkle120'));
-    skyStars120.push({ node, period: 5 + Math.random() * 15, phase: Math.random() * 6.283, base: .20 + Math.random() * .60 });
+    skyStars.push({ node, period: 5 + Math.random() * 15, phase: Math.random() * 6.283, base: .20 + Math.random() * .60 });
 }
 for (let i = 0; i < 95; i++) {
     let x = 780 + Math.random() * 1000, y = 180 - (x - 1320) * .466 + (Math.random() - .5) * 110;
     if (y > 15 && y < 390)
         el('circle', { cx: x, cy: y, r: .45 + Math.random() * .65, fill: '#e0d9ff', opacity: .18 + Math.random() * .28 }, $('milky120'));
 }
-let nextMeteor120 = 20 + Math.random() * 25, meteorX120 = 0, meteorY120 = 0, meteorActive120 = false;
+let nextMeteorTime = 20 + Math.random() * 25, meteorX120 = 0, meteorY120 = 0, isMeteorActive = false;
 const patterns121 = [[[1120, 110], [1200, 120], [1144, 188], [1160, 191], [1176, 194], [1118, 250], [1208, 260]], [[1490, 80], [1501, 89], [1510, 76], [1520, 93], [1506, 103], [1527, 82], [1494, 97]]];
 for (const pattern of patterns121)
     for (const [x, y] of pattern) {
         let node = el('circle', { cx: x, cy: y, r: 1.8, fill: '#e4eaff' }, $('constellation121'));
-        skyStars120.push({ node, period: 9 + Math.random() * 11, phase: Math.random() * 6.283, base: .8 });
+        skyStars.push({ node, period: 9 + Math.random() * 11, phase: Math.random() * 6.283, base: .8 });
     }
-const cloudBounds377 = new WeakMap();
-const cloudShapes121 = [...$('high120').children, ...$('low120').children];
+const cloudBoundsCache = new WeakMap();
+const cloudShapes = [...$('high120').children, ...$('low120').children];
 let skyBoxes3712 = [];
 
 // ============================================================================
 // Sky animation and meteor scheduling
 // ============================================================================
-function updateSky120(cloudDue, starDue) {
+function updateSky(cloudDue, starDue) {
     if (cloudDue) {
-        let offsets = [(wTime * .32 + cloudDrift133 * .30) % 2400 - 250, (wTime * .72 + cloudDrift133 * .65) % 2400 - 250];
+        let offsets = [(simulationTime * .32 + cloudDrift * .30) % 2400 - 250, (simulationTime * .72 + cloudDrift * .65) % 2400 - 250];
         $('high120').setAttribute('transform', `translate(${offsets[0]} 0)`);
         $('low120').setAttribute('transform', `translate(${offsets[1]} 0)`);
-        skyBoxes3712 = cloudShapes121.map((p, i) => { let b = cloudBounds377.get(p); if (!b) {
+        skyBoxes3712 = cloudShapes.map((p, i) => { let b = cloudBoundsCache.get(p); if (!b) {
             b = p.getBBox();
             if (b.width > 0)
-                cloudBounds377.set(p, b);
-        } let x = b.x + offsets[i < 2 ? 0 : 1]; let warmth = Math.max(0, 1 - Math.hypot(x + b.width / 2 - 535, b.y + b.height / 2 - 154) / 300); if ($('clouds').checked && visible3711(x + b.width / 2, b.width / 2 + 20))
+                cloudBoundsCache.set(p, b);
+        } let x = b.x + offsets[i < 2 ? 0 : 1]; let warmth = Math.max(0, 1 - Math.hypot(x + b.width / 2 - 535, b.y + b.height / 2 - 154) / 300); if ($('clouds').checked && isWithinVisibleBounds(x + b.width / 2, b.width / 2 + 20))
             p.setAttribute('fill', `rgb(${Math.round(182 + 65 * warmth)},${Math.round(183 + 29 * warmth)},${Math.round(207 - 65 * warmth)})`); return { x, y: b.y, w: b.width, h: b.height }; });
-        $('fog121').setAttribute('transform', `translate(${65 * Math.sin(wTime * 6.283 / 620)} 0)`);
+        $('fog121').setAttribute('transform', `translate(${65 * Math.sin(simulationTime * 6.283 / 620)} 0)`);
         $('fog121').style.display = $('clouds').checked ? '' : 'none';
     }
     if (starDue)
-        for (let a of skyStars120) {
+        for (let a of skyStars) {
             let x = a.x ?? (a.x = +a.node.getAttribute('cx')), y = a.y ?? (a.y = +a.node.getAttribute('cy')), cover = 0;
             if ($('clouds').checked)
                 for (let b of skyBoxes3712) {
                     let d = ((x - b.x - b.w / 2) / (b.w / 2)) ** 2 + ((y - b.y - b.h / 2) / (b.h / 2)) ** 2;
                     cover = Math.max(cover, Math.max(0, 1 - d));
                 }
-            a.node.setAttribute('opacity', Math.max(.08, (a.base + .10 * Math.sin(wTime * 6.283 / a.period + a.phase)) * (1 - .55 * cover)));
+            a.node.setAttribute('opacity', Math.max(.08, (a.base + .10 * Math.sin(simulationTime * 6.283 / a.period + a.phase)) * (1 - .55 * cover)));
         }
 }
 const meteorNode37121 = $('shoot120');
-let meteorVisible37121 = false, meteorClock3715 = 0, meteorCount3715 = 0;
+let meteorVisible37121 = false, meteorClock = 0, meteorCount = 0;
 // V1.46: active wall-clock scheduler, one meteor at a time.
 let meteorStart = 0, meteorAngle = 0, meteorLength = 150, meteorBrightness = 1, meteorDX = 320, meteorDY = 0;
 const meteorTail = meteorNode37121.querySelector('path');
-function updateMeteors37121(realDt) {
-    meteorClock3715 += realDt;
+function updateMeteors(realDt) {
+    meteorClock += realDt;
     if (!$('starsOn').checked) {
         if (meteorVisible37121) {
             meteorNode37121.setAttribute('opacity', 0);
             meteorVisible37121 = false;
         }
-        if (meteorActive120 || meteorClock3715 >= nextMeteor120) {
-            meteorActive120 = false;
-            nextMeteor120 = meteorClock3715 + 45 + Math.random() * 75;
+        if (isMeteorActive || meteorClock >= nextMeteorTime) {
+            isMeteorActive = false;
+            nextMeteorTime = meteorClock + 45 + Math.random() * 75;
         }
         return;
     }
-    if (!meteorActive120 && meteorClock3715 < nextMeteor120)
+    if (!isMeteorActive && meteorClock < nextMeteorTime)
         return;
-    if (!meteorActive120) {
-        meteorActive120 = true;
-        meteorCount3715++;
-        meteorStart = meteorClock3715;
+    if (!isMeteorActive) {
+        isMeteorActive = true;
+        meteorCount++;
+        meteorStart = meteorClock;
         const left = Math.random() < .5, dir = Math.random() < .5 ? 1 : -1;
         // Left pane: use a lateral sky corridor, avoiding the central star.
         meteorDX = dir * (left ? 135 : 320);
@@ -687,12 +687,12 @@ function updateMeteors37121(realDt) {
         meteorTail.setAttribute('d', `M-${meteorLength} 0L0 0`);
         $('meteor120').setAttribute('x1', -meteorLength);
     }
-    const age = meteorClock3715 - meteorStart;
+    const age = meteorClock - meteorStart;
     if (age >= 2.5) {
         meteorNode37121.setAttribute('opacity', 0);
         meteorVisible37121 = false;
-        meteorActive120 = false;
-        nextMeteor120 = meteorClock3715 + 45 + Math.random() * 75;
+        isMeteorActive = false;
+        nextMeteorTime = meteorClock + 45 + Math.random() * 75;
         return;
     }
     const u = age / 2.5;
@@ -700,8 +700,8 @@ function updateMeteors37121(realDt) {
     meteorNode37121.setAttribute('opacity', meteorBrightness * Math.min(1, u * 8, (1 - u) * 4));
     meteorVisible37121 = true;
 }
-function meteorTest4367() { if (meteorActive120 || !$('starsOn').checked || !wPlaying)
-    return; nextMeteor120 = meteorClock3715; updateMeteors37121(0); }
+function triggerTestMeteor() { if (isMeteorActive || !$('starsOn').checked || !isPlaying)
+    return; nextMeteorTime = meteorClock; updateMeteors(0); }
 // V1.41: illustrated distant caravan, restrained night palette.
 for (let i = 0; i < 3; i++) {
     const g = el('g', { transform: `translate(${i * 100} 0)`, fill: '#39494a', stroke: 'none' }, $('camel16'));
@@ -768,12 +768,12 @@ for (let i = 0; i < 3; i++) {
     makeLeg(near, 23, 0, 0, 0);
 }
 // V1.36.2: four distinct footfall phases, lateral-sequence walk.
-const camelCache377 = new WeakMap();
+const camelTransformCache = new WeakMap();
 
 // ============================================================================
 // Distant caravan animation
 // ============================================================================
-function caravanPose421(t, i) {
+function updateCaravanPose(t, i) {
     const cycle = Math.floor(t * 8 / 2500), u = t - cycle * 312.5;
     const a = .031 * u + cycle * 1.71, b = .025 * u + cycle * 2.13;
     const g1 = 100 + 24 * Math.sin(a + .4) + 7 * Math.sin(b + 1.2);
@@ -785,14 +785,14 @@ function caravanPose421(t, i) {
     const lateral = [-5, 6, 0][i] + 3 * Math.sin(u * .045 + i * 2.1 + cycle);
     return { x: 2050 - u * 8 + offset, speed, lateral, travel: u * 8 - offset };
 }
-function camelGait36(g, i, t, scale, x, speed = 8, travel = t * 8, lateral = 0) {
+function updateCamelGait(g, i, t, scale, x, speed = 8, travel = t * 8, lateral = 0) {
     const period = 2.1, duty = .72, stride = 8 * period * duty / scale;
     const phase = travel / (8 * period) + i * .19;
     const bob = .32 * Math.cos(4 * Math.PI * phase);
-    let cached = camelCache377.get(g);
+    let cached = camelTransformCache.get(g);
     if (!cached) {
         cached = { body: g.querySelector('[data-camel-body]'), legs: [...g.querySelectorAll('[data-camel-leg]')].map(leg => ({ leg, j: +leg.dataset.camelLeg, front: +leg.dataset.front, phase: Number(leg.dataset.phase) })) };
-        camelCache377.set(g, cached);
+        camelTransformCache.set(g, cached);
     }
     cached.body.setAttribute('transform', `translate(0 ${bob})`);
     if (!cached.king) {
@@ -824,8 +824,8 @@ function camelGait36(g, i, t, scale, x, speed = 8, travel = t * 8, lateral = 0) 
     }
 }
 let groupCount377 = 0;
-let lamps17 = [];
-function addLamp17(parent, x, y, r) { let halo = el('circle', { cx: x, cy: y, r: r * 3, fill: '#ffc66a', opacity: .12, stroke: 'none' }, parent); let core = el('rect', { x: x - r * .6, y: y - r, width: r * 1.2, height: r * 2, rx: 2, fill: '#ffe0a0', stroke: '#59432d', 'stroke-width': 1.5 }, parent); lamps17.push({ halo, core, seed: Math.random() * 50 }); }
+let sceneLamps = [];
+function createLamp(parent, x, y, r) { let halo = el('circle', { cx: x, cy: y, r: r * 3, fill: '#ffc66a', opacity: .12, stroke: 'none' }, parent); let core = el('rect', { x: x - r * .6, y: y - r, width: r * 1.2, height: r * 2, rx: 2, fill: '#ffe0a0', stroke: '#59432d', 'stroke-width': 1.5 }, parent); sceneLamps.push({ halo, core, seed: Math.random() * 50 }); }
 let town = $('town17');
 
 // ============================================================================
@@ -841,24 +841,24 @@ for (let i = 0; i < 3; i++)
 let road = 'M1437 548 L1453 548 C1453 580 1482 590 1528 608 C1600 636 1620 660 1575 695 C1535 727 1405 745 1450 778 Q1470 794 1510 800 L1500 829 Q1445 815 1421 792 C1360 741 1508 709 1552 676 C1583 652 1559 640 1518 622 C1465 600 1437 585 1437 548 Z';
 townPath(road, '#a99b78', 'none', 0);
 // V1.46.8: irregular hillside settlement; existing lamp registry and animation retained.
-let seed132 = 13291;
-function rnd132() { seed132 = (Math.imul(seed132, 1664525) + 1013904223) >>> 0; return seed132 / 4294967296; }
+let cityRandomSeed = 13291;
+function nextCityRandom() { cityRandomSeed = (Math.imul(cityRandomSeed, 1664525) + 1013904223) >>> 0; return cityRandomSeed / 4294967296; }
 const cityDefs = el('defs', {}, town);
 function cityP(g, d, fill, stroke = 'none', sw = 1) { return el('path', { d, fill, stroke, 'stroke-width': sw, 'stroke-linejoin': 'round', 'stroke-linecap': 'round' }, g); }
-function masonry(g, id, d, x, y, w, h, colors) { let clip = el('clipPath', { id }, cityDefs); cityP(clip, d, 'white'); let layer = el('g', { 'clip-path': `url(#${id})` }, g); for (let yy = y + 3; yy < y + h; yy += 8 + rnd132() * 4) {
+function masonry(g, id, d, x, y, w, h, colors) { let clip = el('clipPath', { id }, cityDefs); cityP(clip, d, 'white'); let layer = el('g', { 'clip-path': `url(#${id})` }, g); for (let yy = y + 3; yy < y + h; yy += 8 + nextCityRandom() * 4) {
     for (let xx = x - 8; xx < x + w;) {
-        let ww = 9 + rnd132() * 17, hh = 5 + rnd132() * 4;
-        if (rnd132() < .65) {
-            let j = rnd132() * 2;
-            let n = cityP(layer, `M${xx} ${yy + j}l${ww - 3} -1 2 ${hh - 2} -${ww - 1} 1Z`, colors[Math.floor(rnd132() * colors.length)], '#756b5c', .55);
-            n.setAttribute('opacity', .25 + rnd132() * .35);
+        let ww = 9 + nextCityRandom() * 17, hh = 5 + nextCityRandom() * 4;
+        if (nextCityRandom() < .65) {
+            let j = nextCityRandom() * 2;
+            let n = cityP(layer, `M${xx} ${yy + j}l${ww - 3} -1 2 ${hh - 2} -${ww - 1} 1Z`, colors[Math.floor(nextCityRandom() * colors.length)], '#756b5c', .55);
+            n.setAttribute('opacity', .25 + nextCityRandom() * .35);
         }
         xx += ww;
     }
 } }
 function cityWindow(g, x, y, w, h, lit, arch) { let d = arch ? `M${x - w / 2} ${y + h / 2}v-${h * .65}q${w / 2} -${h * .7} ${w} 0v${h * .65}Z` : `M${x - w / 2} ${y - h / 2}h${w}v${h}h-${w}Z`; cityP(g, d, '#514c46', '#c1b297', 1.3); if (lit) {
-    addLamp17(g, x, y + 1, Math.min(w * .43, h * .34));
-    const l = lamps17[lamps17.length - 1];
+    createLamp(g, x, y + 1, Math.min(w * .43, h * .34));
+    const l = sceneLamps[sceneLamps.length - 1];
     l.core.setAttribute('fill', '#fff0b5');
     l.halo.setAttribute('fill', '#ffd080');
     l.town = true;
@@ -904,7 +904,7 @@ masonry(wall132, 'cityWall468', wd, 1175, 515, 525, 65, ['#c1b49a', '#817866', '
 cityP(town, 'M1420 559V533Q1445 501 1470 533V557Z', '#a29277', '#716354', 2);
 cityP(town, 'M1428 559V534Q1445 511 1462 534V559Z', '#514e46');
 cityP(town, 'M1437 548H1453L1455 562H1435Z', '#a99b78');
-addLamp17(town, 1445, 532, 5);
+createLamp(town, 1445, 532, 5);
 for (let i = 0; i < 130; i++) {
     let x = 260 + (i * 73) % 565, y = 916 + (i * 37) % 78;
     el('path', { d: `M${x} ${y}q${5 + i % 8} ${i % 7 - 3} ${8 + i % 22} ${i % 13 - 6}`, stroke: ['#c5a66a', '#dfc18a', '#8f7148'][i % 3], 'stroke-width': 1 + i % 3 }, $('straw110'));
@@ -913,7 +913,7 @@ for (let i = 0; i < 130; i++) {
 // ============================================================================
 // Foreground animal construction and poses
 // ============================================================================
-function frontAnimal111(a) {
+function createForegroundAnimal(a) {
     let save = parts, sr = rigs, sp = groupParent;
     parts = {};
     rigs = [];
@@ -988,7 +988,7 @@ function frontAnimal111(a) {
     rigs = sr;
     groupParent = sp;
 }
-function ox139(a) {
+function createOx(a) {
     const save = parts, sr = rigs, sp = groupParent;
     parts = {};
     rigs = [];
@@ -1085,7 +1085,7 @@ function ox139(a) {
     rigs = sr;
     groupParent = sp;
 }
-function donkey138(a) {
+function createDonkey(a) {
     let save = parts, sr = rigs, sp = groupParent;
     parts = {};
     rigs = [];
@@ -1177,7 +1177,7 @@ function donkey138(a) {
     rigs = sr;
     groupParent = sp;
 }
-function fleece14618(P, parent, rnd, x, y, w, h, light, shade, count = 90) {
+function drawFleece(P, parent, rnd, x, y, w, h, light, shade, count = 90) {
     let paths = ['', '', ''];
     for (let i = 0; i < count; i++) {
         let u = rnd() * 2 - 1, v = rnd() * 2 - 1;
@@ -1189,7 +1189,7 @@ function fleece14618(P, parent, rnd, x, y, w, h, light, shade, count = 90) {
     }
     paths.forEach((d, i) => { let n = P(parent, d, 'none', i === 0 ? shade : light, i === 0 ? 1.25 : 1.65); n.setAttribute('opacity', i === 0 ? '.36' : '.55'); });
 }
-function restingLamb126(a) {
+function createRestingLamb(a) {
     let save = parts;
     parts = {};
     let r = a.root;
@@ -1210,7 +1210,7 @@ function restingLamb126(a) {
     P(tex, 'M370 373Q397 329 446 337Q490 330 530 357Q475 347 425 368Q393 387 370 373Z', '#f1e3c8', 'none');
     let seed = 371;
     const rnd = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
-    fleece14618(P, tex, rnd, 367, 323, 190, 120, '#f7e9ce', '#b6a487', 150);
+    drawFleece(P, tex, rnd, 367, 323, 190, 120, '#f7e9ce', '#b6a487', 150);
     // Near folded foreleg and hind hoof overlap the fleece, not the ground.
     P(r, 'M505 415Q519 414 526 425L511 435Q524 439 546 438Q552 442 547 447L515 447Q498 443 494 435Q494 425 505 415Z', '#d4c1a2');
     P(r, 'M538 438L550 438Q557 442 550 447L539 447Z', '#746353');
@@ -1253,8 +1253,8 @@ function restingLamb126(a) {
     a.resting = true;
     parts = save;
 }
-let grazers17 = [wActor('Schaf', 1250, 1015, .7488, -1, $('grazers17')), wActor('Schaf', 1520, 1050, .8352, 1, $('grazers17'))];
-function grazer135(a, index) {
+let grazers17 = [createActor('Schaf', 1250, 1015, .7488, -1, $('grazers17')), createActor('Schaf', 1520, 1050, .8352, 1, $('grazers17'))];
+function createGrazingSheep(a, index) {
     let save = parts;
     parts = {};
     let r = a.root;
@@ -1275,7 +1275,7 @@ function grazer135(a, index) {
     P(b, 'M390 331Q405 317 425 325M436 339Q453 324 472 331M487 320Q510 307 531 321M512 348Q539 338 550 326', 'none', shade, 4).setAttribute('opacity', '.18');
     let seed = 135 + index * 73;
     function rnd() { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; }
-    fleece14618(P, b, rnd, 383, 273, 185, 106, '#f5e9d1', shade, 145);
+    drawFleece(P, b, rnd, 383, 273, 185, 106, '#f5e9d1', shade, 145);
     // Neck is a continuous deforming silhouette, anchored inside the shoulder.
     let neck = P(b, '', wool, 'none');
     let clipId = 'grazerNeckClip354_' + index;
@@ -1321,8 +1321,8 @@ function grazer135(a, index) {
             let cx = 535 + u * (27 + 16 * t) + v * 9 * t, cy = 296 + v * (43 + 48 * t);
             neckCurls[j].setAttribute('d', `M${cx} ${cy}q-3 -5 1 -7q4 -2 7 1`);
         }
-        poseQueue377.delete(h);
-        poseLast377.delete(h);
+        pendingPoseTransforms.delete(h);
+        appliedPoseTransforms.delete(h);
         h.setAttribute('transform', `translate(${x} ${y}) rotate(${ang}) scale(1.25)`);
     };
     a.poseGraze(0);
@@ -1330,7 +1330,7 @@ function grazer135(a, index) {
     a.rigs = [];
     parts = save;
 }
-function walkingSheep140(a, index, lamb) {
+function createWalkingSheep(a, index, lamb) {
     let save = parts, sr = rigs, sp = groupParent;
     parts = {};
     rigs = [];
@@ -1350,7 +1350,7 @@ function walkingSheep140(a, index, lamb) {
         let split = P(group, '', 'none', '#49433b', .7);
         let rig = { i, x, y, l1, l2, animal: true, sheep142: true, skin, light, hoof, split };
         rigs.push(rig);
-        drawSheepLeg142(rig, 0, 0, 0);
+        drawSheepLeg(rig, 0, 0, 0);
     }
     let b = g('body', 477, 355, r), tail = g('tail', 376, 325, b);
     P(tail, 'M382 320Q360 316 358 337Q358 350 370 356Q382 342 386 329Z', shade);
@@ -1360,7 +1360,7 @@ function walkingSheep140(a, index, lamb) {
     P(b, 'M390 331Q405 317 425 325M436 339Q453 324 472 331M487 320Q510 307 531 321M512 348Q539 338 550 326', 'none', shade, 4).setAttribute('opacity', '.18');
     let seed = 135 + index * 73;
     function rnd() { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; }
-    fleece14618(P, b, rnd, 383, 273, 185, 106, '#f5e9d1', shade, 145);
+    drawFleece(P, b, rnd, 383, 273, 185, 106, '#f5e9d1', shade, 145);
     // Neck is a continuous deforming silhouette, anchored inside the shoulder.
     let neck = P(b, '', wool, 'none');
     let clipId = 'walkingNeck140_' + index;
@@ -1414,28 +1414,28 @@ function walkingSheep140(a, index, lamb) {
     rigs = sr;
     groupParent = sp;
 }
-grazers17.forEach(grazer135);
+grazers17.forEach(createGrazingSheep);
 
 // ============================================================================
 // Lighting and ambient effects
 // ============================================================================
-function effects17(lightDue, starDue, restDue) { let intensity = +$('lightRate').value, active = $('lightsOn').checked; value4626($('lightText'), Math.round(intensity * 100) + '%'); display4626($('stars16'), $('starsOn').checked ? '' : 'none'); if (lightDue)
-    for (let l of lamps17) {
-        let q = wTime + l.seed;
+function updateAmbientEffects(lightDue, starDue, restDue) { let intensity = +$('lightRate').value, active = $('lightsOn').checked; setInputValueIfChanged($('lightText'), Math.round(intensity * 100) + '%'); setDisplayIfChanged($('stars16'), $('starsOn').checked ? '' : 'none'); if (lightDue)
+    for (let l of sceneLamps) {
+        let q = simulationTime + l.seed;
         let f = active ? (.78 + .13 * Math.sin(q * 7) + .08 * Math.sin(q * 13.7)) * (.82 + .18 * Math.sin(q * .17)) : .8;
-        attr436(l.core, 'opacity', Math.min(1, f * intensity));
-        attr436(l.halo, 'opacity', Math.min(.4, f * intensity * (l.town ? .30 : .19)));
+        setCachedSvgAttribute(l.core, 'opacity', Math.min(1, f * intensity));
+        setCachedSvgAttribute(l.halo, 'opacity', Math.min(.4, f * intensity * (l.town ? .30 : .19)));
     } let i = 0; if (starDue)
     for (let star of $('stars16').children) {
         if (star === meteorNode37121)
             continue;
-        star.setAttribute('opacity', active ? .65 + .3 * Math.sin(wTime * (.4 + i % 7 * .1) + i++ * 2) : .85);
+        star.setAttribute('opacity', active ? .65 + .3 * Math.sin(simulationTime * (.4 + i % 7 * .1) + i++ * 2) : .85);
     } if (restDue)
     for (let a of grazers17) {
-        wDraw(a, a.x, false);
+        renderActor(a, a.x, false);
         let save = parts;
         parts = a.parts;
-        let q = wTime + a.seed;
+        let q = simulationTime + a.seed;
         let graze = Math.max(0, Math.min(1, (Math.sin(q * .22) + .55) * 1.5));
         move('body');
         a.poseGraze(graze * graze * (3 - 2 * graze));
@@ -1445,58 +1445,58 @@ function effects17(lightDue, starDue, restDue) { let intensity = +$('lightRate')
         parts = save;
     } }
 // Bounded reuse: one shepherd and at most eight sheep variants (index and age).
-const herdPool4627 = new Map();
-function herdKey4627(i, lamb) { return i + ':' + Number(lamb); }
+const herdActorPool = new Map();
+function getHerdPoolKey(i, lamb) { return i + ':' + Number(lamb); }
 
 // ============================================================================
 // Wandering herd lifecycle and object reuse
 // ============================================================================
-function wNew() {
+function createShepherdGroup() {
     const parent = $('walk16');
-    for (const a of wGroup) {
+    for (const a of wanderingHerd) {
         if (a.light128) {
             a.light128.filter.remove();
             a.root.removeAttribute('filter');
             a.light128 = null;
         }
         a.root.remove();
-        herdPool4627.set(a.f === 'Hirte' ? 'leader' : herdKey4627(a.poolIndex4627, a.lamb), a);
+        herdActorPool.set(a.f === 'Hirte' ? 'leader' : getHerdPoolKey(a.poolIndex4627, a.lamb), a);
     }
     parent.replaceChildren();
     if (groupCount377 > 0) {
         if (event129?.kind === 'sheep')
-            stop129();
+            stopInteraction();
         else if (event129)
             event129.sheep = null;
     }
     groupCount377++;
-    wX = 1850;
-    wWait = 0;
-    wGroup = [];
+    shepherdPositionX = 1850;
+    herdWaitTime = 0;
+    wanderingHerd = [];
     let r = Math.random(), n = r < .25 ? 2 : r < .75 ? 3 : 4;
-    let leader = herdPool4627.get('leader');
+    let leader = herdActorPool.get('leader');
     const reused = !!leader;
     if (reused) {
-        herdPool4627.delete('leader');
+        herdActorPool.delete('leader');
         parent.appendChild(leader.root);
         leader.seed = Math.random() * 20;
         leader.root.style.visibility = 'hidden';
     }
     else
-        leader = wActor('Hirte', 0, 850, .9, -1, parent);
+        leader = createActor('Hirte', 0, 850, .9, -1, parent);
     leader.travel = 0;
     leader.routeBaseY = leader.y;
-    wGroup.push(leader);
+    wanderingHerd.push(leader);
     if (!reused) {
         let lantern = el('g', {}, leader.root);
         leader.parts.herdLantern = { n: lantern, x: 550, y: 326 };
         el('path', { d: 'M550 332v17 q-10 0 -10 10 h20 q0 -10 -10 -10', fill: 'none', stroke: '#826342', 'stroke-width': 2 }, lantern);
-        addLamp17(lantern, 550, 369, 12);
+        createLamp(lantern, 550, 369, 12);
         el('path', { d: 'M538 357h24l-4 5h-16Z M538 381h24l-3 4h-18Z', fill: '#765337', stroke: '#513d2c', 'stroke-width': 1.2 }, lantern);
         el('path', { d: 'M540 361l2 20 M560 361l-2 20 M550 362v19', fill: 'none', stroke: '#87633e', 'stroke-width': 1.5 }, lantern);
     }
     else {
-        const lamp = lamps17.find(l => leader.root.contains(l.core));
+        const lamp = sceneLamps.find(l => leader.root.contains(l.core));
         if (lamp)
             lamp.seed = Math.random() * 50;
     }
@@ -1504,28 +1504,28 @@ function wNew() {
     let lambIndex = Math.random() < .65 ? Math.floor(Math.random() * n) : -1;
     for (let i = 0; i < n; i++) {
         let lamb = i === lambIndex, scale = lamb ? (.29 + Math.random() * .04) * 1.15 : (.37 + Math.random() * .09) * 1.30;
-        const y = 855 + i % 2 * 12 + Math.random() * 8, key = herdKey4627(i, lamb);
-        let a = herdPool4627.get(key);
+        const y = 855 + i % 2 * 12 + Math.random() * 8, key = getHerdPoolKey(i, lamb);
+        let a = herdActorPool.get(key);
         const reuse = !!a;
         if (reuse) {
-            herdPool4627.delete(key);
+            herdActorPool.delete(key);
             parent.appendChild(a.root);
             Object.assign(a, { x: gap, y, scale, dir: -1, seed: Math.random() * 20, headRest: 0 });
             a.root.style.visibility = 'hidden';
         }
         else
-            a = wActor('Schaf', gap, y, scale, -1, parent);
+            a = createActor('Schaf', gap, y, scale, -1, parent);
         a.poolIndex4627 = i;
         Object.assign(a, { routeBaseY: a.y, offset: gap, pos: 1850 + gap, travel: Math.random() * 30, speed: 20, rest: 0, nextRest: 8 + Math.random() * 20, lamb, phase: Math.random() * 6.28 });
         if (!reuse)
-            walkingSheep140(a, i, lamb);
-        wGroup.push(a);
+            createWalkingSheep(a, i, lamb);
+        wanderingHerd.push(a);
         gap += 120 + Math.random() * 35;
     }
 }
-function herd114(dt) { let leader = wGroup[0]; leader.travel += 20 * dt * slow129; for (let i = 1; i < wGroup.length; i++) {
-    let a = wGroup[i], prev = wGroup[i - 1], front = i === 1 ? wX : prev.pos;
-    let target = Math.max(wX + a.offset + 12 * Math.sin(wTime * .35 + a.phase), front + 105);
+function updateSheepHerd(dt) { let leader = wanderingHerd[0]; leader.travel += 20 * dt * slow129; for (let i = 1; i < wanderingHerd.length; i++) {
+    let a = wanderingHerd[i], prev = wanderingHerd[i - 1], front = i === 1 ? shepherdPositionX : prev.pos;
+    let target = Math.max(shepherdPositionX + a.offset + 12 * Math.sin(simulationTime * .35 + a.phase), front + 105);
     a.nextRest -= dt;
     if (a.nextRest <= 0 && a.rest <= 0 && a.pos - target < 35) {
         a.rest = (a.lamb ? 1.5 : 0.7) + Math.random() * 1.6;
@@ -1546,11 +1546,11 @@ function herd114(dt) { let leader = wGroup[0]; leader.travel += 20 * dt * slow12
     a.travel += step;
 } }
 for (let a of [['Esel', 327, 965, .80, 1], ['Ochse', 714, 1005, .82, -1], ['Maria', 437, 994, .98, 1], ['Josef', 635, 978, 1.02, -1], ['Jesuskind', 535, 1025, .67, 1], ['Schaf', 355, 1040, .72, 1]])
-    wCast.push(wActor(...a, $('family16')));
-donkey138(wCast[0]);
-ox139(wCast[1]);
-$('family16').insertBefore(wCast[1].root, wCast[4].root);
-restingLamb126(wCast[5]);
+    stationaryActors.push(createActor(...a, $('family16')));
+createDonkey(stationaryActors[0]);
+createOx(stationaryActors[1]);
+$('family16').insertBefore(stationaryActors[1].root, stationaryActors[4].root);
+createRestingLamb(stationaryActors[5]);
 let manger = el('g', { stroke: '#705538', 'stroke-width': 1.5, 'stroke-linejoin': 'round' }, $('family16'));
 const mp = (d, f, st = '#705538', w = 1.5) => el('path', { d, fill: f, stroke: st, 'stroke-width': w, 'stroke-linecap': 'round' }, manger);
 manger.setAttribute('transform', 'translate(535 1004) scale(1.24) translate(-535 -1004)');
@@ -1589,13 +1589,13 @@ for (let k = 0; k < 3; k++) {
     }
     el('path', { d, fill: 'none', stroke: ['#aa884a', '#d8b56d', '#e8cd91'][k], 'stroke-width': .95, 'stroke-linecap': 'round' }, mangerFront);
 }
-$('family16').insertBefore(manger, wCast[4].root);
-$('family16').insertBefore(mangerFront, wCast[4].root.nextSibling);
-for (let a of wCast.slice(0, 2))
+$('family16').insertBefore(manger, stationaryActors[4].root);
+$('family16').insertBefore(mangerFront, stationaryActors[4].root.nextSibling);
+for (let a of stationaryActors.slice(0, 2))
     ellipse($('shadows110'), a.x, a.y, 75 * a.scale, 9, '#392e22');
-wNew();
-function wDraw(a, x, walk) { let save = parts, sr = rigs; parts = a.parts; rigs = a.rigs; for (let n in parts)
-    move(n); let q = wTime + a.seed; move('body', 0, 0, 0, 1 + .008 * Math.sin(q * 1.5), 1 + .012 * Math.sin(q * 1.5)); move('head', 3 * Math.sin(q * .45)); move('eye', 0, 0, 0, 1, a.f === 'Jesuskind' ? 1 : 1 - .9 * Math.exp(-Math.pow(((q % 7) - .2) / .09, 2))); if (a.f === 'Esel' || a.f === 'Schaf') {
+createShepherdGroup();
+function renderActor(a, x, walk) { let save = parts, sr = rigs; parts = a.parts; rigs = a.rigs; for (let n in parts)
+    move(n); let q = simulationTime + a.seed; move('body', 0, 0, 0, 1 + .008 * Math.sin(q * 1.5), 1 + .012 * Math.sin(q * 1.5)); move('head', 3 * Math.sin(q * .45)); move('eye', 0, 0, 0, 1, a.f === 'Jesuskind' ? 1 : 1 - .9 * Math.exp(-Math.pow(((q % 7) - .2) / .09, 2))); if (a.f === 'Esel' || a.f === 'Schaf') {
     move('ear0', 12 * Math.sin(q * 1.4));
     move('ear1', 8 * Math.sin(q * 1.4 + 1));
 } if (a.f === 'Schaf')
@@ -1628,32 +1628,32 @@ else
 } if (a.f === 'Esel')
     move('body', .6 * Math.sin(q * .4), 0, 0, 1, 1 + .012 * Math.sin(q * 1.5)); if (a.f === 'Jesuskind')
     move('arm', 8 * Math.sin(q)); if (parts.robeLight)
-    parts.robeLight.n.setAttribute('opacity', .10 + .045 * Math.sin(wTime * .4)); move('robeHem', (a.f === 'Hirte' && walk ? 2.8 * Math.sin((a.travel ?? 0) / (48 / .65 * a.scale) * 2 * Math.PI) : .5 * Math.sin(q * .8)) + windAt133(x) * (a.f === 'Hirte' ? 5 : .9) * a.dir); if (walk) {
-    let distance = a.travel ?? (1850 - wX);
+    parts.robeLight.n.setAttribute('opacity', .10 + .045 * Math.sin(simulationTime * .4)); move('robeHem', (a.f === 'Hirte' && walk ? 2.8 * Math.sin((a.travel ?? 0) / (48 / .65 * a.scale) * 2 * Math.PI) : .5 * Math.sin(q * .8)) + getWindStrengthAtPosition(x) * (a.f === 'Hirte' ? 5 : .9) * a.dir); if (walk) {
+    let distance = a.travel ?? (1850 - shepherdPositionX);
     gait(distance / (48 / .65 * a.scale) * 1.3, 1, false, 0);
     if (a.f === 'Schaf') {
         let rest = a.headRest || 0;
         move('head', 2.2 * Math.sin(q * .45) + rest * (8 + 2 * Math.sin(q * 1.3)));
     }
 } if (a.f === 'Hirte')
-    shepherdPose146(a, q, walk); pose129(a, q); attr436(a.root, 'transform', `translate(${x} ${a.y}) scale(${a.scale * a.dir} ${a.scale}) translate(-480 -450)`); parts = save; rigs = sr; }
+    updateShepherdPose(a, q, walk); updateInteractionPose(a, q); setCachedSvgAttribute(a.root, 'transform', `translate(${x} ${a.y}) scale(${a.scale * a.dir} ${a.scale}) translate(-480 -450)`); parts = save; rigs = sr; }
 // V1.13: decorative architecture and independently animated angels.
 let stone113 = $('stone113'), roof113 = $('roof113');
 // Local deterministic random stream: does not change the actors' random behaviour.
-let seed130 = 130;
-function rand130() { seed130 = (Math.imul(seed130, 1664525) + 1013904223) >>> 0; return seed130 / 4294967296; }
-function line130(g, d, c, w = 1, o = 1) { return el('path', { d, fill: 'none', stroke: c, 'stroke-width': w, opacity: o, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, g); }
-for (let x = 270; x < 830; x += 34 + rand130() * 24) {
+let timberRandomSeed = 130;
+function nextTimberRandom() { timberRandomSeed = (Math.imul(timberRandomSeed, 1664525) + 1013904223) >>> 0; return timberRandomSeed / 4294967296; }
+function drawTimberLine(g, d, c, w = 1, o = 1) { return el('path', { d, fill: 'none', stroke: c, 'stroke-width': w, opacity: o, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, g); }
+for (let x = 270; x < 830; x += 34 + nextTimberRandom() * 24) {
     let y = 350 + Math.abs(x - 535) * .75;
-    line130($('wallBoards130'), `M${x} ${y}q${-8 - rand130() * 9} 110 ${-6 + rand130() * 12} 235t${-10 + rand130() * 20} ${990 - y - 235}`, '#322c25', 2, .65);
-    line130($('wallBoards130'), `M${x + 5} ${y + 12}q-8 150 0 300`, '#9a8060', 1, .22);
+    drawTimberLine($('wallBoards130'), `M${x} ${y}q${-8 - nextTimberRandom() * 9} 110 ${-6 + nextTimberRandom() * 12} 235t${-10 + nextTimberRandom() * 20} ${990 - y - 235}`, '#322c25', 2, .65);
+    drawTimberLine($('wallBoards130'), `M${x + 5} ${y + 12}q-8 150 0 300`, '#9a8060', 1, .22);
 }
 // Preserve the original random stream for all subsequent timber geometry.
 for (let side of [0, 1])
     for (let r = 0; r < 6; r++)
         for (let j = 0; j < 2; j++)
             for (let k = 0; k < 4; k++)
-                rand130();
+                nextTimberRandom();
 // V1.46.14: continuous low masonry plinth on three connected wall planes.
 {
     let seed = 4613;
@@ -1684,27 +1684,27 @@ for (let side of [0, 1])
                 let d = `M${X + 3} ${Y + 2} Q${X + W * .45} ${Y - 1} ${X + W - 3} ${Y + 2} L${X + W} ${Y + H * .55} ${X + W - 4} ${Y + H - 1} Q${X + W * .4} ${Y + H + 1} ${X + 3} ${Y + H - 2} L${X} ${Y + 6}Z`;
                 const colors = ['#716653', '#786c58', '#685f50', '#82735d', '#756a56'];
                 el('path', { d, fill: colors[Math.floor(r() * colors.length)], stroke: '#50483b', 'stroke-width': .65 }, masonry);
-                line130(masonry, `M${X + 4} ${Y + 4}Q${X + W * .5} ${Y + 1} ${X + W - 4} ${Y + 4}`, '#aa9675', 1, .30);
-                line130(masonry, `M${X + 4} ${Y + H - 3}L${X + W - 5} ${Y + H - 4}`, '#40392f', 1, .35);
+                drawTimberLine(masonry, `M${X + 4} ${Y + 4}Q${X + W * .5} ${Y + 1} ${X + W - 4} ${Y + 4}`, '#aa9675', 1, .30);
+                drawTimberLine(masonry, `M${X + 4} ${Y + H - 3}L${X + W - 5} ${Y + H - 4}`, '#40392f', 1, .35);
                 xx += sw;
             }
             yy += rh;
             row++;
         }
         el('path', { d: outline, fill: '#30291f', opacity: p.shade }, g);
-        line130(g, top, '#9b8768', 2, .48);
-        line130(g, `M${x} ${y + h - 2}L${x + w} ${y + h - 2}`, '#352c23', 3, .5);
+        drawTimberLine(g, top, '#9b8768', 2, .48);
+        drawTimberLine(g, `M${x} ${y + h - 2}L${x + w} ${y + h - 2}`, '#352c23', 3, .5);
     });
 }
 // V1.36: curved, tapered, individually weathered trunks.
-function timber130(x1, y1, x2, y2, w) {
+function drawTimber(x1, y1, x2, y2, w) {
     let dx = x2 - x1, dy = y2 - y1, L = Math.hypot(dx, dy), nx = -dy / L, ny = dx / L, g = el('g', {}, roof113);
-    let bend = (rand130() - .5) * Math.min(42, L * .19), phase = rand130() * 6.28, taper = .12 + rand130() * .24;
+    let bend = (nextTimberRandom() - .5) * Math.min(42, L * .19), phase = nextTimberRandom() * 6.28, taper = .12 + nextTimberRandom() * .24;
     let center = t => bend * Math.sin(Math.PI * t) + w * .12 * Math.sin(t * 7 + phase) * Math.sin(Math.PI * t);
     let half = t => w * .5 * (1 + taper * (.5 - t) + .12 * Math.sin(t * 13 + phase));
     let pt = (t, o) => [x1 + dx * t + nx * (center(t) + o), y1 + dy * t + ny * (center(t) + o)].map(v => v.toFixed(1)).join(' ');
     let edge = (side, rev = false) => Array.from({ length: 25 }, (_, i) => { let t = (rev ? 24 - i : i) / 24; return pt(t, side * half(t) * (1 + .09 * Math.sin(i * 2.7 + phase))); }).join('L');
-    let colors = ['#79583c', '#846344', '#70513a', '#906c49'], base = colors[Math.floor(rand130() * colors.length)];
+    let colors = ['#79583c', '#846344', '#70513a', '#906c49'], base = colors[Math.floor(nextTimberRandom() * colors.length)];
     el('path', { d: 'M' + edge(1) + 'L' + edge(-1, true) + 'Z', fill: base, stroke: '#493526', 'stroke-width': 2, 'stroke-linejoin': 'round' }, g);
     for (let j = 0; j < 7; j++) {
         let d = '';
@@ -1712,30 +1712,30 @@ function timber130(x1, y1, x2, y2, w) {
             let t = k / 24;
             d += (k ? 'L' : 'M') + pt(t, half(t) * ((j - 3) / 4 + .07 * Math.sin(t * 21 + j + phase)));
         }
-        line130(g, d, j % 2 ? '#c09a69' : '#493526', j % 2 ? 1.8 : 1.4, .55);
+        drawTimberLine(g, d, j % 2 ? '#c09a69' : '#493526', j % 2 ? 1.8 : 1.4, .55);
     }
     for (let t of [.22, .63]) {
         let d = 'M' + pt(t - .035, 0) + 'Q' + pt(t, half(t) * .8) + ' ' + pt(t + .045, 0) + 'Q' + pt(t, -half(t) * .65) + ' ' + pt(t - .035, 0);
-        line130(g, d, '#4c3527', 1.8, .85);
-        line130(g, 'M' + pt(t + .03, 0) + 'L' + pt(Math.min(1, t + .16), half(t) * .18), '#493526', 1.3, .8);
+        drawTimberLine(g, d, '#4c3527', 1.8, .85);
+        drawTimberLine(g, 'M' + pt(t + .03, 0) + 'L' + pt(Math.min(1, t + .16), half(t) * .18), '#493526', 1.3, .8);
     }
     if (L > 150) {
         let t = .36;
         el('path', { d: 'M' + pt(t - .035, half(t) * .65) + 'L' + pt(t + .015, half(t) * 1.65) + 'L' + pt(t + .055, half(t) * 1.4) + 'L' + pt(t + .07, half(t) * .55) + 'Z', fill: base, stroke: '#493526', 'stroke-width': 1.5 }, g);
     }
 }
-timber130(251, 550, 237, 1002, 31);
-timber130(834, 551, 844, 1000, 34);
-timber130(235, 583, 852, 565, 24);
-timber130(249, 598, 323, 663, 17);
-timber130(838, 588, 763, 650, 19);
-timber130(539, 350, 524, 581, 21);
-timber130(530, 469, 429, 581, 15);
-timber130(531, 482, 644, 572, 18);
+drawTimber(251, 550, 237, 1002, 31);
+drawTimber(834, 551, 844, 1000, 34);
+drawTimber(235, 583, 852, 565, 24);
+drawTimber(249, 598, 323, 663, 17);
+drawTimber(838, 588, 763, 650, 19);
+drawTimber(539, 350, 524, 581, 21);
+drawTimber(530, 469, 429, 581, 15);
+drawTimber(531, 482, 644, 572, 18);
 // V1.36: thick layered thatch, static texture batched into paths.
 for (let side of [-1, 1]) {
     let end = 535 + side * (side === 1 ? 330 : 320);
-    timber130(535, 331, end, 579, 28);
+    drawTimber(535, 331, end, 579, 28);
 }
 {
     const g = el('g', { 'id': 'thatch1344' }, roof113);
@@ -1758,12 +1758,12 @@ for (let side of [-1, 1]) {
             let len = 8 + r() * 18, dx = side * (3 + r() * 12);
             paths[i % colors.length].push(`M${x.toFixed(1)} ${y.toFixed(1)}q${(dx * .35).toFixed(1)} ${(len * .45).toFixed(1)} ${dx.toFixed(1)} ${len.toFixed(1)}`);
         }
-        paths.forEach((d, i) => line130(g, d.join(''), colors[i], i % 3 === 0 ? 1.7 : 1.1, .78));
+        paths.forEach((d, i) => drawTimberLine(g, d.join(''), colors[i], i % 3 === 0 ? 1.7 : 1.1, .78));
     }
     // Integrated ridge: overlapping loose fibres, no separate cap or outline.
     for (let i = 0; i < 48; i++) {
         let side = i % 2 ? 1 : -1, x = 535 + side * (2 + r() * 17), y = 266 + r() * 49, dx = -side * (5 + r() * 15);
-        line130(g, `M${x.toFixed(1)} ${y.toFixed(1)}q${(dx * .45).toFixed(1)} -4 ${dx.toFixed(1)} ${(3 + r() * 9).toFixed(1)}`, ['#c3a064', '#a08048', '#d6b77a', '#94703d'][i % 4], 1.2, .82);
+        drawTimberLine(g, `M${x.toFixed(1)} ${y.toFixed(1)}q${(dx * .45).toFixed(1)} -4 ${dx.toFixed(1)} ${(3 + r() * 9).toFixed(1)}`, ['#c3a064', '#a08048', '#d6b77a', '#94703d'][i % 4], 1.2, .82);
     }
 }
 // V1.46.12: local architectural depth and weathering; no animation changes.
@@ -1774,17 +1774,17 @@ for (let side of [-1, 1]) {
     for (let x = 325; x < 755; x += 22 + r() * 25) {
         let top = 365 + Math.abs(x - 535) * .72;
         let d = `M${x} ${top + 20}q${r() * 8 - 4} 90 ${r() * 8 - 4} 160t${r() * 8 - 4} 145`;
-        line130(wall, d, '#b49a73', .8, .16);
+        drawTimberLine(wall, d, '#b49a73', .8, .16);
         for (let j = 0; j < 3; j++) {
             let y = 620 + r() * 245;
-            line130(wall, `M${x + 4} ${y}q-3 13 1 ${12 + r() * 22}`, '#302920', .9, .22);
+            drawTimberLine(wall, `M${x + 4} ${y}q-3 13 1 ${12 + r() * 22}`, '#302920', .9, .22);
         }
     }
     for (const side of [-1, 1]) {
         let x = side < 0 ? 250 : 839, inner = side < 0 ? 316 : 766;
         for (let j = 1; j < 4; j++) {
             let t = j / 4, xx = x + (inner - x) * t;
-            line130(depth, `M${xx} ${565 + 42 * t}L${xx} ${896 - 84 * t}`, '#302a23', 1.5, .45);
+            drawTimberLine(depth, `M${xx} ${565 + 42 * t}L${xx} ${896 - 84 * t}`, '#302a23', 1.5, .45);
         }
     }
     const roof = $('thatch1344');
@@ -1796,8 +1796,8 @@ for (let side of [-1, 1]) {
             d += `M${x.toFixed(1)} ${y.toFixed(1)}q${side * 4} 8 ${side * (3 + r() * 8)} ${10 + r() * 12} `;
             hi += `M${x.toFixed(1)} ${(y - 20).toFixed(1)}q${side * 3} 5 ${side * 5} 12 `;
         }
-        line130(roof, d, '#6d512f', 1.4, .7);
-        line130(roof, hi, '#e2c28a', 1.1, .5);
+        drawTimberLine(roof, d, '#6d512f', 1.4, .7);
+        drawTimberLine(roof, hi, '#e2c28a', 1.1, .5);
     }
 }
 // Rough rope lashings and uneven wooden pegs at the joints.
@@ -1805,14 +1805,14 @@ for (let [x, y, angle] of [[250, 580, -7], [834, 570, 8], [526, 574, -4], [270, 
     let g = el('g', { transform: `translate(${x} ${y}) rotate(${angle})` }, roof113);
     for (let j = 0; j < 5; j++) {
         let yy = -10 + j * 4;
-        line130(g, `M-16 ${yy}Q-3 ${yy + 6} 16 ${yy - 2}`, '#493626', 4, .85);
-        line130(g, `M-16 ${yy - 1}Q-3 ${yy + 4} 16 ${yy - 3}`, '#b59a70', 2.3, .95);
+        drawTimberLine(g, `M-16 ${yy}Q-3 ${yy + 6} 16 ${yy - 2}`, '#493626', 4, .85);
+        drawTimberLine(g, `M-16 ${yy - 1}Q-3 ${yy + 4} 16 ${yy - 3}`, '#b59a70', 2.3, .95);
     }
-    line130(g, 'M-5 -10Q12 1 -7 12q-8 10 -4 19', '#b59a70', 2.5, .9);
+    drawTimberLine(g, 'M-5 -10Q12 1 -7 12q-8 10 -4 19', '#b59a70', 2.5, .9);
     el('ellipse', { cx: 9, cy: 5, rx: 3.5, ry: 2.7, fill: '#503925', stroke: '#a27c50', 'stroke-width': 1 }, g);
 }
-let angels113 = [];
-function makeAngel113(x, y, dir, col, period) {
+let angels = [];
+function createAngel(x, y, dir, col, period) {
     let root = el('g', {}, $('angelsLayer113')), gold = dir === 1, trim = gold ? '#ad905c' : '#8799ad', shade = gold ? '#b4a080' : '#8195ad', light = gold ? '#f5e7c8' : '#dce7ed', outline = gold ? '#82745e' : '#687b8c';
     let halo = el('circle', { cx: 0, cy: -25, r: 88, fill: 'url(#starHalo110)', opacity: .25 }, root), wings = [], feathers = [];
     for (let d of [-1, 1]) {
@@ -1880,10 +1880,10 @@ function makeAngel113(x, y, dir, col, period) {
         el('path', { d: gold ? 'M6 15L10 7' : 'M39 8L42 17', fill: 'none', stroke: trim, 'stroke-width': 2 }, arm);
         el('path', { d: gold ? 'M6 15Q1 12 1 5L1 -1Q3 -3 4 1L5 6Q9 5 10 7Z' : 'M39 8Q43 5 46 3Q49 2 48 5L45 8L52 6Q54 7 52 9L47 13Q45 17 42 17Z', fill: '#dfb694', stroke: '#a47d62', 'stroke-width': .8 }, arm);
     }
-    angels113.push({ root, halo, wings, feathers, robe, folds, head, eyes, arms, x, y, dir, period, seed: Math.random() * 30, next: 3 + Math.random() * 5, blink: -10 });
+    angels.push({ root, halo, wings, feathers, robe, folds, head, eyes, arms, x, y, dir, period, seed: Math.random() * 30, next: 3 + Math.random() * 5, blink: -10 });
 }
-makeAngel113(365, 255, 1, '#e5d1a5', 9);
-makeAngel113(715, 235, -1, '#b6c9df', 13);
+createAngel(365, 255, 1, '#e5d1a5', 9);
+createAngel(715, 235, -1, '#b6c9df', 13);
 // Fixed pool: soft, irregularly drifting motes; no per-particle filters.
 const dustLayer4616 = $('dustLayer113');
 dustLayer4616.setAttribute('pointer-events', 'none');
@@ -1894,21 +1894,21 @@ let dustTick4616 = -Infinity, dustVisible4616 = false;
 // ============================================================================
 // Angel animation and illuminated dust
 // ============================================================================
-function update113() {
-    let t = wTime;
-    for (let a of angels113) {
+function updateAngelsAndDust() {
+    let t = simulationTime;
+    for (let a of angels) {
         let q = t + a.seed, bob = $('float113').checked ? 8 * Math.sin(q * 2 * Math.PI / a.period) : 0;
-        display4626(a.root, $('angels113').checked ? '' : 'none');
+        setDisplayIfChanged(a.root, $('angels113').checked ? '' : 'none');
         if (!$('angels113').checked)
             continue;
         a.root.setAttribute('transform', `translate(${a.x} ${a.y + bob}) scale(${a.dir * .82} .82)`);
         let flap = $('wing113').checked ? (a.dir === 1 ? 1.7 : 2.5) * Math.sin(q * .55) + 1.2 * Math.sin(q * .29) : 0;
         a.wings.forEach((w, i) => w.setAttribute('transform', `rotate(${(i ? 1 : -1) * flap} ${i ? 12 : -12} -5)`));
         a.feathers.forEach((f, i) => f.setAttribute('transform', `rotate(${(i ? 1 : -1) * flap * .25} ${i ? 12 : -12} -5) skewX(${(i ? 1 : -1) * flap * .35})`));
-        let sway = $('cloth113').checked ? 7 * Math.sin(q * 1.1) + windAt133(a.x) * 5 * a.dir : 0;
+        let sway = $('cloth113').checked ? 7 * Math.sin(q * 1.1) + getWindStrengthAtPosition(a.x) * 5 * a.dir : 0;
         a.robe.setAttribute('d', `M-15 -8Q-20 -5 -20 5Q-15 19 -17 30Q${-23 + sway * .45} 55 ${-35 + sway} 81Q${-17 + sway} 86 ${sway} 80Q${18 + sway} 75 ${34 + sway} 82Q${22 + sway * .45} 52 17 30Q15 19 20 5Q20 -5 15 -8Z`);
         a.folds.setAttribute('transform', `skewX(${-sway * .65})`);
-        a.head.setAttribute('transform', `rotate(${4 + 4 * Math.sin(q * .33) - 9 * envelope129('star', 2, 8) + 5 * envelope129('child', 2, 8)} 0 -10)`);
+        a.head.setAttribute('transform', `rotate(${4 + 4 * Math.sin(q * .33) - 9 * getInteractionEnvelope('star', 2, 8) + 5 * getInteractionEnvelope('child', 2, 8)} 0 -10)`);
         if (t >= a.next) {
             a.blink = t;
             a.next = t + 3 + Math.random() * 7;
@@ -1916,10 +1916,10 @@ function update113() {
         a.eyes.setAttribute('transform', `translate(0 -33) scale(1 ${1 - .9 * Math.exp(-Math.pow((t - a.blink - .12) / .08, 2))}) translate(0 33)`);
         a.halo.setAttribute('opacity', $('angelLight113').checked ? .22 + .045 * Math.sin(q * .5) : 0);
     }
-    for (const a of wCast) {
+    for (const a of stationaryActors) {
         const n = a.parts.saintNimbus?.n;
         if (n)
-            display4626(n, $('saints113').checked ? '' : 'none');
+            setDisplayIfChanged(n, $('saints113').checked ? '' : 'none');
     }
     const visible = $('dust113').checked && $('beamOn').checked;
     if (visible !== dustVisible4616) {
@@ -1931,9 +1931,9 @@ function update113() {
         dustTick4616 = t;
         for (const p of dusts113) {
             const u = ((p.phase + t * p.speed) % 1 + 1) % 1, y = 575 + u * 375, spread = 25 + u * 56, x = 535 + p.side * spread + Math.sin(t * p.drift + p.seed) * p.amp + Math.sin(t * .071 + p.seed2) * 5, edge = Math.max(0, 1 - Math.abs(x - 535) / (spread + 15)), fade = Math.min(1, u * 9, (1 - u) * 9), light = (.27 + .42 * edge) * fade * p.brightness * (.85 + .15 * Math.sin(t * .43 + p.seed2));
-            attr436(p.n, 'cx', x.toFixed(1));
-            attr436(p.n, 'cy', y.toFixed(1));
-            attr436(p.n, 'opacity', light.toFixed(2));
+            setCachedSvgAttribute(p.n, 'cx', x.toFixed(1));
+            setCachedSvgAttribute(p.n, 'cy', y.toFixed(1));
+            setCachedSvgAttribute(p.n, 'opacity', light.toFixed(2));
         }
     }
 }
@@ -1941,20 +1941,20 @@ function update113() {
 // ============================================================================
 // Local lighting and contact shadows
 // ============================================================================
-function smoothShadow128(u) { u = Math.max(0, Math.min(1, u)); return u * u * (3 - 2 * u); }
-function lampInfluence128(lampX) {
+function smoothShadow(u) { u = Math.max(0, Math.min(1, u)); return u * u * (3 - 2 * u); }
+function getLampInfluence(lampX) {
     const left = ['both', 'behind'].includes($('route').value) ? 188 : 1028;
-    return wWait <= 0 && wGroup[0]?.root.style.visibility !== 'hidden' ? smoothShadow128((lampX - left + 30) / 60) * smoothShadow128((1732 + 30 - lampX) / 60) : 0;
+    return herdWaitTime <= 0 && wanderingHerd[0]?.root.style.visibility !== 'hidden' ? smoothShadow((lampX - left + 30) / 60) * smoothShadow((1732 + 30 - lampX) / 60) : 0;
 }
 let flickerTime3713, flickerValue3713;
-function lightFlicker3713() { if (flickerTime3713 !== wTime) {
-    flickerTime3713 = wTime;
-    flickerValue3713 = .91 + .05 * Math.sin(wTime * 5.1) + .035 * Math.sin(wTime * 8.7);
+function getLightFlicker() { if (flickerTime3713 !== simulationTime) {
+    flickerTime3713 = simulationTime;
+    flickerValue3713 = .91 + .05 * Math.sin(simulationTime * 5.1) + .035 * Math.sin(simulationTime * 8.7);
 } return flickerValue3713; }
-const shadowCache3713 = new WeakMap();
-function shadowAttrs3713(node, cx, cy, rx, ry, opacity) { let c = shadowCache3713.get(node); if (!c) {
+const shadowAttributeCache = new WeakMap();
+function setCachedShadowAttributes(node, cx, cy, rx, ry, opacity) { let c = shadowAttributeCache.get(node); if (!c) {
     c = {};
-    shadowCache3713.set(node, c);
+    shadowAttributeCache.set(node, c);
 } if (c.cx !== cx) {
     node.setAttribute("cx", cx);
     c.cx = cx;
@@ -1971,12 +1971,12 @@ function shadowAttrs3713(node, cx, cy, rx, ry, opacity) { let c = shadowCache371
     node.setAttribute("opacity", opacity);
     c.opacity = opacity;
 } }
-function lighting128(a, x, walk, updateMatrix = true) {
+function updateActorLighting(a, x, walk, updateMatrix = true) {
     const enabled = $('localLight128').checked, power = $('lightsOn').checked ? +$('lightRate').value : 0;
-    const family = wCast.includes(a), leader = a.f === 'Hirte', lampX = wX - 63, lampY = (wGroup[0]?.y ?? 850) - 76.5;
+    const family = stationaryActors.includes(a), leader = a.f === 'Hirte', lampX = shepherdPositionX - 63, lampY = (wanderingHerd[0]?.y ?? 850) - 76.5;
     if (!a.light128) {
         const defs = $('windowSvg').querySelector('defs');
-        const id = 'local128_' + (++lighting128.serial);
+        const id = 'local128_' + (++updateActorLighting.serial);
         const filter = el('filter', { id, x: '-30%', y: '-30%', width: '160%', height: '160%', 'color-interpolation-filters': 'sRGB' }, defs);
         const matrix = el('feColorMatrix', { type: 'matrix', values: '1 0 0 0 0 0 1 0 0 0 0 0 1 0 0 0 0 0 1 0' }, filter);
         const shadow = el('ellipse', { fill: 'url(#contact4624)', stroke: 'none', cy: 0, rx: 30, ry: 6, opacity: 0 }, a.root.parentNode);
@@ -1987,13 +1987,13 @@ function lighting128(a, x, walk, updateMatrix = true) {
     }
     const l = a.light128;
     const dist = Math.hypot(x - lampX, (a.y - 35) - lampY);
-    const flicker = lightFlicker3713();
-    const influence = family ? 0 : lampInfluence128(lampX) * Math.max(0, Math.min(1, power)) * (1 - smoothShadow128((dist - 70) / 280));
-    const warm = family ? power * (.18 + .04 * Math.sin(wTime * 2 * Math.PI / 15)) * Math.exp(-Math.abs(x - 535) / 450) : influence * flicker * (leader ? .22 : .30);
+    const flicker = getLightFlicker();
+    const influence = family ? 0 : getLampInfluence(lampX) * Math.max(0, Math.min(1, power)) * (1 - smoothShadow((dist - 70) / 280));
+    const warm = family ? power * (.18 + .04 * Math.sin(simulationTime * 2 * Math.PI / 15)) * Math.exp(-Math.abs(x - 535) / 450) : influence * flicker * (leader ? .22 : .30);
     const cool = family ? 0 : .055;
     if (enabled && (updateMatrix || l.filterEnabled !== true)) {
         const m = v => v.toFixed(3);
-        attr436(l.matrix, 'values', `${m(1 + warm * .65 - cool)} 0 0 0 ${m(warm * .045)} 0 ${m(1 + warm * .22)} 0 0 ${m(warm * .014)} 0 0 ${m(1 - warm * .28 + cool)} 0 0 0 0 0 1 0`);
+        setCachedSvgAttribute(l.matrix, 'values', `${m(1 + warm * .65 - cool)} 0 0 0 ${m(warm * .045)} 0 ${m(1 + warm * .22)} 0 0 ${m(warm * .014)} 0 0 ${m(1 - warm * .28 + cool)} 0 0 0 0 0 1 0`);
     }
     if (enabled) {
         if (l.filterEnabled !== true) {
@@ -2011,10 +2011,10 @@ function lighting128(a, x, walk, updateMatrix = true) {
     const offset = Math.max(-22, Math.min(22, (x - (family ? 535 : lampX)) * .065)) * strength;
     if (!visible) {
         for (const node of [l.shadow, l.cast]) {
-            let c = shadowCache3713.get(node);
+            let c = shadowAttributeCache.get(node);
             if (!c) {
                 c = {};
-                shadowCache3713.set(node, c);
+                shadowAttributeCache.set(node, c);
             }
             if (c.opacity !== 0) {
                 node.setAttribute('opacity', 0);
@@ -2023,16 +2023,16 @@ function lighting128(a, x, walk, updateMatrix = true) {
         }
         return;
     }
-    shadowAttrs3713(l.shadow, x + 0, a.y + 2, rx, ry, .48);
-    shadowAttrs3713(l.cast, x + offset, a.y + 2, rx, ry, visible ? Math.min(.22, warm * .65) : 0);
+    setCachedShadowAttributes(l.shadow, x + 0, a.y + 2, rx, ry, .48);
+    setCachedShadowAttributes(l.cast, x + offset, a.y + 2, rx, ry, visible ? Math.min(.22, warm * .65) : 0);
 }
-lighting128.serial = 0;
+updateActorLighting.serial = 0;
 let groundGlow436 = null;
-function lanternGround128() { const group = $('walk16'); let glow = groundGlow436; if (!glow || glow.parentNode !== group)
+function updateLanternGroundGlow() { const group = $('walk16'); let glow = groundGlow436; if (!glow || glow.parentNode !== group)
     glow = group.querySelector('[data-ground128]'); if (!glow) {
     glow = el('ellipse', { 'data-ground128': '1', rx: 112, ry: 36, fill: 'url(#groundGlow128)', stroke: 'none' }, group);
     group.insertBefore(glow, group.firstChild);
-} groundGlow436 = glow; attr436(glow, 'cx', wX - 63); attr436(glow, 'cy', (wGroup[0]?.y ?? 850) + 1); attr436(glow, 'opacity', $('localLight128').checked && $('lightsOn').checked && wGroup[0]?.root.style.visibility !== 'hidden' ? lampInfluence128(wX - 63) * Math.min(.88, +$('lightRate').value * (.78 + .055 * Math.sin(wTime * 5.1))) : 0); }
+} groundGlow436 = glow; setCachedSvgAttribute(glow, 'cx', shepherdPositionX - 63); setCachedSvgAttribute(glow, 'cy', (wanderingHerd[0]?.y ?? 850) + 1); setCachedSvgAttribute(glow, 'opacity', $('localLight128').checked && $('lightsOn').checked && wanderingHerd[0]?.root.style.visibility !== 'hidden' ? getLampInfluence(shepherdPositionX - 63) * Math.min(.88, +$('lightRate').value * (.78 + .055 * Math.sin(simulationTime * 5.1))) : 0); }
 const defs128 = $('windowSvg').querySelector('defs');
 const contact4624 = el('radialGradient', { id: 'contact4624' }, defs128);
 el('stop', { offset: 0, 'stop-color': '#302d26', 'stop-opacity': .8 }, contact4624);
@@ -2048,27 +2048,27 @@ const names129 = { child: 'Jesuskind bewegt sich', family: 'Maria und Josef', la
 // ============================================================================
 // Random events and character interactions
 // ============================================================================
-function visible129() { return wWait <= 0 && wX > 1080 && wX < 1690; }
-function start129(kind, manual = false) { if (kind === 'sheep' && !visible129()) {
+function isHerdInteractionVisible() { return herdWaitTime <= 0 && shepherdPositionX > 1080 && shepherdPositionX < 1690; }
+function startInteraction(kind, manual = false) { if (kind === 'sheep' && !isHerdInteractionVisible()) {
     if (manual)
         $('status129').textContent = 'Bitte warten, bis die Wandergruppe im rechten Fenster ist.';
     return false;
-} event129 = { kind, start: wTime, duration: kind === 'sheep' ? 9 : 12, manual, sheep: wGroup[1] }; $('status129').textContent = names129[kind]; return true; }
-function stop129() { event129 = null; next129 = wTime + 25 + Math.random() * 40; $('status129').textContent = 'Ruhephase'; }
-function envelope129(kind, delay = 0, length = 7) { if (event129?.kind !== kind)
-    return 0; let u = (wTime - event129.start - delay) / length; return u > 0 && u < 1 ? Math.sin(Math.PI * u) ** 2 : 0; }
-function tick129(dt) { if (event129 && ((!$('interact129').checked && !event129.manual) || wTime - event129.start >= event129.duration))
-    stop129(); if (!event129 && $('interact129').checked && wTime >= next129) {
+} event129 = { kind, start: simulationTime, duration: kind === 'sheep' ? 9 : 12, manual, sheep: wanderingHerd[1] }; $('status129').textContent = names129[kind]; return true; }
+function stopInteraction() { event129 = null; next129 = simulationTime + 25 + Math.random() * 40; $('status129').textContent = 'Ruhephase'; }
+function getInteractionEnvelope(kind, delay = 0, length = 7) { if (event129?.kind !== kind)
+    return 0; let u = (simulationTime - event129.start - delay) / length; return u > 0 && u < 1 ? Math.sin(Math.PI * u) ** 2 : 0; }
+function updateInteractions(dt) { if (event129 && ((!$('interact129').checked && !event129.manual) || simulationTime - event129.start >= event129.duration))
+    stopInteraction(); if (!event129 && $('interact129').checked && simulationTime >= next129) {
     let choices = ['child', 'family', 'lamb', 'star'];
-    if (visible129())
+    if (isHerdInteractionVisible())
         choices.push('sheep');
-    start129(choices[Math.floor(Math.random() * choices.length)]);
-} let target = 1 - .55 * envelope129('sheep', .8, 7); slow129 += (target - slow129) * Math.min(1, dt * 2); if (event129?.kind === 'sheep' && event129.sheep === wGroup[1] && wTime - event129.start < 2.5)
+    startInteraction(choices[Math.floor(Math.random() * choices.length)]);
+} let target = 1 - .55 * getInteractionEnvelope('sheep', .8, 7); slow129 += (target - slow129) * Math.min(1, dt * 2); if (event129?.kind === 'sheep' && event129.sheep === wanderingHerd[1] && simulationTime - event129.start < 2.5)
     event129.sheep.rest = Math.max(event129.sheep.rest, .25); }
 // Independent infant sleep rhythm; continuous envelopes avoid sudden jumps.
-function babyPose433(t) { let cycle = Math.floor(t / 36), u = t - cycle * 36, hash = Math.sin((cycle + 1) * 127.1) * 43758.5453, r = hash - Math.floor(hash), start = 5 + 12 * r; const env = (delay, len) => { let x = (u - start - delay) / len; return x > 0 && x < 1 ? Math.sin(Math.PI * x) ** 2 : 0; }; let stir = env(0, 7), wake = cycle % 3 === 1 ? env(2, 4) : 0; return { stir, wake, turn: (cycle % 2 ? 1 : -1) * 9 * env(0, 8), mary: env(1, 8), jose: env(2, 8) }; }
-function pose129(a, q) { let c = envelope129('child'), m = envelope129('child', 1, 8), j = envelope129('child', 2, 8), f = envelope129('family', 0, 10), l = envelope129('lamb', 0, 10), st = envelope129('star', 1, 9); if (a === wCast[2]) {
-    let reaction = $('interact129').checked ? babyPose433(wTime).mary : 0;
+function updateBabyPose(t) { let cycle = Math.floor(t / 36), u = t - cycle * 36, hash = Math.sin((cycle + 1) * 127.1) * 43758.5453, r = hash - Math.floor(hash), start = 5 + 12 * r; const env = (delay, len) => { let x = (u - start - delay) / len; return x > 0 && x < 1 ? Math.sin(Math.PI * x) ** 2 : 0; }; let stir = env(0, 7), wake = cycle % 3 === 1 ? env(2, 4) : 0; return { stir, wake, turn: (cycle % 2 ? 1 : -1) * 9 * env(0, 8), mary: env(1, 8), jose: env(2, 8) }; }
+function updateInteractionPose(a, q) { let c = getInteractionEnvelope('child'), m = getInteractionEnvelope('child', 1, 8), j = getInteractionEnvelope('child', 2, 8), f = getInteractionEnvelope('family', 0, 10), l = getInteractionEnvelope('lamb', 0, 10), st = getInteractionEnvelope('star', 1, 9); if (a === stationaryActors[2]) {
+    let reaction = $('interact129').checked ? updateBabyPose(simulationTime).mary : 0;
     move('head', 3 * Math.sin(q * .45) + 10 * Math.max(m, reaction) - 7 * f);
     let reach = Math.max(m, reaction);
     move('arm', -2 - 17 * reach + 1.4 * Math.sin(q * .6));
@@ -2076,16 +2076,16 @@ function pose129(a, q) { let c = envelope129('child'), m = envelope129('child', 
     move('maryHand', -8 * reach + 1.2 * Math.sin(q * .6 - .5));
     move('maryLeft', 1.3 * Math.sin(q * .6 + .4));
     move('maryClothFolds', .18 * Math.sin(q * .6) + .45 * reach, .4 * reach, 0, 1 + .003 * reach, 1);
-} if (a === wCast[3]) {
-    let reach = Math.max(j, $('interact129').checked ? babyPose433(wTime).jose : 0);
+} if (a === stationaryActors[3]) {
+    let reach = Math.max(j, $('interact129').checked ? updateBabyPose(simulationTime).jose : 0);
     move('head', 3 * Math.sin(q * .45) + 9 * reach - 8 * f);
     move('arm', -2 - 14 * reach + 1.2 * Math.sin(q * .6));
     move('joseFore', -22 * reach + 1.4 * Math.sin(q * .6 - .25));
     move('joseHand', -6 * reach);
     move('joseClothFolds', .2 * Math.sin(q * .6) + .4 * reach);
-} if (a === wCast[4]) {
-    parts.babyNimbus.n.setAttribute('opacity', $('saints113').checked ? (.88 + .10 * Math.sin(wTime * 2 * Math.PI / 16)) : 0);
-    const p = babyPose433(wTime);
+} if (a === stationaryActors[4]) {
+    parts.babyNimbus.n.setAttribute('opacity', $('saints113').checked ? (.88 + .10 * Math.sin(simulationTime * 2 * Math.PI / 16)) : 0);
+    const p = updateBabyPose(simulationTime);
     let stir = Math.max(c, p.stir), wake = Math.max(p.wake, .75 * c);
     move('body', 0, 0, -1.5 * stir, 1 + .012 * Math.sin(q * 1.8), 1 + .045 * Math.sin(q * 1.8) + .035 * stir * Math.sin(q * 4));
     move('head', p.turn + 5 * c, 0, -2 * stir);
@@ -2096,13 +2096,13 @@ function pose129(a, q) { let c = envelope129('child'), m = envelope129('child', 
     parts.eye.n.setAttribute('opacity', 1 - wake);
     parts.babyOpen.n.setAttribute('opacity', wake);
     move('babyOpen', 0, 0, 0, 1, Math.max(.1, wake));
-} if (a === wCast[0]) {
+} if (a === stationaryActors[0]) {
     move('ear0', 12 * Math.sin(q * 1.4) + 18 * j);
     move('head', 3 * Math.sin(q * .45) + 5 * j);
-} if (a === wCast[1]) {
+} if (a === stationaryActors[1]) {
     move('head', 3 * Math.sin(q * .45) - 8 * j);
     move('jaw', 0, 0, 2 * Math.sin(q * 4) * Math.max(0, Math.sin(q * .23)) * (1 - j));
-} if (a === wCast[5]) {
+} if (a === stationaryActors[5]) {
     let awake = Math.max(l, Math.pow(Math.max(0, Math.sin(q * .075)), 8) * .8), blink = 1 - .9 * Math.exp(-Math.pow(((q % 8) - .3) / .11, 2));
     move('body', 0, 0, 0, 1, 1 + .012 * Math.sin(q * 1.35));
     move('head', 5 - 16 * awake, 0, -2 * awake);
@@ -2111,9 +2111,9 @@ function pose129(a, q) { let c = envelope129('child'), m = envelope129('child', 
     move('ear0', 5 * Math.sin(q * 8) * Math.pow(Math.max(0, Math.sin(q * .31)), 18));
     move('ear1', 3 * Math.sin(q * 7) * Math.pow(Math.max(0, Math.sin(q * .23 + 1)), 20));
 } if (a.f === 'Hirte')
-    move('head', 3 * Math.sin(q * .45) - 12 * st + 7 * envelope129('sheep', 1, 7)); }
-$('test129').onclick = () => start129($('choose129').value, true);
-$('stop129').onclick = stop129;
+    move('head', 3 * Math.sin(q * .45) - 12 * st + 7 * getInteractionEnvelope('sheep', 1, 7)); }
+$('test129').onclick = () => startInteraction($('choose129').value, true);
+$('stop129').onclick = stopInteraction;
 // V1.31: fixed, seeded landscape details; never reparent moving actors.
 (() => {
     const svg = $('windowSvg'), road = Array.from(svg.children).find(n => n.getAttribute('d')?.startsWith('M1920 830Q1450'));
@@ -2388,7 +2388,7 @@ for (let side of [-1, 1]) {
         let n = el('path', { d: `M${x} ${y}q${side * 9} ${len * .45} ${side * len * .65} ${len}`, fill: 'none', stroke: i % 3 === 0 ? '#d0b47b' : '#a88a55', 'stroke-width': 1.7, 'stroke-linecap': 'round', 'data-wind133': `${x} ${y}` }, roof113);
     }
 }
-let gust133 = null, nextWind133 = wTime + 12, cloudDrift133 = 0;
+let activeWindGust = null, nextWindTime = simulationTime + 12, cloudDrift = 0;
 const windControls133 = document.createElement('div');
 windControls133.className = 'layer';
 windControls133.innerHTML = '<b>Wind und Staub</b><label><input type="checkbox" id="wind133" checked> Dynamischer Wind</label><label>Windstärke <input id="windStrength133" type="range" min="0" max="1.5" step="0.1" value="1"></label><label><input type="checkbox" id="steady133"> Dauerwind (Test)</label><button id="gustNow133">Windstoss testen</button><button id="dustNow133">Staubwirbel testen</button><small id="windStatus133">Windstill</small>';
@@ -2402,57 +2402,57 @@ dustPalette133.forEach(([light, dark], i) => { const g = el('radialGradient', { 
 const dustBase133 = el('ellipse', { rx: 34, ry: 11, fill: 'url(#dustSand133_0)' }, dustGroup133);
 const dustNodes133 = Array.from({ length: 32 }, (_, i) => el('ellipse', { rx: (4 + i % 4) * 1.28, ry: (2 + i % 3) * 1.28, fill: 'url(#dustSand133_1)', opacity: 0 }, dustGroup133));
 const dustRibbons133 = Array.from({ length: 3 }, (_, i) => el('path', { fill: 'none', stroke: ['#b4a17c', '#d1bb91', '#e5d3ad'][i], 'stroke-width': 2.7, 'stroke-linecap': 'round', opacity: 0 }, dustGroup133));
-let dustStart133 = -100, dustX133 = 1200, nextDust133 = wTime + 90 + Math.random() * 90, dustDuration133 = 12, dustVisible133 = false;
+let dustStartTime = -100, dustX133 = 1200, nextDustTime = simulationTime + 90 + Math.random() * 90, dustDuration = 12, isDustDevilVisible = false;
 
 // ============================================================================
 // Wind and dust events
 // ============================================================================
-function startWind133() { gust133 = { start: wTime, duration: 9 + Math.random() * 5, strength: .65 + Math.random() * .35 }; nextWind133 = wTime + 35 + Math.random() * 55; }
-function windAt133(x) { if (!$('wind133').checked)
+function startWindGust() { activeWindGust = { start: simulationTime, duration: 9 + Math.random() * 5, strength: .65 + Math.random() * .35 }; nextWindTime = simulationTime + 35 + Math.random() * 55; }
+function getWindStrengthAtPosition(x) { if (!$('wind133').checked)
     return 0; if ($('steady133').checked)
-    return (.85 + .15 * Math.sin(wTime * 3 + x * .012)) * +$('windStrength133').value; if (!gust133)
-    return 0; let u = (wTime - gust133.start - x / 1920 * 2.5) / gust133.duration; if (u <= 0 || u >= 1)
-    return 0; return Math.sin(Math.PI * u) ** 2 * gust133.strength * (.85 + .15 * Math.sin(wTime * 3 + x * .012)) * +$('windStrength133').value; }
-function startDust133() { dustStart133 = wTime; dustX133 = 1180 + Math.random() * 240; dustDuration133 = 10 + Math.random() * 4; nextDust133 = wTime + 90 + Math.random() * 90; }
+    return (.85 + .15 * Math.sin(simulationTime * 3 + x * .012)) * +$('windStrength133').value; if (!activeWindGust)
+    return 0; let u = (simulationTime - activeWindGust.start - x / 1920 * 2.5) / activeWindGust.duration; if (u <= 0 || u >= 1)
+    return 0; return Math.sin(Math.PI * u) ** 2 * activeWindGust.strength * (.85 + .15 * Math.sin(simulationTime * 3 + x * .012)) * +$('windStrength133').value; }
+function startDustDevil() { dustStartTime = simulationTime; dustX133 = 1180 + Math.random() * 240; dustDuration = 10 + Math.random() * 4; nextDustTime = simulationTime + 90 + Math.random() * 90; }
 $('steady133').onchange = () => { if ($('steady133').checked)
     $('wind133').checked = true; };
-$('gustNow133').onclick = () => { $('steady133').checked = false; $('wind133').checked = true; startWind133(); };
-$('dustNow133').onclick = () => { $('wind133').checked = true; startWind133(); startDust133(); };
-const windMeta377 = new WeakMap(), windLast377 = new WeakMap();
-function windTransform377(n, v) { if (windLast377.get(n) !== v) {
+$('gustNow133').onclick = () => { $('steady133').checked = false; $('wind133').checked = true; startWindGust(); };
+$('dustNow133').onclick = () => { $('wind133').checked = true; startWindGust(); startDustDevil(); };
+const windMetadataCache = new WeakMap(), windTransformCache = new WeakMap();
+function setCachedWindTransform(n, v) { if (windTransformCache.get(n) !== v) {
     n.setAttribute('transform', v);
-    windLast377.set(n, v);
+    windTransformCache.set(n, v);
 } }
-function windMetaGet377(n, fn) { let m = windMeta377.get(n); if (!m) {
+function getWindMetadata(n, fn) { let m = windMetadataCache.get(n); if (!m) {
     m = fn();
-    windMeta377.set(n, m);
+    windMetadataCache.set(n, m);
 } return m; }
-function updateWind133(dt) {
-    if ($('wind133').checked && wTime >= nextWind133)
-        startWind133();
-    let w = windAt133(960);
-    cloudDrift133 += dt * w * 4; // V1.46.14: only whole tree crowns respond to wind; foliage and straw remain static.
+function updateWind(dt) {
+    if ($('wind133').checked && simulationTime >= nextWindTime)
+        startWindGust();
+    let w = getWindStrengthAtPosition(960);
+    cloudDrift += dt * w * 4; // V1.46.14: only whole tree crowns respond to wind; foliage and straw remain static.
     for (let n of crowns133) {
-        let m = windMetaGet377(n, () => ({ x: n.parentNode.transform.baseVal.getItem(0).matrix.e }));
-        let local = windAt133(m.x);
-        windTransform377(n, `translate(0 -42) skewX(${-local * 7}) translate(0 42)`);
+        let m = getWindMetadata(n, () => ({ x: n.parentNode.transform.baseVal.getItem(0).matrix.e }));
+        let local = getWindStrengthAtPosition(m.x);
+        setCachedWindTransform(n, `translate(0 -42) skewX(${-local * 7}) translate(0 42)`);
     }
-    if (wTime >= nextDust133 && w > .35)
-        startDust133();
-    let u = (wTime - dustStart133) / dustDuration133;
+    if (simulationTime >= nextDustTime && w > .35)
+        startDustDevil();
+    let u = (simulationTime - dustStartTime) / dustDuration;
     let active = $('wind133').checked && u >= 0 && u < 1;
-    if (active !== dustVisible133) {
-        dustVisible133 = active;
+    if (active !== isDustDevilVisible) {
+        isDustDevilVisible = active;
         dustGroup133.setAttribute('display', active ? 'inline' : 'none');
     }
     if (active) {
-        const age = wTime - dustStart133, fade = Math.sin(Math.PI * u) ** .8, height = 119 * Math.min(1, u * 6, (1 - u) * 5), x = dustX133 + u * 130, y = roadY1401(x) + Math.sin(u * 3) * 5;
+        const age = simulationTime - dustStartTime, fade = Math.sin(Math.PI * u) ** .8, height = 119 * Math.min(1, u * 6, (1 - u) * 5), x = dustX133 + u * 130, y = getRoadY(x) + Math.sin(u * 3) * 5;
         const bend = h => h * (13 + 6.5 * Math.sin(age * 1.1 + h * 2));
         const radius = h => 11.5 + 16.5 * h;
         dustBase133.setAttribute('cx', x);
         dustBase133.setAttribute('cy', y);
         dustBase133.setAttribute('opacity', fade * .72);
-        dustNodes133.forEach((n, i) => { const h = (i / 32 + age * .29) % 1, a = age * 5.5 + i * 2.399 + h * 5, depth = Math.cos(a); n.setAttribute('cx', (x + bend(h) + Math.sin(a) * radius(h)).toFixed(2)); n.setAttribute('cy', (y - height * h + depth * 3).toFixed(2)); attr436(n, 'fill', `url(#dustSand133_${h < .28 ? 0 : h < .67 ? 1 : 2})`); n.setAttribute('opacity', (fade * (.32 + .28 * (depth + 1) / 2) * Math.min(1, h * 12, (1 - h) * 5)).toFixed(3)); });
+        dustNodes133.forEach((n, i) => { const h = (i / 32 + age * .29) % 1, a = age * 5.5 + i * 2.399 + h * 5, depth = Math.cos(a); n.setAttribute('cx', (x + bend(h) + Math.sin(a) * radius(h)).toFixed(2)); n.setAttribute('cy', (y - height * h + depth * 3).toFixed(2)); setCachedSvgAttribute(n, 'fill', `url(#dustSand133_${h < .28 ? 0 : h < .67 ? 1 : 2})`); n.setAttribute('opacity', (fade * (.32 + .28 * (depth + 1) / 2) * Math.min(1, h * 12, (1 - h) * 5)).toFixed(3)); });
         dustRibbons133.forEach((n, i) => { let d = ''; for (let j = 0; j <= 24; j++) {
             const h = j / 24, a = age * 5.5 + i * 2.094 + h * 10;
             d += (j ? ' L' : 'M') + (x + bend(h) + Math.sin(a) * radius(h)).toFixed(1) + ' ' + (y - height * h + Math.cos(a) * 3).toFixed(1);
@@ -2463,29 +2463,29 @@ function updateWind133(dt) {
 // V1.34.1: floor details below the existing light and all family actors.
 const floor34 = el('g', { id: 'floor34', 'pointer-events': 'none' }, $('windowSvg'));
 $('windowSvg').insertBefore(floor34, $('straw110'));
-let seed34 = 34127;
-function rnd34() { seed34 = (Math.imul(seed34, 1664525) + 1013904223) >>> 0; return seed34 / 4294967296; }
-function p34(d, fill, stroke = 'none', sw = 1, parent = floor34) { return el('path', { d, fill, stroke, 'stroke-width': sw, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, parent); }
+let floorRandomSeed = 34127;
+function nextFloorRandom() { floorRandomSeed = (Math.imul(floorRandomSeed, 1664525) + 1013904223) >>> 0; return floorRandomSeed / 4294967296; }
+function drawFloorPath(d, fill, stroke = 'none', sw = 1, parent = floor34) { return el('path', { d, fill, stroke, 'stroke-width': sw, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, parent); }
 for (let i = 0; i < 65; i++) {
-    let x = 258 + rnd34() * 565, y = 907 + rnd34() * 88, w = 8 + rnd34() * 28, h = 2 + rnd34() * 5;
-    p34(`M${x} ${y}q${w * .4} ${-h * 2} ${w} 0q${-w * .3} ${h * 2} ${-w} 0Z`, i % 2 ? '#796344' : '#a18a61').setAttribute('opacity', .35);
+    let x = 258 + nextFloorRandom() * 565, y = 907 + nextFloorRandom() * 88, w = 8 + nextFloorRandom() * 28, h = 2 + nextFloorRandom() * 5;
+    drawFloorPath(`M${x} ${y}q${w * .4} ${-h * 2} ${w} 0q${-w * .3} ${h * 2} ${-w} 0Z`, i % 2 ? '#796344' : '#a18a61').setAttribute('opacity', .35);
 }
 for (let i = 0; i < 48; i++) {
-    let x = 260 + rnd34() * 555, y = 912 + rnd34() * 85, w = 3 + rnd34() * 9;
-    p34(`M${x} ${y}l${w * .3} -3 ${w * .6} 1 2 3 -${w} 2Z`, '#74654f', '#a38c65', .8);
+    let x = 260 + nextFloorRandom() * 555, y = 912 + nextFloorRandom() * 85, w = 3 + nextFloorRandom() * 9;
+    drawFloorPath(`M${x} ${y}l${w * .3} -3 ${w * .6} 1 2 3 -${w} 2Z`, '#74654f', '#a38c65', .8);
 }
 const hay34 = el('g', {}, floor34);
 const loose34 = [];
 for (const [cx, cy, rx, ry, count] of [[310, 967, 48, 17, 110], [750, 973, 62, 19, 145], [527, 985, 66, 14, 105], [390, 938, 43, 12, 70]]) {
-    p34(`M${cx - rx} ${cy}Q${cx - rx * .65} ${cy - ry * 1.7} ${cx} ${cy - ry}Q${cx + rx * .6} ${cy - ry * 1.4} ${cx + rx} ${cy}Q${cx} ${cy + ry * .6} ${cx - rx} ${cy}Z`, '#a58a50', 'none', 1, hay34);
+    drawFloorPath(`M${cx - rx} ${cy}Q${cx - rx * .65} ${cy - ry * 1.7} ${cx} ${cy - ry}Q${cx + rx * .6} ${cy - ry * 1.4} ${cx + rx} ${cy}Q${cx} ${cy + ry * .6} ${cx - rx} ${cy}Z`, '#a58a50', 'none', 1, hay34);
     for (let i = 0; i < count; i++) {
-        let a = rnd34() * Math.PI * 2, r = Math.sqrt(rnd34()), x = cx + Math.cos(a) * rx * r, y = cy + Math.sin(a) * ry * r, len = 9 + rnd34() * 22, dy = (rnd34() - .5) * 16;
-        p34(`M${x} ${y}q${len * .45} ${dy - 4} ${len} ${dy}`, 'none', ['#d9ba78', '#b89a5e', '#80663d', '#e1c58b'][i % 4], .8 + rnd34() * 1.4, hay34);
+        let a = nextFloorRandom() * Math.PI * 2, r = Math.sqrt(nextFloorRandom()), x = cx + Math.cos(a) * rx * r, y = cy + Math.sin(a) * ry * r, len = 9 + nextFloorRandom() * 22, dy = (nextFloorRandom() - .5) * 16;
+        drawFloorPath(`M${x} ${y}q${len * .45} ${dy - 4} ${len} ${dy}`, 'none', ['#d9ba78', '#b89a5e', '#80663d', '#e1c58b'][i % 4], .8 + nextFloorRandom() * 1.4, hay34);
     }
 }
 for (let i = 0; i < 220; i++) {
-    let x = 252 + rnd34() * 565, y = 910 + rnd34() * 94, l = 6 + rnd34() * 23, dy = (rnd34() - .5) * 18;
-    let n = p34(`M${x} ${y}q${l * .5} ${dy - 3} ${l} ${dy}`, 'none', ['#c5a66a', '#e1c58b', '#967848'][i % 3], .8 + rnd34() * 1.2, hay34);
+    let x = 252 + nextFloorRandom() * 565, y = 910 + nextFloorRandom() * 94, l = 6 + nextFloorRandom() * 23, dy = (nextFloorRandom() - .5) * 18;
+    let n = drawFloorPath(`M${x} ${y}q${l * .5} ${dy - 3} ${l} ${dy}`, 'none', ['#c5a66a', '#e1c58b', '#967848'][i % 3], .8 + nextFloorRandom() * 1.2, hay34);
     if (i % 12 === 0)
         loose34.push({ n, x, y });
 }
@@ -2493,73 +2493,73 @@ for (let i = 0; i < 220; i++) {
 const props34 = el('g', { id: 'props341' }, $('windowSvg'));
 $('windowSvg').insertBefore(props34, $('dustLayer113'));
 // V1.39.8: hand-drawn earthenware and woven basket, static batched textures.
-let seed397 = 397;
-function rnd397() { seed397 = (Math.imul(seed397, 1664525) + 1013904223) >>> 0; return seed397 / 4294967296; }
-function jar34(x, y, k) {
+let propRandomSeed = 397;
+function nextPropRandom() { propRandomSeed = (Math.imul(propRandomSeed, 1664525) + 1013904223) >>> 0; return propRandomSeed / 4294967296; }
+function createJar(x, y, k) {
     let g = el('g', { transform: `translate(${x} ${y}) scale(${k})` }, props34);
     el('ellipse', { cx: 0, cy: 2, rx: 19, ry: 5, fill: '#493b2b', opacity: .32 }, g);
-    p34('M9 -29Q28 -33 23 -18Q20 -13 15 -15', 'none', '#87634b', 3.2, g);
-    p34('M11 -29Q24 -30 21 -20', 'none', '#b18b69', .9, g);
+    drawFloorPath('M9 -29Q28 -33 23 -18Q20 -13 15 -15', 'none', '#87634b', 3.2, g);
+    drawFloorPath('M11 -29Q24 -30 21 -20', 'none', '#b18b69', .9, g);
     let d = 'M-8 -37Q-7 -29 -13 -25Q-25 -12 -15 -3Q0 5 15 -3Q25 -14 12 -25L8 -37Z';
-    p34(d, '#aa7956', '#806047', 1.1, g);
+    drawFloorPath(d, '#aa7956', '#806047', 1.1, g);
     let id = 'jar397_' + x, cl = el('clipPath', { id }, g);
-    p34(d, 'white', 'none', 0, cl);
+    drawFloorPath(d, 'white', 'none', 0, cl);
     let t = el('g', { 'clip-path': `url(#${id})` }, g);
-    p34('M-9 -35Q-6 -26 -14 -20Q-20 -9 -10 -3Q-3 -1 0 -3Q-12 -12 -5 -23L-3 -36Z', '#c79a72', 'none', 0, t).setAttribute('opacity', .55);
-    p34('M8 -35Q9 -27 16 -20Q25 -7 11 0L22 4L29 -22Z', '#79563e', 'none', 0, t).setAttribute('opacity', .35);
+    drawFloorPath('M-9 -35Q-6 -26 -14 -20Q-20 -9 -10 -3Q-3 -1 0 -3Q-12 -12 -5 -23L-3 -36Z', '#c79a72', 'none', 0, t).setAttribute('opacity', .55);
+    drawFloorPath('M8 -35Q9 -27 16 -20Q25 -7 11 0L22 4L29 -22Z', '#79563e', 'none', 0, t).setAttribute('opacity', .35);
     let ds = ['', '', ''];
     for (let i = 0; i < 105; i++) {
-        let x = -23 + rnd397() * 46, y = -36 + rnd397() * 39, l = .5 + rnd397() * 2.5;
+        let x = -23 + nextPropRandom() * 46, y = -36 + nextPropRandom() * 39, l = .5 + nextPropRandom() * 2.5;
         ds[i % 3] += `M${x.toFixed(2)} ${y.toFixed(2)}q${l.toFixed(2)} -.4 ${(l * 1.5).toFixed(2)} .1 `;
     }
-    ds.forEach((d, i) => p34(d, 'none', ['#805c43', '#d2a47c', '#9b6b4d'][i], .48, t).setAttribute('opacity', .5));
-    p34('M-17 -17Q-4 -13 5 -15T17 -17M-18 -13Q-5 -9 4 -11T18 -13', 'none', '#c49a73', .75, t).setAttribute('opacity', .65);
+    ds.forEach((d, i) => drawFloorPath(d, 'none', ['#805c43', '#d2a47c', '#9b6b4d'][i], .48, t).setAttribute('opacity', .5));
+    drawFloorPath('M-17 -17Q-4 -13 5 -15T17 -17M-18 -13Q-5 -9 4 -11T18 -13', 'none', '#c49a73', .75, t).setAttribute('opacity', .65);
     el('ellipse', { cx: 0, cy: -37, rx: 9, ry: 3.5, fill: '#624735', stroke: '#a77e5c', 'stroke-width': 1.2 }, g);
-    p34('M-8 -37Q-2 -40 6 -38', 'none', '#d0a57e', .8, g);
+    drawFloorPath('M-8 -37Q-2 -40 6 -38', 'none', '#d0a57e', .8, g);
 }
-jar34(220, 974, 1.48);
-jar34(216, 998, .90);
+createJar(220, 974, 1.48);
+createJar(216, 998, .90);
 let basket34 = el('g', { transform: 'translate(834 1031) scale(1.35)' }, props34);
 el('ellipse', { cx: 0, cy: 3, rx: 25, ry: 5, fill: '#493b2b', opacity: .32 }, basket34);
-p34('M-18 -26Q-15 -55 0 -54Q16 -54 19 -26', 'none', '#79613d', 4.1, basket34);
-p34('M-18 -27Q-14 -54 0 -53Q15 -53 18 -27', 'none', '#d0b37a', 1.5, basket34);
+drawFloorPath('M-18 -26Q-15 -55 0 -54Q16 -54 19 -26', 'none', '#79613d', 4.1, basket34);
+drawFloorPath('M-18 -27Q-14 -54 0 -53Q15 -53 18 -27', 'none', '#d0b37a', 1.5, basket34);
 let bd397 = 'M-24 -24Q-22 -5 -14 0Q0 5 15 0Q22 -6 24 -24Z';
-p34(bd397, '#a18a59', '#806a46', 1.1, basket34);
+drawFloorPath(bd397, '#a18a59', '#806a46', 1.1, basket34);
 let bc397 = el('clipPath', { id: 'basket397clip' }, basket34);
-p34(bd397, 'white', 'none', 0, bc397);
+drawFloorPath(bd397, 'white', 'none', 0, bc397);
 let bt397 = el('g', { 'clip-path': 'url(#basket397clip)' }, basket34);
-p34('M-24 -24Q-20 -4 -9 2L-24 4Z', '#c0a571', 'none', 0, bt397).setAttribute('opacity', .55);
-p34('M12 -24Q22 -7 8 4H27V-24Z', '#77603d', 'none', 0, bt397).setAttribute('opacity', .4);
+drawFloorPath('M-24 -24Q-20 -4 -9 2L-24 4Z', '#c0a571', 'none', 0, bt397).setAttribute('opacity', .55);
+drawFloorPath('M12 -24Q22 -7 8 4H27V-24Z', '#77603d', 'none', 0, bt397).setAttribute('opacity', .4);
 let weave397 = ['', '', ''];
 for (let row = 0; row < 7; row++) {
     let y = -24 + row * 4;
     for (let col = 0; col < 12; col++) {
-        let x = -27 + col * 4.8 + (row % 2) * 2.4, j = (rnd397() - .5) * 1.1;
+        let x = -27 + col * 4.8 + (row % 2) * 2.4, j = (nextPropRandom() - .5) * 1.1;
         weave397[(row + col) % 3] += `M${x.toFixed(1)} ${(y + j).toFixed(1)}q2.1 1.5 4.5 .4 `;
     }
 }
-weave397.forEach((d, i) => p34(d, 'none', ['#695333', '#d2b77d', '#b49a65'][i], 1.3, bt397).setAttribute('opacity', .85));
+weave397.forEach((d, i) => drawFloorPath(d, 'none', ['#695333', '#d2b77d', '#b49a65'][i], 1.3, bt397).setAttribute('opacity', .85));
 el('ellipse', { cx: 0, cy: -24, rx: 24, ry: 7, fill: '#51432e', stroke: '#927344', 'stroke-width': 2.1 }, basket34);
-p34('M-23 -23Q-11 -15 1 -17Q14 -17 23 -24', 'none', '#d4b77e', 2.3, basket34);
+drawFloorPath('M-23 -23Q-11 -15 1 -17Q14 -17 23 -24', 'none', '#d4b77e', 2.3, basket34);
 // V1.34.1: foreground straw and worn earth, behind actors.
 for (let i = 0; i < 95; i++) {
-    let x = 246 + rnd34() * 585, y = 982 + rnd34() * 55, l = 12 + rnd34() * 32, dy = (rnd34() - .5) * 22;
-    let n = p34(`M${x} ${y}q${l * .4} ${dy - 5} ${l} ${dy}`, 'none', ['#e3c58a', '#c4a064', '#927343', '#f0d39a'][i % 4], 1.3 + rnd34() * 1.5, hay34);
+    let x = 246 + nextFloorRandom() * 585, y = 982 + nextFloorRandom() * 55, l = 12 + nextFloorRandom() * 32, dy = (nextFloorRandom() - .5) * 22;
+    let n = drawFloorPath(`M${x} ${y}q${l * .4} ${dy - 5} ${l} ${dy}`, 'none', ['#e3c58a', '#c4a064', '#927343', '#f0d39a'][i % 4], 1.3 + nextFloorRandom() * 1.5, hay34);
 }
 for (let i = 0; i < 24; i++) {
-    let x = 252 + rnd34() * 570, y = 990 + rnd34() * 43, w = 5 + rnd34() * 12;
-    p34(`M${x} ${y}q${w * .4} -5 ${w} -1l-2 4 -${w - 2} 1Z`, '#746047', '#b19a71', 1.1);
+    let x = 252 + nextFloorRandom() * 570, y = 990 + nextFloorRandom() * 43, w = 5 + nextFloorRandom() * 12;
+    drawFloorPath(`M${x} ${y}q${w * .4} -5 ${w} -1l-2 4 -${w - 2} 1Z`, '#746047', '#b19a71', 1.1);
 }
 // A few foreground straw strands anchor the vessels to the ground.
 for (const [x, y, k] of [[220, 974, 1.48], [216, 998, .90]]) {
-    p34(`M${x - 15 * k} ${y + 4}q${8 * k} -3 ${18 * k} -1M${x - 9 * k} ${y + 6}l${16 * k} -3`, 'none', '#c9aa70', 1.3, props34);
+    drawFloorPath(`M${x - 15 * k} ${y + 4}q${8 * k} -3 ${18 * k} -1M${x - 9 * k} ${y + 6}l${16 * k} -3`, 'none', '#c9aa70', 1.3, props34);
 }
 // Visible earthenware bands and basket contents.
 for (let i = 0; i < 28; i++) {
-    let x = -18 + rnd34() * 36, y = -23 - rnd34() * 5, dx = (rnd34() - .4) * 20, dy = -5 - rnd34() * 12;
-    p34(`M${x} ${y}q${dx * .45} ${dy * .7} ${dx} ${dy}`, 'none', ['#e0c58c', '#a88d59', '#c5a36b', '#f0d39a'][i % 4], .7 + rnd34() * .7, basket34);
+    let x = -18 + nextFloorRandom() * 36, y = -23 - nextFloorRandom() * 5, dx = (nextFloorRandom() - .4) * 20, dy = -5 - nextFloorRandom() * 12;
+    drawFloorPath(`M${x} ${y}q${dx * .45} ${dy * .7} ${dx} ${dy}`, 'none', ['#e0c58c', '#a88d59', '#c5a36b', '#f0d39a'][i % 4], .7 + nextFloorRandom() * .7, basket34);
 }
-p34('M-23 -23Q-11 -15 1 -17Q14 -17 23 -24', 'none', '#a38450', 1.2, basket34);
+drawFloorPath('M-23 -23Q-11 -15 1 -17Q14 -17 23 -24', 'none', '#a38450', 1.2, basket34);
 // Additional static bedding, clustered around the resting animals and manger.
 let seed398 = 398;
 const rnd398 = () => { seed398 = (Math.imul(seed398, 1664525) + 1013904223) >>> 0; return seed398 / 4294967296; };
@@ -2573,7 +2573,7 @@ for (const [cx, cy, rx, ry, count] of [[315, 988, 105, 36, 240], [510, 980, 100,
         beddingPaths398[i % 4] += `M${x.toFixed(1)} ${y.toFixed(1)}q${(dx * .48).toFixed(1)} ${(dy * .5 - 2).toFixed(1)} ${dx.toFixed(1)} ${dy.toFixed(1)} `;
     }
 }
-beddingPaths398.forEach((d, i) => p34(d, 'none', ['#9e814c', '#c4a568', '#dfc18a', '#e8cc95'][i], [1.5, 1.6, 1.3, 1][i], bedding398).setAttribute('opacity', [.72, .82, .86, .75][i]));
+beddingPaths398.forEach((d, i) => drawFloorPath(d, 'none', ['#9e814c', '#c4a568', '#dfc18a', '#e8cc95'][i], [1.5, 1.6, 1.3, 1][i], bedding398).setAttribute('opacity', [.72, .82, .86, .75][i]));
 // V1.40: bedding aligned with the actual ground anchors of the animals.
 let seed399 = 399;
 const rnd399 = () => { seed399 = (Math.imul(seed399, 1664525) + 1013904223) >>> 0; return seed399 / 4294967296; };
@@ -2586,20 +2586,20 @@ for (const [cx, cy, rx, ry, count] of [[355, 1035, 98, 25, 520], [714, 1003, 116
         strands399[i % 4] += `M${x.toFixed(1)} ${y.toFixed(1)}q${(dx * .48).toFixed(1)} ${(dy * .5 - 2).toFixed(1)} ${dx.toFixed(1)} ${dy.toFixed(1)} `;
     }
 }
-strands399.forEach((d, i) => p34(d, 'none', ['#927343', '#c4a064', '#dfc18a', '#e8cc95'][i], [1.6, 1.6, 1.4, 1.1][i], bed399).setAttribute('opacity', [.7, .83, .88, .76][i]));
+strands399.forEach((d, i) => drawFloorPath(d, 'none', ['#927343', '#c4a064', '#dfc18a', '#e8cc95'][i], [1.6, 1.6, 1.4, 1.1][i], bed399).setAttribute('opacity', [.7, .83, .88, .76][i]));
 // V1.37.14: optional native-resolution raster cache, preserving layer order.
 const cacheControl3714 = document.createElement('div');
 cacheControl3714.className = 'layer';
 cacheControl3714.innerHTML = '<b>Statische Grafikebenen (Bitmap-Cache)</b><label><input type="checkbox" id="cache3714"> Bitmap-Cache aktivieren</label><small id="cacheStatus3714">SVG-Original aktiv</small>';
 $('perfOn').closest('label').after(cacheControl3714);
-const cacheEntries3714 = [];
-let cacheGeneration3714 = 0;
+const bitmapCacheEntries = [];
+let bitmapCacheGeneration = 0;
 
 // ============================================================================
 // Optional static bitmap cache
 // ============================================================================
 // V1.46.27: cache only static layers, preserving their original paint order.
-function cacheSource4625(original, x, y, w, h, scale) {
+function createBitmapSource(original, x, y, w, h, scale) {
     const svg = document.createElementNS(ns, 'svg');
     svg.setAttribute('xmlns', ns);
     svg.setAttribute('width', w * scale);
@@ -2627,14 +2627,14 @@ function cacheSource4625(original, x, y, w, h, scale) {
     refs(clone);
     return new Blob([new XMLSerializer().serializeToString(svg)], { type: 'image/svg+xml;charset=utf-8' });
 }
-function cacheClear4625() { for (const e of cacheEntries3714) {
+function clearBitmapCache() { for (const e of bitmapCacheEntries) {
     e.image.remove();
     e.original.style.display = e.display;
     URL.revokeObjectURL(e.url);
-} cacheEntries3714.length = 0; }
-async function cacheUpdate3714() {
-    const generation = ++cacheGeneration3714, enabled = $('cache3714').checked;
-    cacheClear4625();
+} bitmapCacheEntries.length = 0; }
+async function updateBitmapCache() {
+    const generation = ++bitmapCacheGeneration, enabled = $('cache3714').checked;
+    clearBitmapCache();
     const status = $('cacheStatus3714');
     if (!enabled) {
         status.textContent = 'SVG-Original aktiv';
@@ -2646,7 +2646,7 @@ async function cacheUpdate3714() {
     try {
         const targets = [...['roof113', 'wallBoards130', 'stone113', 'stallDepth4611', 'floor34', 'straw110', 'props341'].map($), ...$('windowSvg').querySelectorAll('[data-cache4625]')];
         for (const original of targets) {
-            if (generation !== cacheGeneration3714)
+            if (generation !== bitmapCacheGeneration)
                 return;
             if (!original)
                 continue;
@@ -2656,19 +2656,19 @@ async function cacheUpdate3714() {
             const count = w * h * scale * scale;
             if (pixels + count > budget)
                 continue;
-            const source = URL.createObjectURL(cacheSource4625(original, x, y, w, h, scale));
+            const source = URL.createObjectURL(createBitmapSource(original, x, y, w, h, scale));
             const img = new Image(), canvas = document.createElement('canvas');
             let url = null;
             try {
                 img.src = source;
                 await img.decode();
-                if (generation !== cacheGeneration3714)
+                if (generation !== bitmapCacheGeneration)
                     return;
                 canvas.width = w * scale;
                 canvas.height = h * scale;
                 canvas.getContext('2d').drawImage(img, 0, 0);
                 const blob = await new Promise((resolve, reject) => canvas.toBlob(b => b ? resolve(b) : reject(Error('PNG fehlgeschlagen')), 'image/png'));
-                if (generation !== cacheGeneration3714)
+                if (generation !== bitmapCacheGeneration)
                     return;
                 url = URL.createObjectURL(blob);
                 const image = document.createElementNS(ns, 'image');
@@ -2677,10 +2677,10 @@ async function cacheUpdate3714() {
                 const ready = new Image();
                 ready.src = url;
                 await ready.decode();
-                if (generation !== cacheGeneration3714)
+                if (generation !== bitmapCacheGeneration)
                     return;
                 original.after(image);
-                cacheEntries3714.push({ original, image, display: original.style.display, url });
+                bitmapCacheEntries.push({ original, image, display: original.style.display, url });
                 url = null;
                 original.style.display = 'none';
                 pixels += count;
@@ -2692,19 +2692,19 @@ async function cacheUpdate3714() {
                 canvas.width = canvas.height = 0;
             }
         }
-        if (generation === cacheGeneration3714)
-            status.textContent = `Bitmap-Cache aktiv: ${cacheEntries3714.length} Ebenen (2×, ca. ${Math.round(pixels * 4 / 1048576)} MiB RGBA)`;
+        if (generation === bitmapCacheGeneration)
+            status.textContent = `Bitmap-Cache aktiv: ${bitmapCacheEntries.length} Ebenen (2×, ca. ${Math.round(pixels * 4 / 1048576)} MiB RGBA)`;
     }
     catch (e) {
-        if (generation !== cacheGeneration3714)
+        if (generation !== bitmapCacheGeneration)
             return;
-        cacheClear4625();
+        clearBitmapCache();
         $('cache3714').checked = false;
         status.textContent = 'Cache nicht verfügbar – SVG aktiv';
         console.warn('Bitmap-Cache', e);
     }
 }
-$('cache3714').onchange = cacheUpdate3714;
+$('cache3714').onchange = updateBitmapCache;
 let rafCount3714 = 0, longCount3714 = 0, longMs3714 = 0;
 let longObserver3714 = false;
 try {
@@ -2724,14 +2724,14 @@ let active3715 = 0, paused3715 = 0, gap3715 = 0, gaps3715 = 0, lastTick3715 = pe
 // ============================================================================
 // Simulation clock and performance diagnostics
 // ============================================================================
-function clock3715(now) { const elapsed = Math.max(0, (now - lastTick3715) / 1000); lastTick3715 = now; if (document.hidden || elapsed > 1) {
+function updateSimulationClock(now) { const elapsed = Math.max(0, (now - lastTick3715) / 1000); lastTick3715 = now; if (document.hidden || elapsed > 1) {
     if (elapsed > 1) {
         perfStart = now;
         perfLast = perfFrames = perfCPU = perfMax = 0;
         perfIntervals = [];
         rafCount3714 = longCount3714 = longMs3714 = 0;
-        for (const k in counts3712)
-            counts3712[k] = 0;
+        for (const k in subsystemUpdateCounts)
+            subsystemUpdateCounts[k] = 0;
     }
     if ($('perfOn').checked) {
         gap3715 += elapsed;
@@ -2740,52 +2740,52 @@ function clock3715(now) { const elapsed = Math.max(0, (now - lastTick3715) / 100
     }
     return 0;
 } if ($('perfOn').checked) {
-    if (wPlaying)
+    if (isPlaying)
         active3715 += elapsed;
     else
         paused3715 += elapsed;
-} return wPlaying ? elapsed : 0; }
-let perfNext = 0, perfStart = performance.now(), perfFrames = 0, perfCPU = 0, perfMax = 0, perfLast = 0, perfIntervals = [], perfRows = [], perfHead4627 = 0, perfTotal = 0;
-function perfReset343() { active3715 = paused3715 = gap3715 = gaps3715 = pauseCount3715 = 0; meteorBase3715 = meteorCount3715; lastTick3715 = performance.now(); rafCount3714 = longCount3714 = longMs3714 = 0; for (const k in counts3712)
-    counts3712[k] = 0; force3712 = true; perfNext = 0; perfStart = performance.now(); perfFrames = 0; perfCPU = 0; perfMax = 0; perfLast = 0; perfIntervals = []; perfRows = []; perfHead4627 = 0; perfTotal = 0; $('perfStats').textContent = 'Messung läuft …'; }
-$('perfProfile').onchange = perfReset343;
-$('perfReset').onclick = perfReset343;
-$('perfOn').onchange = () => { $('perfStats').style.display = $('perfOn').checked ? '' : 'none'; perfReset343(); };
-function perfRecord343(now, cpu) { if (!$('perfOn').checked)
+} return isPlaying ? elapsed : 0; }
+let perfNext = 0, perfStart = performance.now(), perfFrames = 0, perfCPU = 0, perfMax = 0, perfLast = 0, perfIntervals = [], perfRows = [], performanceRingHead = 0, perfTotal = 0;
+function resetPerformanceMetrics() { active3715 = paused3715 = gap3715 = gaps3715 = pauseCount3715 = 0; meteorBase3715 = meteorCount; lastTick3715 = performance.now(); rafCount3714 = longCount3714 = longMs3714 = 0; for (const k in subsystemUpdateCounts)
+    subsystemUpdateCounts[k] = 0; forceRenderUpdate = true; perfNext = 0; perfStart = performance.now(); perfFrames = 0; perfCPU = 0; perfMax = 0; perfLast = 0; perfIntervals = []; perfRows = []; performanceRingHead = 0; perfTotal = 0; $('perfStats').textContent = 'Messung läuft …'; }
+$('perfProfile').onchange = resetPerformanceMetrics;
+$('perfReset').onclick = resetPerformanceMetrics;
+$('perfOn').onchange = () => { $('perfStats').style.display = $('perfOn').checked ? '' : 'none'; resetPerformanceMetrics(); };
+function recordPerformanceSample(now, cpu) { if (!$('perfOn').checked)
     return; perfFrames++; perfTotal++; perfCPU += cpu; perfMax = Math.max(perfMax, cpu); if (perfLast)
     perfIntervals.push(now - perfLast); perfLast = now; let span = now - perfStart; if (span < 1000)
-    return; let fps = perfFrames * 1000 / span, mean = perfCPU / perfFrames, sorted = perfIntervals.slice().sort((a, b) => a - b), p95 = sorted[Math.max(0, Math.ceil(sorted.length * .95) - 1)] || 0, nodes = $('windowSvg').getElementsByTagName('*').length, mem = performance.memory?.usedJSHeapSize; let row = [new Date().toISOString(), $('perfProfile').value, fps.toFixed(1), mean.toFixed(2), perfMax.toFixed(2), p95.toFixed(1), nodes, mem ? (mem / 1048576).toFixed(1) : '', lamps17.length, defs128.querySelectorAll('filter[id^=local128_]').length, groupCount377, VERSION436, rafCount3714 * 1000 / span, longObserver3714 ? longCount3714 : "", longObserver3714 ? longMs3714.toFixed(1) : "", screen.width, screen.height, window.devicePixelRatio, document.fullscreenElement ? 1 : 0, cacheEntries3714.length, ...Object.keys(rates3712).map(k => ((counts3712[k] || 0) * 1000 / span).toFixed(1))]; row.push(active3715.toFixed(3), paused3715.toFixed(3), gap3715.toFixed(3), gaps3715, pauseCount3715, meteorCount3715 - meteorBase3715, lamps17.filter(l => !l.core.isConnected).length, wGroup.filter(a => !a.root.isConnected).length); if (perfRows.length < 86400)
+    return; let fps = perfFrames * 1000 / span, mean = perfCPU / perfFrames, sorted = perfIntervals.slice().sort((a, b) => a - b), p95 = sorted[Math.max(0, Math.ceil(sorted.length * .95) - 1)] || 0, nodes = $('windowSvg').getElementsByTagName('*').length, mem = performance.memory?.usedJSHeapSize; let row = [new Date().toISOString(), $('perfProfile').value, fps.toFixed(1), mean.toFixed(2), perfMax.toFixed(2), p95.toFixed(1), nodes, mem ? (mem / 1048576).toFixed(1) : '', sceneLamps.length, defs128.querySelectorAll('filter[id^=local128_]').length, groupCount377, APP_VERSION, rafCount3714 * 1000 / span, longObserver3714 ? longCount3714 : "", longObserver3714 ? longMs3714.toFixed(1) : "", screen.width, screen.height, window.devicePixelRatio, document.fullscreenElement ? 1 : 0, bitmapCacheEntries.length, ...Object.keys(subsystemUpdateRates).map(k => ((subsystemUpdateCounts[k] || 0) * 1000 / span).toFixed(1))]; row.push(active3715.toFixed(3), paused3715.toFixed(3), gap3715.toFixed(3), gaps3715, pauseCount3715, meteorCount - meteorBase3715, sceneLamps.filter(l => !l.core.isConnected).length, wanderingHerd.filter(a => !a.root.isConnected).length); if (perfRows.length < 86400)
     perfRows.push(row);
 else {
-    perfRows[perfHead4627] = row;
-    perfHead4627 = (perfHead4627 + 1) % 86400;
-} $('perfStats').textContent = `Szenenupdates: ${row[2]} FPS\nJS pro Update: ${row[3]} ms\nJS Maximum: ${row[4]} ms\nUpdateabstand P95: ${row[5]} ms\nSVG-Elemente: ${nodes}\nJS-Heap: ${mem ? row[7] + ' MB' : 'nicht verfügbar'}\nAusgabe: 1920 × 1080 (SVG)\nLaternen: ${row[8]} · Figurenfilter: ${row[9]}\nWandergruppen: ${row[10]}\nMesspunkte: ${perfRows.length}\nBrowser-rAF: ${row[12].toFixed(1)} Hz · Long Tasks: ${longObserver3714 ? row[13] : "n/a"}\nBitmap-Ebenen: ${row[19]}\nAktiv: ${active3715.toFixed(1)} s · Pause: ${paused3715.toFixed(1)} s · Unterbrechung: ${gap3715.toFixed(1)} s\nSternschnuppen: ${meteorCount3715 - meteorBase3715} · ${meteorActive120 ? "aktiv" : !$('starsOn').checked ? "deaktiviert" : "nächste in " + Math.ceil(Math.max(0, nextMeteor120 - meteorClock3715)) + " s"} · Lange Lücken: ${gaps3715}\nGruppenupdates/s: ${Object.keys(rates3712).map(k => k + ': ' + ((counts3712[k] || 0) * 1000 / span).toFixed(1)).join(' · ')}`; for (const k in counts3712)
-    counts3712[k] = 0; rafCount3714 = longCount3714 = longMs3714 = 0; perfStart = now; perfFrames = 0; perfCPU = 0; perfMax = 0; perfIntervals = []; }
-$('perfExport').onclick = () => { let csv = ['Zeit,Profil_FPS,Updates_FPS,JS_Mittel_ms,JS_Max_ms,Intervall_P95_ms,SVG_Elemente,JS_Heap_MB,Laternen,Figurenfilter,Wandergruppen,Version,RAF_Hz,LongTasks,LongTasks_ms,Screen_W,Screen_H,DPR,Vollbild,Bitmap_Ebenen,' + Object.keys(rates3712).join(',') + ',Aktiv_s,Pause_s,Unterbrechung_s,Lange_Luecken,Pausen,Sternschnuppen,Verwaiste_Laternen,Verwaiste_Gruppenfiguren', ...Array.from({ length: perfRows.length }, (_, i) => perfRows[(perfHead4627 + i) % perfRows.length].join(','))].join('\n'); let url = URL.createObjectURL(new Blob([csv], { type: 'text/csv' })); let a = document.createElement('a'); a.href = url; a.download = 'weihnachtsfenster_v' + VERSION436.replaceAll('.', '_') + '_performance.csv'; a.click(); setTimeout(() => URL.revokeObjectURL(url), 1000); };
+    perfRows[performanceRingHead] = row;
+    performanceRingHead = (performanceRingHead + 1) % 86400;
+} $('perfStats').textContent = `Szenenupdates: ${row[2]} FPS\nJS pro Update: ${row[3]} ms\nJS Maximum: ${row[4]} ms\nUpdateabstand P95: ${row[5]} ms\nSVG-Elemente: ${nodes}\nJS-Heap: ${mem ? row[7] + ' MB' : 'nicht verfügbar'}\nAusgabe: 1920 × 1080 (SVG)\nLaternen: ${row[8]} · Figurenfilter: ${row[9]}\nWandergruppen: ${row[10]}\nMesspunkte: ${perfRows.length}\nBrowser-rAF: ${row[12].toFixed(1)} Hz · Long Tasks: ${longObserver3714 ? row[13] : "n/a"}\nBitmap-Ebenen: ${row[19]}\nAktiv: ${active3715.toFixed(1)} s · Pause: ${paused3715.toFixed(1)} s · Unterbrechung: ${gap3715.toFixed(1)} s\nSternschnuppen: ${meteorCount - meteorBase3715} · ${isMeteorActive ? "aktiv" : !$('starsOn').checked ? "deaktiviert" : "nächste in " + Math.ceil(Math.max(0, nextMeteorTime - meteorClock)) + " s"} · Lange Lücken: ${gaps3715}\nGruppenupdates/s: ${Object.keys(subsystemUpdateRates).map(k => k + ': ' + ((subsystemUpdateCounts[k] || 0) * 1000 / span).toFixed(1)).join(' · ')}`; for (const k in subsystemUpdateCounts)
+    subsystemUpdateCounts[k] = 0; rafCount3714 = longCount3714 = longMs3714 = 0; perfStart = now; perfFrames = 0; perfCPU = 0; perfMax = 0; perfIntervals = []; }
+$('perfExport').onclick = () => { let csv = ['Zeit,Profil_FPS,Updates_FPS,JS_Mittel_ms,JS_Max_ms,Intervall_P95_ms,SVG_Elemente,JS_Heap_MB,Laternen,Figurenfilter,Wandergruppen,Version,RAF_Hz,LongTasks,LongTasks_ms,Screen_W,Screen_H,DPR,Vollbild,Bitmap_Ebenen,' + Object.keys(subsystemUpdateRates).join(',') + ',Aktiv_s,Pause_s,Unterbrechung_s,Lange_Luecken,Pausen,Sternschnuppen,Verwaiste_Laternen,Verwaiste_Gruppenfiguren', ...Array.from({ length: perfRows.length }, (_, i) => perfRows[(performanceRingHead + i) % perfRows.length].join(','))].join('\n'); let url = URL.createObjectURL(new Blob([csv], { type: 'text/csv' })); let a = document.createElement('a'); a.href = url; a.download = 'weihnachtsfenster_v' + APP_VERSION.replaceAll('.', '_') + '_performance.csv'; a.click(); setTimeout(() => URL.revokeObjectURL(url), 1000); };
 
 // ============================================================================
 // Frame scheduling and visibility culling
 // ============================================================================
 // Conservative culling: padded bounds, no stall occlusion assumptions.
-function visible3711(x, pad, left = 188) { return x + pad >= left && x - pad <= 1732; }
+function isWithinVisibleBounds(x, pad, left = 188) { return x + pad >= left && x - pad <= 1732; }
 // Wall-clock scheduling; simulation time remains independent of render frequency.
-const clocks3712 = {}, counts3712 = {}, rates3712 = { walk: 60, camel: 60, meteor: 60, rest: 30, angel: 30, light: 30, wind: 20, cloud: 30, star: 10, status: 2 };
-let force3712 = true, windDt3712 = 0;
-function due3712(key, now, cap) { let hz = Math.min(cap || 60, rates3712[key]); if (cap === 30 && (key === 'wind' || key === 'cloud'))
-    hz = 15; let step = 1000 / hz, prev = clocks3712[key]; if (!force3712 && prev !== undefined && now + .5 < prev)
-    return false; clocks3712[key] = force3712 || prev === undefined ? now + step : Math.max(prev + step, now); counts3712[key] = (counts3712[key] || 0) + 1; return true; }
-document.querySelector('aside').addEventListener('input', () => { force3712 = true; });
-document.querySelector('aside').addEventListener('change', () => { force3712 = true; });
-document.querySelector('aside').addEventListener('click', () => { force3712 = true; });
-function herdExited3713(edge) { for (let i = 1; i < wGroup.length; i++)
-    if (!(wGroup[i].pos + 100 < edge - 150))
+const nextUpdateTimes = {}, subsystemUpdateCounts = {}, subsystemUpdateRates = { walk: 60, camel: 60, meteor: 60, rest: 30, angel: 30, light: 30, wind: 20, cloud: 30, star: 10, status: 2 };
+let forceRenderUpdate = true, accumulatedWindDelta = 0;
+function isUpdateDue(key, now, cap) { let hz = Math.min(cap || 60, subsystemUpdateRates[key]); if (cap === 30 && (key === 'wind' || key === 'cloud'))
+    hz = 15; let step = 1000 / hz, prev = nextUpdateTimes[key]; if (!forceRenderUpdate && prev !== undefined && now + .5 < prev)
+    return false; nextUpdateTimes[key] = forceRenderUpdate || prev === undefined ? now + step : Math.max(prev + step, now); subsystemUpdateCounts[key] = (subsystemUpdateCounts[key] || 0) + 1; return true; }
+document.querySelector('aside').addEventListener('input', () => { forceRenderUpdate = true; });
+document.querySelector('aside').addEventListener('change', () => { forceRenderUpdate = true; });
+document.querySelector('aside').addEventListener('click', () => { forceRenderUpdate = true; });
+function hasHerdExited(edge) { for (let i = 1; i < wanderingHerd.length; i++)
+    if (!(wanderingHerd[i].pos + 100 < edge - 150))
         return false; return true; }
 // V1.40.1: ground anchors follow the actual painted road, sampled once.
-const roadRoute1401 = (() => { const path = Array.from($('windowSvg').children).find(n => n.getAttribute('d')?.startsWith('M1920 830Q1450')); const len = path.getTotalLength(), points = []; for (let i = 0; i <= Math.ceil(len / 3); i++) {
+const sampledRoadRoute = (() => { const path = Array.from($('windowSvg').children).find(n => n.getAttribute('d')?.startsWith('M1920 830Q1450')); const len = path.getTotalLength(), points = []; for (let i = 0; i <= Math.ceil(len / 3); i++) {
     let p = path.getPointAtLength(len * i / Math.ceil(len / 3));
     points.push({ x: p.x, y: p.y });
 } return points.reverse(); })();
-function roadY1401(x) { const p = roadRoute1401; if (x <= p[0].x)
+function getRoadY(x) { const p = sampledRoadRoute; if (x <= p[0].x)
     return p[0].y; if (x >= p[p.length - 1].x)
     return p[p.length - 1].y; let lo = 0, hi = p.length - 1; while (hi - lo > 1) {
     let m = (lo + hi) >> 1;
@@ -2798,16 +2798,16 @@ function roadY1401(x) { const p = roadRoute1401; if (x <= p[0].x)
 // ============================================================================
 // Main animation loop
 // ============================================================================
-function wFrame(now) { const meteorDt = clock3715(now); if (!document.hidden) {
-    if (meteorActive120 || meteorClock3715 + meteorDt >= nextMeteor120)
-        counts3712.meteor = (counts3712.meteor || 0) + 1;
-    updateMeteors37121(meteorDt);
+function animationFrame(now) { const meteorDt = updateSimulationClock(now); if (!document.hidden) {
+    if (isMeteorActive || meteorClock + meteorDt >= nextMeteorTime)
+        subsystemUpdateCounts.meteor = (subsystemUpdateCounts.meteor || 0) + 1;
+    updateMeteors(meteorDt);
 } if (!document.hidden && $('perfOn').checked)
     rafCount3714++; if (document.hidden) {
     rafCount3714 = longCount3714 = longMs3714 = 0;
-    force3712 = true;
-    windDt3712 = 0;
-    wLast = now;
+    forceRenderUpdate = true;
+    accumulatedWindDelta = 0;
+    lastFrameTime = now;
     perfNext = 0;
     perfLast = 0;
     perfStart = now;
@@ -2815,27 +2815,27 @@ function wFrame(now) { const meteorDt = clock3715(now); if (!document.hidden) {
     perfCPU = 0;
     perfMax = 0;
     perfIntervals = [];
-    requestAnimationFrame(wFrame);
+    requestAnimationFrame(animationFrame);
     return;
 } let cap = +$('perfProfile').value; if (cap && now + .5 < perfNext) {
-    requestAnimationFrame(wFrame);
+    requestAnimationFrame(animationFrame);
     return;
 } if (cap) {
     let step = 1000 / cap;
     perfNext = perfNext ? Math.max(perfNext + step, now) : now + step;
 }
 else
-    perfNext = 0; let perfBegin = performance.now(); let dt = Math.min(.15, (now - wLast) / 1000); wLast = now; {
+    perfNext = 0; let perfBegin = performance.now(); let dt = Math.min(.15, (now - lastFrameTime) / 1000); lastFrameTime = now; {
     let rate = +$('windowRate').value;
-    dt = wPlaying ? dt * rate : 0;
-    wTime += dt;
-    let restDue = due3712("rest", now, cap), lightDue = due3712("light", now, cap), starDue = due3712("star", now, cap), cloudDue = due3712("cloud", now, cap), angelDue = due3712("angel", now, cap), statusDue = due3712("status", now, cap);
-    windDt3712 += dt;
-    if (due3712("wind", now, cap)) {
-        updateWind133(windDt3712);
-        windDt3712 = 0;
+    dt = isPlaying ? dt * rate : 0;
+    simulationTime += dt;
+    let restDue = isUpdateDue("rest", now, cap), lightDue = isUpdateDue("light", now, cap), starDue = isUpdateDue("star", now, cap), cloudDue = isUpdateDue("cloud", now, cap), angelDue = isUpdateDue("angel", now, cap), statusDue = isUpdateDue("status", now, cap);
+    accumulatedWindDelta += dt;
+    if (isUpdateDue("wind", now, cap)) {
+        updateWind(accumulatedWindDelta);
+        accumulatedWindDelta = 0;
     }
-    tick129(dt);
+    updateInteractions(dt);
     let both = $('route').value === 'both', behind = $('route').value === 'behind';
     let walk = $('walk16');
     if (behind || both) {
@@ -2844,92 +2844,92 @@ else
     }
     else if (walk.parentNode !== $('walkFront116'))
         $('walkFront116').appendChild(walk);
-    attr436($('walkRect16'), 'x', (both || behind) ? 188 : 1028);
-    attr436($('walkRect16'), 'width', (both || behind) ? 1544 : 704);
-    display4626($('hill16'), 'none');
-    if (wWait > 0) {
-        wWait -= dt;
-        if (wWait <= 0)
-            wNew();
+    setCachedSvgAttribute($('walkRect16'), 'x', (both || behind) ? 188 : 1028);
+    setCachedSvgAttribute($('walkRect16'), 'width', (both || behind) ? 1544 : 704);
+    setDisplayIfChanged($('hill16'), 'none');
+    if (herdWaitTime > 0) {
+        herdWaitTime -= dt;
+        if (herdWaitTime <= 0)
+            createShepherdGroup();
     }
     else {
-        wX -= 20 * dt * slow129;
-        herd114(dt);
-        if (herdExited3713(behind ? 760 : both ? 188 : 1028))
-            wWait = 8 + Math.random() * 18;
+        shepherdPositionX -= 20 * dt * slow129;
+        updateSheepHerd(dt);
+        if (hasHerdExited(behind ? 760 : both ? 188 : 1028))
+            herdWaitTime = 8 + Math.random() * 18;
     }
-    batching377 = true;
+    isPoseBatching = true;
     for (const k of ["walk", "camel"])
-        counts3712[k] = (counts3712[k] || 0) + 1;
+        subsystemUpdateCounts[k] = (subsystemUpdateCounts[k] || 0) + 1;
     if (restDue)
-        for (let a of wCast)
-            wDraw(a, a.x, false);
-    for (let a of wGroup) {
-        let x = a.f === 'Hirte' ? wX : a.pos;
-        a.y = roadY1401(x) + (a.f === 'Schaf' ? Math.max(-15, Math.min(15, a.routeBaseY - 865)) : 0);
+        for (let a of stationaryActors)
+            renderActor(a, a.x, false);
+    for (let a of wanderingHerd) {
+        let x = a.f === 'Hirte' ? shepherdPositionX : a.pos;
+        a.y = getRoadY(x) + (a.f === 'Schaf' ? Math.max(-15, Math.min(15, a.routeBaseY - 865)) : 0);
         const visibility = behind && x < 600 ? 'hidden' : '';
         if (a.root.style.visibility !== visibility)
             a.root.style.visibility = visibility;
-        if (a.root.style.visibility !== 'hidden' && visible3711(x, 220 * a.scale + 70, (both || behind) ? 188 : 1028)) {
-            wDraw(a, x, true);
+        if (a.root.style.visibility !== 'hidden' && isWithinVisibleBounds(x, 220 * a.scale + 70, (both || behind) ? 188 : 1028)) {
+            renderActor(a, x, true);
         }
         else {
-            attr436(a.root, 'transform', `translate(${x} ${a.y}) scale(${a.scale * a.dir} ${a.scale}) translate(-480 -450)`);
+            setCachedSvgAttribute(a.root, 'transform', `translate(${x} ${a.y}) scale(${a.scale * a.dir} ${a.scale}) translate(-480 -450)`);
         }
     }
-    Array.prototype.forEach.call($('camel16').children, (g, i) => { const pose = caravanPose421(wTime, i); let x = pose.x; let ground = 735 + 23 * Math.sin(x / 320) - 30 * Math.exp(-Math.pow((x - 1450) / 350, 2)) + pose.lateral; let scale = .68 + .04 * Math.sin(x / 400); attr436(g, 'transform', `translate(${x} ${ground - 37 * scale}) scale(${scale})`); if (visible3711(x, 100)) {
-        camelGait36(g, i, wTime, scale, x, pose.speed, pose.travel, pose.lateral);
-        let packs = packCache436.get(g);
+    Array.prototype.forEach.call($('camel16').children, (g, i) => { const pose = updateCaravanPose(simulationTime, i); let x = pose.x; let ground = 735 + 23 * Math.sin(x / 320) - 30 * Math.exp(-Math.pow((x - 1450) / 350, 2)) + pose.lateral; let scale = .68 + .04 * Math.sin(x / 400); setCachedSvgAttribute(g, 'transform', `translate(${x} ${ground - 37 * scale}) scale(${scale})`); if (isWithinVisibleBounds(x, 100)) {
+        updateCamelGait(g, i, simulationTime, scale, x, pose.speed, pose.travel, pose.lateral);
+        let packs = actorTransformCache.get(g);
         if (!packs) {
             packs = Array.from(g.querySelectorAll('[data-pack]'), p => ({ p, phase: Number(p.dataset.pack) }));
-            packCache436.set(g, packs);
+            actorTransformCache.set(g, packs);
         }
         for (const { p, phase } of packs)
-            attr436(p, 'transform', `rotate(${2 * Math.sin(wTime * 3 + phase)} 0 -10)`);
+            setCachedSvgAttribute(p, 'transform', `rotate(${2 * Math.sin(simulationTime * 3 + phase)} 0 -10)`);
     } });
     if (lightDue) {
-        let pulse = .84 + .10 * envelope129('star', 0, 11) + .09 * Math.sin(wTime * 2 * Math.PI / 15) + .035 * Math.sin(wTime * 2 * Math.PI / 23);
-        let outer = .5 + .20 * envelope129('star', 0, 11) + .18 * Math.sin(wTime * 2 * Math.PI / 33);
-        attr436($('outerHalo122'), 'opacity', outer);
-        attr436($('outerHalo122'), 'r', 148 + 9 * Math.sin(wTime * 2 * Math.PI / 33));
-        attr436($('veil122'), 'transform', `translate(${3 * Math.sin(wTime * .19)} 0)`);
-        attr436($('halo110'), 'opacity', pulse);
-        attr436($('rays122'), 'opacity', .83 + .13 * pulse);
-        attr436($('warm110'), 'opacity', .78 + .12 * pulse);
+        let pulse = .84 + .10 * getInteractionEnvelope('star', 0, 11) + .09 * Math.sin(simulationTime * 2 * Math.PI / 15) + .035 * Math.sin(simulationTime * 2 * Math.PI / 23);
+        let outer = .5 + .20 * getInteractionEnvelope('star', 0, 11) + .18 * Math.sin(simulationTime * 2 * Math.PI / 33);
+        setCachedSvgAttribute($('outerHalo122'), 'opacity', outer);
+        setCachedSvgAttribute($('outerHalo122'), 'r', 148 + 9 * Math.sin(simulationTime * 2 * Math.PI / 33));
+        setCachedSvgAttribute($('veil122'), 'transform', `translate(${3 * Math.sin(simulationTime * .19)} 0)`);
+        setCachedSvgAttribute($('halo110'), 'opacity', pulse);
+        setCachedSvgAttribute($('rays122'), 'opacity', .83 + .13 * pulse);
+        setCachedSvgAttribute($('warm110'), 'opacity', .78 + .12 * pulse);
         for (let id of ['beamSky110', 'beamInterior110']) {
-            display4626($(id), $('beamOn').checked ? '' : 'none');
-            attr436($(id), 'opacity', pulse);
+            setDisplayIfChanged($(id), $('beamOn').checked ? '' : 'none');
+            setCachedSvgAttribute($(id), 'opacity', pulse);
         }
     }
-    display4626($('cloud16'), $('clouds').checked ? '' : 'none');
-    updateSky120(cloudDue, starDue);
-    effects17(lightDue, starDue, restDue);
-    flushPose377();
-    batching377 = false;
+    setDisplayIfChanged($('cloud16'), $('clouds').checked ? '' : 'none');
+    updateSky(cloudDue, starDue);
+    updateAmbientEffects(lightDue, starDue, restDue);
+    flushPoseTransforms();
+    isPoseBatching = false;
     if (lightDue) {
-        lanternGround128();
-        for (const a of wCast)
-            lighting128(a, a.x, false);
+        updateLanternGroundGlow();
+        for (const a of stationaryActors)
+            updateActorLighting(a, a.x, false);
         for (const a of grazers17)
-            lighting128(a, a.x, false);
-        display4626($('shadows110'), !$('localLight128').checked ? '' : 'none');
+            updateActorLighting(a, a.x, false);
+        setDisplayIfChanged($('shadows110'), !$('localLight128').checked ? '' : 'none');
     }
-    for (const a of wGroup)
-        lighting128(a, a.f === 'Hirte' ? wX : a.pos, true, lightDue);
+    for (const a of wanderingHerd)
+        updateActorLighting(a, a.f === 'Hirte' ? shepherdPositionX : a.pos, true, lightDue);
     if (angelDue)
-        update113();
+        updateAngelsAndDust();
     if (statusDue) {
         $('windowRateText').value = rate.toFixed(1) + '×';
-        $('windowInfo').textContent = wWait > 0 ? 'Nächste Gruppe in ' + Math.ceil(wWait) + ' s' : 'Hirte mit ' + (wGroup.length - 1) + ' Schafen' + (wGroup.some(a => a.lamb) ? ' (mit Lamm)' : '');
+        $('windowInfo').textContent = herdWaitTime > 0 ? 'Nächste Gruppe in ' + Math.ceil(herdWaitTime) + ' s' : 'Hirte mit ' + (wanderingHerd.length - 1) + ' Schafen' + (wanderingHerd.some(a => a.lamb) ? ' (mit Lamm)' : '');
     }
-    force3712 = false;
-} perfRecord343(now, performance.now() - perfBegin); requestAnimationFrame(wFrame); }
-$('windowPause').onclick = () => { wPlaying = !wPlaying; force3712 = true; if (!wPlaying && $('perfOn').checked)
-    pauseCount3715++; $('windowPause').textContent = wPlaying ? 'Pause' : 'Abspielen'; };
-$('windowReset').onclick = () => { stop129(); wNew(); force3712 = true; };
-$('route').onchange = wNew;
+    forceRenderUpdate = false;
+} recordPerformanceSample(now, performance.now() - perfBegin); requestAnimationFrame(animationFrame); }
+$('windowPause').onclick = () => { isPlaying = !isPlaying; forceRenderUpdate = true; if (!isPlaying && $('perfOn').checked)
+    pauseCount3715++; $('windowPause').textContent = isPlaying ? 'Pause' : 'Abspielen'; };
+$('windowReset').onclick = () => { stopInteraction(); createShepherdGroup(); forceRenderUpdate = true; };
+$('route').onchange = createShepherdGroup;
 $('windowFull').onclick = () => document.fullscreenElement ? document.exitFullscreen() : $('windowStage').requestFullscreen();
-requestAnimationFrame(wFrame);
+requestAnimationFrame(animationFrame);
 // V1.43.6.1: UI grouping only; move existing nodes, preserving listeners and state.
 (function groupControls4361() {
     const aside = document.querySelector('aside');
@@ -2959,7 +2959,7 @@ requestAnimationFrame(wFrame);
     heading(dev, 'Himmel');
     const meteorButton = document.createElement('button');
     meteorButton.textContent = 'Sternschnuppe testen';
-    meteorButton.onclick = meteorTest4367;
+    meteorButton.onclick = triggerTestMeteor;
     dev.append(meteorButton);
     heading(dev, 'Wind und Staub');
     dev.append(label('steady133'), $('gustNow133'), $('dustNow133'), $('windStatus133'));
