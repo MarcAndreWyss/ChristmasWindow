@@ -853,7 +853,7 @@
         }
     }
     svgFormattingWhitespace.forEach(node => node.remove());
-    const APP_VERSION = '1.46.126.4';
+    const APP_VERSION = '1.46.126.5';
     // Dynamic randomness: native by default; opt in with ?seed=123 before loading.
     // Fixed artwork streams retain their independent seeds.
     function createSeededRandom(seed) {
@@ -6564,7 +6564,7 @@
         return { head, eyes };
     }
 
-    function createAngelArms(root, isGoldenAngel, robeColor, angelOutlineColor, robeShadowColor, robeTrimColor) {
+    function createAngelArms(root, isGoldenAngel, { robeColor, angelOutlineColor, robeShadowColor, robeTrimColor }) {
         const arms = createSvgElement('g', {}, root);
         for (let d of [-1, 1]) {
             const arm = createSvgElement('g', { transform: `scale(${d} 1)` }, arms);
@@ -6614,7 +6614,7 @@
         return arms;
     }
 
-    function createAngelClothing(root, robeColor, angelOutlineColor, robeShadowColor, robeHighlightColor, robeTrimColor) {
+    function createAngelClothing(root, { robeColor, angelOutlineColor, robeShadowColor, robeHighlightColor, robeTrimColor }) {
         const robe = createSvgElement('path', {
             fill: robeColor,
             stroke: angelOutlineColor,
@@ -6680,9 +6680,9 @@
         const wings = [];
         const feathers = [];
         createAngelWings(root, wings, feathers);
-        const { robe, folds } = createAngelClothing(root, robeColor, angelOutlineColor, robeShadowColor, robeHighlightColor, robeTrimColor);
+        const { robe, folds } = createAngelClothing(root, { robeColor, angelOutlineColor, robeShadowColor, robeHighlightColor, robeTrimColor });
         const { head, eyes } = createAngelHead(root, isGoldenAngel);
-        const arms = createAngelArms(root, isGoldenAngel, robeColor, angelOutlineColor, robeShadowColor, robeTrimColor);
+        const arms = createAngelArms(root, isGoldenAngel, { robeColor, angelOutlineColor, robeShadowColor, robeTrimColor });
         angels.push({
             root,
             halo,
@@ -8411,7 +8411,7 @@
         let bitmapCacheGeneration = 0;
         // SUBSECTION: Optional static bitmap cache
         // Cache only static layers, preserving their original paint order.
-        function createBitmapSource(originalLayer, sceneX, sceneY, width, height, rasterScale) {
+        function createBitmapSource(originalLayer, { sceneX, sceneY, width, height, rasterScale }) {
             const sourceSvg = document.createElementNS(ns, 'svg');
             sourceSvg.setAttribute('xmlns', ns);
             sourceSvg.setAttribute('width', String(width * rasterScale));
@@ -8455,13 +8455,13 @@
             }
             bitmapCacheEntries.length = 0;
         }
-        async function cacheBitmapLayer(original, x, y, width, height, scale, requestGeneration) {
+        async function cacheBitmapLayer(original, { x, y, width, height, scale }, requestGeneration) {
             const sourceImage = new Image();
             const canvas = document.createElement('canvas');
             let sourceUrl = null;
             let url = null;
             try {
-                sourceUrl = URL.createObjectURL(createBitmapSource(original, x, y, width, height, scale));
+                sourceUrl = URL.createObjectURL(createBitmapSource(original, { sceneX: x, sceneY: y, width, height, rasterScale: scale }));
                 sourceImage.src = sourceUrl;
                 await sourceImage.decode();
                 // A newer cache request may have superseded this one during image decoding.
@@ -8559,7 +8559,7 @@
                     if (cachedPixels + pixelCount > budget) {
                         continue;
                     }
-                    if (!await cacheBitmapLayer(original, x, y, width, height, scale, generation)) {
+                    if (!await cacheBitmapLayer(original, { x, y, width, height, scale }, generation)) {
                         return;
                     }
                     cachedPixels += pixelCount;
@@ -8767,27 +8767,50 @@
                 performanceRingHead = (performanceRingHead + 1) % PERFORMANCE_SAMPLE_LIMIT;
             }
         }
-        // Display columns follow the existing CSV sample schema.
-        const PERFORMANCE_COLUMN = Object.freeze({
-            UPDATE_FPS: 2,
-            MEAN_CPU_MS: 3,
-            MAX_CPU_MS: 4,
-            INTERVAL_P95_MS: 5,
-            SVG_NODE_COUNT: 6,
-            HEAP_MIB: 7,
-            LAMP_COUNT: 8,
-            ACTOR_FILTER_COUNT: 9,
-            HERD_COUNT: 10,
-            RAF_HZ: 12,
-            LONG_TASK_COUNT: 13,
-            BITMAP_LAYER_COUNT: 19,
+        // Fixed CSV columns and display indices share one ordered schema.
+        const PERFORMANCE_FIXED_COLUMNS = Object.freeze({
+            TIMESTAMP: 'Zeit',
+            PROFILE: 'Profil_FPS',
+            UPDATE_FPS: 'Updates_FPS',
+            MEAN_CPU_MS: 'JS_Mittel_ms',
+            MAX_CPU_MS: 'JS_Max_ms',
+            INTERVAL_P95_MS: 'Intervall_P95_ms',
+            SVG_NODE_COUNT: 'SVG_Elemente',
+            HEAP_MIB: 'JS_Heap_MB',
+            LAMP_COUNT: 'Laternen',
+            ACTOR_FILTER_COUNT: 'Figurenfilter',
+            HERD_COUNT: 'Wandergruppen',
+            VERSION: 'Version',
+            RAF_HZ: 'RAF_Hz',
+            LONG_TASK_COUNT: 'LongTasks',
+            LONG_TASK_MS: 'LongTasks_ms',
+            SCREEN_WIDTH: 'Screen_W',
+            SCREEN_HEIGHT: 'Screen_H',
+            DEVICE_PIXEL_RATIO: 'DPR',
+            FULLSCREEN: 'Vollbild',
+            BITMAP_LAYER_COUNT: 'Bitmap_Ebenen',
         });
+        const PERFORMANCE_COLUMN = Object.freeze(Object.fromEntries(
+            Object.keys(PERFORMANCE_FIXED_COLUMNS).map((columnKey, columnIndex) => [columnKey, columnIndex])
+        ));
+        const PERFORMANCE_CSV_HEADER = [
+            ...Object.values(PERFORMANCE_FIXED_COLUMNS),
+            ...Object.keys(subsystemUpdateRates),
+            'Aktiv_s',
+            'Pause_s',
+            'Unterbrechung_s',
+            'Lange_Luecken',
+            'Pausen',
+            'Sternschnuppen',
+            'Verwaiste_Laternen',
+            'Verwaiste_Gruppenfiguren',
+        ].join(',');
         function displayPerformanceRow(row, sampleDurationMs) {
             $(DOM_ID.PERF_STATS).textContent = `Szenenupdates: ${row[PERFORMANCE_COLUMN.UPDATE_FPS]} FPS\nJS pro Update: ${row[PERFORMANCE_COLUMN.MEAN_CPU_MS]} ms\nJS Maximum: ${row[PERFORMANCE_COLUMN.MAX_CPU_MS]} ms\nUpdateabstand P95: ${row[PERFORMANCE_COLUMN.INTERVAL_P95_MS]} ms\nSVG-Elemente: ${row[PERFORMANCE_COLUMN.SVG_NODE_COUNT]}\nJS-Heap: ${row[PERFORMANCE_COLUMN.HEAP_MIB] !== '' ? row[PERFORMANCE_COLUMN.HEAP_MIB] + ' MB' : 'nicht verfügbar'}\nAusgabe: ${SCENE_WIDTH} × ${SCENE_HEIGHT} (SVG)\nLaternen: ${row[PERFORMANCE_COLUMN.LAMP_COUNT]} · Figurenfilter: ${row[PERFORMANCE_COLUMN.ACTOR_FILTER_COUNT]}\nWandergruppen: ${row[PERFORMANCE_COLUMN.HERD_COUNT]}\nMesspunkte: ${sampleRows.length}\nBrowser-rAF: ${row[PERFORMANCE_COLUMN.RAF_HZ].toFixed(1)} Hz · Long Tasks: ${isLongTaskObserverAvailable ? row[PERFORMANCE_COLUMN.LONG_TASK_COUNT] : "n/a"}\nBitmap-Ebenen: ${row[PERFORMANCE_COLUMN.BITMAP_LAYER_COUNT]}\nAktiv: ${activeSeconds.toFixed(1)} s · Pause: ${pausedSeconds.toFixed(1)} s · Unterbrechung: ${interruptedSeconds.toFixed(1)} s\nSternschnuppen: ${meteorState.meteorCount - initialMeteorCount} · ${meteorState.isMeteorActive ? "aktiv" : !$(DOM_ID.STARS_ON).checked ? "deaktiviert" : "nächste in " + Math.ceil(Math.max(0, meteorState.nextMeteorTimeSeconds - meteorState.meteorClockSeconds)) + " s"} · Lange Lücken: ${longGapCount}\nGruppenupdates/s: ${Object.keys(subsystemUpdateRates).map(subsystemKey => subsystemKey + ': ' + (animationScheduler.count(subsystemKey) * MILLISECONDS_PER_SECOND / sampleDurationMs).toFixed(1)).join(' · ')}`;
         }
         // The export URL is temporary and revoked after the download is initiated.
         function exportPerformanceCsv() {
-            const csv = ['Zeit,Profil_FPS,Updates_FPS,JS_Mittel_ms,JS_Max_ms,Intervall_P95_ms,SVG_Elemente,JS_Heap_MB,Laternen,Figurenfilter,Wandergruppen,Version,RAF_Hz,LongTasks,LongTasks_ms,Screen_W,Screen_H,DPR,Vollbild,Bitmap_Ebenen,' + Object.keys(subsystemUpdateRates).join(',') + ',Aktiv_s,Pause_s,Unterbrechung_s,Lange_Luecken,Pausen,Sternschnuppen,Verwaiste_Laternen,Verwaiste_Gruppenfiguren', ...Array.from({ length: sampleRows.length }, (_, sampleIndex) => sampleRows[(performanceRingHead + sampleIndex) % sampleRows.length].join(','))].join('\n');
+            const csv = [PERFORMANCE_CSV_HEADER, ...Array.from({ length: sampleRows.length }, (_, sampleIndex) => sampleRows[(performanceRingHead + sampleIndex) % sampleRows.length].join(','))].join('\n');
             const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv' }));
             const downloadLink = document.createElement('a');
             downloadLink.href = url;
