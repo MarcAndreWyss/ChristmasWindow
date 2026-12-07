@@ -686,7 +686,7 @@
         }
     }
     svgFormattingWhitespace.forEach(node => node.remove());
-    const APP_VERSION = '1.46.90';
+    const APP_VERSION = '1.46.91';
     // Dynamic randomness: native by default; opt in with ?seed=123 before loading.
     // Fixed artwork streams retain their independent seeds.
     function createSeededRandom(seed) {
@@ -1976,7 +1976,8 @@
     const ns = 'http://www.w3.org/2000/svg';
     // Own queued and applied transforms; callers cannot mutate the caches directly.
     const poseBatch = (() => {
-        const pendingPoseTransforms = new Map(), appliedPoseTransforms = new WeakMap();
+        const pendingPoseTransforms = new Map();
+        const appliedPoseTransforms = new WeakMap();
         let isPoseBatching = false;
         function flushPoseTransforms() {
             for (const [n, raw] of pendingPoseTransforms) {
@@ -2113,15 +2114,24 @@
         });
     }
     function drawSheepLeg(legRig, hipAngle, kneeAngle, footAngle) {
-        const { x, y, upperLegLength: l1, lowerLegLength: l2 } = legRig, a = hipAngle, b = hipAngle + kneeAngle;
-        const A = [x, y], B = [x - l1 * Math.sin(a), y + l1 * Math.cos(a)], C = [B[0] - l2 * Math.sin(b), B[1] + l2 * Math.cos(b)];
-        const n1 = [Math.cos(a), Math.sin(a)], n2 = [Math.cos(b), Math.sin(b)];
-        const nx = n1[0] + n2[0], ny = n1[1] + n2[1], len = Math.hypot(nx, ny) || 1;
+        const { x, y, upperLegLength: l1, lowerLegLength: l2 } = legRig;
+        const a = hipAngle;
+        const b = hipAngle + kneeAngle;
+        const A = [x, y];
+        const B = [x - l1 * Math.sin(a), y + l1 * Math.cos(a)];
+        const C = [B[0] - l2 * Math.sin(b), B[1] + l2 * Math.cos(b)];
+        const n1 = [Math.cos(a), Math.sin(a)];
+        const n2 = [Math.cos(b), Math.sin(b)];
+        const nx = n1[0] + n2[0];
+        const ny = n1[1] + n2[1];
+        const len = Math.hypot(nx, ny) || 1;
         const n = [nx / len, ny / len];
         const pt = (p, v, w) => [p[0] + v[0] * w, p[1] + v[1] * w];
         const f = p => p.map(v => v.toFixed(2)).join(' ');
         const mix = (p, q, t) => [p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t];
-        const top = legRig.legIndex < 2 ? 12 : 15, mid = legRig.legIndex < 2 ? 6.3 : 7.5, low = 5.1;
+        const top = legRig.legIndex < 2 ? 12 : 15;
+        const mid = legRig.legIndex < 2 ? 6.3 : 7.5;
+        const low = 5.1;
         const side = (sign) => [
             pt(A, n1, sign * top),
             pt(mix(A, B, .45), n1, sign * (top * .72)),
@@ -2129,7 +2139,8 @@
             pt(mix(B, C, .48), n2, sign * 5.5),
             pt(C, n2, sign * low)
         ];
-        const L = side(-1), R = side(1);
+        const L = side(-1);
+        const R = side(1);
         legRig.skin.setAttribute('d', `M ${f(L[0])} Q ${f(L[1])} ${f(mix(L[1], L[2], .75))} Q ${f(L[2])} ${f(mix(L[2], L[3], .45))} Q ${f(L[3])} ${f(L[4])} L ${f(R[4])} Q ${f(R[3])} ${f(mix(R[2], R[3], .45))} Q ${f(R[2])} ${f(mix(R[1], R[2], .75))} Q ${f(R[1])} ${f(R[0])} Z`);
         legRig.light.setAttribute('d', `M ${f(pt(mix(A, B, .55), n1, -3))} Q ${f(pt(B, n, -2))} ${f(pt(mix(B, C, .75), n2, -2))}`);
         const h = (u, v) => f([C[0] + u * Math.cos(footAngle) - v * Math.sin(footAngle), C[1] + u * Math.sin(footAngle) + v * Math.cos(footAngle)]);
@@ -2137,11 +2148,14 @@
         legRig.split.setAttribute('d', `M ${h(2, 0)} L ${h(2, 3)}`);
     }
     function updateWalkingGait(context, timeSeconds, strideScale) {
-        const stride = WALK_STRIDE_LENGTH * strideScale, cycle = timeSeconds / WALK_CYCLE_SECONDS;
+        const stride = WALK_STRIDE_LENGTH * strideScale;
+        const cycle = timeSeconds / WALK_CYCLE_SECONDS;
         for (let r of context.legRigs) {
             const offset = r.isAnimal ? [0, .5, .75, .25][r.legIndex] : r.legIndex * .5;
-            const p = (cycle + offset) % 1, stance = WALK_STANCE_FRACTION;
-            let x, z;
+            const p = (cycle + offset) % 1;
+            const stance = WALK_STANCE_FRACTION;
+            let x;
+            let z;
             if (p < stance) {
                 x = stride * (.5 - p / stance);
                 z = 0;
@@ -2174,7 +2188,9 @@
         }
     }
     function buildAnimalFigure(context, actorType) {
-        const wool = actorType === ACTOR_TYPE.SHEEP, don = actorType === ACTOR_TYPE.DONKEY, c = wool ? COLORS.genericAnimal.sheepCoat : don ? COLORS.genericAnimal.donkeyCoat : COLORS.genericAnimal.oxCoat;
+        const wool = actorType === ACTOR_TYPE.SHEEP;
+        const don = actorType === ACTOR_TYPE.DONKEY;
+        const c = wool ? COLORS.genericAnimal.sheepCoat : don ? COLORS.genericAnimal.donkeyCoat : COLORS.genericAnimal.oxCoat;
         for (let i = 0; i < 4; i++) {
             const x = [365, 395, 535, 565][i];
             createArticulatedLeg(context, 
@@ -2198,7 +2214,8 @@
             const tint = [COLORS.genericAnimal.fleeceTintWarm, COLORS.genericAnimal.fleeceTintMid, COLORS.genericAnimal.fleeceTintLight][Math.floor(nextSceneRandom() * 3)];
             bodyGroup.querySelectorAll('ellipse').forEach(n => n.setAttribute('fill', tint));
             for (let i = 0; i < 34; i++) {
-                const x = 365 + (i * 37) % 195, y = 291 + (i * 23) % 73;
+                const x = 365 + (i * 37) % 195;
+                const y = 291 + (i * 23) % 73;
                 if (((x - 465) / 108) ** 2 + ((y - 320) / 57) ** 2 < 1) {
                     createSvgElement(
                         'path',
@@ -2221,7 +2238,8 @@
         createSvgEllipse(headGroup, 610, 260, 39, 43, c);
         createSvgEllipse(headGroup, 637, 283, 29, 21, wool ? COLORS.genericAnimal.sheepMuzzle : COLORS.genericAnimal.donkeyOrOxMuzzle);
         for (let i = 0; i < 2; i++) {
-            const x = 590 + i * 27, p = createBodyPartGroup(context, 'ear' + i, x, 231, headGroup);
+            const x = 590 + i * 27;
+            const p = createBodyPartGroup(context, 'ear' + i, x, 231, headGroup);
             createSvgPath(
                 p,
                 don ? `M ${x - 8} 238 Q ${x - 24} 166 ${x + 1} 171 Q ${x + 19} 205 ${x + 8} 239 Z` : `M ${x} 241 Q ${x - 36} 205 ${x - 35} 235 Q ${x - 18} 253 ${x} 248 Z`,
@@ -2456,7 +2474,8 @@
         // Short, sparse woven-fabric marks, batched into two paths.
         const weave = ['', ''];
         for (let i = 0; i < 86; i++) {
-            const y = 345 + (i * 37 % 82), x = 461 + (i * 19 % 40) - 12;
+            const y = 345 + (i * 37 % 82);
+            const x = 461 + (i * 19 % 40) - 12;
             weave[i % 2] += `M ${x} ${y} q 1.5 1 1.8 3`;
         }
         for (let i = 0; i < 2; i++) {
@@ -2568,7 +2587,8 @@
     }
     function createJosephHead(context, drawStyledPath) {
         // Head layer and neck pivot.
-        const headGroup = createBodyPartGroup(context, 'head', 480, 245), scaledHeadGroup = createSvgElement('g', { transform: 'translate(480 245) scale(.94) translate(-480 -245)' }, headGroup);
+        const headGroup = createBodyPartGroup(context, 'head', 480, 245);
+        const scaledHeadGroup = createSvgElement('g', { transform: 'translate(480 245) scale(.94) translate(-480 -245)' }, headGroup);
         const halo = createBodyPartGroup(context, 'saintNimbus', 480, 205, scaledHeadGroup);
         createSvgElement(
             'ellipse',
@@ -2640,7 +2660,8 @@
         );
         drawStyledPath(scaledHeadGroup, 'M 459 229 Q 469 245 482 251 Q 494 249 503 235 Q 499 253 484 257 Q 469 253 459 229 Z', COLORS.josephHead.beardLower);
         for (let i = 0; i < 48; i++) {
-            const x = 461 + i * 37 % 43, y = 230 + i * 13 % 15;
+            const x = 461 + i * 37 % 43;
+            const y = 230 + i * 13 % 15;
             faceLine(scaledHeadGroup, `M ${x} ${y} q 1.5 3 3 5`, i % 2 ? COLORS.josephHead.beardTextureLight : COLORS.josephHead.beardTextureDark, .6);
         }
         for (const d of ['M 451 184 Q 460 168 478 166', 'M 458 181 Q 474 166 490 173', 'M 486 169 Q 505 174 510 185']) {
@@ -2751,7 +2772,8 @@
         // Short, sparse woven-fabric marks, batched into two paths.
         const weave = ['', ''];
         for (let i = 0; i < 150; i++) {
-            const y = 345 + (i * 37 % 82), x = 453 + (i * 19 % 54);
+            const y = 345 + (i * 37 % 82);
+            const x = 453 + (i * 19 % 54);
             weave[i % 2] += `M ${x} ${y} q 1.5 1 1.8 3`;
         }
         for (let i = 0; i < 2; i++) {
@@ -2801,7 +2823,8 @@
         }
         let chestWeave = '';
         for (let i = 0; i < 42; i++) {
-            const y = 274 + i * 17 % 49, x = 456 + i * 11 % 9;
+            const y = 274 + i * 17 % 49;
+            const x = 456 + i * 11 % 9;
             chestWeave += `M ${x} ${y} q .8 .8 1 2`;
         }
         const cw = drawStyledPath(bodyGroup, chestWeave, 'none', COLORS.josephClothing.chestWeave, .5);
@@ -3004,7 +3027,8 @@
             COLORS.shepherdHead.beardOutline
         );
         for (let i = 0; i < 40; i++) {
-            const x = 461 + i * 13 % 43, y = 230 + i * 7 % 12;
+            const x = 461 + i * 13 % 43;
+            const y = 230 + i * 7 % 12;
             faceLine(headGroup, `M ${x} ${y} q 2 4 1 7`, COLORS.shepherdHead.beardTexture, .85);
         }
         // Eye layer, animated independently for blinking.
@@ -3052,7 +3076,8 @@
         }
         let weave = '';
         for (let i = 0; i < 160; i++) {
-            const x = 449 + i * 17 % 56, y = 270 + i * 29 % 115;
+            const x = 449 + i * 17 % 56;
+            const y = 270 + i * 29 % 115;
             weave += `M ${x} ${y} l 1 2`;
         }
         drawStyledPath(bodyGroup, weave, 'none', COLORS.shepherdClothing.fabricWeave, .65).setAttribute('opacity', '.24');
@@ -3232,9 +3257,11 @@
         faceLine(grip, 'M 548 322 l 5 2 M 548 326 l 5 2', COLORS.shepherdBody.fingerLines, .9);
     }
     function updateShepherdPose(actor, poseTimeSeconds, isWalking) {
-        const phase = (actor.travel ?? 0) / (SHEPHERD_STRIDE_LENGTH / SHEPHERD_STANCE_FRACTION * actor.scale) * 2 * Math.PI, s = isWalking ? Math.sin(phase) : 0;
+        const phase = (actor.travel ?? 0) / (SHEPHERD_STRIDE_LENGTH / SHEPHERD_STANCE_FRACTION * actor.scale) * 2 * Math.PI;
+        const s = isWalking ? Math.sin(phase) : 0;
         for (const r of actor.legRigs) {
-            const p = (((actor.travel ?? 0) / actor.scale / (SHEPHERD_STRIDE_LENGTH / SHEPHERD_STANCE_FRACTION) + r.legIndex * .5) % 1 + 1) % 1, u = Math.max(0, (p - SHEPHERD_STANCE_FRACTION) / .35);
+            const p = (((actor.travel ?? 0) / actor.scale / (SHEPHERD_STRIDE_LENGTH / SHEPHERD_STANCE_FRACTION) + r.legIndex * .5) % 1 + 1) % 1;
+            const u = Math.max(0, (p - SHEPHERD_STANCE_FRACTION) / .35);
             const x = isWalking ? (p < SHEPHERD_STANCE_FRACTION ? 24 - p * (SHEPHERD_STRIDE_LENGTH / SHEPHERD_STANCE_FRACTION) : -24 + SHEPHERD_STRIDE_LENGTH * u * u * (3 - 2 * u)) : 0;
             const z = isWalking && p > SHEPHERD_STANCE_FRACTION ? SHEPHERD_STEP_LIFT * Math.sin(Math.PI * u) ** 2 : 0;
             const y = 107 - z;
@@ -3259,14 +3286,22 @@
         transformBodyPart(actor, 'herdCape', 3 * Math.sin(phase - .6) + getWindStrengthAtPosition(actor.x || 0) * 2);
         transformBodyPart(actor, 'herdFarArm', -7 * s);
         // Keep the hand, staff and lantern aligned; small staff swing around the grip.
-        const stride = SHEPHERD_STRIDE_LENGTH / SHEPHERD_STANCE_FRACTION, p = ((actor.travel ?? 0) / actor.scale / stride) % 1, u = Math.max(0, (p - SHEPHERD_STANCE_FRACTION) / .35);
+        const stride = SHEPHERD_STRIDE_LENGTH / SHEPHERD_STANCE_FRACTION;
+        const p = ((actor.travel ?? 0) / actor.scale / stride) % 1;
+        const u = Math.max(0, (p - SHEPHERD_STANCE_FRACTION) / .35);
         const dx = isWalking ? (p < SHEPHERD_STANCE_FRACTION ? 24 - p * stride : -24 + SHEPHERD_STRIDE_LENGTH * u * u * (3 - 2 * u)) : 0;
         const lift = isWalking && p > SHEPHERD_STANCE_FRACTION ? 8 * Math.sin(Math.PI * u) : 0;
-        const armAngle = -dx * .40, ar = degreesToRadians(armAngle), gx = 510 + 38 * Math.cos(ar) - 61 * Math.sin(ar), gy = 265 + 38 * Math.sin(ar) + 61 * Math.cos(ar);
-        const tx = gx - 548, ty = gy - 326;
+        const armAngle = -dx * .40;
+        const ar = degreesToRadians(armAngle);
+        const gx = 510 + 38 * Math.cos(ar) - 61 * Math.sin(ar);
+        const gy = 265 + 38 * Math.sin(ar) + 61 * Math.cos(ar);
+        const tx = gx - 548;
+        const ty = gy - 326;
         const angle = radiansToDegrees(Math.asin(clamp((tx - dx) / 120, -.8, .8)));
         transformBodyPart(actor, 'arm', armAngle);
-        const tipX = dx - tx, tipY = 120 - ty - lift, length = Math.hypot(tipX, tipY);
+        const tipX = dx - tx;
+        const tipY = 120 - ty - lift;
+        const length = Math.hypot(tipX, tipY);
         transformBodyPart(actor, 'herdStaff', radiansToDegrees(-Math.atan2(tipX, tipY)), tx, ty, 1, length / 120);
         transformBodyPart(actor, 'herdGrip', 0, tx, ty);
         transformBodyPart(actor, 'herdLantern', -angle * .5, tx, ty);
@@ -3297,7 +3332,8 @@
             }
             let d = '';
             for (let i = 0; i < 75; i++) {
-                const x = 446 + (i * 37 % 100), y = 330 + (i * 13 % 30);
+                const x = 446 + (i * 37 % 100);
+                const y = 330 + (i * 13 % 30);
                 if (x > 540 && y > 354) {
                     continue;
                 }
@@ -3414,7 +3450,9 @@
             createMary(context);
             return;
         }
-        const baby = actorType === ACTOR_TYPE.INFANT, mary = actorType === ACTOR_TYPE.MARY, robe = mary ? COLORS.fallbackFigures.maryRobe : actorType === ACTOR_TYPE.JOSEPH ? COLORS.fallbackFigures.josephRobe : COLORS.fallbackFigures.defaultRobe;
+        const baby = actorType === ACTOR_TYPE.INFANT;
+        const mary = actorType === ACTOR_TYPE.MARY;
+        const robe = mary ? COLORS.fallbackFigures.maryRobe : actorType === ACTOR_TYPE.JOSEPH ? COLORS.fallbackFigures.josephRobe : COLORS.fallbackFigures.defaultRobe;
         if (baby) {
             createInfantFigure(context);
             return;
@@ -3425,7 +3463,10 @@
         }
         const bodyGroup = createBodyPartGroup(context, 'body', 480, 330);
         createSvgPath(bodyGroup, 'M 450 245 Q 480 230 510 245 L 545 423 Q 480 446 415 423 Z', robe);
-        const jose = actorType === ACTOR_TYPE.JOSEPH, shade = mary ? COLORS.fallbackFigures.maryShade : jose ? COLORS.fallbackFigures.josephShade : COLORS.fallbackFigures.defaultShade, light = mary ? COLORS.fallbackFigures.maryHighlight : jose ? COLORS.fallbackFigures.josephHighlight : COLORS.fallbackFigures.defaultHighlight, trim = mary ? COLORS.fallbackFigures.maryTrim : jose ? COLORS.fallbackFigures.josephTrim : COLORS.fallbackFigures.defaultTrim;
+        const jose = actorType === ACTOR_TYPE.JOSEPH;
+        const shade = mary ? COLORS.fallbackFigures.maryShade : jose ? COLORS.fallbackFigures.josephShade : COLORS.fallbackFigures.defaultShade;
+        const light = mary ? COLORS.fallbackFigures.maryHighlight : jose ? COLORS.fallbackFigures.josephHighlight : COLORS.fallbackFigures.defaultHighlight;
+        const trim = mary ? COLORS.fallbackFigures.maryTrim : jose ? COLORS.fallbackFigures.josephTrim : COLORS.fallbackFigures.defaultTrim;
         const hem = createBodyPartGroup(context, 'robeHem', 480, 350, bodyGroup);
         createSvgPath(hem, 'M 437 350 Q 480 361 523 350 L 545 423 Q 480 446 415 423 Z', robe);
         createSvgPath(hem, 'M 455 350 Q 469 383 443 429 L 463 433 Q 484 388 475 354 Z', shade);
@@ -3507,7 +3548,9 @@
     }
     // Simulation time is independent of wall-clock scheduling and playback UI.
     const simulationClock = (() => {
-        let playing = true, timeSeconds = 0, lastFrameTimeMs = performance.now();
+        let playing = true;
+        let timeSeconds = 0;
+        let lastFrameTimeMs = performance.now();
         return Object.freeze({
             get playing() { return playing; },
             get timeSeconds() { return timeSeconds; },
@@ -3564,7 +3607,9 @@
     }
     const skyStars = [];
     for (let i = 0; i < 205; i++) {
-        const x = 188 + nextSceneRandom() * 1544, y = 25 + nextSceneRandom() * 365, r = .42 + Math.pow(nextSceneRandom(), 2.5) * 2.15;
+        const x = 188 + nextSceneRandom() * 1544;
+        const y = 25 + nextSceneRandom() * 365;
+        const r = .42 + Math.pow(nextSceneRandom(), 2.5) * 2.15;
         const node = createSvgElement(
             'circle',
             { cx: x, cy: y, r, fill: i % 7 === 0 ? COLORS.stars.blueStar : i % 4 === 0 ? COLORS.stars.amberStar : COLORS.stars.neutralStar },
@@ -3578,7 +3623,8 @@
         });
     }
     for (let i = 0; i < 95; i++) {
-        const x = 780 + nextSceneRandom() * 1000, y = 180 - (x - 1320) * .466 + (nextSceneRandom() - .5) * 110;
+        const x = 780 + nextSceneRandom() * 1000;
+        const y = 180 - (x - 1320) * .466 + (nextSceneRandom() - .5) * 110;
         if (y > 15 && y < 390) {
             createSvgElement(
                 'circle',
@@ -3632,7 +3678,9 @@
         }
         if (starUpdateDue) {
             for (let a of skyStars) {
-                let x = a.x ?? (a.x = +a.node.getAttribute('cx')), y = a.y ?? (a.y = +a.node.getAttribute('cy')), cover = 0;
+                let x = a.x ?? (a.x = +a.node.getAttribute('cx'));
+                let y = a.y ?? (a.y = +a.node.getAttribute('cy'));
+                let cover = 0;
                 if ($('clouds').checked) {
                     for (let b of cloudBoundingBoxes) {
                         const d = ((x - b.x - b.w / 2) / (b.w / 2)) ** 2 + ((y - b.y - b.h / 2) / (b.h / 2)) ** 2;
@@ -3675,7 +3723,8 @@
             meteorState.isMeteorActive = true;
             meteorState.meteorCount++;
             meteorState.meteorStartSeconds = meteorState.meteorClockSeconds;
-            const left = nextSceneRandom() < .5, dir = nextSceneRandom() < .5 ? 1 : -1;
+            const left = nextSceneRandom() < .5;
+            const dir = nextSceneRandom() < .5 ? 1 : -1;
             // Left pane: use a lateral sky corridor, avoiding the central star.
             meteorState.meteorDX = dir * (left ? 135 : 320);
             meteorState.meteorDY = left ? 65 + nextSceneRandom() * 20 : 95 + nextSceneRandom() * 40;
@@ -3787,12 +3836,14 @@
             seed = advanceRandomSeed(seed);
             return randomSeedToUnitInterval(seed);
         };
-        const defs = createSvgElement('defs', {}, body), clip = createSvgElement('clipPath', { id: 'camelBodyClip_' + i }, defs);
+        const defs = createSvgElement('defs', {}, body);
+        const clip = createSvgElement('clipPath', { id: 'camelBodyClip_' + i }, defs);
         P(clip, camelBodyOutline, COLORS.shared.clipMaskWhite);
         const fur = createSvgElement('g', { 'clip-path': `url(#camelBodyClip_${i})` }, body);
         const hairs = ['', ''];
         for (let k = 0; k < 100; k++) {
-            const x = -28 + rnd() * 59, y = -29 + rnd() * 43;
+            const x = -28 + rnd() * 59;
+            const y = -29 + rnd() * 43;
             hairs[k % 2] += `M ${x.toFixed(1)} ${y.toFixed(1)} q 1 .4 2 1.4`;
         }
         hairs.forEach((d, k) => {
@@ -3812,7 +3863,10 @@
         createSvgEllipse(pack, 0, -19, 12, 6, COLORS.camelPack.topBundleFill);
         P(pack, 'M -10 -19 Q 0 -22 10 -19 M -6 -24 L -6 -15 M 6 -24 L 6 -15', 'none', COLORS.camelPack.fabricSeam, .65);
         // Individually dressed riders, anchored to the saddle.
-        const king = createSvgElement('g', { 'data-king': i }, body), cloth = [COLORS.kings.firstRobe, COLORS.kings.secondRobe, COLORS.kings.thirdRobe][i], trim = [COLORS.kings.firstTrim, COLORS.kings.secondTrim, COLORS.kings.thirdTrim][i], skin = [COLORS.kings.firstSkin, COLORS.kings.secondSkin, COLORS.kings.thirdSkin][i];
+        const king = createSvgElement('g', { 'data-king': i }, body);
+        const cloth = [COLORS.kings.firstRobe, COLORS.kings.secondRobe, COLORS.kings.thirdRobe][i];
+        const trim = [COLORS.kings.firstTrim, COLORS.kings.secondTrim, COLORS.kings.thirdTrim][i];
+        const skin = [COLORS.kings.firstSkin, COLORS.kings.secondSkin, COLORS.kings.thirdSkin][i];
         P(king, 'M -4 -24 Q -9 -15 -4 -7 L 5 -7 L 4 -12 L 0 -15 L 6 -24 Z', cloth, COLORS.kings.robeOutline, .8);
         P(king, 'M -4 -8 L 5 -8 L 7 -5 L -3 -5 Z', COLORS.kings.shoe);
         P(king, 'M -7 -42 Q 0 -46 7 -41 L 10 -24 Q 2 -19 -8 -24 Z', cloth, COLORS.kings.robeOutline, .8);
@@ -3849,8 +3903,10 @@
     // Distant caravan animation
     // ============================================================================
     function updateCaravanPose(timeSeconds, camelIndex) {
-        const cycle = Math.floor(timeSeconds * CARAVAN_SPEED / CARAVAN_ROUTE_LENGTH), cycleTimeSeconds = timeSeconds - cycle * CARAVAN_CYCLE_SECONDS;
-        const firstSpacingPhase = .031 * cycleTimeSeconds + cycle * 1.71, secondSpacingPhase = .025 * cycleTimeSeconds + cycle * 2.13;
+        const cycle = Math.floor(timeSeconds * CARAVAN_SPEED / CARAVAN_ROUTE_LENGTH);
+        const cycleTimeSeconds = timeSeconds - cycle * CARAVAN_CYCLE_SECONDS;
+        const firstSpacingPhase = .031 * cycleTimeSeconds + cycle * 1.71;
+        const secondSpacingPhase = .025 * cycleTimeSeconds + cycle * 2.13;
         const firstGap = 100 + 24 * Math.sin(firstSpacingPhase + .4) + 7 * Math.sin(secondSpacingPhase + 1.2);
         const secondGap = 112 + 25 * Math.sin(secondSpacingPhase + 2.4) + 8 * Math.sin(firstSpacingPhase + 2.1);
         const firstGapRate = 24 * .031 * Math.cos(firstSpacingPhase + .4) + 7 * .025 * Math.cos(secondSpacingPhase + 1.2);
@@ -3861,7 +3917,9 @@
         return { x: 2050 - cycleTimeSeconds * CARAVAN_SPEED + offset, speed, lateral, travel: cycleTimeSeconds * CARAVAN_SPEED - offset };
     }
     function updateCamelGait(camelGroup, camelIndex, timeSeconds, scale, sceneX, travel = timeSeconds * CARAVAN_SPEED) {
-        const period = CAMEL_GAIT_PERIOD_SECONDS, duty = CAMEL_STANCE_FRACTION, stride = CARAVAN_SPEED * period * duty / scale;
+        const period = CAMEL_GAIT_PERIOD_SECONDS;
+        const duty = CAMEL_STANCE_FRACTION;
+        const stride = CARAVAN_SPEED * period * duty / scale;
         const phase = travel / (CARAVAN_SPEED * period) + camelIndex * CAMEL_PHASE_OFFSET;
         const bob = CAMEL_BOB_AMPLITUDE * Math.cos(4 * Math.PI * phase);
         let cached = camelTransformCache.get(camelGroup);
@@ -3882,7 +3940,8 @@
         const baseGround = ground(sceneX);
         for (const { leg, j, front, phase: legPhase } of cached.legs) {
             const p = ((phase + legPhase) % 1 + 1) % 1;
-            let dx, lift = 0;
+            let dx;
+            let lift = 0;
             if (p < duty) {
                 dx = -stride / 2 + stride * p / duty;
             }
@@ -3891,10 +3950,17 @@
                 dx = stride / 2 - stride * u * u * (3 - 2 * u);
                 lift = (front ? 3.0 : 2.5) * Math.sin(Math.PI * u) ** 2;
             }
-            const hx = j, hy = 5 + bob, fx = j - 1 + dx, fy = 37 - lift + (ground(sceneX + fx * scale) - baseGround) / scale;
-            const vx = fx - hx, vy = fy - hy, d = Math.hypot(vx, vy), ratio = front ? .49 : .55;
+            const hx = j;
+            const hy = 5 + bob;
+            const fx = j - 1 + dx;
+            const fy = 37 - lift + (ground(sceneX + fx * scale) - baseGround) / scale;
+            const vx = fx - hx;
+            const vy = fy - hy;
+            const d = Math.hypot(vx, vy);
+            const ratio = front ? .49 : .55;
             const flex = (front ? -1 : 1) * (.65 + lift * .75);
-            const kx = hx + vx * ratio + vy / d * flex, ky = hy + vy * ratio - vx / d * flex;
+            const kx = hx + vx * ratio + vy / d * flex;
+            const ky = hy + vy * ratio - vx / d * flex;
             const w = leg.dataset.side === '1' ? 1.45 : 1.8;
             leg.setAttribute('d', `M ${hx - w * 1.4} ${hy - 2} Q ${kx - w} ${ky} ${fx - w * .65} ${fy - 2} Q ${fx - 3.5} ${fy - 1} ${fx - 3.5} ${fy} L ${fx + 1.6} ${fy} Q ${fx + 1.9} ${fy - 1} ${fx + w * .65} ${fy - 2} Q ${kx + w} ${ky} ${hx + w * 1.4} ${hy - 2} Z`);
         }
@@ -4008,7 +4074,8 @@
         const layer = createSvgElement('g', { 'clip-path': `url(#${textureId})` }, parentGroup);
         for (let yy = y + 3; yy < y + height; yy += 8 + nextCityRandom() * 4) {
             for (let xx = x - 8; xx < x + width;) {
-                const ww = 9 + nextCityRandom() * 17, hh = 5 + nextCityRandom() * 4;
+                const ww = 9 + nextCityRandom() * 17;
+                const hh = 5 + nextCityRandom() * 4;
                 if (nextCityRandom() < .65) {
                     const j = nextCityRandom() * 2;
                     const n = createCityPath(
@@ -4039,7 +4106,9 @@
     function createCityHouse(x, y, width, height, houseIndex, roof, windows) {
         const g = createSvgElement('g', {}, town);
         // Each house sits on a shallow stone platform, with a darker retaining face.
-        const dep = 12 + houseIndex % 3 * 5, rise = 7 + houseIndex % 4 * 2, bottom = y + 12 + (houseIndex % 3) * 3;
+        const dep = 12 + houseIndex % 3 * 5;
+        const rise = 7 + houseIndex % 4 * 2;
+        const bottom = y + 12 + (houseIndex % 3) * 3;
         createCityPath(
             g,
             `M ${x - 5} ${y - 1} L ${x + dep - 5} ${y - rise - 1} L ${x + width + dep + 5} ${y - rise} L ${x + width + 5} ${y + 3} Z`,
@@ -4069,7 +4138,11 @@
             .8
         ).setAttribute('opacity', .65);
         createCityPath(g, `M ${x} ${y + 1} L ${x + width} ${y + 2}`, 'none', COLORS.town.platformUpperShadow, 2.5).setAttribute('opacity', .55);
-        const t = y - height, depth = 12 + houseIndex % 3 * 5, dy = 7 + houseIndex % 4 * 2, c = [COLORS.town.houseFacadeOchre, COLORS.town.houseFacadeSand, COLORS.town.houseFacadeGrey, COLORS.town.houseFacadeTaupe, COLORS.town.houseFacadeBeige][houseIndex % 5], lean = houseIndex % 3 - 1;
+        const t = y - height;
+        const depth = 12 + houseIndex % 3 * 5;
+        const dy = 7 + houseIndex % 4 * 2;
+        const c = [COLORS.town.houseFacadeOchre, COLORS.town.houseFacadeSand, COLORS.town.houseFacadeGrey, COLORS.town.houseFacadeTaupe, COLORS.town.houseFacadeBeige][houseIndex % 5];
+        const lean = houseIndex % 3 - 1;
         const d = `M ${x} ${y} L ${x + lean} ${t} Q ${x + width * .45} ${t - 2} ${x + width} ${t + 1} L ${x + width - 1} ${y + 1} Z`;
         createCityPath(
             g,
@@ -4160,7 +4233,8 @@
     createCityPath(town, 'M 1437 548 H 1453 L 1455 562 H 1435 Z', COLORS.town.gateRoad);
     createLamp(town, 1445, 532, 5);
     for (let i = 0; i < 130; i++) {
-        const x = 260 + (i * 73) % 565, y = 916 + (i * 37) % 78;
+        const x = 260 + (i * 73) % 565;
+        const y = 916 + (i * 37) % 78;
         createSvgElement(
             'path',
             {
@@ -4175,7 +4249,8 @@
     // Foreground animal construction and poses
     // ============================================================================
     function createOxHead(context, rootGroup, drawStyledPath, horn, face, muzzle, coat, fur) {
-        const headRig = createBodyPartGroup(context, 'head', 495, 377, rootGroup), headGroup = createSvgElement(
+        const headRig = createBodyPartGroup(context, 'head', 495, 377, rootGroup);
+        const headGroup = createSvgElement(
             'g',
             { transform: 'translate(495 377) scale(.79 .94) translate(-495 -377)' },
             headRig
@@ -4254,7 +4329,10 @@
             }
             return `url(#${id})`;
         }
-        const coat = grad('oxCoatGradient', [[0, COLORS.oxBody.coatGradientStart], [.48, COLORS.oxBody.coatGradientMiddle], [1, COLORS.oxBody.coatGradientEnd]]), face = grad('oxFaceGradient', [[0, COLORS.oxBody.faceGradientStart], [.55, COLORS.oxBody.faceGradientMiddle], [1, COLORS.oxBody.faceGradientEnd]]), horn = grad('oxHornGradient', [[0, COLORS.oxBody.hornGradientStart], [.65, COLORS.oxBody.hornGradientMiddle], [1, COLORS.oxBody.hornGradientEnd]]), muzzle = grad('oxMuzzleGradient', [[0, COLORS.oxBody.muzzleGradientStart], [.6, COLORS.oxBody.muzzleGradientMiddle], [1, COLORS.oxBody.muzzleGradientEnd]]);
+        const coat = grad('oxCoatGradient', [[0, COLORS.oxBody.coatGradientStart], [.48, COLORS.oxBody.coatGradientMiddle], [1, COLORS.oxBody.coatGradientEnd]]);
+        const face = grad('oxFaceGradient', [[0, COLORS.oxBody.faceGradientStart], [.55, COLORS.oxBody.faceGradientMiddle], [1, COLORS.oxBody.faceGradientEnd]]);
+        const horn = grad('oxHornGradient', [[0, COLORS.oxBody.hornGradientStart], [.65, COLORS.oxBody.hornGradientMiddle], [1, COLORS.oxBody.hornGradientEnd]]);
+        const muzzle = grad('oxMuzzleGradient', [[0, COLORS.oxBody.muzzleGradientStart], [.6, COLORS.oxBody.muzzleGradientMiddle], [1, COLORS.oxBody.muzzleGradientEnd]]);
         let seed = 139;
         const rnd = () => {
             seed = advanceRandomSeed(seed);
@@ -4263,9 +4341,12 @@
         function fur(parent, id, clipOutline, x, y, w, h, count) {
             const c = createSvgElement('clipPath', { id }, defs);
             drawStyledPath(c, clipOutline, COLORS.shared.clipMaskWhite, 'none');
-            const t = createSvgElement('g', { 'clip-path': `url(#${id})` }, parent), ds = ['', '', ''];
+            const t = createSvgElement('g', { 'clip-path': `url(#${id})` }, parent);
+            const ds = ['', '', ''];
             for (let i = 0; i < count; i++) {
-                const xx = x + rnd() * w, yy = y + rnd() * h, l = 2 + rnd() * 5;
+                const xx = x + rnd() * w;
+                const yy = y + rnd() * h;
+                const l = 2 + rnd() * 5;
                 ds[i % 3] += `M ${xx.toFixed(1)} ${yy.toFixed(1)} q ${(l * .65).toFixed(1)} ${(l * .2).toFixed(1)} ${l.toFixed(1)} ${(l * .65).toFixed(1)}`;
             }
             for (let i = 0; i < 3; i++) {
@@ -4273,14 +4354,16 @@
                 n.setAttribute('opacity', [.46, .42, .48][i]);
             }
         }
-        const tailBase = createSvgElement('g', { transform: 'translate(-35 0)' }, r), tail = createBodyPartGroup(context, 'tail', 357, 409, tailBase);
+        const tailBase = createSvgElement('g', { transform: 'translate(-35 0)' }, r);
+        const tail = createBodyPartGroup(context, 'tail', 357, 409, tailBase);
         drawStyledPath(tail, 'M 360 405 Q 349 412 369 426', 'none', COLORS.oxBody.tailStem, 6);
         const mid = createBodyPartGroup(context, 'tailMid', 369, 426, tail);
         drawStyledPath(mid, 'M 369 426 Q 365 437 383 439', 'none', COLORS.oxBody.tailStem, 4.5);
         const tuft = createBodyPartGroup(context, 'tailTuft', 383, 439, mid);
         drawStyledPath(tuft, 'M 380 435 Q 393 431 402 439 Q 394 446 380 442 Z', COLORS.oxBody.tailTuft);
         drawStyledPath(tuft, 'M 385 438 q 8 -2 13 1 M 385 440 l 10 1', 'none', COLORS.oxBody.tailTuftTexture, .8);
-        const bodyGroup = createBodyPartGroup(context, 'body', 475, 444, r), oxBodyOutline = `M 315 414
+        const bodyGroup = createBodyPartGroup(context, 'body', 475, 444, r);
+        const oxBodyOutline = `M 315 414
             Q 309 389 330 373
             Q 353 353 389 354
             Q 420 353 444 365
@@ -4376,7 +4459,8 @@
         actor.legRigs = context.legRigs;
     }
     function createDonkeyHead(context, rootGroup, drawStyledPath, nextRandom) {
-        const headRig = createBodyPartGroup(context, 'head', 495, 285, rootGroup), headGroup = createSvgElement(
+        const headRig = createBodyPartGroup(context, 'head', 495, 285, rootGroup);
+        const headGroup = createSvgElement(
             'g',
             { transform: 'translate(495 285) scale(.89 .96) translate(-495 -285)' },
             headRig
@@ -4432,7 +4516,8 @@
         drawStyledPath(headGroup, 'M 465 251 Q 470 265 478 271 M 530 249 Q 527 260 523 267', 'none', COLORS.donkeyHead.cheekCrease, 1.1);
         const faceHair = ['', ''];
         for (let i = 0; i < 54; i++) {
-            const x = 480 + nextRandom() * 34, y = 228 + nextRandom() * 35;
+            const x = 480 + nextRandom() * 34;
+            const y = 228 + nextRandom() * 35;
             faceHair[i % 2] += `M ${x.toFixed(1)} ${y.toFixed(1)} q 1 2 1.5 4`;
         }
         faceHair.forEach((d, i) => drawStyledPath(headGroup, d, 'none', i ? COLORS.donkeyHead.faceHairShadow : COLORS.donkeyHead.faceHairHighlight, .65));
@@ -4511,7 +4596,8 @@
             Q 393 377 382 358
             Q 373 346 374 330
             Z`;
-        const defs = createSvgElement('defs', {}, bodyGroup), coat = createSvgElement(
+        const defs = createSvgElement('defs', {}, bodyGroup);
+        const coat = createSvgElement(
             'radialGradient',
             { id: 'donkeyCoatGradient', cx: '.36', cy: '.25', r: '.83' },
             defs
@@ -4564,8 +4650,11 @@
         drawStyledPath(tex, 'M 390 350 H 550 V 415 H 390 Z', 'url(#donkeyBellyGradient)', 'none');
         const hairs = ['', '', ''];
         for (let i = 0; i < 180; i++) {
-            const x = 375 + rnd() * 170, y = 267 + rnd() * 140, z = 2 + rnd() * 5;
-            const dx = x > 480 ? z * .3 : -z * .85, dy = x > 480 ? z : z * .55;
+            const x = 375 + rnd() * 170;
+            const y = 267 + rnd() * 140;
+            const z = 2 + rnd() * 5;
+            const dx = x > 480 ? z * .3 : -z * .85;
+            const dy = x > 480 ? z : z * .55;
             hairs[i % 3] += `M ${x.toFixed(1)} ${y.toFixed(1)} q ${(dx * .6).toFixed(1)} ${(dy * .3).toFixed(1)} ${dx.toFixed(1)} ${dy.toFixed(1)}`;
         }
         hairs.forEach((d, i) => {
@@ -4579,11 +4668,14 @@
     function drawFleece(drawStyledPath, parent, nextRandom, x, y, width, height, highlightColor, shadowColor, count = 90) {
         const paths = ['', '', ''];
         for (let i = 0; i < count; i++) {
-            const u = nextRandom() * 2 - 1, v = nextRandom() * 2 - 1;
+            const u = nextRandom() * 2 - 1;
+            const v = nextRandom() * 2 - 1;
             if (u * u + v * v > .88) {
                 continue;
             }
-            const X = x + width * (u + 1) / 2, Y = y + height * (v + 1) / 2, z = 3 + nextRandom() * 5;
+            const X = x + width * (u + 1) / 2;
+            const Y = y + height * (v + 1) / 2;
+            const z = 3 + nextRandom() * 5;
             const k = i % 3;
             paths[k] += `M ${X.toFixed(1)} ${Y.toFixed(1)} q ${(-z * .6).toFixed(1)} ${(-z * .65).toFixed(1)} ${(-z * .15).toFixed(1)} ${(-z).toFixed(1)} q ${(z * .65).toFixed(1)} ${(-z * .3).toFixed(1)} ${z.toFixed(1)} ${(z * .25).toFixed(1)}`;
         }
@@ -4621,7 +4713,8 @@
             Q 373 433 369 414
             Z`;
         drawStyledPath(bodyGroup, restingLambBodyOutline, COLORS.restingLamb.fleeceBase);
-        const defs = createSvgElement('defs', {}, bodyGroup), clip = createSvgElement('clipPath', { id: 'lambBodyClip' }, defs);
+        const defs = createSvgElement('defs', {}, bodyGroup);
+        const clip = createSvgElement('clipPath', { id: 'lambBodyClip' }, defs);
         drawStyledPath(clip, restingLambBodyOutline, COLORS.shared.clipMaskWhite, 'none');
         const tex = createSvgElement('g', { 'clip-path': 'url(#lambBodyClip)' }, bodyGroup);
         drawStyledPath(tex, 'M 365 407 Q 393 423 423 416 Q 459 434 488 419 Q 524 431 556 399 L 564 451 H 360 Z', COLORS.restingLamb.bellyShadow, 'none');
@@ -4659,12 +4752,15 @@
         const h = createBodyPartGroup(context, 'head', 520, 398, mount);
         const neck = 'M 478 382 Q 491 350 520 356 Q 548 355 558 382 L 557 422 Q 540 449 515 445 Q 490 438 478 413 Z';
         drawStyledPath(h, neck, COLORS.restingLamb.fleeceBase, 'none');
-        const nd = createSvgElement('defs', {}, h), nc = createSvgElement('clipPath', { id: 'lambNeckClip' }, nd);
+        const nd = createSvgElement('defs', {}, h);
+        const nc = createSvgElement('clipPath', { id: 'lambNeckClip' }, nd);
         drawStyledPath(nc, neck, COLORS.shared.clipMaskWhite, 'none');
         const nt = createSvgElement('g', { 'clip-path': 'url(#lambNeckClip)' }, h);
         drawStyledPath(nt, 'M 478 408 Q 517 430 557 405 L 560 450 H 476 Z', COLORS.restingLamb.neckShadow, 'none');
         for (let i = 0; i < 38; i++) {
-            const x = 478 + rnd() * 80, y = 352 + rnd() * 95, z = 3 + rnd() * 5;
+            const x = 478 + rnd() * 80;
+            const y = 352 + rnd() * 95;
+            const z = 3 + rnd() * 5;
             drawStyledPath(
                 nt,
                 `M ${x} ${y} q ${-z} ${-z} 0 ${-z} q ${z} 0 ${z * .6} ${z * .8}`,
@@ -4723,7 +4819,9 @@
         const rootGroup = actor.root;
         rootGroup.replaceChildren();
         rootGroup.setAttribute('stroke-width', '1.8');
-        const wool = sheepIndex ? COLORS.grazingSheep.woolVariantOne : COLORS.grazingSheep.woolVariantZero, shade = sheepIndex ? COLORS.grazingSheep.shadeVariantOne : COLORS.grazingSheep.shadeVariantZero, face = sheepIndex ? COLORS.grazingSheep.faceVariantOne : COLORS.grazingSheep.faceVariantZero;
+        const wool = sheepIndex ? COLORS.grazingSheep.woolVariantOne : COLORS.grazingSheep.woolVariantZero;
+        const shade = sheepIndex ? COLORS.grazingSheep.shadeVariantOne : COLORS.grazingSheep.shadeVariantZero;
+        const face = sheepIndex ? COLORS.grazingSheep.faceVariantOne : COLORS.grazingSheep.faceVariantZero;
         function drawSheepPath(parent, d, fill, stroke = COLORS.grazingSheep.defaultOutline, width = 1.6) {
             return createSvgElement(
                 'path',
@@ -4740,7 +4838,8 @@
             );
             drawSheepPath(rootGroup, `M ${x - 7} 438 L ${x + 7} 438 L ${x + 10} 449 L ${x - 9} 449 Z`, COLORS.grazingSheep.hoofFill);
         }
-        const b = createBodyPartGroup(context, 'body', 477, 355, rootGroup), tail = createBodyPartGroup(context, 'tail', 376, 325, b);
+        const b = createBodyPartGroup(context, 'body', 477, 355, rootGroup);
+        const tail = createBodyPartGroup(context, 'tail', 376, 325, b);
         drawSheepPath(tail, 'M 382 320 Q 360 316 358 337 Q 358 350 370 356 Q 382 342 386 329 Z', shade);
         drawSheepPath(
             b,
@@ -4811,7 +4910,9 @@
         // Neck is a continuous deforming silhouette, anchored inside the shoulder.
         const neck = drawSheepPath(b, '', wool, 'none');
         const clipId = 'grazingSheepNeckClip_' + sheepIndex;
-        const defs = createSvgElement('defs', {}, b), clip = createSvgElement('clipPath', { id: clipId, clipPathUnits: 'userSpaceOnUse' }, defs), clipShape = createSvgElement('path', { d: '' }, clip);
+        const defs = createSvgElement('defs', {}, b);
+        const clip = createSvgElement('clipPath', { id: clipId, clipPathUnits: 'userSpaceOnUse' }, defs);
+        const clipShape = createSvgElement('path', { d: '' }, clip);
         const neckTexture = createSvgElement('g', { 'clip-path': `url(#${clipId})` }, b);
         const neckShade = drawSheepPath(neckTexture, '', shade, 'none');
         const neckCurls = Array.from({ length: 6 }, (_, j) => drawSheepPath(neckTexture, '', 'none', j % 3 === 0 ? COLORS.grazingSheep.neckCurlLight : shade, 1.2));
@@ -4846,15 +4947,21 @@
         drawSheepPath(h, 'M 32.17 15.59 Q 30.61 16.5 29.83 18.32 Q 31.65 17.67 32.17 15.59 Z', COLORS.grazingSheep.nostrilFill, 'none');
         drawSheepPath(h, 'M 27 18.5 Q 27.2 20 27 22', 'none', COLORS.grazingSheep.philtrumLine, .7);
         actor.poseGraze = function(t) {
-            const x = 580 + 20 * t, y = 300 + 98 * t, ang = -8 + 70 * t, rad = degreesToRadians(ang);
+            const x = 580 + 20 * t;
+            const y = 300 + 98 * t;
+            const ang = -8 + 70 * t;
+            const rad = degreesToRadians(ang);
             const pt = (u, v) => [x + 1.25 * (u * Math.cos(rad) - v * Math.sin(rad)), y + 1.25 * (u * Math.sin(rad) + v * Math.cos(rad))].join(' ');
-            const top = pt(-8, -15), bottom = pt(-10, 15);
+            const top = pt(-8, -15);
+            const bottom = pt(-10, 15);
             neck.setAttribute('d', `M 510 280 Q 535 267 550 ${285 + 15 * t} Q ${579 + 16 * t} ${275 + 47 * t} ${top} Q ${pt(0, 0)} ${bottom} Q ${575 - 3 * t} ${353 + 42 * t} 546 369 Q 525 382 511 350 Z`);
             clipShape.setAttribute('d', neck.getAttribute('d'));
             neckShade.setAttribute('d', `M 530 350 Q ${558 + 9 * t} ${345 + 39 * t} ${bottom} L ${pt(-15, 8)} Q ${548 + 6 * t} ${335 + 35 * t} 530 350 Z`);
             for (let j = 0; j < neckCurls.length; j++) {
-                const u = (j % 3) / 2, v = Math.floor(j / 3) / 1.5;
-                const cx = 535 + u * (27 + 16 * t) + v * 9 * t, cy = 296 + v * (43 + 48 * t);
+                const u = (j % 3) / 2;
+                const v = Math.floor(j / 3) / 1.5;
+                const cx = 535 + u * (27 + 16 * t) + v * 9 * t;
+                const cy = 296 + v * (43 + 48 * t);
                 neckCurls[j].setAttribute('d', `M ${cx} ${cy} q -3 -5 1 -7 q 4 -2 7 1`);
             }
             poseBatch.discard(h);
@@ -4869,7 +4976,9 @@
         const rootGroup = actor.root;
         rootGroup.replaceChildren();
         rootGroup.setAttribute('stroke-width', '1.8');
-        const wool = isLamb ? COLORS.walkingSheep.lambWool : sheepIndex % 2 ? COLORS.walkingSheep.adultWoolOdd : COLORS.walkingSheep.adultWoolEven, shade = isLamb ? COLORS.walkingSheep.lambShade : sheepIndex % 2 ? COLORS.walkingSheep.adultShadeOdd : COLORS.walkingSheep.adultShadeEven, face = isLamb ? COLORS.walkingSheep.lambFace : sheepIndex % 2 ? COLORS.walkingSheep.adultFaceOdd : COLORS.walkingSheep.adultFaceEven;
+        const wool = isLamb ? COLORS.walkingSheep.lambWool : sheepIndex % 2 ? COLORS.walkingSheep.adultWoolOdd : COLORS.walkingSheep.adultWoolEven;
+        const shade = isLamb ? COLORS.walkingSheep.lambShade : sheepIndex % 2 ? COLORS.walkingSheep.adultShadeOdd : COLORS.walkingSheep.adultShadeEven;
+        const face = isLamb ? COLORS.walkingSheep.lambFace : sheepIndex % 2 ? COLORS.walkingSheep.adultFaceOdd : COLORS.walkingSheep.adultFaceEven;
         function drawSheepPath(parent, d, fill, stroke = COLORS.walkingSheep.defaultOutline, width = 1.6) {
             return createSvgElement(
                 'path',
@@ -4878,7 +4987,10 @@
             );
         }
         for (let [i, x, far] of [[0, 400, true], [2, 532, true], [1, 422, false], [3, 553, false]]) {
-            const y = 350, l1 = 49, l2 = 48, c = far ? COLORS.walkingSheep.farLegFill : face;
+            const y = 350;
+            const l1 = 49;
+            const l2 = 48;
+            const c = far ? COLORS.walkingSheep.farLegFill : face;
             const group = createSvgElement('g', {}, rootGroup);
             const skin = drawSheepPath(group, '', c, far ? COLORS.walkingSheep.farLegOutline : COLORS.walkingSheep.nearLegOutline, 1.15);
             const light = drawSheepPath(group, '', 'none', far ? COLORS.walkingSheep.farLegHighlight : COLORS.walkingSheep.nearLegHighlight, 1.5);
@@ -4901,7 +5013,8 @@
             context.legRigs.push(rig);
             drawSheepLeg(rig, 0, 0, 0);
         }
-        const b = createBodyPartGroup(context, 'body', 477, 355, rootGroup), tail = createBodyPartGroup(context, 'tail', 376, 325, b);
+        const b = createBodyPartGroup(context, 'body', 477, 355, rootGroup);
+        const tail = createBodyPartGroup(context, 'tail', 376, 325, b);
         drawSheepPath(tail, 'M 382 320 Q 360 316 358 337 Q 358 350 370 356 Q 382 342 386 329 Z', shade);
         drawSheepPath(
             b,
@@ -4972,7 +5085,9 @@
         // Neck is a continuous deforming silhouette, anchored inside the shoulder.
         const neck = drawSheepPath(b, '', wool, 'none');
         const clipId = 'walkingSheepNeckClip_' + sheepIndex;
-        const defs = createSvgElement('defs', {}, b), clip = createSvgElement('clipPath', { id: clipId, clipPathUnits: 'userSpaceOnUse' }, defs), clipShape = createSvgElement('path', { d: '' }, clip);
+        const defs = createSvgElement('defs', {}, b);
+        const clip = createSvgElement('clipPath', { id: clipId, clipPathUnits: 'userSpaceOnUse' }, defs);
+        const clipShape = createSvgElement('path', { d: '' }, clip);
         const neckTexture = createSvgElement('g', { 'clip-path': `url(#${clipId})` }, b);
         const neckShade = drawSheepPath(neckTexture, '', shade, 'none');
         const neckCurls = Array.from({ length: 6 }, (_, j) => drawSheepPath(neckTexture, '', 'none', j % 3 === 0 ? COLORS.walkingSheep.neckCurlLight : shade, 1.2));
@@ -5007,14 +5122,19 @@
         drawSheepPath(h, 'M 21.37 15.87 Q 23.45 16.26 25.14 18.73 Q 22.8 18.34 21.37 15.87 Z', COLORS.walkingSheep.nostrilFill, 'none');
         drawSheepPath(h, 'M 32.17 15.59 Q 30.61 16.5 29.83 18.32 Q 31.65 17.67 32.17 15.59 Z', COLORS.walkingSheep.nostrilFill, 'none');
         drawSheepPath(h, 'M 27 18.5 Q 27.2 20 27 22', 'none', COLORS.walkingSheep.philtrumLine, .7);
-        const x = 580, y = 300, ang = -8, rad = degreesToRadians(ang);
+        const x = 580;
+        const y = 300;
+        const ang = -8;
+        const rad = degreesToRadians(ang);
         const pt = (u, v) => [x + 1.25 * (u * Math.cos(rad) - v * Math.sin(rad)), y + 1.25 * (u * Math.sin(rad) + v * Math.cos(rad))].join(' ');
-        const top = pt(-8, -15), bottom = pt(-10, 15);
+        const top = pt(-8, -15);
+        const bottom = pt(-10, 15);
         neck.setAttribute('d', `M 510 280 Q 535 267 550 285 Q 579 275 ${top} Q ${pt(0, 0)} ${bottom} Q 575 353 546 369 Q 525 382 511 350 Z`);
         clipShape.setAttribute('d', neck.getAttribute('d'));
         neckShade.setAttribute('d', `M 530 350 Q 558 345 ${bottom} L ${pt(-15, 8)} Q 548 335 530 350 Z`);
         for (let j = 0; j < neckCurls.length; j++) {
-            const cx = 535 + (j % 3) / 2 * 27, cy = 296 + Math.floor(j / 3) / 1.5 * 43;
+            const cx = 535 + (j % 3) / 2 * 27;
+            const cy = 296 + Math.floor(j / 3) / 1.5 * 43;
             neckCurls[j].setAttribute('d', `M ${cx} ${cy} q -3 -5 1 -7 q 4 -2 7 1`);
         }
         if (isLamb) {
@@ -5028,7 +5148,8 @@
     // Lighting and ambient effects
     // ============================================================================
     function updateAmbientEffects(lightUpdateDue, starUpdateDue, restPoseUpdateDue) {
-        const intensity = +$('lightRate').value, active = $('lightsOn').checked;
+        const intensity = +$('lightRate').value;
+        const active = $('lightsOn').checked;
         setInputValueIfChanged($('lightText'), Math.round(intensity * 100) + '%');
         setDisplayIfChanged($('starLayer'), $('starsOn').checked ? '' : 'none');
         if (lightUpdateDue) {
@@ -5135,7 +5256,8 @@
         herdState.shepherdPositionX = 1850;
         herdState.herdWaitSeconds = 0;
         herdState.wanderingHerd = [];
-        const r = nextSceneRandom(), n = r < .25 ? 2 : r < .75 ? 3 : 4;
+        const r = nextSceneRandom();
+        const n = r < .25 ? 2 : r < .75 ? 3 : 4;
         let leader = herdLifecycle.take('leader');
         const reused = !!leader;
         if (reused) {
@@ -5161,8 +5283,10 @@
         let gap = 135;
         const lambIndex = nextSceneRandom() < .65 ? Math.floor(nextSceneRandom() * n) : -1;
         for (let i = 0; i < n; i++) {
-            const lamb = i === lambIndex, scale = lamb ? (.29 + nextSceneRandom() * .04) * 1.15 : (.37 + nextSceneRandom() * .09) * 1.30;
-            const y = 855 + i % 2 * 12 + nextSceneRandom() * 8, key = getHerdPoolKey(i, lamb);
+            const lamb = i === lambIndex;
+            const scale = lamb ? (.29 + nextSceneRandom() * .04) * 1.15 : (.37 + nextSceneRandom() * .09) * 1.30;
+            const y = 855 + i % 2 * 12 + nextSceneRandom() * 8;
+            const key = getHerdPoolKey(i, lamb);
             let a = herdLifecycle.take(key);
             const reuse = !!a;
             if (reuse) {
@@ -5196,7 +5320,9 @@
         const leader = herdState.wanderingHerd[0];
         leader.travel += HERD_SPEED * deltaSeconds * interactionController.speedFactor;
         for (let i = 1; i < herdState.wanderingHerd.length; i++) {
-            const a = herdState.wanderingHerd[i], previousActor = herdState.wanderingHerd[i - 1], front = i === 1 ? herdState.shepherdPositionX : previousActor.positionX;
+            const a = herdState.wanderingHerd[i];
+            const previousActor = herdState.wanderingHerd[i - 1];
+            const front = i === 1 ? herdState.shepherdPositionX : previousActor.positionX;
             const target = Math.max(herdState.shepherdPositionX + a.offset + 12 * Math.sin(simulationClock.timeSeconds * .35 + a.phase), front + 105);
             a.nextRest -= deltaSeconds;
             if (a.nextRest <= 0 && a.rest <= 0 && a.positionX - target < 35) {
@@ -5255,7 +5381,10 @@
     bed.setAttribute('stroke', COLORS.manger.strawBedOutline);
     const straw = ['', '', ''];
     for (let i = 0; i < 150; i++) {
-        const x = 485 + (i * 37 % 100), y = 955 + (i * 7 % 9), dx = (i * 11 % 17) - 8, dy = -(3 + i * 5 % 9);
+        const x = 485 + (i * 37 % 100);
+        const y = 955 + (i * 7 % 9);
+        const dx = (i * 11 % 17) - 8;
+        const dy = -(3 + i * 5 % 9);
         straw[i % 3] += `M ${x} ${y} q ${dx * .4} ${dy * .6} ${dx} ${dy}`;
     }
     straw.forEach((d, i) => mp(d, 'none', [COLORS.manger.strawDark, COLORS.manger.strawMiddle, COLORS.manger.strawLight][i], 1.1));
@@ -5274,7 +5403,8 @@
     mp('M 482 964 L 588 964 L 580 975 L 490 975 Z', COLORS.manger.frontUpperBoard, COLORS.manger.frontUpperOutline, 1.5);
     mp('M 490 976 L 580 976 L 575 988 L 495 988 Z', COLORS.manger.frontLowerBoard, COLORS.manger.frontLowerOutline, 1.5);
     for (let i = 0; i < 16; i++) {
-        const x = 494 + (i * 17 % 73), y = 967 + (i * 7 % 19);
+        const x = 494 + (i * 17 % 73);
+        const y = 967 + (i * 7 % 19);
         mp(`M ${x} ${y} q 5 -1 10 0`, 'none', i % 2 ? COLORS.manger.woodGrainDark : COLORS.manger.woodGrainLight, .9);
     }
     for (let x of [499, 572]) {
@@ -5289,7 +5419,10 @@
     for (let k = 0; k < 3; k++) {
         let d = '';
         for (let i = 0; i < 19; i++) {
-            const x = 493 + (i * 17 + k * 7) % 86, y = 964 + (i * 3 % 4), dx = (i * 7 % 11) - 5, dy = -(3 + i * 5 % 7);
+            const x = 493 + (i * 17 + k * 7) % 86;
+            const y = 964 + (i * 3 % 4);
+            const dx = (i * 7 % 11) - 5;
+            const dy = -(3 + i * 5 % 7);
             d += `M ${x} ${y} q ${dx * .4} ${dy * .5} ${dx} ${dy}`;
         }
         createSvgElement(
@@ -5340,7 +5473,10 @@
             transformBodyPart(actor, 'jaw', 0, 0, 1.2 * Math.sin(q * 4) * Math.max(0, Math.sin(q * .23)));
         }
         if (actor.actorType === ACTOR_TYPE.OX) {
-            const phase = q % 26, env = Math.min(1, Math.max(0, (phase - 2) / 2), Math.max(0, (16 - phase) / 2)), chew = q * 4.4, swallow = Math.exp(-((phase - 17) ** 2) / .18);
+            const phase = q % 26;
+            const env = Math.min(1, Math.max(0, (phase - 2) / 2), Math.max(0, (16 - phase) / 2));
+            const chew = q * 4.4;
+            const swallow = Math.exp(-((phase - 17) ** 2) / .18);
             transformBodyPart(actor, 
                 'jaw',
                 .8 * env * Math.sin(chew),
@@ -5352,7 +5488,12 @@
             transformBodyPart(actor, 'body', 0, 0, 0, 1 + .005 * Math.sin(q * 1.5), 1 + .012 * Math.sin(q * 1.5));
         }
         if (actor.actorType === ACTOR_TYPE.DONKEY) {
-            const cycle = Math.floor(q / 18), hash = Math.sin(cycle * 127.1 + actor.seed * 31.7) * 43758.5453, u = hash - Math.floor(hash), local = q - cycle * 18, start = 3 + u * 7, duration = 1.4 + u * .8;
+            const cycle = Math.floor(q / 18);
+            const hash = Math.sin(cycle * 127.1 + actor.seed * 31.7) * 43758.5453;
+            const u = hash - Math.floor(hash);
+            const local = q - cycle * 18;
+            const start = 3 + u * 7;
+            const duration = 1.4 + u * .8;
             const swing = (lag) => {
                 const p = (local - start - lag) / duration;
                 if (p <= 0 || p >= 1) {
@@ -5412,7 +5553,8 @@
         );
     }
     // Decorative architecture and independently animated angels.
-    const stableStoneGroup = $('stableStoneLayer'), stableRoofGroup = $('stableRoofLayer');
+    const stableStoneGroup = $('stableStoneLayer');
+    const stableRoofGroup = $('stableRoofLayer');
     // Local deterministic random stream: does not change the actors' random behaviour.
     let timberRandomSeed = 130;
     function nextTimberRandom() {
@@ -5477,11 +5619,17 @@
             createSvgElement('path', { d: stablePlinthOutline }, clip);
             const masonry = createSvgElement('g', { 'clip-path': `url(#stablePlinthClip_${i})` }, g);
             createSvgElement('path', { d: stablePlinthOutline, fill: COLORS.stableArchitecture.plinthBase }, masonry);
-            let yy = y - 3, row = 0;
+            let yy = y - 3;
+            let row = 0;
             while (yy < y + h) {
-                let rh = 18 + r() * 10, xx = x - 16 - (row % 2) * 13;
+                let rh = 18 + r() * 10;
+                let xx = x - 16 - (row % 2) * 13;
                 while (xx < x + w) {
-                    const sw = 22 + r() * 32, X = xx + 1, Y = yy + 1, W = sw - 2, H = rh - 2;
+                    const sw = 22 + r() * 32;
+                    const X = xx + 1;
+                    const Y = yy + 1;
+                    const W = sw - 2;
+                    const H = rh - 2;
                     const d = `M ${X + 3} ${Y + 2} Q ${X + W * .45} ${Y - 1} ${X + W - 3} ${Y + 2} L ${X + W} ${Y + H * .55} ${X + W - 4} ${Y + H - 1} Q ${X + W * .4} ${Y + H + 1} ${X + 3} ${Y + H - 2} L ${X} ${Y + 6} Z`;
                     const colors = [COLORS.stableArchitecture.plinthStoneTaupe, COLORS.stableArchitecture.plinthStoneWarm, COLORS.stableArchitecture.plinthStoneGrey, COLORS.stableArchitecture.plinthStoneLight, COLORS.stableArchitecture.plinthStoneMiddle];
                     createSvgElement(
@@ -5509,8 +5657,15 @@
     }
     // Curved, tapered, individually weathered trunks.
     function drawTimber(x1, y1, x2, y2, width) {
-        const dx = x2 - x1, dy = y2 - y1, L = Math.hypot(dx, dy), nx = -dy / L, ny = dx / L, g = createSvgElement('g', {}, stableRoofGroup);
-        const bend = (nextTimberRandom() - .5) * Math.min(42, L * .19), phase = nextTimberRandom() * 6.28, taper = .12 + nextTimberRandom() * .24;
+        const dx = x2 - x1;
+        const dy = y2 - y1;
+        const L = Math.hypot(dx, dy);
+        const nx = -dy / L;
+        const ny = dx / L;
+        const g = createSvgElement('g', {}, stableRoofGroup);
+        const bend = (nextTimberRandom() - .5) * Math.min(42, L * .19);
+        const phase = nextTimberRandom() * 6.28;
+        const taper = .12 + nextTimberRandom() * .24;
         const center = t => bend * Math.sin(Math.PI * t) + width * .12 * Math.sin(t * 7 + phase) * Math.sin(Math.PI * t);
         const half = t => width * .5 * (1 + taper * (.5 - t) + .12 * Math.sin(t * 13 + phase));
         const pt = (t, o) => [x1 + dx * t + nx * (center(t) + o), y1 + dy * t + ny * (center(t) + o)].map(v => v.toFixed(1)).join(' ');
@@ -5518,7 +5673,8 @@
             const t = (rev ? 24 - i : i) / 24;
             return pt(t, side * half(t) * (1 + .09 * Math.sin(i * 2.7 + phase)));
         }).join('L');
-        const colors = [COLORS.stableArchitecture.timberBrown, COLORS.stableArchitecture.timberWarm, COLORS.stableArchitecture.timberDark, COLORS.stableArchitecture.timberLight], base = colors[Math.floor(nextTimberRandom() * colors.length)];
+        const colors = [COLORS.stableArchitecture.timberBrown, COLORS.stableArchitecture.timberWarm, COLORS.stableArchitecture.timberDark, COLORS.stableArchitecture.timberLight];
+        const base = colors[Math.floor(nextTimberRandom() * colors.length)];
         createSvgElement(
             'path',
             {
@@ -5610,16 +5766,21 @@
             const colors = [COLORS.stableArchitecture.roofFibreGold, COLORS.stableArchitecture.roofFibreOchre, COLORS.stableArchitecture.roofFibreMiddle, COLORS.stableArchitecture.roofFibreDark, COLORS.stableArchitecture.roofFibreCream, COLORS.stableArchitecture.roofFibreBrown];
             const paths = colors.map(() => []);
             for (let i = 0; i < 1050; i++) {
-                const t = r(), v = r() * 49;
+                const t = r();
+                const v = r() * 49;
                 let [x, y] = xy(t, v);
-                const len = 8 + r() * 18, dx = side * (3 + r() * 12);
+                const len = 8 + r() * 18;
+                const dx = side * (3 + r() * 12);
                 paths[i % colors.length].push(`M ${x.toFixed(1)} ${y.toFixed(1)} q ${(dx * .35).toFixed(1)} ${(len * .45).toFixed(1)} ${dx.toFixed(1)} ${len.toFixed(1)}`);
             }
             paths.forEach((d, i) => drawTimberLine(g, d.join(''), colors[i], i % 3 === 0 ? 1.7 : 1.1, .78));
         }
         // Integrated ridge: overlapping loose fibres, no separate cap or outline.
         for (let i = 0; i < 48; i++) {
-            const side = i % 2 ? 1 : -1, x = 535 + side * (2 + r() * 17), y = 266 + r() * 49, dx = -side * (5 + r() * 15);
+            const side = i % 2 ? 1 : -1;
+            const x = 535 + side * (2 + r() * 17);
+            const y = 266 + r() * 49;
+            const dx = -side * (5 + r() * 15);
             drawTimberLine(
                 g,
                 `M ${x.toFixed(1)} ${y.toFixed(1)} q ${(dx * .45).toFixed(1)} -4 ${dx.toFixed(1)} ${(3 + r() * 9).toFixed(1)}`,
@@ -5631,7 +5792,8 @@
     }
     // Static architectural depth and weathering.
     {
-        const wall = $('stableWallBoards'), depth = $('stableDepthLayer');
+        const wall = $('stableWallBoards');
+        const depth = $('stableDepthLayer');
         let seed = 4611;
         const r = () => ((seed = advanceRandomSeed(seed)) / 4294967296);
         for (let x = 325; x < 755; x += 22 + r() * 25) {
@@ -5644,18 +5806,23 @@
             }
         }
         for (const side of [-1, 1]) {
-            const x = side < 0 ? 250 : 839, inner = side < 0 ? 316 : 766;
+            const x = side < 0 ? 250 : 839;
+            const inner = side < 0 ? 316 : 766;
             for (let j = 1; j < 4; j++) {
-                const t = j / 4, xx = x + (inner - x) * t;
+                const t = j / 4;
+                const xx = x + (inner - x) * t;
                 drawTimberLine(depth, `M ${xx} ${565 + 42 * t} L ${xx} ${896 - 84 * t}`, COLORS.stableArchitecture.sideWallSeam, 1.5, .45);
             }
         }
         const roof = $('roofThatchLayer');
         for (const side of [-1, 1]) {
             const span = side === 1 ? 349 : 339;
-            let d = '', hi = '';
+            let d = '';
+            let hi = '';
             for (let i = 0; i < 95; i++) {
-                const t = r(), x = 535 + side * span * t, y = 265 + 278 * t + 10 * Math.sin(t * 3.1) + 48 + r() * 9;
+                const t = r();
+                const x = 535 + side * span * t;
+                const y = 265 + 278 * t + 10 * Math.sin(t * 3.1) + 48 + r() * 9;
                 d += `M ${x.toFixed(1)} ${y.toFixed(1)} q ${side * 4} 8 ${side * (3 + r() * 8)} ${10 + r() * 12}`;
                 hi += `M ${x.toFixed(1)} ${(y - 20).toFixed(1)} q ${side * 3} 5 ${side * 5} 12`;
             }
@@ -5763,7 +5930,8 @@
             { cx: 0, cy: -60, rx: 23, ry: 7, fill: 'none', stroke: COLORS.angelHead.haloHighlight, 'stroke-width': .6 },
             head
         );
-        const hairColor = isGoldenAngel ? COLORS.angelHead.goldenHair : COLORS.angelHead.silverHair, hairHighlightColor = isGoldenAngel ? COLORS.angelHead.goldenHairHighlight : COLORS.angelHead.silverHairHighlight;
+        const hairColor = isGoldenAngel ? COLORS.angelHead.goldenHair : COLORS.angelHead.silverHair;
+        const hairHighlightColor = isGoldenAngel ? COLORS.angelHead.goldenHairHighlight : COLORS.angelHead.silverHairHighlight;
         createSvgPath(
             head,
             'M -17 -24 Q -24 -37 -20 -49 Q -16 -59 0 -58 Q 19 -58 21 -43 Q 23 -28 17 -13 L 10 -18 L -12 -15 L -19 -19 Z',
@@ -5860,7 +6028,8 @@
     }
 
     function createAngelClothing(root, robeColor, angelOutlineColor, robeShadowColor, robeHighlightColor, robeTrimColor) {
-        const robe = createSvgElement('path', { fill: robeColor, stroke: angelOutlineColor, 'stroke-width': 1.5 }, root), folds = createSvgElement('g', {}, root);
+        const robe = createSvgElement('path', { fill: robeColor, stroke: angelOutlineColor, 'stroke-width': 1.5 }, root);
+        const folds = createSvgElement('g', {}, root);
         createSvgElement(
             'path',
             { d: 'M -12 3 Q -7 32 -29 79 Q -17 76 -9 79 Q -4 45 -2 12 Z', fill: robeShadowColor, opacity: .55 },
@@ -5901,12 +6070,19 @@
     }
 
     function createAngel(x, y, direction, robeColor, periodSeconds) {
-        const root = createSvgElement('g', {}, $('angelLayer')), isGoldenAngel = direction === 1, robeTrimColor = isGoldenAngel ? COLORS.angelBody.goldenRobeTrim : COLORS.angelBody.silverRobeTrim, robeShadowColor = isGoldenAngel ? COLORS.angelBody.goldenRobeShadow : COLORS.angelBody.silverRobeShadow, robeHighlightColor = isGoldenAngel ? COLORS.angelBody.goldenRobeHighlight : COLORS.angelBody.silverRobeHighlight, angelOutlineColor = isGoldenAngel ? COLORS.angelBody.goldenRobeOutline : COLORS.angelBody.silverRobeOutline;
+        const root = createSvgElement('g', {}, $('angelLayer'));
+        const isGoldenAngel = direction === 1;
+        const robeTrimColor = isGoldenAngel ? COLORS.angelBody.goldenRobeTrim : COLORS.angelBody.silverRobeTrim;
+        const robeShadowColor = isGoldenAngel ? COLORS.angelBody.goldenRobeShadow : COLORS.angelBody.silverRobeShadow;
+        const robeHighlightColor = isGoldenAngel ? COLORS.angelBody.goldenRobeHighlight : COLORS.angelBody.silverRobeHighlight;
+        const angelOutlineColor = isGoldenAngel ? COLORS.angelBody.goldenRobeOutline : COLORS.angelBody.silverRobeOutline;
         const halo = createSvgElement(
             'circle',
             { cx: 0, cy: -25, r: 88, fill: 'url(#angelHaloGradient)', opacity: .25 },
             root
-        ), wings = [], feathers = [];
+        );
+        const wings = [];
+        const feathers = [];
         createAngelWings(root, wings, feathers);
         const { robe, folds } = createAngelClothing(root, robeColor, angelOutlineColor, robeShadowColor, robeHighlightColor, robeTrimColor);
         const { head, eyes } = createAngelHead(root, isGoldenAngel);
@@ -5958,13 +6134,15 @@
             brightness: .65 + rnd() * .35
         }));
     })();
-    let lastIlluminatedDustUpdate = -Infinity, isIlluminatedDustVisible = false;
+    let lastIlluminatedDustUpdate = -Infinity;
+    let isIlluminatedDustVisible = false;
     // ============================================================================
     // Angel animation and illuminated dust
     // ============================================================================
     function updateAngelPoses(timeSeconds) {
         for (let angel of angels) {
-            const phaseTimeSeconds = timeSeconds + angel.seed, bob = $('enableAngelFloating').checked ? ANGEL_FLOAT_AMPLITUDE * Math.sin(phaseTimeSeconds * 2 * Math.PI / angel.period) : 0;
+            const phaseTimeSeconds = timeSeconds + angel.seed;
+            const bob = $('enableAngelFloating').checked ? ANGEL_FLOAT_AMPLITUDE * Math.sin(phaseTimeSeconds * 2 * Math.PI / angel.period) : 0;
             setDisplayIfChanged(angel.root, $('showAngels').checked ? '' : 'none');
             if (!$('showAngels').checked) {
                 continue;
@@ -6012,7 +6190,13 @@
         if (visible && (timeSeconds < lastIlluminatedDustUpdate || timeSeconds - lastIlluminatedDustUpdate >= 1 / 15)) {
             lastIlluminatedDustUpdate = timeSeconds;
             for (const particle of illuminatedDustParticles) {
-                const travelProgress = ((particle.phase + timeSeconds * particle.speed) % 1 + 1) % 1, y = 575 + travelProgress * 375, spread = 25 + travelProgress * 56, x = 535 + particle.side * spread + Math.sin(timeSeconds * particle.drift + particle.seed) * particle.amp + Math.sin(timeSeconds * .071 + particle.seed2) * 5, edgeIntensity = Math.max(0, 1 - Math.abs(x - 535) / (spread + 15)), fadeEnvelope = Math.min(1, travelProgress * 9, (1 - travelProgress) * 9), lightIntensity = (BEAM_DUST_LIGHT_BASE + BEAM_DUST_EDGE_GAIN * edgeIntensity) * fadeEnvelope * particle.brightness * (BEAM_DUST_PULSE_BASE + BEAM_DUST_PULSE_AMPLITUDE * Math.sin(timeSeconds * BEAM_DUST_PULSE_RATE + particle.seed2));
+                const travelProgress = ((particle.phase + timeSeconds * particle.speed) % 1 + 1) % 1;
+                const y = 575 + travelProgress * 375;
+                const spread = 25 + travelProgress * 56;
+                const x = 535 + particle.side * spread + Math.sin(timeSeconds * particle.drift + particle.seed) * particle.amp + Math.sin(timeSeconds * .071 + particle.seed2) * 5;
+                const edgeIntensity = Math.max(0, 1 - Math.abs(x - 535) / (spread + 15));
+                const fadeEnvelope = Math.min(1, travelProgress * 9, (1 - travelProgress) * 9);
+                const lightIntensity = (BEAM_DUST_LIGHT_BASE + BEAM_DUST_EDGE_GAIN * edgeIntensity) * fadeEnvelope * particle.brightness * (BEAM_DUST_PULSE_BASE + BEAM_DUST_PULSE_AMPLITUDE * Math.sin(timeSeconds * BEAM_DUST_PULSE_RATE + particle.seed2));
                 setCachedSvgAttribute(particle.n, 'cx', x.toFixed(1));
                 setCachedSvgAttribute(particle.n, 'cy', y.toFixed(1));
                 setCachedSvgAttribute(particle.n, 'opacity', lightIntensity.toFixed(2));
@@ -6037,7 +6221,8 @@
         return herdState.herdWaitSeconds <= 0 && herdState.wanderingHerd[0]?.root.style.visibility !== 'hidden' ? smoothShadow((lampX - left + 30) / 60) * smoothShadow((1732 + 30 - lampX) / 60) : 0;
     }
     const getLightFlicker = (() => {
-        let lastFlickerTimeSeconds, cachedFlickerValue;
+        let lastFlickerTimeSeconds;
+        let cachedFlickerValue;
         return function getLightFlicker() {
             if (lastFlickerTimeSeconds !== simulationClock.timeSeconds) {
                 lastFlickerTimeSeconds = simulationClock.timeSeconds;
@@ -6108,9 +6293,19 @@
             );
         }
     }
+    function getActorShadowRadius(actor) {
+        if (actor.resting) return 105;
+        if (actor.actorType === ACTOR_TYPE.SHEEP) return 55;
+        if (actor.actorType === ACTOR_TYPE.DONKEY || actor.actorType === ACTOR_TYPE.OX) return 75;
+        return 35;
+    }
     function updateActorLighting(actor, sceneX, refreshColorMatrix = true) {
-        const enabled = $('enableLocalLighting').checked, power = $('lightsOn').checked ? +$('lightRate').value : 0;
-        const isFamily = stationaryActors.includes(actor), isLeader = actor.actorType === ACTOR_TYPE.SHEPHERD, lampX = herdState.shepherdPositionX - 63, lampY = (herdState.wanderingHerd[0]?.y ?? 850) - 76.5;
+        const enabled = $('enableLocalLighting').checked;
+        const power = $('lightsOn').checked ? +$('lightRate').value : 0;
+        const isFamily = stationaryActors.includes(actor);
+        const isLeader = actor.actorType === ACTOR_TYPE.SHEPHERD;
+        const lampX = herdState.shepherdPositionX - 63;
+        const lampY = (herdState.wanderingHerd[0]?.y ?? 850) - 76.5;
         if (!actor.light128) {
             initializeActorLighting(actor);
         }
@@ -6132,7 +6327,8 @@
             lighting.filterEnabled = false;
         }
         const visible = enabled && actor.root.style.visibility !== 'hidden';
-        const rx = (actor.resting ? 105 : actor.actorType === ACTOR_TYPE.SHEEP ? 55 : actor.actorType === ACTOR_TYPE.DONKEY || actor.actorType === ACTOR_TYPE.OX ? 75 : 35) * actor.scale, ry = Math.max(3, 8 * actor.scale);
+        const rx = getActorShadowRadius(actor) * actor.scale;
+        const ry = Math.max(3, 8 * actor.scale);
         const strength = isFamily ? Math.min(1, warm * 3) : influence * flicker;
         const offset = Math.max(-22, Math.min(22, (sceneX - (isFamily ? 535 : lampX)) * .065)) * strength;
         if (!visible) {
@@ -6219,7 +6415,9 @@
     );
     // Interaction state is private; rendering consumes envelopes and speed only.
     const interactionController = (() => {
-        let activeInteraction = null, nextInteractionTimeSeconds = EVENT_TIMING.interactionInitial, interactionSpeedFactor = 1;
+        let activeInteraction = null;
+        let nextInteractionTimeSeconds = EVENT_TIMING.interactionInitial;
+        let interactionSpeedFactor = 1;
         const interactionLabels = {
             [INTERACTION_TYPE.CHILD]: 'Jesuskind bewegt sich',
             [INTERACTION_TYPE.FAMILY]: 'Maria und Josef',
@@ -6297,12 +6495,17 @@
     })();
     // Independent infant sleep rhythm; continuous envelopes avoid sudden jumps.
     function updateBabyPose(timeSeconds) {
-        const cycle = Math.floor(timeSeconds / INFANT_SLEEP_CYCLE_SECONDS), cycleTimeSeconds = timeSeconds - cycle * INFANT_SLEEP_CYCLE_SECONDS, hash = Math.sin((cycle + 1) * 127.1) * 43758.5453, randomFraction = hash - Math.floor(hash), start = INFANT_STIR_DELAY_SECONDS + INFANT_STIR_DELAY_RANGE_SECONDS * randomFraction;
+        const cycle = Math.floor(timeSeconds / INFANT_SLEEP_CYCLE_SECONDS);
+        const cycleTimeSeconds = timeSeconds - cycle * INFANT_SLEEP_CYCLE_SECONDS;
+        const hash = Math.sin((cycle + 1) * 127.1) * 43758.5453;
+        const randomFraction = hash - Math.floor(hash);
+        const start = INFANT_STIR_DELAY_SECONDS + INFANT_STIR_DELAY_RANGE_SECONDS * randomFraction;
         const envelope = (delay, duration) => {
             const progress = (cycleTimeSeconds - start - delay) / duration;
             return progress > 0 && progress < 1 ? Math.sin(Math.PI * progress) ** 2 : 0;
         };
-        const stir = envelope(0, INFANT_STIR_DURATION_SECONDS), wake = cycle % 3 === 1 ? envelope(2, INFANT_WAKE_DURATION_SECONDS) : 0;
+        const stir = envelope(0, INFANT_STIR_DURATION_SECONDS);
+        const wake = cycle % 3 === 1 ? envelope(2, INFANT_WAKE_DURATION_SECONDS) : 0;
         return { stir, wake, turn: (cycle % 2 ? 1 : -1) * 9 * envelope(0, 8), mary: envelope(1, 8), jose: envelope(2, 8) };
     }
     function updateMaryInteractionPose(actor, poseTimeSeconds, maryReaction, familyReaction) {
@@ -6333,7 +6536,8 @@
     function updateInfantInteractionPose(actor, poseTimeSeconds, childReaction) {
         actor.bodyParts.babyNimbus.element.setAttribute('opacity', $('showSaints').checked ? (.88 + .10 * Math.sin(simulationClock.timeSeconds * 2 * Math.PI / 16)) : 0);
         const babyPose = updateBabyPose(simulationClock.timeSeconds);
-        const stir = Math.max(childReaction, babyPose.stir), wake = Math.max(babyPose.wake, .75 * childReaction);
+        const stir = Math.max(childReaction, babyPose.stir);
+        const wake = Math.max(babyPose.wake, .75 * childReaction);
         transformBodyPart(actor, 
             'body',
             0,
@@ -6365,7 +6569,8 @@
         );
     }
     function updateRestingLambInteractionPose(actor, poseTimeSeconds, lambReaction) {
-        const awake = Math.max(lambReaction, Math.pow(Math.max(0, Math.sin(poseTimeSeconds * .075)), 8) * .8), blink = 1 - .9 * Math.exp(-Math.pow(((poseTimeSeconds % 8) - .3) / .11, 2));
+        const awake = Math.max(lambReaction, Math.pow(Math.max(0, Math.sin(poseTimeSeconds * .075)), 8) * .8);
+        const blink = 1 - .9 * Math.exp(-Math.pow(((poseTimeSeconds % 8) - .3) / .11, 2));
         transformBodyPart(actor, 'body', 0, 0, 0, 1, 1 + .012 * Math.sin(poseTimeSeconds * 1.35));
         transformBodyPart(actor, 'head', 5 - LAMB_HEAD_WAKE_TILT_DEGREES * awake, 0, -2 * awake);
         for (let eyePartName of ['eyeNear', 'eyeFar']) {
@@ -6375,7 +6580,12 @@
         transformBodyPart(actor, 'ear1', LAMB_FAR_EAR_SWAY_DEGREES * Math.sin(poseTimeSeconds * 7) * Math.pow(Math.max(0, Math.sin(poseTimeSeconds * .23 + 1)), 20));
     }
     function updateInteractionPose(actor, poseTimeSeconds) {
-        const childReaction = interactionController.envelope(INTERACTION_TYPE.CHILD), maryReaction = interactionController.envelope(INTERACTION_TYPE.CHILD, 1, 8), josephReaction = interactionController.envelope(INTERACTION_TYPE.CHILD, 2, 8), familyReaction = interactionController.envelope(INTERACTION_TYPE.FAMILY, 0, 10), lambReaction = interactionController.envelope(INTERACTION_TYPE.LAMB, 0, 10), starReaction = interactionController.envelope(INTERACTION_TYPE.STAR, 1, 9);
+        const childReaction = interactionController.envelope(INTERACTION_TYPE.CHILD);
+        const maryReaction = interactionController.envelope(INTERACTION_TYPE.CHILD, 1, 8);
+        const josephReaction = interactionController.envelope(INTERACTION_TYPE.CHILD, 2, 8);
+        const familyReaction = interactionController.envelope(INTERACTION_TYPE.FAMILY, 0, 10);
+        const lambReaction = interactionController.envelope(INTERACTION_TYPE.LAMB, 0, 10);
+        const starReaction = interactionController.envelope(INTERACTION_TYPE.STAR, 1, 9);
         if (actor === nativityActors.mary) {
             updateMaryInteractionPose(actor, poseTimeSeconds, maryReaction, familyReaction);
         }
@@ -6403,7 +6613,8 @@
     $('stopTestEvent').onclick = interactionController.stop;
     // Fixed, seeded landscape details; never reparent moving actors.
     (() => {
-        const svg = $('windowSvg'), road = $('mainRoadSurface');
+        const svg = $('windowSvg');
+        const road = $('mainRoadSurface');
         const ground = createSvgElement('g', { id: 'landscapeDetailsLayer', 'pointer-events': 'none' }, svg);
         svg.insertBefore(ground, road);
         const distant = createSvgElement('g', { id: 'distantPlantsLayer', 'pointer-events': 'none' }, svg);
@@ -6433,7 +6644,9 @@
             g
         );
         function tree(parent, x, y, scale) {
-            const treeGroup = createSvgElement('g', { transform: `translate(${x} ${y}) scale(${scale})` }, parent), leanSeed = Math.sin(x * 1.73), lean = leanSeed * 9;
+            const treeGroup = createSvgElement('g', { transform: `translate(${x} ${y}) scale(${scale})` }, parent);
+            const leanSeed = Math.sin(x * 1.73);
+            const lean = leanSeed * 9;
             createSvgElement('ellipse', { cx: 3, cy: 1, rx: 30, ry: 5, fill: COLORS.vegetation.treeShadow, opacity: .25 }, treeGroup);
             createSvgElement(
                 'path',
@@ -6462,8 +6675,11 @@
                 1.5,
                 .62
             );
-            const crown = createSvgElement('g', { 'data-tree-crown': '' }, treeGroup), f = n => n.toFixed(1), pal = [COLORS.vegetation.crownDeepGreen, COLORS.vegetation.crownGreen, COLORS.vegetation.crownSage, COLORS.vegetation.crownLightSage, COLORS.vegetation.crownPale];
-            const masses = ['', '', '', '', ''], marks = ['', '', ''];
+            const crown = createSvgElement('g', { 'data-tree-crown': '' }, treeGroup);
+            const f = n => n.toFixed(1);
+            const pal = [COLORS.vegetation.crownDeepGreen, COLORS.vegetation.crownGreen, COLORS.vegetation.crownSage, COLORS.vegetation.crownLightSage, COLORS.vegetation.crownPale];
+            const masses = ['', '', '', '', ''];
+            const marks = ['', '', ''];
             // Broad irregular olive-tree lobes, with open gaps and grouped foliage.
             const lobes = [[-30, -65, 24, 13], [-14, -81, 26, 15], [13, -77, 27, 15], [35, -65, 23, 12], [-5, -60, 28, 14]];
             for (let i = 0; i < lobes.length; i++) {
@@ -6474,12 +6690,18 @@
                 h *= .8 + r() * .4;
                 let d = '';
                 for (let j = 0; j < 14; j++) {
-                    const a = j * Math.PI * 2 / 14, k = .83 + r() * .25;
+                    const a = j * Math.PI * 2 / 14;
+                    const k = .83 + r() * .25;
                     d += (j ? 'L' : 'M') + f(cx + Math.cos(a) * w * k) + ' ' + f(cy + Math.sin(a) * h * k) + ' ';
                 }
                 masses[0] += d + 'Z ';
                 for (let j = 0; j < 45; j++) {
-                    const a = r() * Math.PI * 2, k = Math.sqrt(r()), xx = cx + Math.cos(a) * w * k, yy = cy + Math.sin(a) * h * k, ww = 2 + r() * 5, hh = 1 + r() * 2;
+                    const a = r() * Math.PI * 2;
+                    const k = Math.sqrt(r());
+                    const xx = cx + Math.cos(a) * w * k;
+                    const yy = cy + Math.sin(a) * h * k;
+                    const ww = 2 + r() * 5;
+                    const hh = 1 + r() * 2;
                     const q = 1 + Math.floor(r() * 4);
                     masses[q] += `M ${f(xx - ww)} ${f(yy)} q ${f(ww)} ${f(-hh * 2)} ${f(ww * 2)} ${f(-hh * .4)} q ${f(-ww)} ${f(hh * 2)} ${f(-ww * 2)} ${f(hh * .4)} Z`;
                     if (j % 4 === 0) {
@@ -6491,9 +6713,11 @@
             marks.forEach((d, i) => line(crown, d, [COLORS.vegetation.crownMarkLight, COLORS.vegetation.crownMarkGreen, COLORS.vegetation.crownMarkDark][i], .85, .55));
         }
         function tuft(parent, x, y, scale) {
-            const tuftGroup = createSvgElement('g', { transform: `translate(${x} ${y}) scale(${scale})` }, parent), grassPaths = ['', '', ''];
+            const tuftGroup = createSvgElement('g', { transform: `translate(${x} ${y}) scale(${scale})` }, parent);
+            const grassPaths = ['', '', ''];
             for (let j = 0; j < 5; j++) {
-                const dx = (r() - .5) * 25, bladeHeight = 6 + r() * 17;
+                const dx = (r() - .5) * 25;
+                const bladeHeight = 6 + r() * 17;
                 grassPaths[j % 3] += `M ${(r() - .5) * 7} 0 Q ${dx * .4} ${-bladeHeight * .7} ${dx} ${-bladeHeight}`;
                 r();
             }
@@ -6524,7 +6748,8 @@
         ].forEach(v => tree(distant, ...v));
         [[1110, 1003, .78], [1660, 973, .93], [1700, 1035, .65], [215, 1010, .55]].forEach(v => tree(ground, ...v));
         for (let i = 0; i < 125; i++) {
-            const x = 190 + r() * 1540, y = 915 + r() * 155;
+            const x = 190 + r() * 1540;
+            const y = 915 + r() * 155;
             if (x > 245 && x < 850) {
                 continue;
             }
@@ -6537,7 +6762,8 @@
             }
         }
         for (let i = 0; i < 65; i++) {
-            const x = 1040 + r() * 690, y = 690 + r() * 95;
+            const x = 1040 + r() * 690;
+            const y = 690 + r() * 95;
             if (x > 1390 && x < 1630) {
                 continue;
             }
@@ -6552,22 +6778,28 @@
         const grit = createSvgElement('g', { id: 'roadDetailsLayer', 'pointer-events': 'none' }, svg);
         svg.insertBefore(grit, road.nextSibling);
         for (let i = 0; i < 100; i++) {
-            const t = r(), x = 1028 + 892 * t, y = (1 - t) * (1 - t) * 865 + 2 * t * (1 - t) * 760 + t * t * 830 + (r() - .5) * 42;
+            const t = r();
+            const x = 1028 + 892 * t;
+            const y = (1 - t) * (1 - t) * 865 + 2 * t * (1 - t) * 760 + t * t * 830 + (r() - .5) * 42;
             line(grit, `M ${x} ${y} l ${2 + r() * 5} ${(r() - .5) * 2}`, COLORS.vegetation.groundGrit, .7, .35);
         }
     })();
     // Coherent static terrain and irregular painted road margins.
     (() => {
-        const svg = $('windowSvg'), main = $('mainRoadSurface'), far = distantRoadSurface;
+        const svg = $('windowSvg');
+        const main = $('mainRoadSurface');
+        const far = distantRoadSurface;
         let seed = 413;
-        const r = () => ((seed = advanceRandomSeed(seed)) / 4294967296), f = n => n.toFixed(2);
+        const r = () => ((seed = advanceRandomSeed(seed)) / 4294967296);
+        const f = n => n.toFixed(2);
         const defs = createSvgElement('defs', {}, svg);
         const colors = [COLORS.terrainRoad.groundTextureOlive, COLORS.terrainRoad.groundTextureSand, COLORS.terrainRoad.groundTextureGreen, COLORS.terrainRoad.groundTextureOchre];
         const terrain = $('terrainLayer');
         const surfaces = [...terrain.children, ...svg.children].filter(n => n.tagName.toLowerCase() === 'path' && [COLORS.terrainRoad.rollingGround, COLORS.terrainRoad.lowerGround, COLORS.terrainRoad.foregroundGround].includes(n.getAttribute('fill')));
         surfaces.forEach((p, j) => {
             p.setAttribute('stroke', 'none');
-            const id = 'terrainTextureClip_' + j, clip = createSvgElement('clipPath', { id }, defs);
+            const id = 'terrainTextureClip_' + j;
+            const clip = createSvgElement('clipPath', { id }, defs);
             createSvgElement('path', { d: p.getAttribute('d') }, clip);
             const g = createSvgElement(
                 'g',
@@ -6593,7 +6825,10 @@
             }
             const marks = ['', '', '', ''];
             for (let i = 0; i < 5500; i++) {
-                const x = r() * SCENE_WIDTH, y = 540 + r() * 540, k = .3 + (y - 540) / 540 * .9, l = (2 + r() * 10) * k;
+                const x = r() * SCENE_WIDTH;
+                const y = 540 + r() * 540;
+                const k = .3 + (y - 540) / 540 * .9;
+                const l = (2 + r() * 10) * k;
                 marks[i % 4] += `M ${f(x)} ${f(y)} q ${f(l * .5)} ${f(-r() * 2 * k)} ${f(l)} ${f((r() - .5) * 3 * k)}`;
             }
             marks.forEach((d, i) => createSvgElement(
@@ -6610,25 +6845,38 @@
             ));
             // Low ground cover: broad translucent masses with short, clustered leaves.
             const coverColors = [COLORS.terrainRoad.groundCoverDarkGreen, COLORS.terrainRoad.groundCoverOlive, COLORS.terrainRoad.groundCoverSage, COLORS.terrainRoad.groundCoverDry, COLORS.terrainRoad.groundCoverDeepGreen];
-            const cover = coverColors.map(() => ''), short = coverColors.map(() => ''), leaves = ['', '', ''];
+            const cover = coverColors.map(() => '');
+            const short = coverColors.map(() => '');
+            const leaves = ['', '', ''];
             for (let i = 0; i < 1100; i++) {
-                const x = r() * SCENE_WIDTH, y = 570 + r() * 510, k = .20 + 1.05 * (y - 570) / 510;
+                const x = r() * SCENE_WIDTH;
+                const y = 570 + r() * 510;
+                const k = .20 + 1.05 * (y - 570) / 510;
                 const density = .52 + .30 * Math.sin(x * .013 + y * .021) + .17 * Math.sin(x * .035 - y * .014);
                 if (r() > density) {
                     continue;
                 }
-                const w = (12 + r() * 44) * k, h = (4 + r() * 13) * k;
+                const w = (12 + r() * 44) * k;
+                const h = (4 + r() * 13) * k;
                 for (let j = 0; j < 5; j++) {
-                    const xx = x + (r() - .5) * w * 1.5, yy = y + (r() - .5) * h * 1.5, ww = w * (.3 + r() * .6), hh = h * (.3 + r() * .6);
+                    const xx = x + (r() - .5) * w * 1.5;
+                    const yy = y + (r() - .5) * h * 1.5;
+                    const ww = w * (.3 + r() * .6);
+                    const hh = h * (.3 + r() * .6);
                     cover[(i + j) % 5] += `M ${f(xx - ww)} ${f(yy)} q ${f(ww * .6)} ${f(-hh * 1.7)} ${f(ww)} ${f(-hh)} t ${f(ww)} ${f(hh)} q ${f(-ww * .7)} ${f(hh * 1.6)} ${f(-ww)} ${f(hh)} t ${f(-ww)} ${f(-hh)} Z`;
                 }
                 for (let j = 0; j < 18; j++) {
-                    const xx = x + (r() - .5) * w * 2, yy = y + (r() - .5) * h * 2, ht = (2 + r() * 7) * k, dx = (r() - .5) * ht * 1.7;
+                    const xx = x + (r() - .5) * w * 2;
+                    const yy = y + (r() - .5) * h * 2;
+                    const ht = (2 + r() * 7) * k;
+                    const dx = (r() - .5) * ht * 1.7;
                     short[(i + j) % 5] += `M ${f(xx)} ${f(yy)} q ${f(dx * .4)} ${f(-ht * .7)} ${f(dx)} ${f(-ht)}`;
                 }
                 if (i % 9 === 0) {
                     for (let j = 0; j < 12; j++) {
-                        const xx = x + (r() - .5) * w, yy = y + (r() - .5) * h, z = (2 + r() * 5) * k;
+                        const xx = x + (r() - .5) * w;
+                        const yy = y + (r() - .5) * h;
+                        const z = (2 + r() * 5) * k;
                         leaves[j % 3] += `M ${f(xx - z)} ${f(yy)} q ${f(z)} ${f(-z * 1.5)} ${f(z * 2)} ${f(-z * .4)} q ${f(-z)} ${f(z * 1.4)} ${f(-z * 2)} ${f(z * .4)} Z`;
                     }
                 }
@@ -6649,34 +6897,48 @@
             leaves.forEach((d, i) => createSvgElement('path', { d, fill: coverColors[i], opacity: .68 }, g));
             // Larger painterly vegetation islands; perspective follows ground depth.
             const palette = [COLORS.terrainRoad.grassTextureOlive, COLORS.terrainRoad.grassTextureDry, COLORS.terrainRoad.grassTextureDark, COLORS.terrainRoad.grassTextureGreen, COLORS.terrainRoad.grassTextureSand, COLORS.terrainRoad.grassTextureDeepGreen];
-            const blades = palette.map(() => []), patches = ['', '', '', ''], stones = ['', '', ''], shrubs = ['', '', ''];
+            const blades = palette.map(() => []);
+            const patches = ['', '', '', ''];
+            const stones = ['', '', ''];
+            const shrubs = ['', '', ''];
             for (let i = 0; i < 680; i++) {
-                const cx = r() * SCENE_WIDTH, cy = 550 + r() * 530, k = .23 + 1.15 * (cy - 550) / 530;
+                const cx = r() * SCENE_WIDTH;
+                const cy = 550 + r() * 530;
+                const k = .23 + 1.15 * (cy - 550) / 530;
                 const density = .48 + .30 * Math.sin(cx * .018 + cy * .017) + .19 * Math.sin(cx * .009 - cy * .027);
                 if (r() > density) {
                     continue;
                 }
-                const w = (15 + r() * 38) * k, h = (5 + r() * 13) * k;
+                const w = (15 + r() * 38) * k;
+                const h = (5 + r() * 13) * k;
                 let d = `M ${f(cx - w)} ${f(cy)}`;
                 for (let t = 1; t <= 14; t++) {
-                    const a = Math.PI + t * Math.PI * 2 / 14, rr = .72 + r() * .38;
+                    const a = Math.PI + t * Math.PI * 2 / 14;
+                    const rr = .72 + r() * .38;
                     d += `L${f(cx + Math.cos(a) * w * rr)} ${f(cy + Math.sin(a) * h * rr)} `;
                 }
                 patches[i % 4] += d + 'Z ';
                 for (let t = 0; t < 12 + Math.floor(r() * 17); t++) {
-                    const x = cx + (r() - .5) * w * 2, y = cy + (r() - .5) * h * 2, ht = (6 + r() * 16) * k, dx = (r() - .5) * ht * 1.6;
+                    const x = cx + (r() - .5) * w * 2;
+                    const y = cy + (r() - .5) * h * 2;
+                    const ht = (6 + r() * 16) * k;
+                    const dx = (r() - .5) * ht * 1.6;
                     blades[Math.floor(r() * palette.length)].push(`M ${f(x)} ${f(y)} q ${f(dx * .35)} ${f(-ht * .65)} ${f(dx)} ${f(-ht)}`);
                 }
                 if (r() < .13) {
                     for (let t = 0; t < 4; t++) {
-                        const x = cx + (r() - .5) * w, y = cy + (r() - .5) * h, z = (3 + r() * 7) * k;
+                        const x = cx + (r() - .5) * w;
+                        const y = cy + (r() - .5) * h;
+                        const z = (3 + r() * 7) * k;
                         stones[0] += `M ${f(x - z)} ${f(y)} l ${f(z * .5)} ${f(-z * .6)} ${f(z)} ${f(-z * .15)} ${f(z * .6)} ${f(z * .65)} Z`;
                         stones[1] += `M ${f(x - z * .5)} ${f(y - z * .4)} l ${f(z * .8)} ${f(-z * .25)}`;
                     }
                 }
                 if (r() < .075) {
                     for (let t = 0; t < 8; t++) {
-                        const x = cx + (r() - .5) * w, y = cy - r() * h, z = (4 + r() * 9) * k;
+                        const x = cx + (r() - .5) * w;
+                        const y = cy - r() * h;
+                        const z = (4 + r() * 9) * k;
                         shrubs[t % 3] += `M ${f(x - z)} ${f(y)} q ${f(z * .2)} ${f(-z * 1.4)} ${f(z)} ${f(-z * .7)} q ${f(z)} ${f(-z * .7)} ${f(z)} ${f(z * .7)} q ${f(-z)} ${f(z * .6)} ${f(-2 * z)} 0 Z`;
                     }
                 }
@@ -6706,7 +6968,8 @@
             );
             shrubs.forEach((d, i) => createSvgElement('path', { d, fill: [COLORS.terrainRoad.shrubDark, COLORS.terrainRoad.shrubMiddle, COLORS.terrainRoad.shrubLight][i], opacity: .85 }, g));
             for (let i = 0; i < 22; i++) {
-                const x = 190 + r() * 1540, y = 875 + r() * 190;
+                const x = 190 + r() * 1540;
+                const y = 875 + r() * 190;
                 if (x > 245 && x < 850) {
                     continue;
                 }
@@ -6718,7 +6981,8 @@
                 );
                 let d = '';
                 for (let j = 0; j < 11; j++) {
-                    const dx = (r() - .5) * 28, h = 8 + r() * 15;
+                    const dx = (r() - .5) * 28;
+                    const h = 8 + r() * 15;
                     d += `M ${f((r() - .5) * 12)} 0 Q ${f(dx * .4)} ${f(-h * .65)} ${f(dx)} ${f(-h)}`;
                 }
                 createSvgElement(
@@ -6731,12 +6995,20 @@
         for (const [p, near] of [[main, true], [far, false]]) {
             const g = createSvgElement('g', { ...(near ? { id: 'mainRoadVergeLayer' } : { id: 'distantRoadVergeLayer' }), 'pointer-events': 'none', 'data-bitmap-cache': 'road' }, p.parentNode);
             p.parentNode.insertBefore(g, p.nextSibling);
-            const len = p.getTotalLength(), sides = near ? [-1, 1] : [1], edges = [];
+            const len = p.getTotalLength();
+            const sides = near ? [-1, 1] : [1];
+            const edges = [];
             const noise = t => Math.sin(t * .075) * 3.8 + Math.sin(t * .031 + 1) * 5.8 + Math.sin(t * .19) * 1.9;
             for (const side of sides) {
                 const pts = [];
                 for (let t = 0; t <= len; t += 3) {
-                    const a = p.getPointAtLength(t), b = p.getPointAtLength(Math.min(len, t + 1)), dx = b.x - a.x, dy = b.y - a.y, n = Math.hypot(dx, dy) || 1, k = near ? 1 : Math.max(.25, (a.y - 520) / 330), off = near ? 32.5 : 0;
+                    const a = p.getPointAtLength(t);
+                    const b = p.getPointAtLength(Math.min(len, t + 1));
+                    const dx = b.x - a.x;
+                    const dy = b.y - a.y;
+                    const n = Math.hypot(dx, dy) || 1;
+                    const k = near ? 1 : Math.max(.25, (a.y - 520) / 330);
+                    const off = near ? 32.5 : 0;
                     pts.push([a.x - side * dy / n * (off + noise(t + side * 80) * k), a.y + side * dx / n * (off + noise(t + side * 80) * k)]);
                 }
                 edges.push(pts);
@@ -6744,7 +7016,8 @@
             const pathOf = pts => pts.map((a, i) => (i ? 'L' : 'M') + f(a[0]) + ' ' + f(a[1])).join(' ');
             const shape = near ? pathOf(edges[0].concat(edges[1].slice().reverse())) + 'Z' : pathOf(edges[0]) + 'Z';
             p.setAttribute('opacity', '0'); // original geometry retained for route sampling
-            const clipId = 'roadTextureClip' + (near ? 'N' : 'F'), cl = createSvgElement('clipPath', { id: clipId }, defs);
+            const clipId = 'roadTextureClip' + (near ? 'N' : 'F');
+            const cl = createSvgElement('clipPath', { id: clipId }, defs);
             createSvgElement('path', { d: shape }, cl);
             createSvgElement(
                 'path',
@@ -6759,15 +7032,23 @@
                 g
             );
             createSvgElement('path', { d: shape, fill: COLORS.terrainRoad.roadSurface }, g);
-            const tex = createSvgElement('g', { 'clip-path': `url(#${clipId})` }, g), bb = p.getBBox();
+            const tex = createSvgElement('g', { 'clip-path': `url(#${clipId})` }, g);
+            const bb = p.getBBox();
             const marks = ['', '', '', ''];
             for (let i = 0; i < (near ? 3600 : 2100); i++) {
-                const x = bb.x - 40 + r() * (bb.width + 80), y = bb.y - 40 + r() * (bb.height + 80), k = near ? 1 : Math.max(.23, (y - 520) / 330), l = (2 + r() * 13) * k;
+                const x = bb.x - 40 + r() * (bb.width + 80);
+                const y = bb.y - 40 + r() * (bb.height + 80);
+                const k = near ? 1 : Math.max(.23, (y - 520) / 330);
+                const l = (2 + r() * 13) * k;
                 marks[i % 4] += `M ${f(x)} ${f(y)} q ${f(l * .5)} ${f((r() - .5) * 4 * k)} ${f(l)} ${f((r() - .5) * 3 * k)}`;
             }
             const worn = ['', '', ''];
             for (let i = 0; i < 550; i++) {
-                const x = bb.x - 35 + r() * (bb.width + 70), y = bb.y - 35 + r() * (bb.height + 70), k = near ? 1 : Math.max(.2, (y - 520) / 330), w = (4 + r() * 20) * k, h = (1 + r() * 5) * k;
+                const x = bb.x - 35 + r() * (bb.width + 70);
+                const y = bb.y - 35 + r() * (bb.height + 70);
+                const k = near ? 1 : Math.max(.2, (y - 520) / 330);
+                const w = (4 + r() * 20) * k;
+                const h = (1 + r() * 5) * k;
                 worn[i % 3] += `M ${f(x - w)} ${f(y)} q ${f(w * .8)} ${f(-h * 2)} ${f(w * 2)} 0 q ${f(-w)} ${f(h * 1.5)} ${f(-w * 2)} 0 Z`;
             }
             worn.forEach((d, i) => createSvgElement('path', { d, fill: [COLORS.terrainRoad.wornRoadDark, COLORS.terrainRoad.wornRoadLight, COLORS.terrainRoad.wornRoadMiddle][i], opacity: .36 }, tex));
@@ -6784,15 +7065,20 @@
                 tex
             ));
             // Sparse irregular clusters, not a continuous fringe.
-            const patches = ['', '', ''], blades = ['', ''];
+            const patches = ['', '', ''];
+            const blades = ['', ''];
             for (const pts of edges) {
                 for (let i = 5; i < pts.length - 5; i += 1 + Math.floor(r() * 9)) {
                     if (r() < .63) {
                         continue;
                     }
-                    let [x, y] = pts[i], k = near ? 1 : Math.max(.23, (y - 520) / 330);
+                    let [x, y] = pts[i];
+                    let k = near ? 1 : Math.max(.23, (y - 520) / 330);
                     for (let j = 0; j < 3 + Math.floor(r() * 7); j++) {
-                        const xx = x + (r() - .5) * 48 * k, yy = y + (r() - .5) * 30 * k, w = (3 + r() * 12) * k, h = (2 + r() * 5) * k;
+                        const xx = x + (r() - .5) * 48 * k;
+                        const yy = y + (r() - .5) * 30 * k;
+                        const w = (3 + r() * 12) * k;
+                        const h = (2 + r() * 5) * k;
                         patches[j % 3] += `M ${f(xx - w)} ${f(yy)} q ${f(w)} ${f(-h * 2)} ${f(w * 2)} 0 q ${f(-w)} ${f(h * 2)} ${f(-w * 2)} 0 Z`;
                         if (r() < .48) {
                             const z = (5 + r() * 12) * k;
@@ -6818,12 +7104,16 @@
     })();
     // Terrain depth, olive foliage and sparse roadside stones.
     (() => {
-        const svg = $('windowSvg'), defs = createSvgElement('defs', {}, svg);
+        const svg = $('windowSvg');
+        const defs = createSvgElement('defs', {}, svg);
         let seed = 417;
-        const r = () => ((seed = advanceRandomSeed(seed)) / 4294967296), f = n => n.toFixed(2);
+        const r = () => ((seed = advanceRandomSeed(seed)) / 4294967296);
+        const f = n => n.toFixed(2);
         const hills = [...svg.children].filter(n => n.tagName.toLowerCase() === 'path' && [COLORS.hillGradients.distantRidgeBase, COLORS.hillGradients.middleRidgeBase, COLORS.hillGradients.nearRidgeBase, COLORS.hillGradients.foregroundBase].includes(n.getAttribute('fill')));
         hills.forEach((p, i) => {
-            const base = p.getAttribute('fill'), id = 'hillGradient_' + i, gr = createSvgElement('linearGradient', { id, x1: '0%', y1: '0%', x2: '30%', y2: '100%' }, defs);
+            const base = p.getAttribute('fill');
+            const id = 'hillGradient_' + i;
+            const gr = createSvgElement('linearGradient', { id, x1: '0%', y1: '0%', x2: '30%', y2: '100%' }, defs);
             const shades = {
                 [COLORS.hillGradients.distantRidgeBase]: [COLORS.hillGradients.distantRidgeLight, COLORS.hillGradients.distantRidgeShadow],
                 [COLORS.hillGradients.middleRidgeBase]: [COLORS.hillGradients.middleRidgeLight, COLORS.hillGradients.middleRidgeShadow],
@@ -6836,16 +7126,29 @@
         const main = $('mainRoadSurface');
         const layer = $('mainRoadVergeLayer');
         const len = main.getTotalLength();
-        const rocks = ['', '', ''], grass = ['', ''];
+        const rocks = ['', '', ''];
+        const grass = ['', ''];
         for (let i = 0; i < 34; i++) {
-            const t = 8 + r() * (len - 16), a = main.getPointAtLength(t), b = main.getPointAtLength(t + 1), dx = b.x - a.x, dy = b.y - a.y, n = Math.hypot(dx, dy) || 1, side = r() < .5 ? -1 : 1, x = a.x - side * dy / n * (34 + r() * 12), y = a.y + side * dx / n * (34 + r() * 12);
+            const t = 8 + r() * (len - 16);
+            const a = main.getPointAtLength(t);
+            const b = main.getPointAtLength(t + 1);
+            const dx = b.x - a.x;
+            const dy = b.y - a.y;
+            const n = Math.hypot(dx, dy) || 1;
+            const side = r() < .5 ? -1 : 1;
+            const x = a.x - side * dy / n * (34 + r() * 12);
+            const y = a.y + side * dx / n * (34 + r() * 12);
             for (let j = 0; j < 3; j++) {
-                const xx = x + (r() - .5) * 17, yy = y + (r() - .5) * 9, z = 1.5 + r() * 3;
+                const xx = x + (r() - .5) * 17;
+                const yy = y + (r() - .5) * 9;
+                const z = 1.5 + r() * 3;
                 rocks[0] += `M ${f(xx - z)} ${f(yy)} q ${f(z)} ${f(-z * 1.8)} ${f(z * 2)} 0 q ${f(-z)} ${f(z * .7)} ${f(-z * 2)} 0 Z`;
                 rocks[1] += `M ${f(xx - z * .6)} ${f(yy - z * .5)} l ${f(z)} ${f(-z * .3)}`;
             }
             for (let j = 0; j < 5; j++) {
-                const xx = x + (r() - .5) * 18, yy = y + (r() - .5) * 8, h = 2 + r() * 5;
+                const xx = x + (r() - .5) * 18;
+                const yy = y + (r() - .5) * 8;
+                const h = 2 + r() * 5;
                 grass[j % 2] += `M ${f(xx)} ${f(yy)} q ${f((r() - .5) * 4)} ${f(-h * .6)} ${f((r() - .5) * 7)} ${f(-h)}`;
             }
         }
@@ -6872,7 +7175,10 @@
     for (let side of [-1, 1]) {
         const end = 535 + side * (side === 1 ? 330 : 320);
         for (let i = 0; i < 24; i++) {
-            const t = (i + .5) / 24, x = 535 + (end - 535) * t + side * 8, y = 319 + 278 * t + 10 * Math.sin(t * 3.1) + 5 * Math.sin(i * 2.1), len = 19 + 11 * (.5 + .5 * Math.sin(i * 4.7));
+            const t = (i + .5) / 24;
+            const x = 535 + (end - 535) * t + side * 8;
+            const y = 319 + 278 * t + 10 * Math.sin(t * 3.1) + 5 * Math.sin(i * 2.1);
+            const len = 19 + 11 * (.5 + .5 * Math.sin(i * 4.7));
             createSvgElement(
                 'path',
                 {
@@ -6980,7 +7286,8 @@
     };
     // Wind rendering caches are private to this subsystem.
     const { setCachedWindTransform, getWindMetadata } = (() => {
-        const windMetadataCache = new WeakMap(), windTransformCache = new WeakMap();
+        const windMetadataCache = new WeakMap();
+        const windTransformCache = new WeakMap();
         function setCachedWindTransform(element, transform) {
             if (windTransformCache.get(element) !== transform) {
                 element.setAttribute('transform', transform);
@@ -7019,14 +7326,20 @@
             dustDevilGroup.setAttribute('display', active ? 'inline' : 'none');
         }
         if (active) {
-            const age = simulationClock.timeSeconds - dustState.dustStartTimeSeconds, fade = Math.sin(Math.PI * u) ** .8, height = 119 * Math.min(1, u * 6, (1 - u) * 5), x = dustState.dustDevilPositionX + u * 130, y = getRoadY(x) + Math.sin(u * 3) * 5;
+            const age = simulationClock.timeSeconds - dustState.dustStartTimeSeconds;
+            const fade = Math.sin(Math.PI * u) ** .8;
+            const height = 119 * Math.min(1, u * 6, (1 - u) * 5);
+            const x = dustState.dustDevilPositionX + u * 130;
+            const y = getRoadY(x) + Math.sin(u * 3) * 5;
             const bend = h => h * (13 + 6.5 * Math.sin(age * 1.1 + h * 2));
             const radius = h => 11.5 + 16.5 * h;
             dustDevilBase.setAttribute('cx', x);
             dustDevilBase.setAttribute('cy', y);
             dustDevilBase.setAttribute('opacity', fade * .72);
             dustDevilParticles.forEach((treeCrown, i) => {
-                const h = (i / 32 + age * .29) % 1, a = age * 5.5 + i * 2.399 + h * 5, depth = Math.cos(a);
+                const h = (i / 32 + age * .29) % 1;
+                const a = age * 5.5 + i * 2.399 + h * 5;
+                const depth = Math.cos(a);
                 treeCrown.setAttribute('cx', (x + bend(h) + Math.sin(a) * radius(h)).toFixed(2));
                 treeCrown.setAttribute('cy', (y - height * h + depth * 3).toFixed(2));
                 setCachedSvgAttribute(treeCrown, 'fill', `url(#dustSandGradient_${h < .28 ? 0 : h < .67 ? 1 : 2})`);
@@ -7035,7 +7348,8 @@
             dustDevilRibbons.forEach((treeCrown, i) => {
                 let d = '';
                 for (let j = 0; j <= 24; j++) {
-                    const h = j / 24, a = age * 5.5 + i * 2.094 + h * 10;
+                    const h = j / 24;
+                    const a = age * 5.5 + i * 2.094 + h * 10;
                     d += (j ? ' L' : 'M') + (x + bend(h) + Math.sin(a) * radius(h)).toFixed(1) + ' ' + (y - height * h + Math.cos(a) * 3).toFixed(1);
                 }
                 treeCrown.setAttribute('d', d);
@@ -7060,11 +7374,16 @@
         );
     }
     for (let i = 0; i < 65; i++) {
-        const x = 258 + nextFloorRandom() * 565, y = 907 + nextFloorRandom() * 88, w = 8 + nextFloorRandom() * 28, h = 2 + nextFloorRandom() * 5;
+        const x = 258 + nextFloorRandom() * 565;
+        const y = 907 + nextFloorRandom() * 88;
+        const w = 8 + nextFloorRandom() * 28;
+        const h = 2 + nextFloorRandom() * 5;
         drawFloorPath(`M ${x} ${y} q ${w * .4} ${-h * 2} ${w} 0 q ${-w * .3} ${h * 2} ${-w} 0 Z`, i % 2 ? COLORS.stableFloor.earthPatchDark : COLORS.stableFloor.earthPatchLight).setAttribute('opacity', .35);
     }
     for (let i = 0; i < 48; i++) {
-        const x = 260 + nextFloorRandom() * 555, y = 912 + nextFloorRandom() * 85, w = 3 + nextFloorRandom() * 9;
+        const x = 260 + nextFloorRandom() * 555;
+        const y = 912 + nextFloorRandom() * 85;
+        const w = 3 + nextFloorRandom() * 9;
         drawFloorPath(`M${x} ${y}l${w * .3} -3 ${w * .6} 1 2 3 -${w} 2Z`, COLORS.stableFloor.stoneSurface, COLORS.stableFloor.stoneOutline, .8);
     }
     const stableHayGroup = createSvgElement('g', {}, stableFloorGroup);
@@ -7078,7 +7397,12 @@
             stableHayGroup
         );
         for (let i = 0; i < count; i++) {
-            const a = nextFloorRandom() * Math.PI * 2, r = Math.sqrt(nextFloorRandom()), x = cx + Math.cos(a) * rx * r, y = cy + Math.sin(a) * ry * r, len = 9 + nextFloorRandom() * 22, dy = (nextFloorRandom() - .5) * 16;
+            const a = nextFloorRandom() * Math.PI * 2;
+            const r = Math.sqrt(nextFloorRandom());
+            const x = cx + Math.cos(a) * rx * r;
+            const y = cy + Math.sin(a) * ry * r;
+            const len = 9 + nextFloorRandom() * 22;
+            const dy = (nextFloorRandom() - .5) * 16;
             drawFloorPath(
                 `M ${x} ${y} q ${len * .45} ${dy - 4} ${len} ${dy}`,
                 'none',
@@ -7089,7 +7413,10 @@
         }
     }
     for (let i = 0; i < 220; i++) {
-        const x = 252 + nextFloorRandom() * 565, y = 910 + nextFloorRandom() * 94, l = 6 + nextFloorRandom() * 23, dy = (nextFloorRandom() - .5) * 18;
+        const x = 252 + nextFloorRandom() * 565;
+        const y = 910 + nextFloorRandom() * 94;
+        const l = 6 + nextFloorRandom() * 23;
+        const dy = (nextFloorRandom() - .5) * 18;
         const n = drawFloorPath(
             `M ${x} ${y} q ${l * .5} ${dy - 3} ${l} ${dy}`,
             'none',
@@ -7117,7 +7444,8 @@
         drawFloorPath('M 11 -29 Q 24 -30 21 -20', 'none', COLORS.stableVessels.jugHandleHighlight, .9, jarGroup);
         const jarPathData = 'M -8 -37 Q -7 -29 -13 -25 Q -25 -12 -15 -3 Q 0 5 15 -3 Q 25 -14 12 -25 L 8 -37 Z';
         drawFloorPath(jarPathData, COLORS.stableVessels.jugClay, COLORS.stableVessels.jugOutline, 1.1, jarGroup);
-        const id = 'jarTextureClip_' + x, jarClipPath = createSvgElement('clipPath', { id }, jarGroup);
+        const id = 'jarTextureClip_' + x;
+        const jarClipPath = createSvgElement('clipPath', { id }, jarGroup);
         drawFloorPath(jarPathData, COLORS.shared.clipMaskWhite, 'none', 0, jarClipPath);
         const textureGroup = createSvgElement('g', { 'clip-path': `url(#${id})` }, jarGroup);
         drawFloorPath(
@@ -7130,7 +7458,9 @@
         drawFloorPath('M 8 -35 Q 9 -27 16 -20 Q 25 -7 11 0 L 22 4 L 29 -22 Z', COLORS.stableVessels.jugShade, 'none', 0, textureGroup).setAttribute('opacity', .35);
         const texturePaths = ['', '', ''];
         for (let i = 0; i < 105; i++) {
-            const x = -23 + nextPropRandom() * 46, y = -36 + nextPropRandom() * 39, markLength = .5 + nextPropRandom() * 2.5;
+            const x = -23 + nextPropRandom() * 46;
+            const y = -36 + nextPropRandom() * 39;
+            const markLength = .5 + nextPropRandom() * 2.5;
             texturePaths[i % 3] += `M ${x.toFixed(2)} ${y.toFixed(2)} q ${markLength.toFixed(2)} -.4 ${(markLength * 1.5).toFixed(2)} .1`;
         }
         texturePaths.forEach((jarPathData, i) => drawFloorPath(jarPathData, 'none', [COLORS.stableVessels.jugGrainDark, COLORS.stableVessels.jugGrainLight, COLORS.stableVessels.jugGrainMiddle][i], .48, textureGroup).setAttribute('opacity', .5));
@@ -7163,7 +7493,8 @@
     for (let row = 0; row < 7; row++) {
         const y = -24 + row * 4;
         for (let col = 0; col < 12; col++) {
-            const x = -27 + col * 4.8 + (row % 2) * 2.4, j = (nextPropRandom() - .5) * 1.1;
+            const x = -27 + col * 4.8 + (row % 2) * 2.4;
+            const j = (nextPropRandom() - .5) * 1.1;
             basketWeavePaths[(row + col) % 3] += `M ${x.toFixed(1)} ${(y + j).toFixed(1)} q 2.1 1.5 4.5 .4`;
         }
     }
@@ -7176,7 +7507,10 @@
     drawFloorPath('M -23 -23 Q -11 -15 1 -17 Q 14 -17 23 -24', 'none', COLORS.stableVessels.basketRimHighlight, 2.3, basketGroup);
     // Foreground straw and worn earth, behind actors.
     for (let i = 0; i < 95; i++) {
-        const x = 246 + nextFloorRandom() * 585, y = 982 + nextFloorRandom() * 55, l = 12 + nextFloorRandom() * 32, dy = (nextFloorRandom() - .5) * 22;
+        const x = 246 + nextFloorRandom() * 585;
+        const y = 982 + nextFloorRandom() * 55;
+        const l = 12 + nextFloorRandom() * 32;
+        const dy = (nextFloorRandom() - .5) * 22;
         drawFloorPath(
             `M ${x} ${y} q ${l * .4} ${dy - 5} ${l} ${dy}`,
             'none',
@@ -7186,7 +7520,9 @@
         );
     }
     for (let i = 0; i < 24; i++) {
-        const x = 252 + nextFloorRandom() * 570, y = 990 + nextFloorRandom() * 43, w = 5 + nextFloorRandom() * 12;
+        const x = 252 + nextFloorRandom() * 570;
+        const y = 990 + nextFloorRandom() * 43;
+        const w = 5 + nextFloorRandom() * 12;
         drawFloorPath(`M${x} ${y}q${w * .4} -5 ${w} -1l-2 4 -${w - 2} 1Z`, COLORS.stableBedding.beddingStone, COLORS.stableBedding.beddingStoneOutline, 1.1);
     }
     // A few foreground straw strands anchor the vessels to the ground.
@@ -7201,7 +7537,10 @@
     }
     // Visible earthenware bands and basket contents.
     for (let i = 0; i < 28; i++) {
-        const x = -18 + nextFloorRandom() * 36, y = -23 - nextFloorRandom() * 5, dx = (nextFloorRandom() - .4) * 20, dy = -5 - nextFloorRandom() * 12;
+        const x = -18 + nextFloorRandom() * 36;
+        const y = -23 - nextFloorRandom() * 5;
+        const dx = (nextFloorRandom() - .4) * 20;
+        const dy = -5 - nextFloorRandom() * 12;
         drawFloorPath(
             `M ${x} ${y} q ${dx * .45} ${dy * .7} ${dx} ${dy}`,
             'none',
@@ -7217,7 +7556,8 @@
         beddingRandomSeed = advanceRandomSeed(beddingRandomSeed);
         return randomSeedToUnitInterval(beddingRandomSeed);
     };
-    const beddingGroup = createSvgElement('g', { 'pointer-events': 'none' }, stableHayGroup), beddingPaths = ['', '', '', ''];
+    const beddingGroup = createSvgElement('g', { 'pointer-events': 'none' }, stableHayGroup);
+    const beddingPaths = ['', '', '', ''];
     for (const [cx, cy, rx, ry, count] of [
         [315, 988, 105, 36, 240],
         [510, 980, 100, 35, 190],
@@ -7226,11 +7566,17 @@
         [690, 935, 95, 18, 100]
     ]) {
         for (let i = 0; i < count; i++) {
-            const a = nextBeddingRandom() * Math.PI * 2, r = Math.sqrt(nextBeddingRandom()), x = cx + Math.cos(a) * rx * r, y = cy + Math.sin(a) * ry * r;
+            const a = nextBeddingRandom() * Math.PI * 2;
+            const r = Math.sqrt(nextBeddingRandom());
+            const x = cx + Math.cos(a) * rx * r;
+            const y = cy + Math.sin(a) * ry * r;
             if (x < 245 || x > 846 || y > 1041) {
                 continue;
             }
-            const l = 6 + nextBeddingRandom() * 23, ang = nextBeddingRandom() * Math.PI * 2, dx = Math.cos(ang) * l, dy = Math.sin(ang) * l * .46;
+            const l = 6 + nextBeddingRandom() * 23;
+            const ang = nextBeddingRandom() * Math.PI * 2;
+            const dx = Math.cos(ang) * l;
+            const dy = Math.sin(ang) * l * .46;
             beddingPaths[i % 4] += `M ${x.toFixed(1)} ${y.toFixed(1)} q ${(dx * .48).toFixed(1)} ${(dy * .5 - 2).toFixed(1)} ${dx.toFixed(1)} ${dy.toFixed(1)}`;
         }
     }
@@ -7247,7 +7593,8 @@
         animalBeddingRandomSeed = advanceRandomSeed(animalBeddingRandomSeed);
         return randomSeedToUnitInterval(animalBeddingRandomSeed);
     };
-    const animalBeddingGroup = createSvgElement('g', { 'pointer-events': 'none' }, stableHayGroup), animalBeddingPaths = ['', '', '', ''];
+    const animalBeddingGroup = createSvgElement('g', { 'pointer-events': 'none' }, stableHayGroup);
+    const animalBeddingPaths = ['', '', '', ''];
     for (const [cx, cy, rx, ry, count] of [
         [355, 1035, 98, 25, 520],
         [714, 1003, 116, 25, 430],
@@ -7255,7 +7602,14 @@
         [535, 1008, 72, 19, 110]
     ]) {
         for (let i = 0; i < count; i++) {
-            const a = nextAnimalBeddingRandom() * Math.PI * 2, r = Math.sqrt(nextAnimalBeddingRandom()), x = cx + Math.cos(a) * rx * r, y = cy + Math.sin(a) * ry * r, l = 8 + nextAnimalBeddingRandom() * 23, ang = nextAnimalBeddingRandom() * Math.PI * 2, dx = Math.cos(ang) * l, dy = Math.sin(ang) * l * .40;
+            const a = nextAnimalBeddingRandom() * Math.PI * 2;
+            const r = Math.sqrt(nextAnimalBeddingRandom());
+            const x = cx + Math.cos(a) * rx * r;
+            const y = cy + Math.sin(a) * ry * r;
+            const l = 8 + nextAnimalBeddingRandom() * 23;
+            const ang = nextAnimalBeddingRandom() * Math.PI * 2;
+            const dx = Math.cos(ang) * l;
+            const dy = Math.sin(ang) * l * .40;
             if (x < 207 || x + dx < 207 || x > 855 || x + dx > 855 || y > 1068 || y + dy > 1070) {
                 continue;
             }
@@ -7284,7 +7638,8 @@
             svg.setAttribute('width', String(width * scale));
             svg.setAttribute('height', String(height * scale));
             svg.setAttribute('viewBox', `${x} ${y} ${width} ${height}`);
-            const svgDefinitions = document.createElementNS(ns, 'defs'), clonedLayer = original.cloneNode(true);
+            const svgDefinitions = document.createElementNS(ns, 'defs');
+            const clonedLayer = original.cloneNode(true);
             svg.append(svgDefinitions, clonedLayer);
             const seenIds = new Set([...clonedLayer.querySelectorAll('[id]')].map(element => element.id));
             function collectSvgDependencies(node) {
@@ -7321,8 +7676,10 @@
             bitmapCacheEntries.length = 0;
         }
         async function cacheBitmapLayer(original, x, y, width, height, scale, generation) {
-            const sourceImage = new Image(), canvas = document.createElement('canvas');
-            let source = null, url = null;
+            const sourceImage = new Image();
+            const canvas = document.createElement('canvas');
+            let source = null;
+            let url = null;
             try {
                 source = URL.createObjectURL(createBitmapSource(original, x, y, width, height, scale));
                 sourceImage.src = source;
@@ -7398,7 +7755,11 @@
                     if (!original) {
                         continue;
                     }
-                    const box = original.getBBox(), x = Math.max(0, Math.floor(box.x) - BITMAP_PADDING), y = Math.max(0, Math.floor(box.y) - BITMAP_PADDING), width = Math.min(SCENE_WIDTH, Math.ceil(box.x + box.width) + BITMAP_PADDING) - x, height = Math.min(SCENE_HEIGHT, Math.ceil(box.y + box.height) + BITMAP_PADDING) - y;
+                    const box = original.getBBox();
+                    const x = Math.max(0, Math.floor(box.x) - BITMAP_PADDING);
+                    const y = Math.max(0, Math.floor(box.y) - BITMAP_PADDING);
+                    const width = Math.min(SCENE_WIDTH, Math.ceil(box.x + box.width) + BITMAP_PADDING) - x;
+                    const height = Math.min(SCENE_HEIGHT, Math.ceil(box.y + box.height) + BITMAP_PADDING) - y;
                     if (width <= 0 || height <= 0) {
                         continue;
                     }
@@ -7435,7 +7796,9 @@
     $('enableBitmapCache').onchange = bitmapCache.update;
     // Private diagnostics state; frame pacing remains owned by the scheduler.
     const performanceMonitor = (() => {
-        let animationFrameCount = 0, longTaskCount = 0, longTaskDurationMs = 0;
+        let animationFrameCount = 0;
+        let longTaskCount = 0;
+        let longTaskDurationMs = 0;
         let isLongTaskObserverAvailable = false;
         try {
             if (typeof PerformanceObserver !== 'undefined' && PerformanceObserver.supportedEntryTypes?.includes('longtask')) {
@@ -7455,7 +7818,13 @@
             console.warn('Long-task diagnostics unavailable.', error);
         }
         // Track active, paused and interrupted wall-clock time.
-        let activeSeconds = 0, pausedSeconds = 0, interruptedSeconds = 0, longGapCount = 0, lastClockTickMs = performance.now(), initialMeteorCount = 0, pauseCount = 0;
+        let activeSeconds = 0;
+        let pausedSeconds = 0;
+        let interruptedSeconds = 0;
+        let longGapCount = 0;
+        let lastClockTickMs = performance.now();
+        let initialMeteorCount = 0;
+        let pauseCount = 0;
         // ============================================================================
         // Simulation clock and performance diagnostics
         // ============================================================================
@@ -7488,7 +7857,14 @@
             }
             return simulationClock.playing ? elapsed : 0;
         }
-        let sampleStartTimeMs = performance.now(), sampleFrameCount = 0, sampleCpuTotalMs = 0, sampleCpuMaxMs = 0, lastSampleFrameTimeMs = 0, sampleFrameIntervalsMs = [], sampleRows = [], performanceRingHead = 0;
+        let sampleStartTimeMs = performance.now();
+        let sampleFrameCount = 0;
+        let sampleCpuTotalMs = 0;
+        let sampleCpuMaxMs = 0;
+        let lastSampleFrameTimeMs = 0;
+        let sampleFrameIntervalsMs = [];
+        let sampleRows = [];
+        let performanceRingHead = 0;
         function resetPerformanceMetrics() {
             activeSeconds = pausedSeconds = interruptedSeconds = longGapCount = pauseCount = 0;
             initialMeteorCount = meteorState.meteorCount;
@@ -7529,7 +7905,12 @@
             if (sampleDurationMs < PERFORMANCE_SAMPLE_INTERVAL_MS) {
                 return;
             }
-            const fps = sampleFrameCount * MILLISECONDS_PER_SECOND / sampleDurationMs, meanCpuMs = sampleCpuTotalMs / sampleFrameCount, sortedFrameIntervals = sampleFrameIntervalsMs.slice().sort((leftInterval, rightInterval) => leftInterval - rightInterval), frameIntervalP95Ms = sortedFrameIntervals[Math.max(0, Math.ceil(sortedFrameIntervals.length * PERFORMANCE_INTERVAL_PERCENTILE) - 1)] || 0, svgNodeCount = $('windowSvg').getElementsByTagName('*').length, usedHeapBytes = /** @type {Performance & {memory?: {usedJSHeapSize: number}}} */ (performance).memory?.usedJSHeapSize;
+            const fps = sampleFrameCount * MILLISECONDS_PER_SECOND / sampleDurationMs;
+            const meanCpuMs = sampleCpuTotalMs / sampleFrameCount;
+            const sortedFrameIntervals = sampleFrameIntervalsMs.slice().sort((leftInterval, rightInterval) => leftInterval - rightInterval);
+            const frameIntervalP95Ms = sortedFrameIntervals[Math.max(0, Math.ceil(sortedFrameIntervals.length * PERFORMANCE_INTERVAL_PERCENTILE) - 1)] || 0;
+            const svgNodeCount = $('windowSvg').getElementsByTagName('*').length;
+            const usedHeapBytes = /** @type {Performance & {memory?: {usedJSHeapSize: number}}} */ (performance).memory?.usedJSHeapSize;
             const row = [
                 new Date().toISOString(),
                 $('perfProfile').value,
@@ -7643,14 +8024,16 @@
     }
     // Wall-clock scheduling; simulation time remains independent of render frequency.
     const animationScheduler = (() => {
-        const nextUpdateTimes = {}, subsystemUpdateCounts = {};
+        const nextUpdateTimes = {};
+        const subsystemUpdateCounts = {};
         let forceRenderUpdate = true;
         function isUpdateDue(subsystemKey, nowMs, frameRateCap) {
             let updateRateHz = Math.min(frameRateCap || DEFAULT_UPDATE_RATE_HZ, subsystemUpdateRates[subsystemKey]);
             if (frameRateCap === STANDARD_PROFILE_FPS && (subsystemKey === 'wind' || subsystemKey === 'cloud')) {
                 updateRateHz = STANDARD_WEATHER_RATE_HZ;
             }
-            const intervalMs = MILLISECONDS_PER_SECOND / updateRateHz, previousDeadlineMs = nextUpdateTimes[subsystemKey];
+            const intervalMs = MILLISECONDS_PER_SECOND / updateRateHz;
+            const previousDeadlineMs = nextUpdateTimes[subsystemKey];
             if (!forceRenderUpdate && previousDeadlineMs !== undefined && nowMs + FRAME_TOLERANCE_MS < previousDeadlineMs) {
                 return false;
             }
@@ -7691,7 +8074,8 @@
     // Ground anchors follow the actual painted road, sampled once.
     const sampledRoadRoute = (() => {
         const path = $('mainRoadSurface');
-        const len = path.getTotalLength(), points = [];
+        const len = path.getTotalLength();
+        const points = [];
         for (let i = 0; i <= Math.ceil(len / 3); i++) {
             const p = path.getPointAtLength(len * i / Math.ceil(len / 3));
             points.push({ x: p.x, y: p.y });
@@ -7707,7 +8091,8 @@
         if (sceneX >= routePoints[routePoints.length - 1].x) {
             return routePoints[routePoints.length - 1].y;
         }
-        let lowerIndex = 0, upperIndex = routePoints.length - 1;
+        let lowerIndex = 0;
+        let upperIndex = routePoints.length - 1;
         while (upperIndex - lowerIndex > 1) {
             const middleIndex = (lowerIndex + upperIndex) >> 1;
             if (routePoints[middleIndex].x < sceneX) {
