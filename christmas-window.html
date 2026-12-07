@@ -612,6 +612,7 @@
      * State units explicitly (Ms, Seconds, Hz); distinguish scene and local coordinates.
      * Keep related state and functions together; pass dependencies explicitly where practical.
      * Name configuration values, not every artwork coordinate. Preserve SVG drawing order.
+     * Keep artwork colors in the central palette; name them by figure and drawing role.
      * Explain intent, invariants and tradeoffs in comments; document interfaces with JSDoc.
      * Handle expected errors explicitly; do not silently ignore unexpected failures.
      * Avoid allocations and unnecessary DOM writes in animation hot paths.
@@ -633,7 +634,261 @@
         }
     }
     svgFormattingWhitespace.forEach(node => node.remove());
-    const APP_VERSION = '1.46.57';
+    const APP_VERSION = '1.46.58';
+    // Central artwork palette, part 1: figure construction.
+    // Keep independent figure roles separate even when their current values match.
+    const COLORS = Object.freeze({
+        maryHead: Object.freeze({
+            fillColor: '#f2cf80',
+            outlineColor: '#e6c581',
+            outlineColor2: '#fff0c3',
+            pathOutline: '#657d8b',
+            pathOutline2: '#a77b60',
+            pathFill: '#785b43',
+            pathFill2: '#d3dedb',
+            pathOutline3: '#819ba9',
+            faceDetail: '#e4e8dc',
+            pathFill3: '#f0dfc9',
+            pathOutline4: '#725744',
+            fillColor2: '#66503b',
+            fillColor3: '#fff3da',
+            faceDetail2: '#85634d',
+            faceDetail3: '#a7795e',
+            pathFill4: '#b77e6b',
+            faceDetail4: '#895d50',
+            fillColor4: '#c88e77'
+        }),
+        maryClothing: Object.freeze({
+            pathOutline: '#304a5b',
+            pathFill: '#315674',
+            pathFill2: '#294f70',
+            pathFill3: '#385f80',
+            pathFill4: '#6087a0',
+            pathFill5: '#63849a',
+            pathOutline2: '#a2b6bf',
+            detailColor: '#a1b3ba',
+            detailColor2: '#203e59',
+            pathFill6: '#d8a783',
+            pathOutline3: '#987456',
+            pathFill7: '#ffe0a0'
+        }),
+        maryBody: Object.freeze({
+            detailColor: '#244b69',
+            detailColor2: '#497fa3',
+            detailColor3: '#315b7c',
+            detailColor4: '#c48e69',
+            detailColor5: '#efc49c',
+            detailColor6: '#d6a17b',
+            detailColor7: '#8aa8b9',
+            detailColor8: '#d5dfdb',
+            detailColor9: '#a5bdc9',
+            pathFill: '#66533e',
+            pathOutline: '#514334',
+            pathOutline2: '#304a5b',
+            faceDetail: '#7897aa',
+            pathFill2: '#315674',
+            pathFill3: '#d9ab85',
+            pathOutline3: '#a57b60',
+            faceDetail2: '#a57b60',
+            pathFill4: '#294f70',
+            faceDetail3: '#829eaf',
+            pathFill5: '#e0b18b',
+            pathOutline4: '#a77b60',
+            faceDetail4: '#a77b60'
+        }),
+        josephHead: Object.freeze({
+            fillColor: '#f2cf80',
+            outlineColor: '#e6c581',
+            faceDetail: '#fff0c3',
+            pathFill: '#66503b',
+            pathOutline: '#51402f',
+            pathOutline2: '#a77b60',
+            pathFill2: '#74583d',
+            pathFill3: '#705039',
+            pathOutline3: '#5b422f',
+            pathFill4: '#594330',
+            detailColor: '#987554',
+            detailColor2: '#594330',
+            faceDetail2: '#a0805c',
+            faceDetail3: '#94704e',
+            pathFill5: '#f0dfc9',
+            pathOutline4: '#725744',
+            fillColor2: '#66503b',
+            fillColor3: '#fff3da',
+            faceDetail4: '#79583e',
+            faceDetail5: '#a7795e',
+            faceDetail6: '#d3a37e',
+            faceDetail7: '#b78b6a'
+        }),
+        josephClothing: Object.freeze({
+            pathOutline: '#61452f',
+            pathFill: '#99683f',
+            pathFill2: '#bd9465',
+            pathFill3: '#b48a5d',
+            pathOutline2: '#d4b38a',
+            detailColor: '#d0b18a',
+            detailColor2: '#563b2b',
+            pathFill4: '#d8a783',
+            pathOutline3: '#987456',
+            pathOutline4: '#5d402e',
+            pathFill5: '#ffe0a0',
+            pathOutline5: '#926644',
+            detailColor3: '#d5ac78',
+            detailColor4: '#704b34',
+            detailColor5: '#e4bd87',
+            pathOutline6: '#d7b48b',
+            pathFill6: '#715039',
+            pathOutline7: '#533c2b',
+            faceDetail: '#b18b61'
+        }),
+        josephStaff: Object.freeze({
+            pathOutline: '#61452f',
+            faceDetail: '#cba57a',
+            faceDetail2: '#916441',
+            pathFill: '#d8a783',
+            pathOutline2: '#a77b60',
+            pathFill2: '#806044',
+            pathOutline3: '#514331',
+            faceDetail3: '#b99a6e',
+            faceDetail4: '#62472f',
+            faceDetail5: '#a77b60'
+        }),
+        josephBody: Object.freeze({
+            detailColor: '#865a3e',
+            detailColor2: '#b18154',
+            detailColor3: '#9d704a',
+            detailColor4: '#c48e69',
+            detailColor5: '#efc49c',
+            detailColor6: '#d6a17b',
+            detailColor7: '#8aa8b9',
+            detailColor8: '#d5dfdb',
+            detailColor9: '#a5bdc9',
+            detailColor10: '#a77b50',
+            detailColor11: '#8e603f',
+            detailColor12: '#a4774d',
+            detailColor13: '#8c6042',
+            pathFill: '#66533e',
+            pathOutline: '#514334',
+            pathOutline2: '#61452f',
+            faceDetail: '#c49b72',
+            faceDetail2: '#d3ad81',
+            faceDetail3: '#765035',
+            pathFill2: '#d8a783',
+            pathOutline3: '#a77b60',
+            faceDetail4: '#a77b60'
+        }),
+        shepherdHead: Object.freeze({
+            pathOutline: '#997052',
+            pathOutline2: '#91664a',
+            pathFill: '#c89670',
+            pathFill2: '#574638',
+            pathOutline3: '#493b30',
+            pathOutline4: '#65513b',
+            faceDetail: '#c1a37a',
+            faceDetail2: '#a98c65',
+            pathFill3: '#66503c',
+            pathOutline5: '#574334',
+            faceDetail3: '#917458',
+            detailColor: '#f0dfc5',
+            detailColor2: '#86664e',
+            detailColor3: '#49392c',
+            faceDetail4: '#66503c',
+            faceDetail5: '#9c6c4e',
+            pathFill4: '#594536',
+            faceDetail6: '#b98b6b'
+        }),
+        shepherdClothing: Object.freeze({
+            pathOutline: '#514d38',
+            pathOutline2: '#b0a784',
+            pathFill: '#66513a',
+            pathOutline3: '#4e402f',
+            pathFill2: '#967550',
+            pathOutline4: '#64513a',
+            faceDetail: '#c0a078',
+            pathOutline5: '#454b36',
+            pathOutline6: '#b7ae87',
+            pathOutline7: '#c5b18b',
+            pathOutline8: '#65513b',
+            pathOutline9: '#c1a37a',
+            pathOutline10: '#494c36',
+            pathOutline11: '#493d30',
+            detailColor: '#b69a62',
+            faceDetail2: '#71563c'
+        }),
+        shepherdBody: Object.freeze({
+            detailColor: '#55583f',
+            detailColor2: '#858363',
+            detailColor3: '#69694e',
+            detailColor4: '#64503b',
+            detailColor5: '#9a805b',
+            detailColor6: '#766346',
+            detailColor7: '#b98561',
+            detailColor8: '#e6ba91',
+            detailColor9: '#c89670',
+            detailColor10: '#76654c',
+            detailColor11: '#514b3b',
+            detailColor12: '#554936',
+            pathFill: '#544332',
+            pathOutline: '#40352e',
+            pathOutline2: '#514d38',
+            pathOutline3: '#b0a784',
+            pathOutline4: '#986d50',
+            faceDetail: '#a47656',
+            pathOutline5: '#513f2c',
+            pathOutline6: '#aa8960',
+            pathOutline7: '#d0ad7b'
+        }),
+        angelWings: Object.freeze({
+            fillColor: '#cfc1a8',
+            outlineColor: '#9e9079',
+            detailColor: '#f5ead3',
+            detailColor2: '#eaddc4',
+            detailColor3: '#f4e9d2',
+            detailColor4: '#e8dbc1',
+            detailColor5: '#f2e6cf',
+            detailColor6: '#e6d8be',
+            detailColor7: '#efe2c9',
+            outlineColor2: '#b4a48b',
+            fillColor2: '#e9ddc5',
+            outlineColor3: '#c2b196',
+            detailColor8: '#f6ecd7',
+            detailColor9: '#f2e7d0',
+            detailColor10: '#f3e8d2'
+        }),
+        angelHead: Object.freeze({
+            outlineColor: '#dfc18a',
+            outlineColor2: '#fff0c4',
+            detailColor: '#987548',
+            detailColor2: '#695344',
+            detailColor3: '#bd9964',
+            detailColor4: '#94765d',
+            detailColor5: '#dfb694',
+            detailColor6: '#d6aa88',
+            detailColor7: '#f6e7d5',
+            detailColor8: '#594b40',
+            detailColor9: '#fff5df',
+            outlineColor3: '#936d56'
+        }),
+        angelArms: Object.freeze({
+            fillColor: '#dfb694',
+            outlineColor: '#a47d62'
+        }),
+        angelClothing: Object.freeze({
+            fillColor: '#d7ad8c',
+            outlineColor: '#9a795f'
+        }),
+        angelBody: Object.freeze({
+            detailColor: '#ad905c',
+            detailColor2: '#8799ad',
+            detailColor3: '#b4a080',
+            detailColor4: '#8195ad',
+            detailColor5: '#f5e7c8',
+            detailColor6: '#dce7ed',
+            detailColor7: '#82745e',
+            detailColor8: '#687b8c'
+        }),
+    });
+
     // Shared configuration. Scene coordinates are SVG user units; event times are seconds.
     const SCENE_WIDTH = 1920;
     const SCENE_HEIGHT = 1080;
@@ -991,7 +1246,7 @@
         const halo = createBodyPartGroup(context, 'saintNimbus', 480, 205, scaledHeadGroup);
         createSvgElement(
             'ellipse',
-            { cx: 480, cy: 205, rx: 53, ry: 58, fill: '#f2cf80', opacity: .13, stroke: 'none' },
+            { cx: 480, cy: 205, rx: 53, ry: 58, fill: COLORS.maryHead.fillColor, opacity: .13, stroke: 'none' },
             halo
         );
         createSvgElement(
@@ -1002,7 +1257,7 @@
                 rx: 49,
                 ry: 54,
                 fill: 'none',
-                stroke: '#e6c581',
+                stroke: COLORS.maryHead.outlineColor,
                 'stroke-width': 2.6,
                 opacity: .9
             },
@@ -1013,7 +1268,7 @@
             {
                 d: 'M 437 183 Q 450 151 480 151 Q 506 151 520 175',
                 fill: 'none',
-                stroke: '#fff0c3',
+                stroke: COLORS.maryHead.outlineColor2,
                 'stroke-width': 1.3,
                 opacity: .8
             },
@@ -1035,7 +1290,7 @@
                 Q 509 160 480 160
                 Z`,
             'url(#maryVeilGradient)',
-            '#657d8b',
+            COLORS.maryHead.pathOutline,
             1.8
         );
         drawStyledPath(
@@ -1049,10 +1304,10 @@
                 Q 451 215 455 188
                 Z`,
             'url(#maryFaceGradient)',
-            '#a77b60',
+            COLORS.maryHead.pathOutline2,
             1.4
         );
-        drawStyledPath(scaledHeadGroup, 'M 454 199 Q 452 177 473 170 Q 497 167 508 186 Q 492 177 479 184 Q 465 187 454 199 Z', '#785b43');
+        drawStyledPath(scaledHeadGroup, 'M 454 199 Q 452 177 473 170 Q 497 167 508 186 Q 492 177 479 184 Q 465 187 454 199 Z', COLORS.maryHead.pathFill);
         drawStyledPath(
             scaledHeadGroup,
             `M 444 222
@@ -1065,8 +1320,8 @@
                 L 460 251
                 L 450 259
                 Z`,
-            '#d3dedb',
-            '#819ba9',
+            COLORS.maryHead.pathFill2,
+            COLORS.maryHead.pathOutline3,
             1.1
         );
         for (const d of [
@@ -1075,7 +1330,7 @@
             'M 513 190 Q 521 219 516 244 Q 519 264 529 278',
             'M 443 247 Q 446 264 436 278'
         ]) {
-            faceLine(scaledHeadGroup, d, '#e4e8dc', 1.6);
+            faceLine(scaledHeadGroup, d, COLORS.maryHead.faceDetail, 1.6);
         }
         // Eye layer, animated independently for blinking.
         const eyeGroup = createBodyPartGroup(context, 'eye', 486, 205, scaledHeadGroup);
@@ -1083,24 +1338,24 @@
             drawStyledPath(
                 eyeGroup,
                 `M ${x - r} ${y} Q ${x} ${y - 5} ${x + r} ${y} Q ${x} ${y + 4} ${x - r} ${y} Z`,
-                '#f0dfc9',
-                '#725744',
+                COLORS.maryHead.pathFill3,
+                COLORS.maryHead.pathOutline4,
                 .9
             );
             createSvgElement(
                 'ellipse',
-                { cx: x + 1.8, cy: y + .6, rx: 2.5, ry: 3, fill: '#66503b', stroke: 'none' },
+                { cx: x + 1.8, cy: y + .6, rx: 2.5, ry: 3, fill: COLORS.maryHead.fillColor2, stroke: 'none' },
                 eyeGroup
             );
-            createSvgElement('circle', { cx: x + 2.3, cy: y - .5, r: .7, fill: '#fff3da', stroke: 'none' }, eyeGroup);
+            createSvgElement('circle', { cx: x + 2.3, cy: y - .5, r: .7, fill: COLORS.maryHead.fillColor3, stroke: 'none' }, eyeGroup);
         }
-        faceLine(scaledHeadGroup, 'M 466 197 Q 472 194 479 197 M 490 196 Q 495 193 501 196', '#85634d', 1.2);
-        faceLine(scaledHeadGroup, 'M 485 205 Q 485 212 489 216 Q 486 218 482 217', '#a7795e', 1.2);
-        drawStyledPath(scaledHeadGroup, 'M 478 227 Q 484 225 491 226 Q 486 232 480 230 Z', '#b77e6b');
-        faceLine(scaledHeadGroup, 'M 478 227 Q 484 229 491 226', '#895d50', .9);
+        faceLine(scaledHeadGroup, 'M 466 197 Q 472 194 479 197 M 490 196 Q 495 193 501 196', COLORS.maryHead.faceDetail2, 1.2);
+        faceLine(scaledHeadGroup, 'M 485 205 Q 485 212 489 216 Q 486 218 482 217', COLORS.maryHead.faceDetail3, 1.2);
+        drawStyledPath(scaledHeadGroup, 'M 478 227 Q 484 225 491 226 Q 486 232 480 230 Z', COLORS.maryHead.pathFill4);
+        faceLine(scaledHeadGroup, 'M 478 227 Q 484 229 491 226', COLORS.maryHead.faceDetail4, .9);
         createSvgElement(
             'ellipse',
-            { cx: 467, cy: 218, rx: 5, ry: 2.5, fill: '#c88e77', opacity: .35, stroke: 'none' },
+            { cx: 467, cy: 218, rx: 5, ry: 2.5, fill: COLORS.maryHead.fillColor4, opacity: .35, stroke: 'none' },
             scaledHeadGroup
         );
     }
@@ -1125,7 +1380,7 @@
                 Q 482 263 464 247
                 Z`,
             'url(#maryRobeGradient)',
-            '#304a5b',
+            COLORS.maryClothing.pathOutline,
             1.5
         );
         drawStyledPath(
@@ -1138,7 +1393,7 @@
                 Q 472 394 470 354
                 Q 465 310 470 271
                 Z`,
-            '#315674'
+            COLORS.maryClothing.pathFill
         );
         drawStyledPath(
             hem,
@@ -1151,15 +1406,15 @@
                 Q 506 328 513 300
                 Q 516 276 491 259
                 Z`,
-            '#294f70'
+            COLORS.maryClothing.pathFill2
         );
         drawStyledPath(
             hem,
             'M 478 291 Q 470 324 480 353 Q 489 391 476 438 L 489 439 Q 500 396 489 358 Q 480 328 486 302 Z',
-            '#385f80'
+            COLORS.maryClothing.pathFill3
         );
-        drawStyledPath(hem, 'M 451 347 Q 449 380 434 413 L 425 430 Q 438 422 445 403 Q 458 373 456 349 Z', '#6087a0');
-        drawStyledPath(hem, 'M 493 350 Q 489 381 502 407 L 512 434 L 518 435 Q 508 410 502 387 Q 497 366 498 349 Z', '#63849a');
+        drawStyledPath(hem, 'M 451 347 Q 449 380 434 413 L 425 430 Q 438 422 445 403 Q 458 373 456 349 Z', COLORS.maryClothing.pathFill4);
+        drawStyledPath(hem, 'M 493 350 Q 489 381 502 407 L 512 434 L 518 435 Q 508 410 502 387 Q 497 366 498 349 Z', COLORS.maryClothing.pathFill5);
         const folds = createBodyPartGroup(context, 'maryClothFolds', 480, 340, hem);
         for (const d of [
             'M 459 260 Q 450 284 458 309 Q 466 341 454 370 Q 444 403 439 426',
@@ -1169,7 +1424,7 @@
             'M 493 382 Q 497 412 505 433',
             'M 423 430 Q 436 434 445 431 M 459 436 Q 470 439 479 434 M 514 435 Q 526 438 535 431'
         ]) {
-            const l = drawStyledPath(folds, d, 'none', '#a2b6bf', 1.05);
+            const l = drawStyledPath(folds, d, 'none', COLORS.maryClothing.pathOutline2, 1.05);
             l.setAttribute('opacity', '.38');
         }
         // Short, sparse woven-fabric marks, batched into two paths.
@@ -1179,10 +1434,10 @@
             weave[i % 2] += `M ${x} ${y} q 1.5 1 1.8 3`;
         }
         for (let i = 0; i < 2; i++) {
-            const l = drawStyledPath(hem, weave[i], 'none', i ? '#a1b3ba' : '#203e59', .55);
+            const l = drawStyledPath(hem, weave[i], 'none', i ? COLORS.maryClothing.detailColor : COLORS.maryClothing.detailColor2, .55);
             l.setAttribute('opacity', '.18');
         }
-        drawStyledPath(bodyGroup, 'M 469 238 Q 480 234 491 240 L 500 253 Q 485 269 468 253 Z', '#d8a783', '#987456');
+        drawStyledPath(bodyGroup, 'M 469 238 Q 480 234 491 240 L 500 253 Q 485 269 468 253 Z', COLORS.maryClothing.pathFill6, COLORS.maryClothing.pathOutline3);
         const shine = drawStyledPath(
             hem,
             `M 496 263
@@ -1194,7 +1449,7 @@
                 Q 505 343 510 315
                 Q 517 285 501 261
                 Z`,
-            '#ffe0a0'
+            COLORS.maryClothing.pathFill7
         );
         context.bodyParts.robeLight = { element: shine, pivotX: 480, pivotY: 330 };
         shine.setAttribute('opacity', '.13');
@@ -1206,17 +1461,17 @@
         const bodyGroup = createBodyPartGroup(context, 'body', 480, 330);
         const defs = createSvgElement('defs', {}, bodyGroup);
         for (const [id, colors] of [
-            ['maryRobeGradient', ['#244b69', '#497fa3', '#315b7c']],
-            ['maryFaceGradient', ['#c48e69', '#efc49c', '#d6a17b']],
-            ['maryVeilGradient', ['#8aa8b9', '#d5dfdb', '#a5bdc9']]
+            ['maryRobeGradient', [COLORS.maryBody.detailColor, COLORS.maryBody.detailColor2, COLORS.maryBody.detailColor3]],
+            ['maryFaceGradient', [COLORS.maryBody.detailColor4, COLORS.maryBody.detailColor5, COLORS.maryBody.detailColor6]],
+            ['maryVeilGradient', [COLORS.maryBody.detailColor7, COLORS.maryBody.detailColor8, COLORS.maryBody.detailColor9]]
         ]) {
             createFigureGradient(defs, id, colors, '15%', '65%');
         }
         drawStyledPath(
             bodyGroup,
             'M 445 423 Q 438 433 435 443 Q 449 449 468 444 L 474 431 M 492 430 L 492 444 Q 511 449 525 442 L 514 429',
-            '#66533e',
-            '#514334'
+            COLORS.maryBody.pathFill,
+            COLORS.maryBody.pathOutline
         );
         createMaryClothing(context, drawStyledPath, bodyGroup);
         const leftArmGroup = createBodyPartGroup(context, 'maryLeft', 450, 269, bodyGroup);
@@ -1231,19 +1486,19 @@
                 Q 461 276 449 259
                 Z`,
             'url(#maryRobeGradient)',
-            '#304a5b',
+            COLORS.maryBody.pathOutline2,
             1.4
         );
-        faceLine(leftArmGroup, 'M 443 274 Q 435 299 446 313 Q 455 321 468 326', '#7897aa', 1.0);
-        drawStyledPath(leftArmGroup, 'M 437 289 Q 438 310 451 319 L 466 330 Q 448 325 440 315 Z', '#315674');
+        faceLine(leftArmGroup, 'M 443 274 Q 435 299 446 313 Q 455 321 468 326', COLORS.maryBody.faceDetail, 1.0);
+        drawStyledPath(leftArmGroup, 'M 437 289 Q 438 310 451 319 L 466 330 Q 448 325 440 315 Z', COLORS.maryBody.pathFill2);
         drawStyledPath(
             leftArmGroup,
             'M 465 325 Q 471 320 478 325 L 489 330 Q 493 333 489 336 L 481 334 Q 486 339 481 340 L 468 337 Z',
-            '#d9ab85',
-            '#a57b60',
+            COLORS.maryBody.pathFill3,
+            COLORS.maryBody.pathOutline3,
             1
         );
-        faceLine(leftArmGroup, 'M 474 328 L 485 333 M 472 331 L 480 336', '#a57b60', .8);
+        faceLine(leftArmGroup, 'M 474 328 L 485 333 M 472 331 L 480 336', COLORS.maryBody.faceDetail2, .8);
         createMaryHead(context, drawStyledPath);
         // Upper arm layer; pivot at the shoulder.
         const armGroup = createBodyPartGroup(context, 'arm', 505, 265, bodyGroup);
@@ -1251,21 +1506,21 @@
             armGroup,
             'M 500 257 Q 514 253 520 270 Q 526 291 522 308 Q 514 320 501 313 L 493 296 Q 501 281 500 257 Z',
             'url(#maryRobeGradient)',
-            '#304a5b',
+            COLORS.maryBody.pathOutline2,
             1.4
         );
-        faceLine(armGroup, 'M 510 266 Q 519 286 512 303', '#7897aa', 1.3);
+        faceLine(armGroup, 'M 510 266 Q 519 286 512 303', COLORS.maryBody.faceDetail, 1.3);
         // Forearm layer; pivot at the elbow.
         const forearmGroup = createBodyPartGroup(context, 'maryFore', 510, 306, armGroup);
         drawStyledPath(
             forearmGroup,
             'M 501 297 Q 514 294 522 307 Q 515 322 493 339 Q 481 338 477 325 Q 496 315 501 297 Z',
             'url(#maryRobeGradient)',
-            '#304a5b',
+            COLORS.maryBody.pathOutline2,
             1.4
         );
-        drawStyledPath(forearmGroup, 'M 509 306 Q 500 324 487 333 Q 497 331 508 320 Z', '#294f70');
-        faceLine(forearmGroup, 'M 516 308 Q 503 322 487 330 M 480 325 Q 484 333 492 336', '#829eaf', 1.2);
+        drawStyledPath(forearmGroup, 'M 509 306 Q 500 324 487 333 Q 497 331 508 320 Z', COLORS.maryBody.pathFill4);
+        faceLine(forearmGroup, 'M 516 308 Q 503 322 487 330 M 480 325 Q 484 333 492 336', COLORS.maryBody.faceDetail3, 1.2);
         const hand = createBodyPartGroup(context, 'maryHand', 485, 332, forearmGroup);
         drawStyledPath(
             hand,
@@ -1279,11 +1534,11 @@
                 Q 476 342 480 342
                 Q 487 338 491 333
                 Z`,
-            '#e0b18b',
-            '#a77b60',
+            COLORS.maryBody.pathFill5,
+            COLORS.maryBody.pathOutline4,
             1
         );
-        faceLine(hand, 'M 477 329 L 469 335 M 481 332 L 474 338', '#a77b60', .8);
+        faceLine(hand, 'M 477 329 L 469 335 M 481 332 L 474 338', COLORS.maryBody.faceDetail4, .8);
     }
     function createJosephHead(context, drawStyledPath) {
         // Head layer and neck pivot.
@@ -1291,7 +1546,7 @@
         const halo = createBodyPartGroup(context, 'saintNimbus', 480, 205, scaledHeadGroup);
         createSvgElement(
             'ellipse',
-            { cx: 480, cy: 205, rx: 53, ry: 58, fill: '#f2cf80', opacity: .13, stroke: 'none' },
+            { cx: 480, cy: 205, rx: 53, ry: 58, fill: COLORS.josephHead.fillColor, opacity: .13, stroke: 'none' },
             halo
         );
         createSvgElement(
@@ -1302,18 +1557,18 @@
                 rx: 49,
                 ry: 54,
                 fill: 'none',
-                stroke: '#e6c581',
+                stroke: COLORS.josephHead.outlineColor,
                 'stroke-width': 2.6,
                 opacity: .9
             },
             halo
         );
-        faceLine(halo, 'M 437 183 Q 450 151 480 151 Q 506 151 520 175', '#fff0c3', 1.3);
+        faceLine(halo, 'M 437 183 Q 450 151 480 151 Q 506 151 520 175', COLORS.josephHead.faceDetail, 1.3);
         drawStyledPath(
             scaledHeadGroup,
             'M 446 205 Q 435 179 455 165 Q 477 150 500 163 Q 522 173 518 207 L 510 231 L 450 230 Z',
-            '#66503b',
-            '#51402f',
+            COLORS.josephHead.pathFill,
+            COLORS.josephHead.pathOutline,
             1.4
         );
         drawStyledPath(
@@ -1327,7 +1582,7 @@
                 Q 449 211 455 187
                 Z`,
             'url(#josephFaceGradient)',
-            '#a77b60',
+            COLORS.josephHead.pathOutline2,
             1.4
         );
         drawStyledPath(
@@ -1340,7 +1595,7 @@
                 Q 474 177 462 192
                 L 456 213
                 Z`,
-            '#74583d'
+            COLORS.josephHead.pathFill2
         );
         drawStyledPath(
             scaledHeadGroup,
@@ -1353,17 +1608,17 @@
                 Q 485 264 471 253
                 Q 452 242 452 211
                 Z`,
-            '#705039',
-            '#5b422f',
+            COLORS.josephHead.pathFill3,
+            COLORS.josephHead.pathOutline3,
             1.2
         );
-        drawStyledPath(scaledHeadGroup, 'M 459 229 Q 469 245 482 251 Q 494 249 503 235 Q 499 253 484 257 Q 469 253 459 229 Z', '#594330');
+        drawStyledPath(scaledHeadGroup, 'M 459 229 Q 469 245 482 251 Q 494 249 503 235 Q 499 253 484 257 Q 469 253 459 229 Z', COLORS.josephHead.pathFill4);
         for (let i = 0; i < 48; i++) {
             const x = 461 + i * 37 % 43, y = 230 + i * 13 % 15;
-            faceLine(scaledHeadGroup, `M ${x} ${y} q 1.5 3 3 5`, i % 2 ? '#987554' : '#594330', .6);
+            faceLine(scaledHeadGroup, `M ${x} ${y} q 1.5 3 3 5`, i % 2 ? COLORS.josephHead.detailColor : COLORS.josephHead.detailColor2, .6);
         }
         for (const d of ['M 451 184 Q 460 168 478 166', 'M 458 181 Q 474 166 490 173', 'M 486 169 Q 505 174 510 185']) {
-            faceLine(scaledHeadGroup, d, '#a0805c', 1.1);
+            faceLine(scaledHeadGroup, d, COLORS.josephHead.faceDetail2, 1.1);
         }
         for (const d of [
             'M 449 190 Q 449 175 466 169',
@@ -1375,7 +1630,7 @@
             'M 471 232 Q 475 244 483 250',
             'M 499 229 Q 496 242 488 249'
         ]) {
-            faceLine(scaledHeadGroup, d, '#94704e', .8);
+            faceLine(scaledHeadGroup, d, COLORS.josephHead.faceDetail3, .8);
         }
         // Eye layer, animated independently for blinking.
         const eyeGroup = createBodyPartGroup(context, 'eye', 486, 205, scaledHeadGroup);
@@ -1383,21 +1638,21 @@
             drawStyledPath(
                 eyeGroup,
                 `M ${x - r} ${y} Q ${x} ${y - 4} ${x + r} ${y} Q ${x} ${y + 4} ${x - r} ${y} Z`,
-                '#f0dfc9',
-                '#725744',
+                COLORS.josephHead.pathFill5,
+                COLORS.josephHead.pathOutline4,
                 .9
             );
             createSvgElement(
                 'ellipse',
-                { cx: x + 1.8, cy: y + .8, rx: 2.5, ry: 3, fill: '#66503b', stroke: 'none' },
+                { cx: x + 1.8, cy: y + .8, rx: 2.5, ry: 3, fill: COLORS.josephHead.fillColor2, stroke: 'none' },
                 eyeGroup
             );
-            createSvgElement('circle', { cx: x + 2.3, cy: y - .5, r: .7, fill: '#fff3da', stroke: 'none' }, eyeGroup);
+            createSvgElement('circle', { cx: x + 2.3, cy: y - .5, r: .7, fill: COLORS.josephHead.fillColor3, stroke: 'none' }, eyeGroup);
         }
-        faceLine(scaledHeadGroup, 'M 466 197 Q 472 193 479 197 M 490 196 Q 495 193 501 196', '#79583e', 1.7);
-        faceLine(scaledHeadGroup, 'M 485 205 Q 485 212 489 216 Q 486 219 482 217', '#a7795e', 1.3);
-        faceLine(scaledHeadGroup, 'M 477 229 Q 484 231 491 228', '#d3a37e', 1.3);
-        faceLine(scaledHeadGroup, 'M 464 212 q 3 2 6 1 M 496 211 q 3 1 5 -1', '#b78b6a', .8);
+        faceLine(scaledHeadGroup, 'M 466 197 Q 472 193 479 197 M 490 196 Q 495 193 501 196', COLORS.josephHead.faceDetail4, 1.7);
+        faceLine(scaledHeadGroup, 'M 485 205 Q 485 212 489 216 Q 486 219 482 217', COLORS.josephHead.faceDetail5, 1.3);
+        faceLine(scaledHeadGroup, 'M 477 229 Q 484 231 491 228', COLORS.josephHead.faceDetail6, 1.3);
+        faceLine(scaledHeadGroup, 'M 464 212 q 3 2 6 1 M 496 211 q 3 1 5 -1', COLORS.josephHead.faceDetail7, .8);
     }
     function createJosephClothing(context, drawStyledPath, bodyGroup) {
         // Robe hem and fabric layers; preserve paint order.
@@ -1420,7 +1675,7 @@
                 Q 482 263 464 247
                 Z`,
             'url(#josephRobeGradient)',
-            '#61452f',
+            COLORS.josephClothing.pathOutline,
             1.5
         );
         drawStyledPath(
@@ -1451,10 +1706,10 @@
         drawStyledPath(
             hem,
             'M 478 291 Q 470 324 480 353 Q 489 391 476 438 L 489 439 Q 500 396 489 358 Q 480 328 486 302 Z',
-            '#99683f'
+            COLORS.josephClothing.pathFill
         );
-        drawStyledPath(hem, 'M 451 347 Q 449 380 434 413 L 425 430 Q 438 422 445 403 Q 458 373 456 349 Z', '#bd9465');
-        drawStyledPath(hem, 'M 493 350 Q 489 381 502 407 L 512 434 L 518 435 Q 508 410 502 387 Q 497 366 498 349 Z', '#b48a5d');
+        drawStyledPath(hem, 'M 451 347 Q 449 380 434 413 L 425 430 Q 438 422 445 403 Q 458 373 456 349 Z', COLORS.josephClothing.pathFill2);
+        drawStyledPath(hem, 'M 493 350 Q 489 381 502 407 L 512 434 L 518 435 Q 508 410 502 387 Q 497 366 498 349 Z', COLORS.josephClothing.pathFill3);
         const folds = createBodyPartGroup(context, 'joseClothFolds', 480, 340, hem);
         for (const d of [
             'M 459 260 Q 450 284 458 309 Q 466 341 454 370 Q 444 403 439 426',
@@ -1464,7 +1719,7 @@
             'M 493 382 Q 497 412 505 433',
             'M 423 430 Q 436 434 445 431 M 459 436 Q 470 439 479 434 M 514 435 Q 526 438 535 431'
         ]) {
-            const l = drawStyledPath(folds, d, 'none', '#d4b38a', 1.05);
+            const l = drawStyledPath(folds, d, 'none', COLORS.josephClothing.pathOutline2, 1.05);
             l.setAttribute('opacity', '.38');
         }
         // Short, sparse woven-fabric marks, batched into two paths.
@@ -1474,10 +1729,10 @@
             weave[i % 2] += `M ${x} ${y} q 1.5 1 1.8 3`;
         }
         for (let i = 0; i < 2; i++) {
-            const l = drawStyledPath(hem, weave[i], 'none', i ? '#d0b18a' : '#563b2b', .55);
+            const l = drawStyledPath(hem, weave[i], 'none', i ? COLORS.josephClothing.detailColor : COLORS.josephClothing.detailColor2, .55);
             l.setAttribute('opacity', '.23');
         }
-        drawStyledPath(bodyGroup, 'M 469 238 Q 480 234 491 240 L 500 253 Q 485 269 468 253 Z', '#d8a783', '#987456');
+        drawStyledPath(bodyGroup, 'M 469 238 Q 480 234 491 240 L 500 253 Q 485 269 468 253 Z', COLORS.josephClothing.pathFill4, COLORS.josephClothing.pathOutline3);
         for (const d of [
             'M 447 277 Q 441 297 452 316',
             'M 465 280 Q 459 305 469 322',
@@ -1485,7 +1740,7 @@
             'M 484 353 Q 475 378 480 400',
             'M 511 375 Q 515 400 526 425'
         ]) {
-            const l = drawStyledPath(folds, d, 'none', '#5d402e', 1.5);
+            const l = drawStyledPath(folds, d, 'none', COLORS.josephClothing.pathOutline4, 1.5);
             l.setAttribute('opacity', '.35');
         }
         const shine = drawStyledPath(
@@ -1499,7 +1754,7 @@
                 Q 505 343 510 315
                 Q 517 285 501 261
                 Z`,
-            '#ffe0a0'
+            COLORS.josephClothing.pathFill5
         );
         context.bodyParts.robeLight = { element: shine, pivotX: 480, pivotY: 330 };
         shine.setAttribute('opacity', '.22');
@@ -1507,13 +1762,13 @@
             bodyGroup,
             'M 444 267 Q 456 252 469 249 L 484 271 Q 473 301 457 330 L 446 328 Q 454 292 444 267 Z',
             'url(#josephPanelGradient)',
-            '#926644',
+            COLORS.josephClothing.pathOutline5,
             .65
         );
         for (const [d, c, w, o] of [
-            ['M 450 268 Q 459 281 455 300 Q 452 316 450 326', '#d5ac78', 1.1, .48],
-            ['M 467 255 Q 475 272 465 292 Q 460 309 457 324', '#704b34', 1.15, .34],
-            ['M 461 263 Q 466 279 460 294', '#e4bd87', .9, .42]
+            ['M 450 268 Q 459 281 455 300 Q 452 316 450 326', COLORS.josephClothing.detailColor3, 1.1, .48],
+            ['M 467 255 Q 475 272 465 292 Q 460 309 457 324', COLORS.josephClothing.detailColor4, 1.15, .34],
+            ['M 461 263 Q 466 279 460 294', COLORS.josephClothing.detailColor5, .9, .42]
         ]) {
             const l = drawStyledPath(bodyGroup, d, 'none', c, w);
             l.setAttribute('opacity', o);
@@ -1523,10 +1778,10 @@
             const y = 274 + i * 17 % 49, x = 456 + i * 11 % 9;
             chestWeave += `M ${x} ${y} q .8 .8 1 2`;
         }
-        const cw = drawStyledPath(bodyGroup, chestWeave, 'none', '#d7b48b', .5);
+        const cw = drawStyledPath(bodyGroup, chestWeave, 'none', COLORS.josephClothing.pathOutline6, .5);
         cw.setAttribute('opacity', '.24');
-        drawStyledPath(bodyGroup, 'M 449 327 Q 480 335 513 325 L 514 334 Q 481 344 448 336 Z', '#715039', '#533c2b', 1.2);
-        faceLine(bodyGroup, 'M 454 330 Q 480 338 508 329', '#b18b61', 1.3);
+        drawStyledPath(bodyGroup, 'M 449 327 Q 480 335 513 325 L 514 334 Q 481 344 448 336 Z', COLORS.josephClothing.pathFill6, COLORS.josephClothing.pathOutline7, 1.2);
+        faceLine(bodyGroup, 'M 454 330 Q 480 338 508 329', COLORS.josephClothing.faceDetail, 1.3);
     }
 
     function createJosephStaff(context, drawStyledPath) {
@@ -1536,11 +1791,11 @@
             staff,
             'M 449 257 Q 432 258 426 280 Q 420 298 412 308 Q 419 319 432 322 Q 448 306 455 285 L 461 269 Z',
             'url(#josephRobeGradient)',
-            '#61452f',
+            COLORS.josephStaff.pathOutline,
             1.4
         );
-        faceLine(staff, 'M 444 267 Q 435 282 431 296 Q 426 307 420 311', '#cba57a', 1.1);
-        faceLine(staff, 'M 449 273 Q 445 291 435 306', '#916441', .9);
+        faceLine(staff, 'M 444 267 Q 435 282 431 296 Q 426 307 420 311', COLORS.josephStaff.faceDetail, 1.1);
+        faceLine(staff, 'M 449 273 Q 445 291 435 306', COLORS.josephStaff.faceDetail2, .9);
         drawStyledPath(
             staff,
             `M 418 306
@@ -1553,8 +1808,8 @@
                 Q 423 309 420 314
                 L 417 315
                 Z`,
-            '#d8a783',
-            '#a77b60',
+            COLORS.josephStaff.pathFill,
+            COLORS.josephStaff.pathOutline2,
             1.1
         );
         drawStyledPath(
@@ -1572,11 +1827,11 @@
                 L 427 374
                 Q 426 410 424 444
                 Z`,
-            '#806044',
-            '#514331',
+            COLORS.josephStaff.pathFill2,
+            COLORS.josephStaff.pathOutline3,
             1.4
         );
-        faceLine(staff, 'M 419 433 Q 425 359 420 291 Q 416 250 423 209', '#b99a6e', 1.4);
+        faceLine(staff, 'M 419 433 Q 425 359 420 291 Q 416 250 423 209', COLORS.josephStaff.faceDetail3, 1.4);
         for (const d of [
             'M 416 425 Q 422 403 420 382',
             'M 421 370 Q 418 349 423 332',
@@ -1584,7 +1839,7 @@
             'M 421 253 L 424 232',
             'M 420 391 q -4 -6 0 -10 q 4 4 0 10'
         ]) {
-            faceLine(staff, d, '#62472f', .85);
+            faceLine(staff, d, COLORS.josephStaff.faceDetail4, .85);
         }
         // Fingers wrap across the front of the shaft; the palm remains behind it.
         drawStyledPath(
@@ -1598,14 +1853,14 @@
                 Q 407 322 410 319
                 Q 407 316 410 311
                 Z`,
-            '#d8a783',
-            '#a77b60',
+            COLORS.josephStaff.pathFill,
+            COLORS.josephStaff.pathOutline2,
             1
         );
         faceLine(
             staff,
             'M 411 316 Q 417 318 424 317 M 411 320 Q 417 322 424 322 M 412 324 Q 417 326 421 325',
-            '#a77b60',
+            COLORS.josephStaff.faceDetail5,
             .85
         );
     }
@@ -1616,20 +1871,20 @@
         const bodyGroup = createBodyPartGroup(context, 'body', 480, 330);
         const defs = createSvgElement('defs', {}, bodyGroup);
         for (const [id, colors] of [
-            ['josephRobeGradient', ['#865a3e', '#b18154', '#9d704a']],
-            ['josephFaceGradient', ['#c48e69', '#efc49c', '#d6a17b']],
-            ['josephUnusedGradient', ['#8aa8b9', '#d5dfdb', '#a5bdc9']]
+            ['josephRobeGradient', [COLORS.josephBody.detailColor, COLORS.josephBody.detailColor2, COLORS.josephBody.detailColor3]],
+            ['josephFaceGradient', [COLORS.josephBody.detailColor4, COLORS.josephBody.detailColor5, COLORS.josephBody.detailColor6]],
+            ['josephUnusedGradient', [COLORS.josephBody.detailColor7, COLORS.josephBody.detailColor8, COLORS.josephBody.detailColor9]]
         ]) {
             createFigureGradient(defs, id, colors, '15%', '65%');
         }
-        for (const [id, colors] of [['josephPanelGradient', ['#a77b50', '#8e603f', '#a4774d']], ['josephFoldGradient', ['#a4774d', '#8c6042', '#a77b50']]]) {
+        for (const [id, colors] of [['josephPanelGradient', [COLORS.josephBody.detailColor10, COLORS.josephBody.detailColor11, COLORS.josephBody.detailColor12]], ['josephFoldGradient', [COLORS.josephBody.detailColor12, COLORS.josephBody.detailColor13, COLORS.josephBody.detailColor10]]]) {
             createFigureGradient(defs, id, colors, '0%', '15%');
         }
         drawStyledPath(
             bodyGroup,
             'M 445 423 Q 438 433 435 443 Q 449 449 468 444 L 474 431 M 492 430 L 492 444 Q 511 449 525 442 L 514 429',
-            '#66533e',
-            '#514334'
+            COLORS.josephBody.pathFill,
+            COLORS.josephBody.pathOutline
         );
         createJosephClothing(context, drawStyledPath, bodyGroup);
         createJosephStaff(context, drawStyledPath);
@@ -1640,45 +1895,45 @@
             armGroup,
             'M 499 255 Q 518 251 526 272 Q 536 294 526 315 Q 516 322 504 319 Q 494 304 497 283 Z',
             'url(#josephRobeGradient)',
-            '#61452f',
+            COLORS.josephBody.pathOutline2,
             1.4
         );
-        faceLine(armGroup, 'M 511 266 Q 520 285 515 306', '#c49b72', 1.3);
-        faceLine(armGroup, 'M 507 262 Q 514 279 510 294', '#d3ad81', .85);
+        faceLine(armGroup, 'M 511 266 Q 520 285 515 306', COLORS.josephBody.faceDetail, 1.3);
+        faceLine(armGroup, 'M 507 262 Q 514 279 510 294', COLORS.josephBody.faceDetail2, .85);
         // Forearm layer; pivot at the elbow.
         const forearmGroup = createBodyPartGroup(context, 'joseFore', 515, 309, armGroup);
         drawStyledPath(
             forearmGroup,
             'M 505 300 Q 521 296 528 309 Q 522 329 499 342 Q 491 339 485 326 Q 501 315 505 300 Z',
             'url(#josephRobeGradient)',
-            '#61452f',
+            COLORS.josephBody.pathOutline2,
             1.4
         );
-        faceLine(forearmGroup, 'M 519 309 Q 508 326 495 332', '#c49b72', 1.2);
-        faceLine(armGroup, 'M 503 265 Q 500 286 508 302', '#765035', 1.2);
-        faceLine(forearmGroup, 'M 510 310 Q 505 322 492 331', '#765035', 1.1);
-        faceLine(forearmGroup, 'M 522 311 Q 516 321 506 327', '#d3ad81', .85);
+        faceLine(forearmGroup, 'M 519 309 Q 508 326 495 332', COLORS.josephBody.faceDetail, 1.2);
+        faceLine(armGroup, 'M 503 265 Q 500 286 508 302', COLORS.josephBody.faceDetail3, 1.2);
+        faceLine(forearmGroup, 'M 510 310 Q 505 322 492 331', COLORS.josephBody.faceDetail3, 1.1);
+        faceLine(forearmGroup, 'M 522 311 Q 516 321 506 327', COLORS.josephBody.faceDetail2, .85);
         const hand = createBodyPartGroup(context, 'joseHand', 494, 334, forearmGroup);
         drawStyledPath(
             hand,
             'M 494 327 Q 488 324 482 329 L 474 335 Q 472 339 477 340 L 484 336 Q 480 342 484 343 Q 492 340 500 334 Z',
-            '#d8a783',
-            '#a77b60',
+            COLORS.josephBody.pathFill2,
+            COLORS.josephBody.pathOutline3,
             1.1
         );
-        faceLine(hand, 'M 484 331 L 477 337 M 488 334 L 482 340', '#a77b60', .8);
+        faceLine(hand, 'M 484 331 L 477 337 M 488 334 L 482 340', COLORS.josephBody.faceDetail4, .8);
     }
     function createShepherdHead(context, drawStyledPath) {
         // Head layer and neck pivot.
         const headGroup = createBodyPartGroup(context, 'head', 480, 245);
-        drawStyledPath(headGroup, 'M 467 230 L 466 248 Q 480 258 494 246 L 492 229 Z', 'url(#shepherdSkinGradient)', '#997052');
+        drawStyledPath(headGroup, 'M 467 230 L 466 248 Q 480 258 494 246 L 492 229 Z', 'url(#shepherdSkinGradient)', COLORS.shepherdHead.pathOutline);
         drawStyledPath(
             headGroup,
             'M 449 184 Q 465 166 489 175 Q 512 181 515 207 Q 515 231 496 244 Q 478 254 461 237 Q 447 222 449 184 Z',
             'url(#shepherdSkinGradient)',
-            '#91664a'
+            COLORS.shepherdHead.pathOutline2
         );
-        drawStyledPath(headGroup, 'M 449 210 Q 439 202 441 215 Q 443 225 453 224 Z', '#c89670', '#91664a');
+        drawStyledPath(headGroup, 'M 449 210 Q 439 202 441 215 Q 443 225 453 224 Z', COLORS.shepherdHead.pathFill, COLORS.shepherdHead.pathOutline2);
         drawStyledPath(
             headGroup,
             `M 447 210
@@ -1689,18 +1944,18 @@
                 Q 470 180 456 197
                 L 454 213
                 Z`,
-            '#574638',
-            '#493b30'
+            COLORS.shepherdHead.pathFill2,
+            COLORS.shepherdHead.pathOutline3
         );
         drawStyledPath(
             headGroup,
             'M 441 183 Q 446 158 478 156 Q 507 156 521 181 Q 504 190 483 181 Q 459 176 441 183 Z',
             'url(#shepherdCapeGradient)',
-            '#65513b'
+            COLORS.shepherdHead.pathOutline4
         );
-        faceLine(headGroup, 'M 446 177 Q 478 163 513 178', '#c1a37a', 2);
+        faceLine(headGroup, 'M 446 177 Q 478 163 513 178', COLORS.shepherdHead.faceDetail, 2);
         for (const d of ['M 450 172 Q 465 161 480 162', 'M 476 166 Q 495 161 508 174', 'M 447 181 Q 473 173 490 180']) {
-            faceLine(headGroup, d, '#a98c65', 1.1);
+            faceLine(headGroup, d, COLORS.shepherdHead.faceDetail2, 1.1);
         }
         drawStyledPath(
             headGroup,
@@ -1719,23 +1974,23 @@
                 Q 459 247 454 235
                 Q 448 222 450 197
                 Z`,
-            '#66503c',
-            '#574334'
+            COLORS.shepherdHead.pathFill3,
+            COLORS.shepherdHead.pathOutline5
         );
         for (let i = 0; i < 40; i++) {
             const x = 461 + i * 13 % 43, y = 230 + i * 7 % 12;
-            faceLine(headGroup, `M ${x} ${y} q 2 4 1 7`, '#917458', .85);
+            faceLine(headGroup, `M ${x} ${y} q 2 4 1 7`, COLORS.shepherdHead.faceDetail3, .85);
         }
         // Eye layer, animated independently for blinking.
         const eyeGroup = createBodyPartGroup(context, 'eye', 486, 205, headGroup);
         for (const [x, y, r] of [[477, 205, 5.5], [503, 203, 3.5]]) {
-            createSvgEllipse(eyeGroup, x, y, r, 3.5, '#f0dfc5').setAttribute('stroke', '#86664e');
-            createSvgEllipse(eyeGroup, x + 2, y, .9 + r * .25, 2.5, '#49392c').setAttribute('stroke', 'none');
+            createSvgEllipse(eyeGroup, x, y, r, 3.5, COLORS.shepherdHead.detailColor).setAttribute('stroke', COLORS.shepherdHead.detailColor2);
+            createSvgEllipse(eyeGroup, x + 2, y, .9 + r * .25, 2.5, COLORS.shepherdHead.detailColor3).setAttribute('stroke', 'none');
         }
-        faceLine(headGroup, 'M 470 198 Q 477 194 483 198 M 499 196 Q 503 193 507 197', '#66503c', 1.5);
-        faceLine(headGroup, 'M 491 204 Q 496 212 502 215 Q 497 219 491 216', '#9c6c4e', 1.4);
-        drawStyledPath(headGroup, 'M 477 224 Q 484 219 490 223 Q 497 219 504 225 Q 498 229 490 227 Q 483 230 477 224 Z', '#594536');
-        faceLine(headGroup, 'M 483 231 Q 490 233 497 230', '#b98b6b', 1.1);
+        faceLine(headGroup, 'M 470 198 Q 477 194 483 198 M 499 196 Q 503 193 507 197', COLORS.shepherdHead.faceDetail4, 1.5);
+        faceLine(headGroup, 'M 491 204 Q 496 212 502 215 Q 497 219 491 216', COLORS.shepherdHead.faceDetail5, 1.4);
+        drawStyledPath(headGroup, 'M 477 224 Q 484 219 490 223 Q 497 219 504 225 Q 498 229 490 227 Q 483 230 477 224 Z', COLORS.shepherdHead.pathFill4);
+        faceLine(headGroup, 'M 483 231 Q 490 233 497 230', COLORS.shepherdHead.faceDetail6, 1.1);
     }
     function createShepherdClothing(context, drawStyledPath, bodyGroup) {
         // Robe hem and fabric layers; preserve paint order.
@@ -1751,30 +2006,30 @@
                 Q 440 358 443 326
                 Z`,
             'url(#shepherdClothGradient)',
-            '#514d38'
+            COLORS.shepherdClothing.pathOutline
         );
         for (const d of ['M 453 337 Q 461 360 440 386', 'M 479 339 Q 470 365 478 391', 'M 503 339 Q 495 360 516 388']) {
-            drawStyledPath(hem, d, 'none', '#b0a784', 2).setAttribute('opacity', '.5');
+            drawStyledPath(hem, d, 'none', COLORS.shepherdClothing.pathOutline2, 2).setAttribute('opacity', '.5');
         }
         drawStyledPath(
             bodyGroup,
             'M 463 243 Q 435 247 430 272 Q 431 298 443 330 Q 480 344 514 330 Q 529 295 520 268 Q 510 249 492 244 Z',
             'url(#shepherdClothGradient)',
-            '#514d38'
+            COLORS.shepherdClothing.pathOutline
         );
-        drawStyledPath(bodyGroup, 'M 443 324 Q 480 335 515 323 L 516 334 Q 480 345 442 335 Z', '#66513a', '#4e402f');
-        drawStyledPath(bodyGroup, 'M 450 338 Q 462 333 475 340 L 474 364 Q 461 371 449 363 Z', '#967550', '#64513a');
-        faceLine(bodyGroup, 'M 451 344 Q 463 350 473 343', '#c0a078', 1.3);
+        drawStyledPath(bodyGroup, 'M 443 324 Q 480 335 515 323 L 516 334 Q 480 345 442 335 Z', COLORS.shepherdClothing.pathFill, COLORS.shepherdClothing.pathOutline3);
+        drawStyledPath(bodyGroup, 'M 450 338 Q 462 333 475 340 L 474 364 Q 461 371 449 363 Z', COLORS.shepherdClothing.pathFill2, COLORS.shepherdClothing.pathOutline4);
+        faceLine(bodyGroup, 'M 451 344 Q 463 350 473 343', COLORS.shepherdClothing.faceDetail, 1.3);
         for (const d of ['M 451 260 Q 462 282 454 316', 'M 475 253 Q 467 282 480 321', 'M 495 257 Q 506 287 498 319']) {
-            drawStyledPath(bodyGroup, d, 'none', '#454b36', 3).setAttribute('opacity', '.22');
-            drawStyledPath(bodyGroup, d, 'none', '#b7ae87', 1).setAttribute('opacity', '.42');
+            drawStyledPath(bodyGroup, d, 'none', COLORS.shepherdClothing.pathOutline5, 3).setAttribute('opacity', '.22');
+            drawStyledPath(bodyGroup, d, 'none', COLORS.shepherdClothing.pathOutline6, 1).setAttribute('opacity', '.42');
         }
         let weave = '';
         for (let i = 0; i < 160; i++) {
             const x = 449 + i * 17 % 56, y = 270 + i * 29 % 115;
             weave += `M ${x} ${y} l 1 2`;
         }
-        drawStyledPath(bodyGroup, weave, 'none', '#c5b18b', .65).setAttribute('opacity', '.24');
+        drawStyledPath(bodyGroup, weave, 'none', COLORS.shepherdClothing.pathOutline7, .65).setAttribute('opacity', '.24');
         const cape = createBodyPartGroup(context, 'herdCape', 457, 253, bodyGroup);
         drawStyledPath(
             cape,
@@ -1789,16 +2044,16 @@
                 Q 478 250 463 254
                 Z`,
             'url(#shepherdCapeGradient)',
-            '#65513b'
+            COLORS.shepherdClothing.pathOutline8
         );
         for (const d of ['M 503 255 Q 517 281 515 311 Q 520 351 532 375', 'M 495 257 Q 508 289 509 321 Q 514 350 519 373']) {
-            drawStyledPath(cape, d, 'none', '#c1a37a', 1.5).setAttribute('opacity', '.48');
+            drawStyledPath(cape, d, 'none', COLORS.shepherdClothing.pathOutline9, 1.5).setAttribute('opacity', '.48');
         }
         drawStyledPath(
             cape,
             'M 451 251 Q 479 239 505 251 L 499 260 Q 479 250 457 261 Z',
             'url(#shepherdCapeGradient)',
-            '#65513b'
+            COLORS.shepherdClothing.pathOutline8
         );
         drawStyledPath(
             cape,
@@ -1811,10 +2066,10 @@
                 Q 467 277 478 250
                 Z`,
             'url(#shepherdCapeGradient)',
-            '#65513b'
+            COLORS.shepherdClothing.pathOutline8
         );
         for (const d of ['M 449 255 Q 436 284 439 315 Q 435 350 421 376', 'M 460 258 Q 451 292 452 319 Q 448 353 442 375']) {
-            drawStyledPath(cape, d, 'none', '#c1a37a', 1.6).setAttribute('opacity', '.45');
+            drawStyledPath(cape, d, 'none', COLORS.shepherdClothing.pathOutline9, 1.6).setAttribute('opacity', '.45');
         }
         for (const d of [
             'M 450 342 Q 456 360 446 384',
@@ -1822,13 +2077,13 @@
             'M 489 344 Q 483 370 490 389',
             'M 510 342 Q 504 365 520 385'
         ]) {
-            drawStyledPath(hem, d, 'none', '#494c36', 2.5).setAttribute('opacity', '.32');
+            drawStyledPath(hem, d, 'none', COLORS.shepherdClothing.pathOutline10, 2.5).setAttribute('opacity', '.32');
         }
         for (const d of ['M 439 267 Q 431 296 435 321 Q 427 350 418 373', 'M 455 265 Q 445 292 447 321 Q 442 350 433 376']) {
-            drawStyledPath(cape, d, 'none', '#493d30', 3).setAttribute('opacity', '.3');
+            drawStyledPath(cape, d, 'none', COLORS.shepherdClothing.pathOutline11, 3).setAttribute('opacity', '.3');
         }
-        createSvgEllipse(bodyGroup, 480, 258, 4, 3, '#b69a62');
-        faceLine(bodyGroup, 'M 476 259 Q 480 264 484 259', '#71563c', 1.3);
+        createSvgEllipse(bodyGroup, 480, 258, 4, 3, COLORS.shepherdClothing.detailColor);
+        faceLine(bodyGroup, 'M 476 259 Q 480 264 484 259', COLORS.shepherdClothing.faceDetail2, 1.3);
     }
 
     function createShepherd(context) {
@@ -1837,20 +2092,20 @@
         const bodyGroup = createBodyPartGroup(context, 'body', 480, 330);
         const defs = createSvgElement('defs', {}, bodyGroup);
         for (const [id, cs] of [
-            ['shepherdClothGradient', ['#55583f', '#858363', '#69694e']],
-            ['shepherdCapeGradient', ['#64503b', '#9a805b', '#766346']],
-            ['shepherdSkinGradient', ['#b98561', '#e6ba91', '#c89670']]
+            ['shepherdClothGradient', [COLORS.shepherdBody.detailColor, COLORS.shepherdBody.detailColor2, COLORS.shepherdBody.detailColor3]],
+            ['shepherdCapeGradient', [COLORS.shepherdBody.detailColor4, COLORS.shepherdBody.detailColor5, COLORS.shepherdBody.detailColor6]],
+            ['shepherdSkinGradient', [COLORS.shepherdBody.detailColor7, COLORS.shepherdBody.detailColor8, COLORS.shepherdBody.detailColor9]]
         ]) {
             createFigureGradient(defs, id, cs, '10%', '70%');
         }
         // Legs behind the tunic; use distance-driven inverse kinematics.
         for (let i = 0; i < 2; i++) {
-            createArticulatedLeg(context, i, 474 + i * 12, 340, 55, 55, i ? '#76654c' : '#514b3b', false);
+            createArticulatedLeg(context, i, 474 + i * 12, 340, 55, 55, i ? COLORS.shepherdBody.detailColor10 : COLORS.shepherdBody.detailColor11, false);
             const n = context.bodyParts['leg' + i].element;
             context.rootElement.insertBefore(n, bodyGroup);
             for (const k of ['leg', 'knee', 'foot']) {
                 const p = context.bodyParts[k + i].element.querySelector('path');
-                p.setAttribute('stroke', '#554936');
+                p.setAttribute('stroke', COLORS.shepherdBody.detailColor12);
                 p.setAttribute('stroke-width', '1.4');
             }
             const foot = context.bodyParts['foot' + i].element;
@@ -1859,8 +2114,8 @@
             drawStyledPath(
                 foot,
                 `M ${x - 7} 440 Q ${x + 5} 438 ${x + 7} 444 L ${x + 18} 447 Q ${x + 22} 451 ${x + 16} 453 H ${x - 8} Z`,
-                '#544332',
-                '#40352e'
+                COLORS.shepherdBody.pathFill,
+                COLORS.shepherdBody.pathOutline
             );
         }
         createShepherdClothing(context, drawStyledPath, bodyGroup);
@@ -1879,17 +2134,17 @@
                 Q 459 263 447 255
                 Z`,
             'url(#shepherdClothGradient)',
-            '#514d38'
+            COLORS.shepherdBody.pathOutline2
         );
-        drawStyledPath(farArmGroup, 'M 435 271 Q 431 292 435 310 Q 438 327 439 343', 'none', '#b0a784', 1.4).setAttribute('opacity', '.42');
-        drawStyledPath(farArmGroup, 'M 432 342 Q 442 347 452 342', 'none', '#514d38', 1.1);
+        drawStyledPath(farArmGroup, 'M 435 271 Q 431 292 435 310 Q 438 327 439 343', 'none', COLORS.shepherdBody.pathOutline3, 1.4).setAttribute('opacity', '.42');
+        drawStyledPath(farArmGroup, 'M 432 342 Q 442 347 452 342', 'none', COLORS.shepherdBody.pathOutline2, 1.1);
         drawStyledPath(
             farArmGroup,
             'M 435 347 Q 443 350 451 346 L 454 355 Q 454 364 447 366 Q 439 365 436 358 Z',
             'url(#shepherdSkinGradient)',
-            '#986d50'
+            COLORS.shepherdBody.pathOutline4
         );
-        faceLine(farArmGroup, 'M 445 354 Q 449 357 448 362', '#a47656', .85);
+        faceLine(farArmGroup, 'M 445 354 Q 449 357 448 362', COLORS.shepherdBody.faceDetail, .85);
         createShepherdHead(context, drawStyledPath);
         // Upper arm layer; pivot at the shoulder.
         const armGroup = createBodyPartGroup(context, 'arm', 510, 265);
@@ -1908,15 +2163,15 @@
                 Q 498 259 503 254
                 Z`,
             'url(#shepherdClothGradient)',
-            '#514d38'
+            COLORS.shepherdBody.pathOutline2
         );
-        drawStyledPath(armGroup, 'M 510 260 Q 520 270 522 286 Q 524 301 540 318', 'none', '#b0a784', 1.5).setAttribute('opacity', '.42');
-        drawStyledPath(armGroup, 'M 537 328 Q 546 326 551 319', 'none', '#514d38', 1.1);
+        drawStyledPath(armGroup, 'M 510 260 Q 520 270 522 286 Q 524 301 540 318', 'none', COLORS.shepherdBody.pathOutline3, 1.5).setAttribute('opacity', '.42');
+        drawStyledPath(armGroup, 'M 537 328 Q 546 326 551 319', 'none', COLORS.shepherdBody.pathOutline2, 1.1);
         drawStyledPath(
             armGroup,
             'M 539 325 Q 545 319 551 321 L 556 328 Q 552 335 545 333 Z',
             'url(#shepherdSkinGradient)',
-            '#986d50'
+            COLORS.shepherdBody.pathOutline4
         );
         // Staff and fingers in front of the sleeve; independent planted/swing phase.
         const staff = createBodyPartGroup(context, 'herdStaff', 548, 326);
@@ -1924,21 +2179,21 @@
             staff,
             'M 546 446 Q 550 385 548 326 Q 545 270 551 218 Q 554 205 564 209 Q 576 212 574 224',
             'none',
-            '#513f2c',
+            COLORS.shepherdBody.pathOutline5,
             6
         );
         drawStyledPath(
             staff,
             'M 546 446 Q 550 385 548 326 Q 545 270 551 218 Q 554 205 564 209 Q 576 212 574 224',
             'none',
-            '#aa8960',
+            COLORS.shepherdBody.pathOutline6,
             3
         );
         drawStyledPath(
             staff,
             'M 547 438 Q 552 380 549 340 M 550 310 Q 547 269 553 231 M 555 215 Q 564 209 570 216',
             'none',
-            '#d0ad7b',
+            COLORS.shepherdBody.pathOutline7,
             .9
         );
         const grip = createBodyPartGroup(context, 'herdGrip', 548, 326);
@@ -1946,9 +2201,9 @@
             grip,
             'M 541 320 Q 548 317 554 321 L 556 329 Q 551 335 545 331 Z',
             'url(#shepherdSkinGradient)',
-            '#986d50'
+            COLORS.shepherdBody.pathOutline4
         );
-        faceLine(grip, 'M 548 322 l 5 2 M 548 326 l 5 2', '#a47656', .9);
+        faceLine(grip, 'M 548 322 l 5 2 M 548 326 l 5 2', COLORS.shepherdBody.faceDetail, .9);
     }
     function updateShepherdPose(actor, poseTimeSeconds, isWalking) {
         const phase = (actor.travel ?? 0) / (48 / .65 * actor.scale) * 2 * Math.PI, s = isWalking ? Math.sin(phase) : 0;
@@ -4381,23 +4636,23 @@
                 Z`;
             createSvgElement(
                 'path',
-                { d: angelWingOutline, fill: '#cfc1a8', stroke: '#9e9079', 'stroke-width': 1 },
+                { d: angelWingOutline, fill: COLORS.angelWings.fillColor, stroke: COLORS.angelWings.outlineColor, 'stroke-width': 1 },
                 mirroredWingGroup
             );
             // Primary feathers fan from the wrist; rounded tips, no central leaf veins.
             const primaryFeatherPaths = [
-                ['M 56 -60 C 78 -67 99 -84 109 -89 C 113 -80 104 -61 93 -49 Q 77 -33 54 -23 Q 48 -39 56 -60 Z', '#f5ead3'],
-                ['M 51 -49 C 73 -52 91 -66 101 -67 Q 108 -64 99 -49 C 88 -30 68 -15 48 -8 Q 41 -27 51 -49 Z', '#eaddc4'],
-                ['M 44 -39 C 64 -41 85 -53 96 -50 Q 105 -48 97 -34 C 84 -15 62 -2 42 5 Q 34 -15 44 -39 Z', '#f4e9d2'],
-                ['M 37 -29 C 55 -30 75 -40 89 -34 Q 98 -31 89 -18 C 77 -3 57 10 35 15 Q 27 -5 37 -29 Z', '#e8dbc1'],
-                ['M 30 -19 C 46 -21 66 -26 78 -20 Q 87 -16 77 -4 C 64 11 48 22 29 24 Q 21 6 30 -19 Z', '#f2e6cf'],
-                ['M 24 -10 C 40 -14 54 -14 65 -8 Q 72 -3 62 9 C 51 23 37 31 23 33 Q 16 16 24 -10 Z', '#e6d8be'],
-                ['M 17 -3 C 30 -7 44 -5 50 3 Q 54 12 42 25 Q 31 39 20 37 Q 11 25 17 -3 Z', '#efe2c9']
+                ['M 56 -60 C 78 -67 99 -84 109 -89 C 113 -80 104 -61 93 -49 Q 77 -33 54 -23 Q 48 -39 56 -60 Z', COLORS.angelWings.detailColor],
+                ['M 51 -49 C 73 -52 91 -66 101 -67 Q 108 -64 99 -49 C 88 -30 68 -15 48 -8 Q 41 -27 51 -49 Z', COLORS.angelWings.detailColor2],
+                ['M 44 -39 C 64 -41 85 -53 96 -50 Q 105 -48 97 -34 C 84 -15 62 -2 42 5 Q 34 -15 44 -39 Z', COLORS.angelWings.detailColor3],
+                ['M 37 -29 C 55 -30 75 -40 89 -34 Q 98 -31 89 -18 C 77 -3 57 10 35 15 Q 27 -5 37 -29 Z', COLORS.angelWings.detailColor4],
+                ['M 30 -19 C 46 -21 66 -26 78 -20 Q 87 -16 77 -4 C 64 11 48 22 29 24 Q 21 6 30 -19 Z', COLORS.angelWings.detailColor5],
+                ['M 24 -10 C 40 -14 54 -14 65 -8 Q 72 -3 62 9 C 51 23 37 31 23 33 Q 16 16 24 -10 Z', COLORS.angelWings.detailColor6],
+                ['M 17 -3 C 30 -7 44 -5 50 3 Q 54 12 42 25 Q 31 39 20 37 Q 11 25 17 -3 Z', COLORS.angelWings.detailColor7]
             ];
             for (const [d, fill] of primaryFeatherPaths) {
                 createSvgElement(
                     'path',
-                    { d, fill, stroke: '#b4a48b', 'stroke-width': .55, 'stroke-linejoin': 'round' },
+                    { d, fill, stroke: COLORS.angelWings.outlineColor2, 'stroke-width': .55, 'stroke-linejoin': 'round' },
                     mirroredWingGroup
                 );
             }
@@ -4416,16 +4671,16 @@
                         Q 18 20 15 14
                         Q 10 5 12 -5
                         Z`,
-                    fill: '#e9ddc5',
-                    stroke: '#c2b196',
+                    fill: COLORS.angelWings.fillColor2,
+                    stroke: COLORS.angelWings.outlineColor3,
                     'stroke-width': .6
                 },
                 mirroredWingGroup
             );
             for (const [d, fill] of [
-                ['M 18 -10 Q 23 -35 43 -48 Q 52 -54 58 -54 Q 57 -43 45 -34 Q 45 -24 34 -19 Q 32 -8 23 -5 Z', '#f6ecd7'],
-                ['M 39 -45 Q 57 -65 79 -69 Q 85 -70 88 -69 Q 81 -57 69 -54 Q 68 -45 55 -41 Q 48 -36 39 -45 Z', '#f2e7d0'],
-                ['M 18 -8 Q 28 -18 38 -21 Q 44 -18 38 -9 Q 31 3 23 6 Q 17 8 18 -8 Z', '#f3e8d2']
+                ['M 18 -10 Q 23 -35 43 -48 Q 52 -54 58 -54 Q 57 -43 45 -34 Q 45 -24 34 -19 Q 32 -8 23 -5 Z', COLORS.angelWings.detailColor8],
+                ['M 39 -45 Q 57 -65 79 -69 Q 85 -70 88 -69 Q 81 -57 69 -54 Q 68 -45 55 -41 Q 48 -36 39 -45 Z', COLORS.angelWings.detailColor9],
+                ['M 18 -8 Q 28 -18 38 -21 Q 44 -18 38 -9 Q 31 3 23 6 Q 17 8 18 -8 Z', COLORS.angelWings.detailColor10]
             ]) {
                 createSvgElement('path', { d, fill, opacity: .9 }, mirroredWingGroup);
             }
@@ -4436,23 +4691,23 @@
         const head = createSvgElement('g', {}, root);
         createSvgElement(
             'ellipse',
-            { cx: 0, cy: -60, rx: 23, ry: 7, fill: 'none', stroke: '#dfc18a', 'stroke-width': 1.6 },
+            { cx: 0, cy: -60, rx: 23, ry: 7, fill: 'none', stroke: COLORS.angelHead.outlineColor, 'stroke-width': 1.6 },
             head
         );
         createSvgElement(
             'ellipse',
-            { cx: 0, cy: -60, rx: 23, ry: 7, fill: 'none', stroke: '#fff0c4', 'stroke-width': .6 },
+            { cx: 0, cy: -60, rx: 23, ry: 7, fill: 'none', stroke: COLORS.angelHead.outlineColor2, 'stroke-width': .6 },
             head
         );
-        const hairColor = isGoldenAngel ? '#987548' : '#695344', hairHighlightColor = isGoldenAngel ? '#bd9964' : '#94765d';
+        const hairColor = isGoldenAngel ? COLORS.angelHead.detailColor : COLORS.angelHead.detailColor2, hairHighlightColor = isGoldenAngel ? COLORS.angelHead.detailColor3 : COLORS.angelHead.detailColor4;
         createSvgPath(
             head,
             'M -17 -24 Q -24 -37 -20 -49 Q -16 -59 0 -58 Q 19 -58 21 -43 Q 23 -28 17 -13 L 10 -18 L -12 -15 L -19 -19 Z',
             hairColor
         );
-        createSvgEllipse(head, 0, -34, 15.5, 20, '#dfb694');
-        createSvgEllipse(head, -15, -32, 3, 5, '#d6aa88');
-        createSvgEllipse(head, 15, -32, 3, 5, '#d6aa88');
+        createSvgEllipse(head, 0, -34, 15.5, 20, COLORS.angelHead.detailColor5);
+        createSvgEllipse(head, -15, -32, 3, 5, COLORS.angelHead.detailColor6);
+        createSvgEllipse(head, 15, -32, 3, 5, COLORS.angelHead.detailColor6);
         createSvgPath(
             head,
             'M -16 -35 Q -23 -54 -7 -56 Q 9 -62 19 -47 L 17 -33 Q 11 -43 4 -48 Q -3 -40 -16 -35 Z',
@@ -4473,9 +4728,9 @@
         }
         const eyes = createSvgElement('g', {}, head);
         for (let ex of [-6, 7]) {
-            createSvgEllipse(eyes, ex, -33, 3.5, 2.1, '#f6e7d5');
-            createSvgEllipse(eyes, ex + .5, -33, 1.65, 1.9, '#594b40');
-            createSvgEllipse(eyes, ex + .9, -33.6, .5, .5, '#fff5df');
+            createSvgEllipse(eyes, ex, -33, 3.5, 2.1, COLORS.angelHead.detailColor7);
+            createSvgEllipse(eyes, ex + .5, -33, 1.65, 1.9, COLORS.angelHead.detailColor8);
+            createSvgEllipse(eyes, ex + .9, -33.6, .5, .5, COLORS.angelHead.detailColor9);
             createSvgElement(
                 'path',
                 {
@@ -4491,7 +4746,7 @@
             'path',
             {
                 d: 'M 1 -32 Q 1 -28 3 -25 L 0 -24 M -4 -20 Q 1 -17 5 -20',
-                stroke: '#936d56',
+                stroke: COLORS.angelHead.outlineColor3,
                 'stroke-width': 1,
                 fill: 'none',
                 'stroke-linecap': 'round'
@@ -4530,8 +4785,8 @@
                 'path',
                 {
                     d: isGoldenAngel ? 'M 6 15 Q 1 12 1 5 L 1 -1 Q 3 -3 4 1 L 5 6 Q 9 5 10 7 Z' : 'M 39 8 Q 43 5 46 3 Q 49 2 48 5 L 45 8 L 52 6 Q 54 7 52 9 L 47 13 Q 45 17 42 17 Z',
-                    fill: '#dfb694',
-                    stroke: '#a47d62',
+                    fill: COLORS.angelArms.fillColor,
+                    stroke: COLORS.angelArms.outlineColor,
                     'stroke-width': .8
                 },
                 arm
@@ -4570,7 +4825,7 @@
         );
         createSvgElement(
             'path',
-            { d: 'M -7 -16 L -7 -5 Q 0 1 7 -5 L 7 -16 Z', fill: '#d7ad8c', stroke: '#9a795f', 'stroke-width': .8 },
+            { d: 'M -7 -16 L -7 -5 Q 0 1 7 -5 L 7 -16 Z', fill: COLORS.angelClothing.fillColor, stroke: COLORS.angelClothing.outlineColor, 'stroke-width': .8 },
             root
         );
         createSvgElement(
@@ -4582,7 +4837,7 @@
     }
 
     function createAngel(x, y, direction, col, period) {
-        const root = createSvgElement('g', {}, $('angelLayer')), isGoldenAngel = direction === 1, robeTrimColor = isGoldenAngel ? '#ad905c' : '#8799ad', robeShadowColor = isGoldenAngel ? '#b4a080' : '#8195ad', robeHighlightColor = isGoldenAngel ? '#f5e7c8' : '#dce7ed', angelOutlineColor = isGoldenAngel ? '#82745e' : '#687b8c';
+        const root = createSvgElement('g', {}, $('angelLayer')), isGoldenAngel = direction === 1, robeTrimColor = isGoldenAngel ? COLORS.angelBody.detailColor : COLORS.angelBody.detailColor2, robeShadowColor = isGoldenAngel ? COLORS.angelBody.detailColor3 : COLORS.angelBody.detailColor4, robeHighlightColor = isGoldenAngel ? COLORS.angelBody.detailColor5 : COLORS.angelBody.detailColor6, angelOutlineColor = isGoldenAngel ? COLORS.angelBody.detailColor7 : COLORS.angelBody.detailColor8;
         const halo = createSvgElement(
             'circle',
             { cx: 0, cy: -25, r: 88, fill: 'url(#angelHaloGradient)', opacity: .25 },
