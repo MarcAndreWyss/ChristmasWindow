@@ -767,7 +767,7 @@
         }
     }
     svgFormattingWhitespace.forEach(node => node.remove());
-    const APP_VERSION = '1.46.126';
+    const APP_VERSION = '1.46.126.1';
     // Dynamic randomness: native by default; opt in with ?seed=123 before loading.
     // Fixed artwork streams retain their independent seeds.
     function createSeededRandom(seed) {
@@ -1934,6 +1934,23 @@
     const SKY_STAR_CLOUD_DIMMING = .55;
     const METEOR_FADE_IN_RATE = 8;
     const METEOR_FADE_OUT_RATE = 4;
+    const DUST_DEVIL_FADE_EXPONENT = .8;
+    const DUST_DEVIL_GROWTH_GAIN = 6;
+    const DUST_DEVIL_SHRINK_GAIN = 5;
+    const DUST_DEVIL_GROUND_SWAY_RATE = 3;
+    const DUST_DEVIL_GROUND_SWAY_DISTANCE = 5;
+    const DUST_DEVIL_BEND_BASE = 13;
+    const DUST_DEVIL_BEND_AMPLITUDE = 6.5;
+    const DUST_DEVIL_BEND_RATE = 1.1;
+    const DUST_DEVIL_BEND_HEIGHT_PHASE = 2;
+    const DUST_DEVIL_RADIUS_BASE = 11.5;
+    const DUST_DEVIL_RADIUS_GAIN = 16.5;
+    const DUST_DEVIL_BASE_OPACITY = .72;
+    const DUST_DEVIL_PARTICLE_RISE_RATE = .29;
+    const DUST_DEVIL_PARTICLE_PHASE_STEP = 2.399;
+    const DUST_DEVIL_PARTICLE_HEIGHT_PHASE = 5;
+    const DUST_DEVIL_RIBBON_PHASE_STEP = 2.094;
+    const DUST_DEVIL_RIBBON_HEIGHT_PHASE = 10;
     const DUST_DEVIL_MAX_HEIGHT = 119;
     const DUST_DEVIL_TRAVEL_DISTANCE = 130;
     const DUST_DEVIL_ROTATION_RATE = 5.5;
@@ -2129,6 +2146,25 @@
     const STAR_TWINKLE_BASE = .65;
     const STAR_TWINKLE_AMPLITUDE = .3;
     const STAR_IDLE_BRIGHTNESS = .85;
+    const BETHLEHEM_INNER_BASE = .84;
+    const BETHLEHEM_INNER_EVENT_GAIN = .10;
+    const BETHLEHEM_EVENT_DURATION_SECONDS = 11;
+    const BETHLEHEM_INNER_PRIMARY_AMPLITUDE = .09;
+    const BETHLEHEM_INNER_PRIMARY_PERIOD_SECONDS = 15;
+    const BETHLEHEM_INNER_SECONDARY_AMPLITUDE = .035;
+    const BETHLEHEM_INNER_SECONDARY_PERIOD_SECONDS = 23;
+    const BETHLEHEM_OUTER_BASE = .5;
+    const BETHLEHEM_OUTER_EVENT_GAIN = .20;
+    const BETHLEHEM_OUTER_AMPLITUDE = .18;
+    const BETHLEHEM_OUTER_PERIOD_SECONDS = 33;
+    const BETHLEHEM_HALO_BASE_RADIUS = 148;
+    const BETHLEHEM_HALO_RADIUS_AMPLITUDE = 9;
+    const BETHLEHEM_BEAM_SWAY_DISTANCE = 3;
+    const BETHLEHEM_BEAM_SWAY_RATE = .19;
+    const BETHLEHEM_RAY_BASE = .83;
+    const BETHLEHEM_RAY_GAIN = .13;
+    const BETHLEHEM_STABLE_GLOW_BASE = .78;
+    const BETHLEHEM_STABLE_GLOW_GAIN = .12;
     const STAR_TWINKLE_BASE_RATE = .4;
     const STAR_TWINKLE_RATE_STEP = .1;
     const STAR_TWINKLE_RATE_VARIANTS = 7;
@@ -7946,18 +7982,18 @@
         }
         if (active) {
             const ageSeconds = simulationClock.timeSeconds - dustState.dustStartTimeSeconds;
-            const fade = Math.sin(Math.PI * dustProgress) ** .8;
-            const height = DUST_DEVIL_MAX_HEIGHT * Math.min(1, dustProgress * 6, (1 - dustProgress) * 5);
+            const fade = Math.sin(Math.PI * dustProgress) ** DUST_DEVIL_FADE_EXPONENT;
+            const height = DUST_DEVIL_MAX_HEIGHT * Math.min(1, dustProgress * DUST_DEVIL_GROWTH_GAIN, (1 - dustProgress) * DUST_DEVIL_SHRINK_GAIN);
             const x = dustState.dustDevilPositionX + dustProgress * DUST_DEVIL_TRAVEL_DISTANCE;
-            const y = calculateRoadYAtSceneX(x) + Math.sin(dustProgress * 3) * 5;
-            const bend = h => h * (13 + 6.5 * Math.sin(ageSeconds * 1.1 + h * 2));
-            const radius = h => 11.5 + 16.5 * h;
+            const y = calculateRoadYAtSceneX(x) + Math.sin(dustProgress * DUST_DEVIL_GROUND_SWAY_RATE) * DUST_DEVIL_GROUND_SWAY_DISTANCE;
+            const bend = h => h * (DUST_DEVIL_BEND_BASE + DUST_DEVIL_BEND_AMPLITUDE * Math.sin(ageSeconds * DUST_DEVIL_BEND_RATE + h * DUST_DEVIL_BEND_HEIGHT_PHASE));
+            const radius = h => DUST_DEVIL_RADIUS_BASE + DUST_DEVIL_RADIUS_GAIN * h;
             dustDevilBase.setAttribute('cx', x);
             dustDevilBase.setAttribute('cy', y);
-            dustDevilBase.setAttribute('opacity', fade * .72);
+            dustDevilBase.setAttribute('opacity', fade * DUST_DEVIL_BASE_OPACITY);
             dustDevilParticles.forEach((particle, i) => {
-                const h = (i / DUST_DEVIL_PARTICLE_COUNT + ageSeconds * .29) % 1;
-                const a = ageSeconds * DUST_DEVIL_ROTATION_RATE + i * 2.399 + h * 5;
+                const h = (i / DUST_DEVIL_PARTICLE_COUNT + ageSeconds * DUST_DEVIL_PARTICLE_RISE_RATE) % 1;
+                const a = ageSeconds * DUST_DEVIL_ROTATION_RATE + i * DUST_DEVIL_PARTICLE_PHASE_STEP + h * DUST_DEVIL_PARTICLE_HEIGHT_PHASE;
                 const depth = Math.cos(a);
                 particle.setAttribute('cx', (x + bend(h) + Math.sin(a) * radius(h)).toFixed(2));
                 particle.setAttribute('cy', (y - height * h + depth * 3).toFixed(2));
@@ -7968,7 +8004,7 @@
                 let d = '';
                 for (let j = 0; j <= DUST_RIBBON_SEGMENTS; j++) {
                     const h = j / DUST_RIBBON_SEGMENTS;
-                    const a = ageSeconds * DUST_DEVIL_ROTATION_RATE + i * 2.094 + h * 10;
+                    const a = ageSeconds * DUST_DEVIL_ROTATION_RATE + i * DUST_DEVIL_RIBBON_PHASE_STEP + h * DUST_DEVIL_RIBBON_HEIGHT_PHASE;
                     d += (j ? ' L' : 'M') + (x + bend(h) + Math.sin(a) * radius(h)).toFixed(1) + ' ' + (y - height * h + Math.cos(a) * 3).toFixed(1);
                 }
                 ribbon.setAttribute('d', d);
@@ -8926,22 +8962,22 @@
     const lightingSystem = Object.freeze({
         updateStar(lightUpdateDue) {
             if (lightUpdateDue) {
-                const pulse = .84 + .10 * interactionController.envelope(INTERACTION_TYPE.STAR, 0, 11) + .09 * Math.sin(simulationClock.timeSeconds * 2 * Math.PI / 15) + .035 * Math.sin(simulationClock.timeSeconds * 2 * Math.PI / 23);
-                const outer = .5 + .20 * interactionController.envelope(INTERACTION_TYPE.STAR, 0, 11) + .18 * Math.sin(simulationClock.timeSeconds * 2 * Math.PI / 33);
+                const pulse = BETHLEHEM_INNER_BASE + BETHLEHEM_INNER_EVENT_GAIN * interactionController.envelope(INTERACTION_TYPE.STAR, 0, BETHLEHEM_EVENT_DURATION_SECONDS) + BETHLEHEM_INNER_PRIMARY_AMPLITUDE * Math.sin(simulationClock.timeSeconds * 2 * Math.PI / BETHLEHEM_INNER_PRIMARY_PERIOD_SECONDS) + BETHLEHEM_INNER_SECONDARY_AMPLITUDE * Math.sin(simulationClock.timeSeconds * 2 * Math.PI / BETHLEHEM_INNER_SECONDARY_PERIOD_SECONDS);
+                const outer = BETHLEHEM_OUTER_BASE + BETHLEHEM_OUTER_EVENT_GAIN * interactionController.envelope(INTERACTION_TYPE.STAR, 0, BETHLEHEM_EVENT_DURATION_SECONDS) + BETHLEHEM_OUTER_AMPLITUDE * Math.sin(simulationClock.timeSeconds * 2 * Math.PI / BETHLEHEM_OUTER_PERIOD_SECONDS);
                 setCachedSvgAttribute($('outerStarHalo'), 'opacity', outer);
                 setCachedSvgAttribute(
                     $('outerStarHalo'),
                     'r',
-                    148 + 9 * Math.sin(simulationClock.timeSeconds * 2 * Math.PI / 33)
+                    BETHLEHEM_HALO_BASE_RADIUS + BETHLEHEM_HALO_RADIUS_AMPLITUDE * Math.sin(simulationClock.timeSeconds * 2 * Math.PI / BETHLEHEM_OUTER_PERIOD_SECONDS)
                 );
                 setCachedSvgAttribute(
                     $('skyBeamVeil'),
                     'transform',
-                    `translate(${3 * Math.sin(simulationClock.timeSeconds * .19)} 0)`
+                    `translate(${BETHLEHEM_BEAM_SWAY_DISTANCE * Math.sin(simulationClock.timeSeconds * BETHLEHEM_BEAM_SWAY_RATE)} 0)`
                 );
                 setCachedSvgAttribute($('innerStarHalo'), 'opacity', pulse);
-                setCachedSvgAttribute($('starRayLayer'), 'opacity', .83 + .13 * pulse);
-                setCachedSvgAttribute($('stableWarmGlow'), 'opacity', .78 + .12 * pulse);
+                setCachedSvgAttribute($('starRayLayer'), 'opacity', BETHLEHEM_RAY_BASE + BETHLEHEM_RAY_GAIN * pulse);
+                setCachedSvgAttribute($('stableWarmGlow'), 'opacity', BETHLEHEM_STABLE_GLOW_BASE + BETHLEHEM_STABLE_GLOW_GAIN * pulse);
                 for (let id of ['skyBeamLayer', 'interiorBeamLayer']) {
                     setDisplayIfChanged($(id), $('beamOn').checked ? '' : 'none');
                     setCachedSvgAttribute($(id), 'opacity', pulse);
