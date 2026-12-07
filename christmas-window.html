@@ -668,7 +668,7 @@
         }
     }
     svgFormattingWhitespace.forEach(node => node.remove());
-    const APP_VERSION = '1.46.84';
+    const APP_VERSION = '1.46.85';
     // Internal actor identities; independent of German UI labels.
     const ACTOR_TYPE = Object.freeze({
         SHEPHERD: 'shepherd',
@@ -1979,7 +1979,7 @@
         return element;
     }
     // Shared SVG path factories preserve each caller's stroke defaults and join style.
-    function createStyledPathDrawer(defaultStroke, defaultWidth, roundedJoin = true) {
+    function createStyledPathDrawer(defaultStroke, defaultWidth, { roundedJoin = true } = {}) {
         return (parent, d, fill, stroke = defaultStroke, width = defaultWidth) => {
             const attributes = { d, fill, stroke, 'stroke-width': width, 'stroke-linecap': 'round' };
             if (roundedJoin) {
@@ -2050,7 +2050,7 @@
             }
         }
     }
-    function createArticulatedLeg(context, legIndex, x, y, upperLegLength, lowerLegLength, fillColor, isAnimal) {
+    function createArticulatedLeg(context, legIndex, x, y, upperLegLength, lowerLegLength, fillColor, { isAnimal }) {
         const upper = createBodyPartGroup(context, 'leg' + legIndex, x, y);
         createSvgPath(
             upper,
@@ -2150,7 +2150,7 @@
                 53,
                 53,
                 wool ? (i % 2 ? COLORS.genericAnimal.woolTextureLight : COLORS.genericAnimal.woolTextureDark) : (i % 2 ? c : COLORS.genericAnimal.nonWoolTextureShadow),
-                true
+                { isAnimal: true }
             );
         }
         const bodyGroup = createBodyPartGroup(context, 'body', 465, 330);
@@ -2448,7 +2448,7 @@
     }
 
     function createMary(context) {
-        const drawStyledPath = createStyledPathDrawer('none', 1.4, true);
+        const drawStyledPath = createStyledPathDrawer('none', 1.4, { roundedJoin: true });
         // Figure-local gradient palette and body layer.
         const bodyGroup = createBodyPartGroup(context, 'body', 480, 330);
         const defs = createSvgElement('defs', {}, bodyGroup);
@@ -2858,7 +2858,7 @@
     }
 
     function createJoseph(context) {
-        const drawStyledPath = createStyledPathDrawer('none', 1.4, true);
+        const drawStyledPath = createStyledPathDrawer('none', 1.4, { roundedJoin: true });
         // Figure-local gradient palette and body layer.
         const bodyGroup = createBodyPartGroup(context, 'body', 480, 330);
         const defs = createSvgElement('defs', {}, bodyGroup);
@@ -3079,7 +3079,7 @@
     }
 
     function createShepherd(context) {
-        const drawStyledPath = createStyledPathDrawer('none', 1.3, true);
+        const drawStyledPath = createStyledPathDrawer('none', 1.3, { roundedJoin: true });
         // Figure-local gradient palette and body layer.
         const bodyGroup = createBodyPartGroup(context, 'body', 480, 330);
         const defs = createSvgElement('defs', {}, bodyGroup);
@@ -3092,7 +3092,7 @@
         }
         // Legs behind the tunic; use distance-driven inverse kinematics.
         for (let i = 0; i < 2; i++) {
-            createArticulatedLeg(context, i, 474 + i * 12, 340, 55, 55, i ? COLORS.shepherdBody.nearLeg : COLORS.shepherdBody.farLeg, false);
+            createArticulatedLeg(context, i, 474 + i * 12, 340, 55, 55, i ? COLORS.shepherdBody.nearLeg : COLORS.shepherdBody.farLeg, { isAnimal: false });
             const n = context.bodyParts['leg' + i].element;
             context.rootElement.insertBefore(n, bodyGroup);
             for (const k of ['leg', 'knee', 'foot']) {
@@ -3238,7 +3238,7 @@
         transformBodyPart(actor, 'herdLantern', -angle * .5, tx, ty);
     }
     function createInfantFigure(context) {
-            const drawStyledPath = createStyledPathDrawer(COLORS.infant.defaultOutline, 1.5, false);
+            const drawStyledPath = createStyledPathDrawer(COLORS.infant.defaultOutline, 1.5, { roundedJoin: false });
             const bodyGroup = createBodyPartGroup(context, 'body', 480, 345);
             const babySwaddleOutline = `M 425 321
                 Q 448 306 472 312
@@ -3387,7 +3387,7 @@
         }
         for (let i = 0; i < 2; i++) {
             const x = 460 + i * 40;
-            createArticulatedLeg(context, i, x, 350, 48, 48, COLORS.fallbackFigures.legBase, false);
+            createArticulatedLeg(context, i, x, 350, 48, 48, COLORS.fallbackFigures.legBase, { isAnimal: false });
         }
         const bodyGroup = createBodyPartGroup(context, 'body', 480, 330);
         createSvgPath(bodyGroup, 'M 450 245 Q 480 230 510 245 L 545 423 Q 480 446 415 423 Z', robe);
@@ -3572,8 +3572,8 @@
     // ============================================================================
     // Sky animation and meteor scheduling
     // ============================================================================
-    function updateSky(cloudDue, starDue) {
-        if (cloudDue) {
+    function updateSky(cloudUpdateDue, starUpdateDue) {
+        if (cloudUpdateDue) {
             const offsets = [(simulationClock.timeSeconds * .32 + windState.cloudDrift * .30) % 2400 - 250, (simulationClock.timeSeconds * .72 + windState.cloudDrift * .65) % 2400 - 250];
             $('highCloudLayer').setAttribute('transform', `translate(${offsets[0]} 0)`);
             $('lowCloudLayer').setAttribute('transform', `translate(${offsets[1]} 0)`);
@@ -3595,7 +3595,7 @@
             $('fogLayer').setAttribute('transform', `translate(${65 * Math.sin(simulationClock.timeSeconds * 6.283 / 620)} 0)`);
             $('fogLayer').style.display = $('clouds').checked ? '' : 'none';
         }
-        if (starDue) {
+        if (starUpdateDue) {
             for (let a of skyStars) {
                 let x = a.x ?? (a.x = +a.node.getAttribute('cx')), y = a.y ?? (a.y = +a.node.getAttribute('cy')), cover = 0;
                 if ($('clouds').checked) {
@@ -3679,7 +3679,7 @@
             { transform: `translate(${i * 100} 0)`, fill: COLORS.camels.caravanBase, stroke: 'none' },
             $('caravanLayer')
         );
-        const P = createStyledPathDrawer('none', .65, true);
+        const P = createStyledPathDrawer('none', .65, { roundedJoin: true });
         const makeLeg = (parent, j, far, front, offset) => createSvgElement(
             'path',
             {
@@ -4210,7 +4210,7 @@
         const r = actor.root;
         r.replaceChildren();
         r.setAttribute('stroke-width', '1.7');
-        const drawStyledPath = createStyledPathDrawer(COLORS.oxBody.defaultOutline, 2.1, true);
+        const drawStyledPath = createStyledPathDrawer(COLORS.oxBody.defaultOutline, 2.1, { roundedJoin: true });
         const defs = createSvgElement('defs', {}, r);
         function grad(id, stops) {
             const n = createSvgElement('radialGradient', { id, cx: '.38', cy: '.24', r: '.85' }, defs);
@@ -4440,7 +4440,7 @@
         const rootGroup = actor.root;
         rootGroup.replaceChildren();
         rootGroup.setAttribute('stroke-width', '1.7');
-        const drawStyledPath = createStyledPathDrawer(COLORS.donkeyBody.defaultOutline, 1.7, false);
+        const drawStyledPath = createStyledPathDrawer(COLORS.donkeyBody.defaultOutline, 1.7, { roundedJoin: false });
         // Four tapered legs, with separate shaded far limbs and solid hooves.
         for (let [x, y, far] of /** @type {[number, number, boolean][]} */ ([[402, 340, true], [505, 340, true], [425, 350, false], [530, 350, false]])) {
             const k = x + (x < 470 ? -8 : 3) + (far ? -3 : 0);
@@ -4562,7 +4562,7 @@
         const rootGroup = actor.root;
         rootGroup.replaceChildren();
         rootGroup.setAttribute('stroke-width', '1.7');
-        const drawStyledPath = createStyledPathDrawer(COLORS.restingLamb.defaultOutline, 1.7, false);
+        const drawStyledPath = createStyledPathDrawer(COLORS.restingLamb.defaultOutline, 1.7, { roundedJoin: false });
         const bodyGroup = createBodyPartGroup(context, 'body', 466, 443, rootGroup);
         // Folded far legs and compact hindquarter, all resting on the same ground plane.
         drawStyledPath(rootGroup, 'M 405 412 Q 385 421 398 435 Q 416 447 450 441 L 470 433 Q 463 424 443 428 L 426 430 L 438 414 Z', COLORS.restingLamb.farHindLeg);
@@ -4992,11 +4992,11 @@
     // ============================================================================
     // Lighting and ambient effects
     // ============================================================================
-    function updateAmbientEffects(lightDue, starDue, restDue) {
+    function updateAmbientEffects(lightUpdateDue, starUpdateDue, restPoseUpdateDue) {
         const intensity = +$('lightRate').value, active = $('lightsOn').checked;
         setInputValueIfChanged($('lightText'), Math.round(intensity * 100) + '%');
         setDisplayIfChanged($('starLayer'), $('starsOn').checked ? '' : 'none');
-        if (lightDue) {
+        if (lightUpdateDue) {
             for (let l of sceneLamps) {
                 const q = simulationClock.timeSeconds + l.seed;
                 const f = active ? (LAMP_FLICKER_BASE + LAMP_FLICKER_PRIMARY_AMPLITUDE * Math.sin(q * LAMP_FLICKER_PRIMARY_RATE) + LAMP_FLICKER_SECONDARY_AMPLITUDE * Math.sin(q * LAMP_FLICKER_SECONDARY_RATE)) * (LAMP_ENVELOPE_BASE + LAMP_ENVELOPE_AMPLITUDE * Math.sin(q * LAMP_ENVELOPE_RATE)) : LAMP_IDLE_BRIGHTNESS;
@@ -5005,7 +5005,7 @@
             }
         }
         let i = 0;
-        if (starDue) {
+        if (starUpdateDue) {
             for (let star of $('starLayer').children) {
                 if (star === meteorElement) {
                     continue;
@@ -5013,9 +5013,9 @@
                 star.setAttribute('opacity', active ? STAR_TWINKLE_BASE + STAR_TWINKLE_AMPLITUDE * Math.sin(simulationClock.timeSeconds * (.4 + i % 7 * .1) + i++ * 2) : STAR_IDLE_BRIGHTNESS);
             }
         }
-        if (restDue) {
+        if (restPoseUpdateDue) {
             for (let a of grazingAnimals) {
-                renderActor(a, a.x, false);
+                renderStationaryActor(a, a.x);
                 const q = simulationClock.timeSeconds + a.seed;
                 const graze = clamp((Math.sin(q * .22) + .55) * 1.5, 0, 1);
                 transformBodyPart(a, 'body');
@@ -5273,6 +5273,13 @@
         createSvgEllipse($('shadowLayer'), a.x, a.y, 75 * a.scale, 9, COLORS.actorShadows.groundContactShadow);
     }
     createShepherdGroup();
+    // Named entry points distinguish stationary and walking poses at call sites.
+    function renderStationaryActor(actor, sceneX) {
+        renderActor(actor, sceneX, false);
+    }
+    function renderWalkingActor(actor, sceneX) {
+        renderActor(actor, sceneX, true);
+    }
     function renderActor(actor, sceneX, isWalking) {
         for (let n in actor.bodyParts) {
             transformBodyPart(actor, n);
@@ -6064,7 +6071,7 @@
             );
         }
     }
-    function updateActorLighting(actor, sceneX, updateMatrix = true) {
+    function updateActorLighting(actor, sceneX, refreshColorMatrix = true) {
         const enabled = $('enableLocalLighting').checked, power = $('lightsOn').checked ? +$('lightRate').value : 0;
         const isFamily = stationaryActors.includes(actor), isLeader = actor.actorType === ACTOR_TYPE.SHEPHERD, lampX = herdState.shepherdPositionX - 63, lampY = (herdState.wanderingHerd[0]?.y ?? 850) - 76.5;
         if (!actor.light128) {
@@ -6076,7 +6083,7 @@
         const influence = isFamily ? 0 : getLampInfluence(lampX) * clamp(power, 0, 1) * (1 - smoothShadow((lampDistance - LAMP_FULL_INFLUENCE_RADIUS) / LAMP_FALLOFF_DISTANCE));
         const warm = isFamily ? power * (FAMILY_LIGHT_BASE + FAMILY_LIGHT_PULSE_AMPLITUDE * Math.sin(simulationClock.timeSeconds * 2 * Math.PI / FAMILY_LIGHT_PULSE_SECONDS)) * Math.exp(-Math.abs(sceneX - 535) / FAMILY_LIGHT_FALLOFF_DISTANCE) : influence * flicker * (isLeader ? SHEPHERD_LIGHT_WARMTH : HERD_LIGHT_WARMTH);
         const cool = isFamily ? 0 : OUTDOOR_COOL_TINT;
-        updateActorColorMatrix(lighting, enabled, updateMatrix, warm, cool);
+        updateActorColorMatrix(lighting, enabled, refreshColorMatrix, warm, cool);
         if (enabled) {
             if (lighting.filterEnabled !== true) {
                 actor.root.setAttribute('filter', `url(#${lighting.id})`);
@@ -6244,7 +6251,8 @@
             }
         }
         return Object.freeze({
-            start: startInteraction, stop: stopInteraction, update: updateInteractions,
+            startManual(kind) { return startInteraction(kind, true); },
+            stop: stopInteraction, update: updateInteractions,
             envelope: getInteractionEnvelope, onHerdReplaced, get speedFactor() {
                 return interactionSpeedFactor;
             }
@@ -6354,7 +6362,7 @@
         }
     }
     // Manual interaction controls delegate to the interaction controller.
-    $('startTestEvent').onclick = () => interactionController.start($('interactionSelection').value, true);
+    $('startTestEvent').onclick = () => interactionController.startManual($('interactionSelection').value);
     $('stopTestEvent').onclick = interactionController.stop;
     // Fixed, seeded landscape details; never reparent moving actors.
     (() => {
@@ -7705,10 +7713,10 @@
             }
             interactionController.update(deltaSeconds);
         },
-        updateSkyAndAmbientEffects(cloudDue, starDue, lightDue, restDue) {
+        updateSkyAndAmbientEffects(cloudUpdateDue, starUpdateDue, lightUpdateDue, restPoseUpdateDue) {
             setDisplayIfChanged($('cloudLayer'), $('clouds').checked ? '' : 'none');
-            updateSky(cloudDue, starDue);
-            updateAmbientEffects(lightDue, starDue, restDue);
+            updateSky(cloudUpdateDue, starUpdateDue);
+            updateAmbientEffects(lightUpdateDue, starUpdateDue, restPoseUpdateDue);
         },
     });
 
@@ -7750,13 +7758,13 @@
                 }
             }
         },
-        updateActorPoses(restDue, both, behind) {
+        updateActorPoses(restPoseUpdateDue, both, behind) {
             for (const k of ["walk", "camel"]) {
                 animationScheduler.countUpdate(k);
             }
-            if (restDue) {
+            if (restPoseUpdateDue) {
                 for (let a of stationaryActors) {
-                    renderActor(a, a.x, false);
+                    renderStationaryActor(a, a.x);
                 }
             }
             for (let a of herdState.wanderingHerd) {
@@ -7767,7 +7775,7 @@
                     a.root.style.visibility = visibility;
                 }
                 if (a.root.style.visibility !== 'hidden' && isWithinVisibleBounds(x, 220 * a.scale + 70, (both || behind) ? WINDOW_MARGIN : RIGHT_WINDOW_START)) {
-                    renderActor(a, x, true);
+                    renderWalkingActor(a, x);
                 }
                 else {
                     setCachedSvgAttribute(
@@ -7808,8 +7816,8 @@
     });
 
     const lightingSystem = Object.freeze({
-        updateStar(lightDue) {
-            if (lightDue) {
+        updateStar(lightUpdateDue) {
+            if (lightUpdateDue) {
                 const pulse = .84 + .10 * interactionController.envelope(INTERACTION_TYPE.STAR, 0, 11) + .09 * Math.sin(simulationClock.timeSeconds * 2 * Math.PI / 15) + .035 * Math.sin(simulationClock.timeSeconds * 2 * Math.PI / 23);
                 const outer = .5 + .20 * interactionController.envelope(INTERACTION_TYPE.STAR, 0, 11) + .18 * Math.sin(simulationClock.timeSeconds * 2 * Math.PI / 33);
                 setCachedSvgAttribute($('outerStarHalo'), 'opacity', outer);
@@ -7832,8 +7840,8 @@
                 }
             }
         },
-        updateActors(lightDue) {
-            if (lightDue) {
+        updateActors(lightUpdateDue) {
+            if (lightUpdateDue) {
                 updateLanternGroundGlow();
                 for (const a of stationaryActors) {
                     updateActorLighting(a, a.x);
@@ -7844,7 +7852,7 @@
                 setDisplayIfChanged($('shadowLayer'), !$('enableLocalLighting').checked ? '' : 'none');
             }
             for (const a of herdState.wanderingHerd) {
-                updateActorLighting(a, a.actorType === ACTOR_TYPE.SHEPHERD ? herdState.shepherdPositionX : a.positionX, lightDue);
+                updateActorLighting(a, a.actorType === ACTOR_TYPE.SHEPHERD ? herdState.shepherdPositionX : a.positionX, lightUpdateDue);
             }
         },
     });
@@ -7893,10 +7901,10 @@
         {
             const rate = +$('windowRate').value;
             deltaSeconds = simulationClock.advance(deltaSeconds, rate);
-            const restDue = animationScheduler.isUpdateDue("rest", now, cap);
-            const lightDue = animationScheduler.isUpdateDue("light", now, cap);
-            const starDue = animationScheduler.isUpdateDue("star", now, cap);
-            const cloudDue = animationScheduler.isUpdateDue("cloud", now, cap);
+            const restPoseUpdateDue = animationScheduler.isUpdateDue("rest", now, cap);
+            const lightUpdateDue = animationScheduler.isUpdateDue("light", now, cap);
+            const starUpdateDue = animationScheduler.isUpdateDue("star", now, cap);
+            const cloudUpdateDue = animationScheduler.isUpdateDue("cloud", now, cap);
             const angelDue = animationScheduler.isUpdateDue("angel", now, cap);
             const statusDue = animationScheduler.isUpdateDue("status", now, cap);
             atmosphereSystem.updateWindAndInteraction(deltaSeconds, now, cap);
@@ -7905,16 +7913,16 @@
             herdSystem.advanceMovement(deltaSeconds, both, behind);
             poseBatch.begin();
             try {
-                herdSystem.updateActorPoses(restDue, both, behind);
+                herdSystem.updateActorPoses(restPoseUpdateDue, both, behind);
                 caravanSystem.updatePoses();
-                lightingSystem.updateStar(lightDue);
-                atmosphereSystem.updateSkyAndAmbientEffects(cloudDue, starDue, lightDue, restDue);
+                lightingSystem.updateStar(lightUpdateDue);
+                atmosphereSystem.updateSkyAndAmbientEffects(cloudUpdateDue, starUpdateDue, lightUpdateDue, restPoseUpdateDue);
                 poseBatch.flush();
             }
             finally {
                 poseBatch.end();
             }
-            lightingSystem.updateActors(lightDue);
+            lightingSystem.updateActors(lightUpdateDue);
             if (angelDue) {
                 angelSystem.update();
             }
