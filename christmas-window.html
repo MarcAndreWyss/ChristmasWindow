@@ -743,6 +743,19 @@
  * must respect the generation token and release resources when obsolete.
  * Frozen subsystem interfaces do not freeze the actor objects or DOM they expose.
  *
+ * RELEASE BASELINE 1.47.0 — remaining technical debt
+ * DOM_ID centralizes control identifiers, but animation subsystems still read
+ * control values directly. Preserve IDs and event semantics during UI redesign.
+ * Performance rows and CSV headers share ordered schemas; formatPerformanceRow
+ * still reads live simulation state. Preserve CSV column order and value types.
+ * Geometric coordinates, artwork literals and mathematical coefficients are
+ * intentionally not all abstracted. Review semantic literals and units when
+ * modifying their domain; the AST inventory is not a complete semantic audit.
+ * Some hot-path functions retain positional arguments to avoid new allocations.
+ * Strict typing and comprehensive JSDoc are deferred until after the UI redesign.
+ * Resource consumption has not been separately benchmarked for this milestone.
+ * Keep the single-file offline runtime and preserve random-stream ordering.
+ *
  * CHANGE GUIDE
  * For artwork, start with COLORS and the relevant figure or scene factory.
  * For movement, inspect the corresponding pose and update functions as well as
@@ -853,7 +866,7 @@
         }
     }
     svgFormattingWhitespace.forEach(node => node.remove());
-    const APP_VERSION = '1.46.127.2';
+    const APP_VERSION = '1.47.0';
     // Dynamic randomness: native by default; opt in with ?seed=123 before loading.
     // Fixed artwork streams retain their independent seeds.
     function createSeededRandom(seed) {
