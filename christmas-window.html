@@ -28,6 +28,7 @@
                 --layout-gap: 20px;
                 --playback-control-width: 220px;
                 --performance-chart-height: 150px;
+                --scene-aspect-ratio: 16 / 9;
                 --navigation-column: clamp(170px, 10vw, 210px);
                 --settings-column: clamp(300px, 24vw, 360px);
                 --wide-navigation-column: clamp(180px, 10vw, 230px);
@@ -188,16 +189,16 @@
             /* Preserve the native scene aspect ratio in the preview. */
             #windowSvg {
                 display: block;
-                width: min(100%, calc(max(160px, 100vh - 150px) * 16 / 9));
+                width: min(100%, calc(max(160px, 100vh - 150px) * var(--scene-aspect-ratio)));
                 height: auto;
-                aspect-ratio: 16/9;
+                aspect-ratio: var(--scene-aspect-ratio);
                 max-height: none;
                 overflow: hidden;
             }
 
             /* Preserve the 16:9 scene within both viewport dimensions. */
             #windowStage:fullscreen #windowSvg {
-                width: min(100vw, calc(100vh * 16 / 9));
+                width: min(100vw, calc(100vh * var(--scene-aspect-ratio)));
                 height: min(100vh, calc(100vw * 9 / 16));
                 max-width: 100%;
                 max-height: 100%;
@@ -380,7 +381,7 @@
                     container-type: size;
                 }
                 #windowStage:not(:fullscreen) #windowSvg {
-                    width: min(100cqw, calc(100cqh * 16 / 9));
+                    width: min(100cqw, calc(100cqh * var(--scene-aspect-ratio)));
                     height: auto;
                     max-height: 100cqh;
                 }
@@ -543,7 +544,7 @@
             }
 
             /* Hidden panels release their column; widths are CSS-owned. */
-            @media (min-width:1500px) and (min-aspect-ratio:2/1) {
+            @media (min-width: 1500px) and (min-aspect-ratio: 2/1) {
                 main.hide-navigation {
                     --navigation-column: 0px;
                     --wide-navigation-column: 0px;
@@ -552,7 +553,7 @@
                     --settings-column: 0px;
                 }
             }
-            @media (min-width:2400px) and (min-aspect-ratio:3/1) {
+            @media (min-width: 2400px) and (min-aspect-ratio: 3/1) {
                 main.hide-settings {
                     --wide-settings-column: 0px;
                 }
@@ -560,7 +561,7 @@
                     --wide-diagnostics-column: 0px;
                 }
             }
-            @media (max-width:1499px), (max-aspect-ratio:199/100) {
+            @media (max-width: 1499px), (max-aspect-ratio: 199/100) {
                 main.hide-settings.hide-diagnostics {
                     grid-template-columns: minmax(0,1fr);
                     grid-template-areas: "preview" "navigation";
@@ -1045,7 +1046,7 @@
                                     <strong data-perf="HEAP_MIB">–</strong>
                                 </div>
                             </div>
-                            <small>Szenenaktualisierungen · letzte 60 Messpunkte</small>
+                            <small data-chart-history-label>Szenenaktualisierungen</small>
                             <canvas class="perf-chart" width="320" height="150" aria-label="Verlauf der Szenenaktualisierungen in FPS" role="img">Aktuelle FPS und weitere Messwerte stehen auch als Text zur Verfügung.</canvas>
                             <small>Systemaktualisierungen · Hz (Ist / Obergrenze)</small>
                             <div class="perf-subsystems"></div>
@@ -1337,7 +1338,7 @@
         }
     }
     svgFormattingWhitespace.forEach(node => node.remove());
-    const APP_VERSION = '1.47.9.4';
+    const APP_VERSION = '1.47.9.6';
     // Dynamic randomness: native by default; opt in with ?seed=123 before loading.
     // Fixed artwork streams retain their independent seeds.
     function createSeededRandom(seed) {
@@ -9358,7 +9359,7 @@
         });
         const CHART_LAYOUT = Object.freeze({
             leftMarginPx: 34, topMarginPx: 12, bottomMarginPx: 12,
-            rightMarginPx: 4, labelOffsetPx: 3, minimumMaximumFps: 30,
+            rightMarginPx: 4, labelOffsetPx: 3, minimumAxisCeilingFps: 30,
             lineWidthPx: 1.5, singlePointSizePx: 4, font: '11px system-ui',
             gridFractions: [0, 0.5, 1],
         });
@@ -9378,6 +9379,7 @@
         }
         function createDashboardView() {
             const dashboard = $(DOM_ID.PERF_STATS);
+            dashboard.querySelector('[data-chart-history-label]').textContent = `Szenenaktualisierungen · letzte ${DASHBOARD_HISTORY_LIMIT} Messpunkte`;
             const metrics = Array.from(dashboard.querySelectorAll('[data-perf]'), element => ({element, index: PERFORMANCE_COLUMN[element.getAttribute('data-perf')]}));
             const details = Array.from(dashboard.querySelectorAll('[data-perf-detail]'), element => ({element, key: element.getAttribute('data-perf-detail'), unit: element.getAttribute('data-unit') || ''}));
             const subsystems = dashboard.querySelector('.perf-subsystems');
@@ -9418,10 +9420,12 @@
                 entry.value.textContent = row ? `${formatMeasurement(measured.toFixed(1))} / ${target}` : `– / ${target}`;
             }
         }
+        // Read the newest samples in chronological order, including after ring wrap.
         function getDashboardFpsHistory() {
             const count = Math.min(sampleRows.length, DASHBOARD_HISTORY_LIMIT);
             return Array.from({length: count}, (_, index) => Number(sampleRows[(performanceRingHead + sampleRows.length - count + index) % sampleRows.length][PERFORMANCE_COLUMN.UPDATE_FPS]));
         }
+        // Anchor the newest sample at the right edge; empty history draws only the grid.
         function renderDashboardChart(view, fpsHistory) {
             const {canvas, context, colors} = view;
             if (!context) return;
@@ -9431,27 +9435,27 @@
             const plotRight = chartWidth - layout.rightMarginPx;
             const plotBottom = chartHeight - layout.bottomMarginPx;
             const plotHeight = plotBottom - layout.topMarginPx;
-            const maximumFps = Math.max(layout.minimumMaximumFps, ...fpsHistory);
+            const maximumFps = Math.max(layout.minimumAxisCeilingFps, ...fpsHistory);
             context.clearRect(0, 0, chartWidth, chartHeight);
             context.font = layout.font;
             context.fillStyle = colors.text;
             context.strokeStyle = colors.grid;
             for (const fraction of layout.gridFractions) {
-                const y = plotBottom - fraction * plotHeight;
-                context.fillText((maximumFps * fraction).toFixed(0), 0, y + layout.labelOffsetPx);
-                context.beginPath(); context.moveTo(plotLeft, y); context.lineTo(plotRight, y); context.stroke();
+                const gridY = plotBottom - fraction * plotHeight;
+                context.fillText((maximumFps * fraction).toFixed(0), 0, gridY + layout.labelOffsetPx);
+                context.beginPath(); context.moveTo(plotLeft, gridY); context.lineTo(plotRight, gridY); context.stroke();
             }
             context.strokeStyle = colors.accent;
             context.fillStyle = context.strokeStyle;
             context.lineWidth = layout.lineWidthPx;
             context.beginPath();
             fpsHistory.forEach((fps, index) => {
-                const x = plotRight - (fpsHistory.length - 1 - index) * (plotRight - plotLeft) / (DASHBOARD_HISTORY_LIMIT - 1);
-                const y = plotBottom - fps / maximumFps * plotHeight;
-                if (index === 0) context.moveTo(x, y); else context.lineTo(x, y);
+                const pointX = plotRight - (fpsHistory.length - 1 - index) * (plotRight - plotLeft) / (DASHBOARD_HISTORY_LIMIT - 1);
+                const pointY = plotBottom - fps / maximumFps * plotHeight;
+                if (index === 0) context.moveTo(pointX, pointY); else context.lineTo(pointX, pointY);
                 if (fpsHistory.length === 1) {
                     const size = layout.singlePointSizePx;
-                    context.fillRect(x - size / 2, y - size / 2, size, size);
+                    context.fillRect(pointX - size / 2, pointY - size / 2, size, size);
                 }
             });
             context.stroke();
