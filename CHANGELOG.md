@@ -24,6 +24,14 @@ Repository layout and documentation consolidation.
 
 - Record pre-push security review and independent Gitleaks scan.
 
+## [V1.48.14.19](../../tree/v1.48.14.19)
+
+### Visual regression
+
+- Capture deterministic screenshot candidates across ten viewport, language and lighting/weather scenarios.
+- Compare repeated captures and approved baselines; publish pixel differences and environment metadata.
+- Require explicit baseline approval; application behavior remains unchanged.
+
 ## [V1.48.14.18](../../tree/v1.48.14.18)
 
 ### Historical animation regression
