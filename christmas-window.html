@@ -767,7 +767,7 @@
         }
     }
     svgFormattingWhitespace.forEach(node => node.remove());
-    const APP_VERSION = '1.46.126.1';
+    const APP_VERSION = '1.46.126.2';
     // Dynamic randomness: native by default; opt in with ?seed=123 before loading.
     // Fixed artwork streams retain their independent seeds.
     function createSeededRandom(seed) {
@@ -7910,7 +7910,10 @@
         if (gustProgress <= 0 || gustProgress >= 1) {
             return 0;
         }
-        return Math.sin(Math.PI * gustProgress) ** 2 * windState.activeWindGust.strength * (WIND_WAVE_BASE + WIND_WAVE_AMPLITUDE * Math.sin(simulationClock.timeSeconds * WIND_WAVE_ANGULAR_RATE + sceneX * WIND_WAVE_SPATIAL_RATE)) * +$('windStrength').value;
+        const gustEnvelope = Math.sin(Math.PI * gustProgress) ** 2;
+        const windWavePhaseRadians = simulationClock.timeSeconds * WIND_WAVE_ANGULAR_RATE + sceneX * WIND_WAVE_SPATIAL_RATE;
+        const windWaveFactor = WIND_WAVE_BASE + WIND_WAVE_AMPLITUDE * Math.sin(windWavePhaseRadians);
+        return gustEnvelope * windState.activeWindGust.strength * windWaveFactor * +$('windStrength').value;
     }
     function startDustDevil() {
         dustState.dustStartTimeSeconds = simulationClock.timeSeconds;
@@ -8317,25 +8320,25 @@
         let bitmapCacheGeneration = 0;
         // SUBSECTION: Optional static bitmap cache
         // Cache only static layers, preserving their original paint order.
-        function createBitmapSource(original, x, y, width, height, scale) {
-            const svg = document.createElementNS(ns, 'svg');
-            svg.setAttribute('xmlns', ns);
-            svg.setAttribute('width', String(width * scale));
-            svg.setAttribute('height', String(height * scale));
-            svg.setAttribute('viewBox', `${x} ${y} ${width} ${height}`);
+        function createBitmapSource(originalLayer, sceneX, sceneY, width, height, rasterScale) {
+            const sourceSvg = document.createElementNS(ns, 'svg');
+            sourceSvg.setAttribute('xmlns', ns);
+            sourceSvg.setAttribute('width', String(width * rasterScale));
+            sourceSvg.setAttribute('height', String(height * rasterScale));
+            sourceSvg.setAttribute('viewBox', `${sceneX} ${sceneY} ${width} ${height}`);
             const svgDefinitions = document.createElementNS(ns, 'defs');
-            const clonedLayer = original.cloneNode(true);
-            svg.append(svgDefinitions, clonedLayer);
+            const clonedLayer = originalLayer.cloneNode(true);
+            sourceSvg.append(svgDefinitions, clonedLayer);
             const seenIds = new Set([...clonedLayer.querySelectorAll('[id]')].map(element => element.id));
             // Track visited reference IDs before descending to terminate cyclic SVG references.
             function collectSvgDependencies(node) {
                 for (const element of [node, ...node.querySelectorAll('*')]) {
                     for (const attribute of element.attributes) {
-                        const ids = [...attribute.value.matchAll(/url\(\s*['"]?#([^)'"\s]+)['"]?\s*\)/g)].map(match => match[1]);
+                        const referenceIds = [...attribute.value.matchAll(/url\(\s*['"]?#([^)'"\s]+)['"]?\s*\)/g)].map(match => match[1]);
                         if (attribute.localName === 'href' && attribute.value.startsWith('#')) {
-                            ids.push(attribute.value.slice(1));
+                            referenceIds.push(attribute.value.slice(1));
                         }
-                        for (const id of ids) {
+                        for (const id of referenceIds) {
                             if (seenIds.has(id)) {
                                 continue;
                             }
@@ -8351,7 +8354,7 @@
                 }
             }
             collectSvgDependencies(clonedLayer);
-            return new Blob([new XMLSerializer().serializeToString(svg)], { type: 'image/svg+xml;charset=utf-8' });
+            return new Blob([new XMLSerializer().serializeToString(sourceSvg)], { type: 'image/svg+xml;charset=utf-8' });
         }
         function clearBitmapCache() {
             for (const entry of bitmapCacheEntries) {
@@ -8361,17 +8364,17 @@
             }
             bitmapCacheEntries.length = 0;
         }
-        async function cacheBitmapLayer(original, x, y, width, height, scale, generation) {
+        async function cacheBitmapLayer(original, x, y, width, height, scale, requestGeneration) {
             const sourceImage = new Image();
             const canvas = document.createElement('canvas');
-            let source = null;
+            let sourceUrl = null;
             let url = null;
             try {
-                source = URL.createObjectURL(createBitmapSource(original, x, y, width, height, scale));
-                sourceImage.src = source;
+                sourceUrl = URL.createObjectURL(createBitmapSource(original, x, y, width, height, scale));
+                sourceImage.src = sourceUrl;
                 await sourceImage.decode();
                 // A newer cache request may have superseded this one during image decoding.
-                if (generation !== bitmapCacheGeneration) {
+                if (requestGeneration !== bitmapCacheGeneration) {
                     return false;
                 }
                 canvas.width = width * scale;
@@ -8382,12 +8385,12 @@
                 }
                 context.drawImage(sourceImage, 0, 0);
                 const blob = await new Promise((resolve, reject) => canvas.toBlob(pngBlob => pngBlob ? resolve(pngBlob) : reject(Error('PNG fehlgeschlagen')), 'image/png'));
-                if (generation !== bitmapCacheGeneration) {
+                if (requestGeneration !== bitmapCacheGeneration) {
                     return false;
                 }
                 url = URL.createObjectURL(blob);
                 const image = document.createElementNS(ns, 'image');
-                for (const [k, v] of Object.entries({
+                for (const [attributeName, attributeValue] of Object.entries({
                     x,
                     y,
                     width,
@@ -8395,12 +8398,12 @@
                     href: url,
                     'pointer-events': 'none'
                 })) {
-                    image.setAttribute(k, String(v));
+                    image.setAttribute(attributeName, String(attributeValue));
                 }
                 const decodedImage = new Image();
                 decodedImage.src = url;
                 await decodedImage.decode();
-                if (generation !== bitmapCacheGeneration) {
+                if (requestGeneration !== bitmapCacheGeneration) {
                     return false;
                 }
                 // Commit only after decoding succeeds; keep the original visible until then.
@@ -8412,8 +8415,8 @@
                 return true;
             }
             finally {
-                if (source) {
-                    URL.revokeObjectURL(source);
+                if (sourceUrl) {
+                    URL.revokeObjectURL(sourceUrl);
                 }
                 if (url) {
                     URL.revokeObjectURL(url);
@@ -8673,18 +8676,33 @@
                 performanceRingHead = (performanceRingHead + 1) % PERFORMANCE_SAMPLE_LIMIT;
             }
         }
+        // Display columns follow the existing CSV sample schema.
+        const PERFORMANCE_COLUMN = Object.freeze({
+            UPDATE_FPS: 2,
+            MEAN_CPU_MS: 3,
+            MAX_CPU_MS: 4,
+            INTERVAL_P95_MS: 5,
+            SVG_NODE_COUNT: 6,
+            HEAP_MIB: 7,
+            LAMP_COUNT: 8,
+            ACTOR_FILTER_COUNT: 9,
+            HERD_COUNT: 10,
+            RAF_HZ: 12,
+            LONG_TASK_COUNT: 13,
+            BITMAP_LAYER_COUNT: 19,
+        });
         function displayPerformanceRow(row, sampleDurationMs) {
-            $('perfStats').textContent = `Szenenupdates: ${row[2]} FPS\nJS pro Update: ${row[3]} ms\nJS Maximum: ${row[4]} ms\nUpdateabstand P95: ${row[5]} ms\nSVG-Elemente: ${row[6]}\nJS-Heap: ${row[7] !== '' ? row[7] + ' MB' : 'nicht verfügbar'}\nAusgabe: ${SCENE_WIDTH} × ${SCENE_HEIGHT} (SVG)\nLaternen: ${row[8]} · Figurenfilter: ${row[9]}\nWandergruppen: ${row[10]}\nMesspunkte: ${sampleRows.length}\nBrowser-rAF: ${row[12].toFixed(1)} Hz · Long Tasks: ${isLongTaskObserverAvailable ? row[13] : "n/a"}\nBitmap-Ebenen: ${row[19]}\nAktiv: ${activeSeconds.toFixed(1)} s · Pause: ${pausedSeconds.toFixed(1)} s · Unterbrechung: ${interruptedSeconds.toFixed(1)} s\nSternschnuppen: ${meteorState.meteorCount - initialMeteorCount} · ${meteorState.isMeteorActive ? "aktiv" : !$('starsOn').checked ? "deaktiviert" : "nächste in " + Math.ceil(Math.max(0, meteorState.nextMeteorTimeSeconds - meteorState.meteorClockSeconds)) + " s"} · Lange Lücken: ${longGapCount}\nGruppenupdates/s: ${Object.keys(subsystemUpdateRates).map(subsystemKey => subsystemKey + ': ' + (animationScheduler.count(subsystemKey) * MILLISECONDS_PER_SECOND / sampleDurationMs).toFixed(1)).join(' · ')}`;
+            $('perfStats').textContent = `Szenenupdates: ${row[PERFORMANCE_COLUMN.UPDATE_FPS]} FPS\nJS pro Update: ${row[PERFORMANCE_COLUMN.MEAN_CPU_MS]} ms\nJS Maximum: ${row[PERFORMANCE_COLUMN.MAX_CPU_MS]} ms\nUpdateabstand P95: ${row[PERFORMANCE_COLUMN.INTERVAL_P95_MS]} ms\nSVG-Elemente: ${row[PERFORMANCE_COLUMN.SVG_NODE_COUNT]}\nJS-Heap: ${row[PERFORMANCE_COLUMN.HEAP_MIB] !== '' ? row[PERFORMANCE_COLUMN.HEAP_MIB] + ' MB' : 'nicht verfügbar'}\nAusgabe: ${SCENE_WIDTH} × ${SCENE_HEIGHT} (SVG)\nLaternen: ${row[PERFORMANCE_COLUMN.LAMP_COUNT]} · Figurenfilter: ${row[PERFORMANCE_COLUMN.ACTOR_FILTER_COUNT]}\nWandergruppen: ${row[PERFORMANCE_COLUMN.HERD_COUNT]}\nMesspunkte: ${sampleRows.length}\nBrowser-rAF: ${row[PERFORMANCE_COLUMN.RAF_HZ].toFixed(1)} Hz · Long Tasks: ${isLongTaskObserverAvailable ? row[PERFORMANCE_COLUMN.LONG_TASK_COUNT] : "n/a"}\nBitmap-Ebenen: ${row[PERFORMANCE_COLUMN.BITMAP_LAYER_COUNT]}\nAktiv: ${activeSeconds.toFixed(1)} s · Pause: ${pausedSeconds.toFixed(1)} s · Unterbrechung: ${interruptedSeconds.toFixed(1)} s\nSternschnuppen: ${meteorState.meteorCount - initialMeteorCount} · ${meteorState.isMeteorActive ? "aktiv" : !$('starsOn').checked ? "deaktiviert" : "nächste in " + Math.ceil(Math.max(0, meteorState.nextMeteorTimeSeconds - meteorState.meteorClockSeconds)) + " s"} · Lange Lücken: ${longGapCount}\nGruppenupdates/s: ${Object.keys(subsystemUpdateRates).map(subsystemKey => subsystemKey + ': ' + (animationScheduler.count(subsystemKey) * MILLISECONDS_PER_SECOND / sampleDurationMs).toFixed(1)).join(' · ')}`;
         }
         // The export URL is temporary and revoked after the download is initiated.
         function exportPerformanceCsv() {
-            const csv = ['Zeit,Profil_FPS,Updates_FPS,JS_Mittel_ms,JS_Max_ms,Intervall_P95_ms,SVG_Elemente,JS_Heap_MB,Laternen,Figurenfilter,Wandergruppen,Version,RAF_Hz,LongTasks,LongTasks_ms,Screen_W,Screen_H,DPR,Vollbild,Bitmap_Ebenen,' + Object.keys(subsystemUpdateRates).join(',') + ',Aktiv_s,Pause_s,Unterbrechung_s,Lange_Luecken,Pausen,Sternschnuppen,Verwaiste_Laternen,Verwaiste_Gruppenfiguren', ...Array.from({ length: sampleRows.length }, (_, i) => sampleRows[(performanceRingHead + i) % sampleRows.length].join(','))].join('\n');
+            const csv = ['Zeit,Profil_FPS,Updates_FPS,JS_Mittel_ms,JS_Max_ms,Intervall_P95_ms,SVG_Elemente,JS_Heap_MB,Laternen,Figurenfilter,Wandergruppen,Version,RAF_Hz,LongTasks,LongTasks_ms,Screen_W,Screen_H,DPR,Vollbild,Bitmap_Ebenen,' + Object.keys(subsystemUpdateRates).join(',') + ',Aktiv_s,Pause_s,Unterbrechung_s,Lange_Luecken,Pausen,Sternschnuppen,Verwaiste_Laternen,Verwaiste_Gruppenfiguren', ...Array.from({ length: sampleRows.length }, (_, sampleIndex) => sampleRows[(performanceRingHead + sampleIndex) % sampleRows.length].join(','))].join('\n');
             const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv' }));
-            const a = document.createElement('a');
-            a.href = url;
-            a.download = 'weihnachtsfenster_v' + APP_VERSION.replaceAll('.', '_') + '_performance.csv';
+            const downloadLink = document.createElement('a');
+            downloadLink.href = url;
+            downloadLink.download = 'weihnachtsfenster_v' + APP_VERSION.replaceAll('.', '_') + '_performance.csv';
             try {
-                a.click();
+                downloadLink.click();
             }
             finally {
                 setTimeout(() => URL.revokeObjectURL(url), CSV_URL_REVOCATION_DELAY_MS);
@@ -8987,16 +9005,16 @@
         updateActors(lightUpdateDue) {
             if (lightUpdateDue) {
                 updateLanternGroundGlow();
-                for (const a of stationaryActors) {
-                    updateActorLighting(a, a.x);
+                for (const actor of stationaryActors) {
+                    updateActorLighting(actor, actor.x);
                 }
-                for (const a of grazingAnimals) {
-                    updateActorLighting(a, a.x);
+                for (const actor of grazingAnimals) {
+                    updateActorLighting(actor, actor.x);
                 }
                 setDisplayIfChanged($('shadowLayer'), !$('enableLocalLighting').checked ? '' : 'none');
             }
-            for (const a of herdState.wanderingHerd) {
-                updateActorLighting(a, a.actorType === ACTOR_TYPE.SHEPHERD ? herdState.shepherdPositionX : a.positionX, lightUpdateDue);
+            for (const actor of herdState.wanderingHerd) {
+                updateActorLighting(actor, actor.actorType === ACTOR_TYPE.SHEPHERD ? herdState.shepherdPositionX : actor.positionX, lightUpdateDue);
             }
         },
     });
