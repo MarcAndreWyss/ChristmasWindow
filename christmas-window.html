@@ -176,7 +176,7 @@
             .playback-speed { flex: 1 1 160px; min-width: 0; }
             .playback-speed label { margin: 0; }
             .playback-speed input { display: block; }
-            .playback-panel #windowInfo {
+            .perf-details #windowInfo {
                 margin: 8px 0 0;
                 min-height: 1.5em;
                 font-size: 13px;
@@ -253,23 +253,53 @@
             .perf-details summary { cursor:pointer; color:var(--text-secondary); }
             aside #perfStats { font:inherit; white-space:normal; }
             #perfStats pre { white-space:pre-wrap; font:12px/1.5 monospace; overflow-wrap:anywhere; }
+
+            /* Workspace controls: layout only, no animation-loop work. */
+            [hidden] { display: none !important; }
+            * { scrollbar-color: var(--control-border) var(--panel-background); }
+            .workspace-tools { display:flex; gap:6px; order:1; flex-wrap:wrap; }
+            .workspace-tools button { width:auto; margin:0; padding:4px 9px; }
+            .workspace-tools button[aria-pressed="false"] { opacity:.55; }
+            .settings-navigation a[aria-current="true"] { color:var(--accent-color); border-color:var(--accent-color); }
+            .nav-icon { display:inline-block; width:1.6em; }
+            .playback-actions { justify-content:center; }
+            .playback-speed { flex:0 1 260px; }
+            .perf-chart { height:125px; }
+            .perf-subsystem { margin:4px 0; }
+            .panel-width { display:none; }
+            @media (min-width:1500px) and (min-aspect-ratio:2/1) {
+                main { grid-template-columns:var(--nav-width,210px) minmax(0,1fr) var(--settings-width,360px); }
+                .panel-width { display:block; }
+                main.hide-navigation { --nav-width:0px !important; }
+                main.hide-settings.hide-diagnostics { --settings-width:0px !important; }
+            }
+            @media (min-width:2400px) and (min-aspect-ratio:3/1) {
+                main { grid-template-columns:var(--nav-width,230px) minmax(0,1fr) var(--settings-width,480px) var(--diagnostics-width,460px); }
+                main.hide-settings { --settings-width:0px !important; }
+                main.hide-diagnostics { --diagnostics-width:0px !important; }
+            }
+            @media (max-width:1499px), (max-aspect-ratio:199/100) {
+                main.hide-settings.hide-diagnostics { grid-template-columns:minmax(0,1fr); grid-template-areas:"preview" "navigation"; }
+            }
         </style>
     </head>
     <body>
         <!-- SECTION: Application header -->
         <header>
+            <div class="workspace-tools" role="group" aria-label="Bedienbereiche"><button type="button" data-panel="navigation" aria-pressed="true">Navigation</button><button type="button" data-panel="settings" aria-pressed="true">Einstellungen</button><button type="button" data-panel="diagnostics" aria-pressed="true">Performance</button></div>
             <h1>Weihnachtsfenster</h1>
-            <small id="applicationVersion">1.47.5</small>
+            <small id="applicationVersion">1.47.6</small>
         </header>
         <main id="windowMain">
                 <nav class="settings-navigation" aria-label="Einstellungsbereiche">
-                    <a href="#settings-0">Simulation</a>
-                    <a href="#settings-1">Beleuchtung</a>
-                    <a href="#settings-2">Figuren</a>
-                    <a href="#settings-3">Himmel und Wetter</a>
-                    <a href="#settings-4">Ereignisse</a>
-                    <a href="#settings-6">System</a>
-                    <a href="#settings-5">Performance</a>
+                    <label class="panel-width">Breite <input type="range" data-width="nav" min="160" max="300" value="230"></label>
+                    <a href="#settings-0"><span aria-hidden="true" class="nav-icon">☷</span>Simulation</a>
+                    <a href="#settings-1"><span aria-hidden="true" class="nav-icon">☀</span>Beleuchtung</a>
+                    <a href="#settings-2"><span aria-hidden="true" class="nav-icon">♙</span>Figuren</a>
+                    <a href="#settings-3"><span aria-hidden="true" class="nav-icon">☁</span>Himmel und Wetter</a>
+                    <a href="#settings-4"><span aria-hidden="true" class="nav-icon">✦</span>Ereignisse</a>
+                    <a href="#settings-6"><span aria-hidden="true" class="nav-icon">⚙</span>System</a>
+                    <a href="#settings-5"><span aria-hidden="true" class="nav-icon">▥</span>Performance</a>
                 </nav>
             <!-- SECTION: Scene viewport; SVG layer order is significant -->
             <div class="preview-workspace">
@@ -622,12 +652,12 @@
                         </div>
                         <button type="button" id="windowFull">Vollbild</button>
                     </div>
-                    <p id="windowInfo"></p>
                 </div>
             </div>
             <!-- SECTION: Control panel -->
             <div class="settings-workspace">
             <aside aria-label="Simulationseinstellungen">
+                <label class="panel-width">Breite <input type="range" data-width="settings" min="280" max="600" value="480"></label>
                 <section class="settings-section" id="settings-0" aria-labelledby="settings-heading-0">
                     <h2 id="settings-heading-0">Simulation</h2>
                     <label for="route">Wegführung</label>
@@ -692,6 +722,7 @@
                 </section>
             </aside>
             <aside class="diagnostics-panel" aria-label="Performancediagnose">
+                <label class="panel-width">Breite <input type="range" data-width="diagnostics" min="280" max="600" value="460"></label>
                 <section class="settings-section" id="settings-5" aria-labelledby="settings-heading-5">
                     <h2 id="settings-heading-5">Performance</h2>
                     <div class="control-panel">
@@ -713,7 +744,7 @@
                             <canvas class="perf-chart" width="320" height="100" aria-label="Verlauf der Szenenupdates in FPS" role="img"></canvas>
                             <small>Animationssubsysteme · Hz (Ist / konfigurierte Obergrenze)</small>
                             <div class="perf-subsystems"></div>
-                            <details class="perf-details"><summary>Weitere Messwerte</summary><pre>Messung läuft …</pre></details>
+                            <details class="perf-details"><summary>Weitere Messwerte</summary><h3>Simulationsstatus</h3><p id="windowInfo"></p><pre>Messung läuft …</pre></details>
                         </div>
                         <button type="button" id="perfReset">Messung zurücksetzen</button>
                         <button type="button" id="perfExport">CSV exportieren</button>
@@ -937,7 +968,7 @@
         }
     }
     svgFormattingWhitespace.forEach(node => node.remove());
-    const APP_VERSION = '1.47.5';
+    const APP_VERSION = '1.47.6';
     // Dynamic randomness: native by default; opt in with ?seed=123 before loading.
     // Fixed artwork streams retain their independent seeds.
     function createSeededRandom(seed) {
@@ -9416,7 +9447,51 @@
     }
     // Scene resources above are initialized in painter order. Bind controls only
     // after all subsystems exist, then schedule the first animation frame.
+    // Workspace preferences are session-local until persistence is introduced.
+    function bindWorkspaceControls() {
+        const workspace = document.querySelector('main');
+        const navigation = document.querySelector('.settings-navigation');
+        const settings = document.querySelector('.settings-workspace > aside:first-child');
+        const diagnostics = document.querySelector('.diagnostics-panel');
+        const links = Array.from(navigation.querySelectorAll('a'));
+        const sections = Array.from(settings.querySelectorAll('.settings-section'));
+        const panels = {navigation, settings, diagnostics};
+        function setPanelVisibility(name, visible) {
+            panels[name].toggleAttribute('hidden', !visible);
+            workspace.classList.toggle('hide-' + name, !visible);
+            document.querySelector('[data-panel="' + name + '"]').setAttribute('aria-pressed', String(visible));
+        }
+        function selectCategory(link) {
+            const target = link.getAttribute('href');
+            links.forEach(item => item.setAttribute('aria-current', String(item === link)));
+            if (target === '#settings-5') {
+                setPanelVisibility('diagnostics', true);
+                diagnostics.scrollIntoView({block:'nearest'});
+            } else {
+                setPanelVisibility('settings', true);
+                sections.forEach(section => section.toggleAttribute('hidden', '#' + section.id !== target));
+                settings.scrollIntoView({block:'nearest'});
+            }
+        }
+        links.forEach(link => link.addEventListener('click', event => {
+            event.preventDefault();
+            selectCategory(link);
+        }));
+        document.querySelectorAll('.workspace-tools button').forEach(button => {
+            button.addEventListener('click', () => {
+                const name = button.getAttribute('data-panel');
+                setPanelVisibility(name, panels[name].hasAttribute('hidden'));
+            });
+        });
+        document.querySelectorAll('input[data-width]').forEach(input => {
+            input.addEventListener('input', () => {
+                workspace.style.setProperty('--' + input.getAttribute('data-width') + '-width', String(/** @type {HTMLInputElement} */ (input).value) + 'px');
+            });
+        });
+        selectCategory(links[0]);
+    }
     function initializeApplication() {
+        bindWorkspaceControls();
         bindInteractionControls();
         bindWeatherControls();
         bindBitmapCacheControls();
