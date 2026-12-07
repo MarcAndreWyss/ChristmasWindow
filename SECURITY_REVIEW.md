@@ -1,4 +1,4 @@
-# ChristmasWindow — Pre-push security review
+# Christmas Window – Pre-push security review
 
 Scope: original ChristmasWindow.bundle, SHA-256 `d432a65f94c9f66ca06807e76be2b0374313220b769cf8998365f2c77a3cfc0f`. HEAD `8e46465eefec0429e2ffc323230874b0d42fc0a1`. Fresh local clone; git fsck --full completed without errors. 329 commits, 328 tags, 509 unique reachable blobs (101,203,552 bytes), all decoded as UTF-8.
 

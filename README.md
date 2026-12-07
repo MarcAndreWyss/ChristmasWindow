@@ -1,4 +1,4 @@
-# Christmas Window V1.48.14.14
+# Christmas Window – V1.48.14.14
 
 The HTML file runs independently and offline. Python, Node.js and Chromium are development-only dependencies.
 
@@ -23,7 +23,7 @@ On Linux/macOS use `python3` and `.venv/bin/python`. Optionally set `CHROMIUM_PA
 - Browser: initialization, unique IDs, pause, language, profiles and switches. Content loading does not verify file navigation or persistence.
 - Performance: Chromium CDP heap, DOM nodes, task and script time; no validated thresholds or leak conclusions.
 
-See `test-report.txt` for actual results. Visual and extended runtime checks remain separate release requirements.
+See `test-report.txt` for the archived test results and GitHub Actions for fresh CI reports. Visual and extended runtime checks remain separate release requirements.
 
 ## Repository migration
 

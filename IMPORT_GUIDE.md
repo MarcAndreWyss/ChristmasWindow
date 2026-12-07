@@ -1,4 +1,6 @@
-# ChristmasWindow import guide
+# Christmas Window – Import guide
+
+This guide describes the original migration into an empty repository, not routine development. For the existing repository, use `git clone https://github.com/MarcAndreWyss/ChristmasWindow.git`.
 
 ## Prerequisites
 
@@ -38,7 +40,7 @@ git status
 git log --oneline -10
 ```
 
-Expected: 329 commits and 328 tags. The default branch is main. No GitHub Releases are created automatically. The application remains v1.48.14.14; migration documentation is unreleased. CI is proposed and has not run on GitHub. Review Actions results before declaring a stable release.
+Expected at initial import: 329 commits and 328 tags. Later commits increase the count. The default branch is main. No GitHub Releases are created automatically. The application remains V1.48.14.14; migration documentation is unreleased. At initial import, CI was proposed and had not run on GitHub. Subsequent workflow runs are recorded in GitHub Actions. Review Actions results before declaring a stable release.
 
 ## Browse historical versions
 
