@@ -1330,7 +1330,9 @@
         WINDOW_SVG: 'windowSvg'
     });
     // Remove formatting-only text nodes so scene traversal sees only meaningful content.
-    const svgWhitespaceWalker = document.createTreeWalker(document.getElementById(DOM_ID.WINDOW_SVG), NodeFilter.SHOW_TEXT);
+    const sceneSvgRoot = document.getElementById(DOM_ID.WINDOW_SVG);
+    if (!sceneSvgRoot) throw new Error('Missing scene SVG root.');
+    const svgWhitespaceWalker = document.createTreeWalker(sceneSvgRoot, NodeFilter.SHOW_TEXT);
     const svgFormattingWhitespace = [];
     while (svgWhitespaceWalker.nextNode()) {
         if (!/** @type {Text} */ (svgWhitespaceWalker.currentNode).data.trim()) {
@@ -1338,7 +1340,7 @@
         }
     }
     svgFormattingWhitespace.forEach(node => node.remove());
-    const APP_VERSION = '1.48.11.1';
+    const APP_VERSION = '1.48.11.2';
     // Dynamic randomness: native by default; opt in with ?seed=123 before loading.
     // Fixed artwork streams retain their independent seeds.
     /**
@@ -2441,7 +2443,8 @@
         const referenceAttribute = `data-color-${attribute}`;
         for (const element of document.querySelectorAll(`[${referenceAttribute}]`)) {
             const colorKey = element.getAttribute(referenceAttribute);
-            element.setAttribute(attribute, COLORS.staticScene[colorKey]);
+            if (colorKey === null) continue;
+            element.setAttribute(attribute, /** @type {Readonly<Record<string, string>>} */ (COLORS.staticScene)[colorKey]);
             element.removeAttribute(referenceAttribute);
         }
     }
@@ -2888,7 +2891,7 @@
             attributeValue = String(attributeValue);
             let cachedAttributes = svgAttributeCache.get(element);
             if (!cachedAttributes) {
-                cachedAttributes = Object.create(null);
+                cachedAttributes = /** @type {Record<string, string>} */ (Object.create(null));
                 svgAttributeCache.set(element, cachedAttributes);
             }
             if (cachedAttributes[attributeName] !== attributeValue) {
@@ -4392,6 +4395,7 @@
             context.rootElement.insertBefore(n, bodyGroup);
             for (const k of ['leg', 'knee', 'foot']) {
                 const p = context.bodyParts[k + i].element.querySelector('path');
+                if (!p) throw new Error('Missing shepherd leg path.');
                 p.setAttribute('stroke', COLORS.shepherdBody.legOutline);
                 p.setAttribute('stroke-width', '1.4');
             }
@@ -6602,8 +6606,9 @@
             const formatRotatedHeadPoint = (u, v) => [x + 1.25 * (u * Math.cos(rad) - v * Math.sin(rad)), y + 1.25 * (u * Math.sin(rad) + v * Math.cos(rad))].join(' ');
             const top = formatRotatedHeadPoint(-8, -15);
             const bottom = formatRotatedHeadPoint(-10, 15);
-            neck.setAttribute('d', `M 510 280 Q 535 267 550 ${285 + 15 * t} Q ${579 + 16 * t} ${275 + 47 * t} ${top} Q ${formatRotatedHeadPoint(0, 0)} ${bottom} Q ${575 - 3 * t} ${353 + 42 * t} 546 369 Q 525 382 511 350 Z`);
-            clipShape.setAttribute('d', neck.getAttribute('d'));
+            const neckPath = `M 510 280 Q 535 267 550 ${285 + 15 * t} Q ${579 + 16 * t} ${275 + 47 * t} ${top} Q ${formatRotatedHeadPoint(0, 0)} ${bottom} Q ${575 - 3 * t} ${353 + 42 * t} 546 369 Q 525 382 511 350 Z`;
+            neck.setAttribute('d', neckPath);
+            clipShape.setAttribute('d', neckPath);
             neckShade.setAttribute('d', `M 530 350 Q ${558 + 9 * t} ${345 + 39 * t} ${bottom} L ${formatRotatedHeadPoint(-15, 8)} Q ${548 + 6 * t} ${335 + 35 * t} 530 350 Z`);
             for (let j = 0; j < neckCurls.length; j++) {
                 const u = (j % 3) / 2;
@@ -6800,8 +6805,9 @@
         ].join(' ');
         const top = formatRotatedHeadPoint(-8, -15);
         const bottom = formatRotatedHeadPoint(-10, 15);
-        neck.setAttribute('d', `M 510 280 Q 535 267 550 285 Q 579 275 ${top} Q ${formatRotatedHeadPoint(0, 0)} ${bottom} Q 575 353 546 369 Q 525 382 511 350 Z`);
-        clipShape.setAttribute('d', neck.getAttribute('d'));
+        const neckPath = `M 510 280 Q 535 267 550 285 Q 579 275 ${top} Q ${formatRotatedHeadPoint(0, 0)} ${bottom} Q 575 353 546 369 Q 525 382 511 350 Z`;
+        neck.setAttribute('d', neckPath);
+        clipShape.setAttribute('d', neckPath);
         neckShade.setAttribute('d', `M 530 350 Q 558 345 ${bottom} L ${formatRotatedHeadPoint(-15, 8)} Q 548 335 530 350 Z`);
         for (let j = 0; j < neckCurls.length; j++) {
             const cx = 535 + (j % 3) / 2 * 27;
@@ -7122,7 +7128,8 @@
         { d: pathData, fill, stroke, 'stroke-width': strokeWidth, 'stroke-linecap': 'round' },
         manger
     );
-    manger.setAttribute('transform', 'translate(535 1004) scale(1.24) translate(-535 -1004)');
+    const mangerTransform = 'translate(535 1004) scale(1.24) translate(-535 -1004)';
+    manger.setAttribute('transform', mangerTransform);
     createMangerPath('M 503 975 L 515 978 L 499 1004 L 490 1004 Z', COLORS.manger.legWood, COLORS.manger.legOutline, 1.8);
     createMangerPath('M 560 978 L 571 975 L 582 1004 L 573 1004 Z', COLORS.manger.legWood, COLORS.manger.legOutline, 1.8);
     createMangerPath('M 499 993 L 574 993 L 576 997 L 497 997 Z', COLORS.manger.crossBrace);
@@ -7142,7 +7149,7 @@
     const mangerFront = createSvgElement(
         'g',
         {
-            transform: manger.getAttribute('transform'),
+            transform: mangerTransform,
             stroke: COLORS.manger.outline,
             'stroke-width': 1.5,
             'stroke-linejoin': 'round'
@@ -7597,6 +7604,7 @@
                 );
             }
             const colors = [COLORS.stableArchitecture.roofFibreGold, COLORS.stableArchitecture.roofFibreOchre, COLORS.stableArchitecture.roofFibreMiddle, COLORS.stableArchitecture.roofFibreDark, COLORS.stableArchitecture.roofFibreCream, COLORS.stableArchitecture.roofFibreBrown];
+            /** @type {string[][]} */
             const paths = colors.map(() => []);
             for (let i = 0; i < 1050; i++) {
                 const t = nextRandom();
@@ -8176,8 +8184,8 @@
     const getLightFlicker = (() => {
         /** @type {number | undefined} */
         let lastFlickerTimeSeconds;
-        /** @type {number | undefined} */
-        let cachedFlickerValue;
+        /** @type {number} */
+        let cachedFlickerValue = 0;
         return function getLightFlicker() {
             if (lastFlickerTimeSeconds !== simulationClock.timeSeconds) {
                 lastFlickerTimeSeconds = simulationClock.timeSeconds;
@@ -8233,10 +8241,12 @@
         /**
          * Allocates actor-owned filter and shadow elements.
          * @param {Actor} actor - Actor whose lighting resources are read or updated.
-         * @returns {void}
+         * @returns {ActorLightingResources}
          */
         return function initializeActorLighting(actor) {
             const defs = $(DOM_ID.WINDOW_SVG).querySelector('defs');
+            const actorParent = actor.root.parentElement;
+            if (!actorParent || !defs) throw new Error('Missing actor lighting parent or definitions.');
             const id = 'actorLightFilter_' + (++actorLightingFilterSerial);
             const filter = createSvgElement(
                 'filter',
@@ -8251,16 +8261,16 @@
             const shadow = createSvgElement(
                 'ellipse',
                 { fill: 'url(#contactShadowGradient)', stroke: 'none', cy: 0, rx: 30, ry: 6, opacity: 0 },
-                /** @type {Element} */ (actor.root.parentNode)
+                actorParent
             );
-            actor.root.parentNode.insertBefore(shadow, actor.root);
+            actorParent.insertBefore(shadow, actor.root);
             const cast = createSvgElement('ellipse', {
                 fill: COLORS.localLighting.castShadow,
                 stroke: 'none',
                 opacity: 0
-            }, /** @type {Element} */ (actor.root.parentNode));
-            actor.root.parentNode.insertBefore(cast, actor.root);
-            actor.lightingResources = { filter, matrix, shadow, cast, id };
+            }, actorParent);
+            actorParent.insertBefore(cast, actor.root);
+            return actor.lightingResources = { filter, matrix, shadow, cast, id };
     
         };
     })();
@@ -8375,10 +8385,7 @@
         const isShepherd = actor.actorType === ACTOR_TYPE.SHEPHERD;
         const lampX = herdQueries.shepherdPositionX - SHEPHERD_LAMP_OFFSET_X;
         const lampY = herdQueries.shepherdY - SHEPHERD_LAMP_OFFSET_Y;
-        if (!actor.lightingResources) {
-            initializeActorLighting(actor);
-        }
-        const lighting = actor.lightingResources;
+        const lighting = actor.lightingResources || initializeActorLighting(actor);
         const lampDistance = Math.hypot(sceneX - lampX, (actor.y - ACTOR_LIGHT_SAMPLE_OFFSET_Y) - lampY);
         const flickerIntensity = getLightFlicker();
         // Smooth distance falloff applies only to the moving lantern.
@@ -8392,6 +8399,7 @@
     }
     // Keep resource state private to its owning operation.
     const updateLanternGroundGlow = (() => {
+        /** @type {Element | null} */
         let lanternGroundGlow = null;
         /**
          * Creates or updates the moving lantern ground glow.
@@ -8669,7 +8677,7 @@
         transformBodyPart(actor, 'arm', stir * (12 + 9 * Math.sin(poseTimeSeconds * 3)), 0, -5 * stir);
         transformBodyPart(actor, 'babyFingers', 8 * stir * Math.sin(poseTimeSeconds * 5));
         transformBodyPart(actor, 'babyMouth', 0, 0, 0, 1, 1 + .5 * stir);
-        actor.bodyParts.babyMouth.element.lastElementChild.setAttribute('opacity', String(Math.max(0, stir * Math.sin(poseTimeSeconds * 2))));
+        actor.bodyParts.babyMouth.element.lastElementChild?.setAttribute('opacity', String(Math.max(0, stir * Math.sin(poseTimeSeconds * 2))));
         actor.bodyParts.eye.element.setAttribute('opacity', String(1 - wake));
         actor.bodyParts.babyOpen.element.setAttribute('opacity', String(wake));
         transformBodyPart(actor, 'babyOpen', 0, 0, 0, 1, Math.max(.1, wake));
@@ -9126,6 +9134,7 @@
         function drawVegetationIslands(g) {
             // Larger painterly vegetation islands; perspective follows ground depth.
             const palette = [COLORS.terrainRoad.grassTextureOlive, COLORS.terrainRoad.grassTextureDry, COLORS.terrainRoad.grassTextureDark, COLORS.terrainRoad.grassTextureGreen, COLORS.terrainRoad.grassTextureSand, COLORS.terrainRoad.grassTextureDeepGreen];
+            /** @type {string[][]} */
             const blades = palette.map(() => []);
             const patches = ['', '', '', ''];
             const stones = ['', '', ''];
@@ -9369,12 +9378,14 @@
          * @returns {void}
          */
         function drawRoadSurface(p, near) {
+            const roadParent = p.parentElement;
+            if (!roadParent) throw new Error('Missing road parent.');
             const g = createSvgElement('g', {
                 ...(near ? { id: 'mainRoadVergeLayer' } : { id: 'distantRoadVergeLayer' }),
                 'pointer-events': 'none',
                 'data-bitmap-cache': 'road'
-            }, /** @type {Element} */ (p.parentNode));
-            p.parentNode.insertBefore(g, p.nextSibling);
+            }, roadParent);
+            roadParent.insertBefore(g, p.nextSibling);
             const len = p.getTotalLength();
             const sides = near ? [-1, 1] : [1];
             const edges = [];
@@ -10917,6 +10928,7 @@
     }
     function bindSceneInvalidationEvents() {
         const controls = document.querySelector('aside');
+        if (!controls) throw new Error('Missing scene controls.');
         for (const eventType of ['input', 'change', 'click']) {
             controls.addEventListener(eventType, requestSceneUpdate);
         }
@@ -11261,7 +11273,7 @@
             const feedback = document.createElement('p');
             feedback.setAttribute('role', 'alert');
             feedback.textContent = 'Animationsfehler – bitte Seite neu laden.';
-            document.querySelector('.playback-panel').append(feedback);
+            document.querySelector('.playback-panel')?.append(feedback);
         }
     }
     // Dependency order: interaction speed before herd movement, actor poses before
@@ -11421,7 +11433,7 @@
          */
         function selectCategory(category, moveFocus = false) {
             categories.forEach(item => item.link.setAttribute('aria-current', String(item === category)));
-            setPanelVisibility(settingsControl, true);
+            if (settingsControl) setPanelVisibility(settingsControl, true);
             sections.forEach(section => section.toggleAttribute('hidden', section !== category.section));
             settings.scrollIntoView({block: 'nearest'});
             if (moveFocus && category.heading instanceof HTMLElement) {
