@@ -1340,7 +1340,7 @@
         }
     }
     svgFormattingWhitespace.forEach(node => node.remove());
-    const APP_VERSION = '1.48.11.3';
+    const APP_VERSION = '1.48.11.3.1';
     // Dynamic randomness: native by default; opt in with ?seed=123 before loading.
     // Fixed artwork streams retain their independent seeds.
     /**
@@ -2914,7 +2914,7 @@
     }
     /**
      * Updates an input value only when necessary.
-     * @param {HTMLInputElement} element - Target input.
+     * @param {HTMLInputElement | HTMLOutputElement} element - Target input.
      * @param {string} inputValue - Serialized input value.
      * @returns {void}
      */
@@ -2925,23 +2925,132 @@
     }
     /** @type {WeakMap<Element, {packElement: Element, phaseRadians: number}[]>} */
     const actorTransformCache = new WeakMap();
+    /**
+     * Element types for the static workspace and named scene layers.
+     * @typedef {{
+     *   angelLayer: SVGGElement,
+     *   applicationVersion: HTMLElement,
+     *   windowMain: HTMLElement,
+     *   workspaceNavigation: HTMLElement,
+     *   workspaceSettings: HTMLElement,
+     *   workspaceDiagnostics: HTMLElement,
+     *   beamOn: HTMLInputElement,
+     *   bethlehemLayer: SVGGElement,
+     *   bitmapCacheStatus: HTMLElement,
+     *   bitmapCacheFeedback: HTMLElement,
+     *   caravanLayer: SVGGElement,
+     *   cloudLayer: SVGGElement,
+     *   clouds: HTMLInputElement,
+     *   constellationLayer: SVGGElement,
+     *   distantWalkingLayer: SVGGElement,
+     *   enableAngelClothMovement: HTMLInputElement,
+     *   enableAngelFloating: HTMLInputElement,
+     *   enableAngelLighting: HTMLInputElement,
+     *   enableAngelWingMovement: HTMLInputElement,
+     *   enableAutomaticInteractions: HTMLInputElement,
+     *   enableBitmapCache: HTMLInputElement,
+     *   enableLocalLighting: HTMLInputElement,
+     *   enableSteadyWind: HTMLInputElement,
+     *   enableWind: HTMLInputElement,
+     *   fogLayer: SVGGElement,
+     *   foregroundWalkingLayer: SVGGElement,
+     *   grazingAnimalLayer: SVGGElement,
+     *   highCloudLayer: SVGGElement,
+     *   holyFamilyLayer: SVGGElement,
+     *   illuminatedDustLayer: SVGGElement,
+     *   innerStarHalo: SVGCircleElement,
+     *   interactionSelection: HTMLSelectElement,
+     *   interactionStatus: HTMLElement,
+     *   interactionFeedback: HTMLElement,
+     *   interiorBeamLayer: SVGGElement,
+     *   legacyHillShape: SVGPathElement,
+     *   lightRate: HTMLInputElement,
+     *   lightText: HTMLOutputElement,
+     *   lightsOn: HTMLInputElement,
+     *   lowCloudLayer: SVGGElement,
+     *   mainRoadSurface: SVGPathElement,
+     *   mainRoadVergeLayer: SVGGElement,
+     *   meteorLayer: SVGGElement,
+     *   meteorTailGradient: SVGLinearGradientElement,
+     *   milkyWayLayer: SVGGElement,
+     *   outerStarHalo: SVGCircleElement,
+     *   perfExport: HTMLButtonElement,
+     *   perfOn: HTMLInputElement,
+     *   perfProfile: HTMLSelectElement,
+     *   perfReset: HTMLButtonElement,
+     *   perfStats: HTMLElement,
+     *   roofThatchLayer: SVGGElement,
+     *   route: HTMLSelectElement,
+     *   shadowLayer: SVGGElement,
+     *   showAngels: HTMLInputElement,
+     *   showIlluminatedDust: HTMLInputElement,
+     *   showSaints: HTMLInputElement,
+     *   skyBeamLayer: SVGGElement,
+     *   skyBeamVeil: SVGPathElement,
+     *   stableBackdrop: SVGPathElement,
+     *   stableDepthLayer: SVGGElement,
+     *   stableFloorLayer: SVGGElement,
+     *   stablePropsLayer: SVGGElement,
+     *   stableRoofLayer: SVGGElement,
+     *   stableStoneLayer: SVGGElement,
+     *   stableStrawLayer: SVGGElement,
+     *   stableWallBoards: SVGGElement,
+     *   stableWarmGlow: SVGEllipseElement,
+     *   starLayer: SVGGElement,
+     *   starRayLayer: SVGGElement,
+     *   starsOn: HTMLInputElement,
+     *   startDustDevil: HTMLButtonElement,
+     *   startTestEvent: HTMLButtonElement,
+     *   startTestMeteor: HTMLButtonElement,
+     *   startWindGust: HTMLButtonElement,
+     *   stopTestEvent: HTMLButtonElement,
+     *   terrainLayer: SVGGElement,
+     *   twinklingStarLayer: SVGGElement,
+     *   walkingAreaRect: SVGRectElement,
+     *   windStatus: HTMLElement,
+     *   windStrength: HTMLInputElement,
+     *   windowFull: HTMLButtonElement,
+     *   windowInfo: HTMLElement,
+     *   windowPause: HTMLButtonElement,
+     *   windowRate: HTMLInputElement,
+     *   windowRateText: HTMLOutputElement,
+     *   windowReset: HTMLButtonElement,
+     *   windowStage: HTMLElement,
+     *   windowSvg: SVGSVGElement,
+     * }} DomElementMap
+     */
+    /**
+     * Validates required scene and workspace references during initialization.
+     * @template T
+     * @param {T | null | undefined} element
+     * @param {string} name
+     * @returns {T}
+     */
+    function requireElement(element, name) {
+        if (element == null) throw new Error(`Missing required element: ${name}`);
+        return element;
+    }
     // UI lookup owns its cache; dynamic scene nodes are not retained.
     const $ = (() => {
+        /** @type {Map<string, Element>} */
         const uiElementCache = new Map();
         /**
          * Finds an element by ID; caches only connected workspace elements.
-         * @param {string} id - DOM identifier.
+         * @template {keyof DomElementMap} K
+         * @param {K} id - DOM identifier.
+         * @returns {DomElementMap[K]}
          */
         const findElement = id => {
             const cachedElement = uiElementCache.get(id);
             if (cachedElement?.isConnected) {
-                return cachedElement;
+                return /** @type {DomElementMap[K]} */ (cachedElement);
             }
             const found = document.getElementById(id);
             if (found && (found.closest('aside') || found.id === DOM_ID.WINDOW_SVG)) {
                 uiElementCache.set(id, found);
             }
-            return found;
+            if (!found) throw new Error(`Missing required DOM element: ${id}`);
+            return /** @type {DomElementMap[K]} */ (/** @type {Element} */ (found));
         };
         return findElement;
     })();
@@ -5081,7 +5190,7 @@
         }
     }
     const cloudBoundsCache = new WeakMap();
-    const cloudShapes = [...$(DOM_ID.HIGH_CLOUD_LAYER).children, ...$(DOM_ID.LOW_CLOUD_LAYER).children];
+    const cloudShapes = [...$(DOM_ID.HIGH_CLOUD_LAYER).children, ...$(DOM_ID.LOW_CLOUD_LAYER).children].filter((element) => element instanceof SVGGraphicsElement);
     /**
      * @type {{x:number,y:number,w:number,h:number}[]}
      */
@@ -5134,7 +5243,7 @@
     }
     const meteorElement = $(DOM_ID.METEOR_LAYER);
     // Active wall-clock scheduler, one meteor at a time.
-    const meteorTail = meteorElement.querySelector('path');
+    const meteorTail = requireElement(meteorElement.querySelector('path'), 'meteorTail');
     /**
      * Initializes a meteor trajectory and updates its tail geometry.
      * @returns {void}
@@ -5154,7 +5263,7 @@
         meteorState.meteorLength = isLeftPane ? 65 + nextSceneRandom() * 15 : 135 + nextSceneRandom() * 30;
         meteorState.meteorBrightness = METEOR_BRIGHTNESS_MIN + nextSceneRandom() * METEOR_BRIGHTNESS_RANGE;
         meteorTail.setAttribute('d', `M-${meteorState.meteorLength} 0L0 0`);
-        $(DOM_ID.METEOR_TAIL_GRADIENT).setAttribute('x1', -meteorState.meteorLength);
+        $(DOM_ID.METEOR_TAIL_GRADIENT).setAttribute('x1', String(-meteorState.meteorLength));
     }
     /**
      * Schedules the next meteor using the independent wall-clock timeline.
@@ -5172,7 +5281,7 @@
         meteorState.meteorClockSeconds += realDeltaSeconds;
         if (!$(DOM_ID.STARS_ON).checked) {
             if (meteorState.isMeteorVisible) {
-                meteorElement.setAttribute('opacity', 0);
+                meteorElement.setAttribute('opacity', '0');
                 meteorState.isMeteorVisible = false;
             }
             if (meteorState.isMeteorActive || meteorState.meteorClockSeconds >= meteorState.nextMeteorTimeSeconds) {
@@ -5189,7 +5298,7 @@
         }
         const ageSeconds = meteorState.meteorClockSeconds - meteorState.meteorStartSeconds;
         if (ageSeconds >= METEOR_DURATION_SECONDS) {
-            meteorElement.setAttribute('opacity', 0);
+            meteorElement.setAttribute('opacity', '0');
             meteorState.isMeteorVisible = false;
             meteorState.isMeteorActive = false;
             scheduleNextMeteor();
@@ -5197,7 +5306,7 @@
         }
         const travelProgress = ageSeconds / METEOR_DURATION_SECONDS;
         meteorElement.setAttribute('transform', `translate(${meteorState.meteorPositionX + travelProgress * meteorState.meteorDX} ${meteorState.meteorPositionY + travelProgress * meteorState.meteorDY}) rotate(${meteorState.meteorAngle})`);
-        meteorElement.setAttribute('opacity', meteorState.meteorBrightness * Math.min(1, travelProgress * METEOR_FADE_IN_RATE, (1 - travelProgress) * METEOR_FADE_OUT_RATE));
+        meteorElement.setAttribute('opacity', String(meteorState.meteorBrightness * Math.min(1, travelProgress * METEOR_FADE_IN_RATE, (1 - travelProgress) * METEOR_FADE_OUT_RATE)));
         meteorState.isMeteorVisible = true;
     }
     /**
@@ -6850,7 +6959,7 @@
                 if (star === meteorElement) {
                     continue;
                 }
-                star.setAttribute('opacity', active ? STAR_TWINKLE_BASE + STAR_TWINKLE_AMPLITUDE * Math.sin(simulationClock.timeSeconds * (STAR_TWINKLE_BASE_RATE_RADIANS_PER_SECOND + starIndex % STAR_TWINKLE_RATE_VARIANTS * STAR_TWINKLE_RATE_STEP_RADIANS_PER_SECOND) + starIndex++ * STAR_TWINKLE_PHASE_STEP_RADIANS) : STAR_IDLE_BRIGHTNESS);
+                star.setAttribute('opacity', String(active ? STAR_TWINKLE_BASE + STAR_TWINKLE_AMPLITUDE * Math.sin(simulationClock.timeSeconds * (STAR_TWINKLE_BASE_RATE_RADIANS_PER_SECOND + starIndex % STAR_TWINKLE_RATE_VARIANTS * STAR_TWINKLE_RATE_STEP_RADIANS_PER_SECOND) + starIndex++ * STAR_TWINKLE_PHASE_STEP_RADIANS) : STAR_IDLE_BRIGHTNESS));
             }
         }
         if (restPoseUpdateDue) {
@@ -8171,7 +8280,8 @@
      * @returns {number}
      */
     function calculateLampInfluence(lampX) {
-        const leftBoundaryX = [ROUTE_MODE.BOTH, ROUTE_MODE.BEHIND].includes($(DOM_ID.ROUTE).value) ? WINDOW_MARGIN : RIGHT_WINDOW_START;
+        const routeMode = $(DOM_ID.ROUTE).value;
+        const leftBoundaryX = ([ROUTE_MODE.BOTH, ROUTE_MODE.BEHIND]).some(mode => mode === routeMode) ? WINDOW_MARGIN : RIGHT_WINDOW_START;
         return herdQueries.isMoving && herdQueries.isShepherdNotHidden ? smoothShadowProgress((lampX - leftBoundaryX + LAMP_EDGE_FADE_HALF_WIDTH) / LAMP_EDGE_FADE_WIDTH) * smoothShadowProgress((RIGHT_WINDOW_END + LAMP_EDGE_FADE_HALF_WIDTH - lampX) / LAMP_EDGE_FADE_WIDTH) : 0;
     }
     /**
@@ -8431,7 +8541,7 @@
         };
     })();
     // Create shared lighting definitions in their original SVG insertion order.
-    const lightingSvgDefinitions = $(DOM_ID.WINDOW_SVG).querySelector('defs');
+    const lightingSvgDefinitions = requireElement($(DOM_ID.WINDOW_SVG).querySelector('defs'), 'lightingSvgDefinitions');
     /**
      * Creates shared shadow and ground-glow gradients in SVG insertion order.
      * @returns {void}
@@ -8773,7 +8883,9 @@
         $(DOM_ID.START_TEST_METEOR).onclick = triggerTestMeteor;
     }
     function startSelectedInteraction() {
-        interactionController.startManual($(DOM_ID.INTERACTION_SELECTION).value);
+        const selection = $(DOM_ID.INTERACTION_SELECTION).value;
+        const type = Object.values(INTERACTION_TYPE).find(value => value === selection);
+        if (type !== undefined) interactionController.startManual(type);
     }
     // SECTION: Procedural landscape and road artwork
     // Fixed, seeded landscape details; never reparent moving actors.
@@ -9008,7 +9120,7 @@
         const defs = createSvgElement('defs', {}, svg);
         const colors = [COLORS.terrainRoad.groundTextureOlive, COLORS.terrainRoad.groundTextureSand, COLORS.terrainRoad.groundTextureGreen, COLORS.terrainRoad.groundTextureOchre];
         const terrain = $(DOM_ID.TERRAIN_LAYER);
-        const surfaces = [...terrain.children, ...svg.children].filter(n => n.tagName.toLowerCase() === 'path' && [COLORS.terrainRoad.rollingGround, COLORS.terrainRoad.lowerGround, COLORS.terrainRoad.foregroundGround].includes(n.getAttribute('fill')));
+        const surfaces = [...terrain.children, ...svg.children].filter(n => n.tagName.toLowerCase() === 'path' && [COLORS.terrainRoad.rollingGround, COLORS.terrainRoad.lowerGround, COLORS.terrainRoad.foregroundGround].some(color => color === n.getAttribute('fill')));
         /**
          * Paints ground lighting and grain in the clipped terrain group.
          * @param {Element} g - Destination SVG container.
@@ -9360,13 +9472,16 @@
             p.setAttribute('stroke', 'none');
             const id = 'terrainTextureClip_' + j;
             const clip = createSvgElement('clipPath', { id }, defs);
-            createSvgElement('path', { d: p.getAttribute('d') }, clip);
+            const pathData = p.getAttribute('d');
+            const parent = p.parentElement;
+            if (pathData === null || !parent) throw new Error('Invalid terrain path.');
+            createSvgElement('path', { d: pathData }, clip);
             const g = createSvgElement(
                 'g',
                 { 'clip-path': `url(#${id})`, 'pointer-events': 'none', 'data-bitmap-cache': 'terrain' },
-                p.parentNode
+                parent
             );
-            p.parentNode.insertBefore(g, p.nextSibling);
+            parent.insertBefore(g, p.nextSibling);
             drawGroundLightAndGrain(g, id);
             drawGroundCover(g);
             drawVegetationIslands(g);
@@ -9430,7 +9545,7 @@
             drawRoadGrain(p, near, tex);
             drawRoadVerge(edges, near, g);
         }
-        for (const [p, near] of [[main, true], [far, false]]) {
+        for (const [p, near] of /** @type {[SVGPathElement, boolean][]} */ ([[main, true], [far, false]])) {
             drawRoadSurface(p, near);
         }
     }
@@ -9443,9 +9558,10 @@
         const nextRandom = () => ((seed = advanceRandomSeed(seed)) / 4294967296);
         /** @param {number} n - Coordinate in scene units. */
         const formatCoordinate = n => n.toFixed(2);
-        const hills = [...svg.children].filter(n => n.tagName.toLowerCase() === 'path' && [COLORS.hillGradients.distantRidgeBase, COLORS.hillGradients.middleRidgeBase, COLORS.hillGradients.nearRidgeBase, COLORS.hillGradients.foregroundBase].includes(n.getAttribute('fill')));
+        const hills = [...svg.children].filter(n => n.tagName.toLowerCase() === 'path' && [COLORS.hillGradients.distantRidgeBase, COLORS.hillGradients.middleRidgeBase, COLORS.hillGradients.nearRidgeBase, COLORS.hillGradients.foregroundBase].some(color => color === n.getAttribute('fill')));
         hills.forEach((p, i) => {
             const base = p.getAttribute('fill');
+            if (base === null) throw new Error('Missing hill fill.');
             const id = 'hillGradient_' + i;
             const gr = createSvgElement('linearGradient', { id, x1: '0%', y1: '0%', x2: '30%', y2: '100%' }, defs);
             const shades = /** @type {Record<string, string[]>} */ ({
@@ -9540,7 +9656,7 @@
     const treeCrowns = [...document.querySelectorAll('[data-tree-crown]')];
     const dustDevilGroup = createSvgElement('g', { 'pointer-events': 'none', display: 'none' }, $(DOM_ID.WINDOW_SVG));
     $(DOM_ID.WINDOW_SVG).insertBefore(dustDevilGroup, $(DOM_ID.DISTANT_WALKING_LAYER));
-    const dustSvgDefinitions = $(DOM_ID.WINDOW_SVG).querySelector('defs');
+    const dustSvgDefinitions = requireElement($(DOM_ID.WINDOW_SVG).querySelector('defs'), 'dustSvgDefinitions');
     const dustDevilPalette = [[COLORS.dustDevil.dustSand, COLORS.dustDevil.dustShadow], [COLORS.dustDevil.dustLight, COLORS.dustDevil.dustSand], [COLORS.dustDevil.dustCream, COLORS.dustDevil.dustLight]];
     dustDevilPalette.forEach(([light, dark], i) => {
         const g = createSvgElement('radialGradient', { id: 'dustSandGradient_' + i }, dustSvgDefinitions);
@@ -10259,7 +10375,7 @@
                     if (generation !== bitmapCacheGeneration) {
                         return;
                     }
-                    if (!original) {
+                    if (!(original instanceof SVGGraphicsElement)) {
                         continue;
                     }
                     const box = original.getBBox();
@@ -10654,10 +10770,13 @@
          */
         function createDashboardView() {
             const dashboard = $(DOM_ID.PERF_STATS);
-            dashboard.querySelector('[data-chart-history-label]').textContent = `Szenenaktualisierungen · letzte ${DASHBOARD_HISTORY_LIMIT} Messpunkte`;
-            const metrics = Array.from(dashboard.querySelectorAll('[data-perf]'), element => ({element, index: PERFORMANCE_COLUMN[element.getAttribute('data-perf')]}));
-            const details = Array.from(dashboard.querySelectorAll('[data-perf-detail]'), element => ({element, key: element.getAttribute('data-perf-detail'), unit: element.getAttribute('data-unit') || ''}));
+            const historyLabel = dashboard.querySelector('[data-chart-history-label]');
+            if (!historyLabel) throw new Error('Missing dashboard history label.');
+            historyLabel.textContent = `Szenenaktualisierungen · letzte ${DASHBOARD_HISTORY_LIMIT} Messpunkte`;
+            const metrics = Array.from(dashboard.querySelectorAll('[data-perf]'), element => ({element, index: PERFORMANCE_COLUMN[element.getAttribute('data-perf') || '']}));
+            const details = Array.from(dashboard.querySelectorAll('[data-perf-detail]'), element => ({element, key: element.getAttribute('data-perf-detail') || '', unit: element.getAttribute('data-unit') || ''}));
             const subsystems = dashboard.querySelector('.perf-subsystems');
+            if (!subsystems) throw new Error('Missing dashboard subsystem list.');
             const meters = subsystemKeys.map((key, index) => {
                 const item = document.createElement('div');
                 item.className = 'perf-subsystem';
@@ -10672,6 +10791,7 @@
                 return {key, index: subsystemColumnOffset + index, meter, value};
             });
             const canvas = dashboard.querySelector('canvas');
+            if (!canvas) throw new Error('Missing dashboard canvas.');
             const theme = getComputedStyle(dashboard);
             return {metrics, details, meters, canvas, context: canvas.getContext('2d'),
                 panel: $(DOM_ID.WORKSPACE_DIAGNOSTICS),
@@ -11404,11 +11524,11 @@
         const diagnostics = $(DOM_ID.WORKSPACE_DIAGNOSTICS);
         const panelElements = [navigation, settings, diagnostics];
         // Resolve the HTML control relationships once, rather than querying on each click.
-        const panelControls = Array.from(document.querySelectorAll('.workspace-tools button')).map(button => ({
-            button,
-            panel: panelElements.find(panel => panel.id === button.getAttribute('aria-controls')),
-            hiddenClass: 'hide-' + button.getAttribute('data-panel')
-        }));
+        const panelControls = Array.from(document.querySelectorAll('.workspace-tools button')).map(button => {
+            const panel = panelElements.find(panel => panel.id === button.getAttribute('aria-controls'));
+            if (!panel) throw new Error('Missing workspace panel.');
+            return {button, panel, hiddenClass: 'hide-' + button.getAttribute('data-panel')};
+        });
         const settingsControl = panelControls.find(control => control.panel === settings);
         const sections = Array.from(settings.querySelectorAll('.settings-section'));
         const categories = Array.from(navigation.querySelectorAll('a')).map(link => {
