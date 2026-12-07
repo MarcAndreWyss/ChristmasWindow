@@ -22,199 +22,204 @@
 
             /* Global styles and typography */
             * {
-                box-sizing:border-box;
+                box-sizing: border-box;
             }
 
             body {
-                margin:0;
-                background:var(--app-background);
-                color:var(--text-primary);
-                font:16px system-ui;
+                margin: 0;
+                background: var(--app-background);
+                color: var(--text-primary);
+                font: 16px system-ui;
             }
 
             header {
-                padding:22px 30px;
-                border-bottom:1px solid var(--header-border);
+                padding: 22px 30px;
+                border-bottom: 1px solid var(--header-border);
             }
 
             h1 {
-                margin:0;
-                font-size:25px;
+                margin: 0;
+                font-size: 25px;
             }
 
             small {
-                color:var(--text-secondary);
+                color: var(--text-secondary);
             }
 
             /* Application layout and controls */
             main {
-                display:grid;
-                grid-template-columns:300px 1fr;
-                min-height:80vh;
-                align-items:start;
+                display: grid;
+                grid-template-columns: 300px 1fr;
+                min-height: 80vh;
+                align-items: start;
             }
 
             aside {
-                padding:24px;
-                background:var(--panel-background);
+                padding: 24px;
+                background: var(--panel-background);
             }
 
             .control-panel {
-                border:1px solid var(--panel-border);
-                border-radius:7px;
-                padding:9px;
-                margin:8px 0;
+                border: 1px solid var(--panel-border);
+                border-radius: 7px;
+                padding: 9px;
+                margin: 8px 0;
             }
 
+            /* Panel-specific label spacing overrides the global label defaults. */
             .control-panel label {
-                margin:3px 0;
-                font-size:13px;
+                margin: 3px 0;
+                font-size: 13px;
             }
 
             .control-panel input[type=range] {
-                display:block;
+                display: block;
             }
 
             .control-panel output {
-                float:right;
-                color:var(--accent-color);
+                float: right;
+                color: var(--accent-color);
             }
 
             label {
-                display:block;
-                margin:20px 0 8px;
+                display: block;
+                margin: 20px 0 8px;
             }
 
-            select,button {
-                background:var(--control-background);
-                color:var(--control-text);
-                border:1px solid var(--control-border);
-                border-radius:6px;
-                padding:10px;
-                width:100%;
-                font:inherit;
+            select, button {
+                background: var(--control-background);
+                color: var(--control-text);
+                border: 1px solid var(--control-border);
+                border-radius: 6px;
+                padding: 10px;
+                width: 100%;
+                font: inherit;
             }
 
             button {
-                margin-top:10px;
-                cursor:pointer;
+                margin-top: 10px;
+                cursor: pointer;
             }
 
             input[type=range] {
-                width:100%;
+                width: 100%;
             }
 
             section {
-                display:grid;
-                place-items:center;
-                position:sticky;
-                top:0;
-                min-width:0;
-                min-height:75vh;
+                display: grid;
+                place-items: center;
+                position: sticky;
+                top: 0;
+                min-width: 0;
+                min-height: 75vh;
             }
 
             svg {
-                width:100%;
-                max-height:80vh;
+                width: 100%;
+                max-height: 80vh;
             }
 
             /* Responsive layout */
-            @media(max-width:700px) {
+            @media (max-width: 700px) {
                 main {
-                    grid-template-columns:1fr;
+                    grid-template-columns: 1fr;
                 }
             }
 
             /* Fullscreen and SVG stage */
+            /* Fullscreen rules intentionally override the normal sticky stage layout. */
             #windowStage:fullscreen {
-                background:var(--stage-background);
-                position:fixed;
-                inset:0;
-                width:100%;
-                height:100%;
-                min-height:0;
-                overflow:hidden;
-                display:grid;
-                place-items:center;
+                background: var(--stage-background);
+                position: fixed;
+                inset: 0;
+                width: 100%;
+                height: 100%;
+                min-height: 0;
+                overflow: hidden;
+                display: grid;
+                place-items: center;
             }
 
             #windowStage::backdrop {
-                background:var(--stage-background);
+                background: var(--stage-background);
             }
 
+            /* The scene SVG overrides the generic SVG dimensions above. */
             #windowSvg {
-                display:block;
-                width:min(100%,142.222222vh);
-                height:auto;
-                aspect-ratio:16/9;
-                max-height:none;
-                overflow:hidden;
+                display: block;
+                width: min(100%,142.222222vh);
+                height: auto;
+                aspect-ratio: 16/9;
+                max-height: none;
+                overflow: hidden;
             }
 
+            /* Preserve the 16:9 scene within both viewport dimensions. */
             #windowStage:fullscreen #windowSvg {
-                width:min(100vw, calc(100vh * 16 / 9));
-                height:min(100vh, calc(100vw * 9 / 16));
-                max-width:100%;
-                max-height:100%;
-                aspect-ratio:16/9;
-                background:var(--stage-background);
-                overflow:hidden;
-                clip-path:inset(0);
+                width: min(100vw, calc(100vh * 16 / 9));
+                height: min(100vh, calc(100vw * 9 / 16));
+                max-width: 100%;
+                max-height: 100%;
+                background: var(--stage-background);
+                clip-path: inset(0);
             }
 
             #windowStage {
-                overflow:hidden;
+                overflow: hidden;
             }
 
             /* Developer control groups and diagnostics */
             aside .control-group {
-                border:1px solid var(--panel-border);
-                border-radius:8px;
-                margin:12px 0;
-                padding:12px;
+                border: 1px solid var(--panel-border);
+                border-radius: 8px;
+                margin: 12px 0;
+                padding: 12px;
             }
 
-            aside .control-group>summary {
-                cursor:pointer;
-                font-weight:650;
-                color:var(--text-primary);
+            aside .control-group > summary {
+                cursor: pointer;
+                font-weight: 650;
+                color: var(--text-primary);
             }
 
-            aside .control-group[open]>summary {
-                margin-bottom:12px;
+            aside .control-group[open] > summary {
+                margin-bottom: 12px;
             }
 
             aside .control-group label {
-                margin:10px 0 5px;
+                margin: 10px 0 5px;
             }
 
             aside .control-group label:has(input[type=checkbox]) {
-                font-size:14px;
+                font-size: 14px;
             }
 
             aside .control-group h3 {
-                font-size:14px;
-                color:var(--text-secondary);
-                margin:18px 0 6px;
+                font-size: 14px;
+                color: var(--text-secondary);
+                margin: 18px 0 6px;
             }
 
             aside .primary-actions {
-                display:grid;
-                grid-template-columns:1fr 1fr;
-                gap:8px;
+                display: grid;
+                grid-template-columns: 1fr 1fr;
+                gap: 8px;
             }
 
+            /* Grid actions use the grid gap instead of the global button margin. */
             aside .primary-actions button {
-                margin:0;
+                margin: 0;
             }
 
             aside #windowInfo {
-                font-size:13px;
-                color:var(--text-secondary);
+                font-size: 13px;
+                color: var(--text-secondary);
             }
 
             aside #perfStats {
-                overflow-wrap:anywhere;
+                font: 13px/1.6 monospace;
+                white-space: pre-line;
+                overflow-wrap: anywhere;
             }
         </style>
     </head>
@@ -273,7 +278,7 @@
                     <option value="0">Unbegrenzt (Referenz)</option>
                 </select></label>
                     <label><input type="checkbox" id="perfOn" checked> Diagnose anzeigen</label>
-                    <div id="perfStats" style="font:13px/1.6 monospace;white-space:pre-line">Messung läuft …</div>
+                    <div id="perfStats">Messung läuft …</div>
                     <button type="button" id="perfReset">Messung zurücksetzen</button>
                     <button type="button" id="perfExport">Messwerte exportieren (CSV)</button>
                     <small>FPS = Szenenupdates, nicht garantierte Monitorbilder. CPU-Zeit ohne GPU/Rendering.</small>
@@ -663,7 +668,7 @@
         }
     }
     svgFormattingWhitespace.forEach(node => node.remove());
-    const APP_VERSION = '1.46.74';
+    const APP_VERSION = '1.46.75';
     // Central artwork palette, grouped by scene responsibility.
     // Keep independent paint roles separate even when their values match.
     // Gradient stops are ordered from the first SVG stop to the last.
