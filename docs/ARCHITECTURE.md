@@ -16,3 +16,6 @@ Preserve the offline single-file design, SVG drawing order, random sequence, pos
 - V1.48.14.13–V1.48.14.15: no intended runtime architecture changes. Regression harness and documentation work.
 
 UI reads at orchestration boundaries are intentional. Further diagnostics decoupling is optional and requires behavior and performance review.
+
+- V1.48.14.16: test infrastructure and version identifier only.
+- V1.48.14.17: shared sheep path drawer and independent seeded fleece streams; internal bitmap-cache diagnostics in English. No changes to settings or initialization order.
