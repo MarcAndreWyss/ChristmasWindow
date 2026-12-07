@@ -1337,7 +1337,7 @@
         }
     }
     svgFormattingWhitespace.forEach(node => node.remove());
-    const APP_VERSION = '1.47.9.3';
+    const APP_VERSION = '1.47.9.4';
     // Dynamic randomness: native by default; opt in with ?seed=123 before loading.
     // Fixed artwork streams retain their independent seeds.
     function createSeededRandom(seed) {
@@ -9192,6 +9192,7 @@
             if (measurementEnabled) startLongTaskObservation();
         }
         function bindControls() {
+            dashboardView = createDashboardView();
             $(DOM_ID.PERF_PROFILE).onchange = () => {
                 animationScheduler.invalidate();
                 frameDeadline.reset();
@@ -9269,9 +9270,9 @@
                 ORPHAN_ACTOR_COUNT: herdState.wanderingHerd.filter(actor => !actor.root.isConnected).length,
             };
             const row = [
-                ...Object.keys(PERFORMANCE_FIXED_COLUMNS).map(key => fixedValues[key]),
-                ...Object.keys(subsystemUpdateRatesHz).map(subsystemKey => (animationScheduler.count(subsystemKey) * MILLISECONDS_PER_SECOND / sampleDurationMs).toFixed(1)),
-                ...Object.keys(PERFORMANCE_SUMMARY_COLUMNS).map(key => summaryValues[key])
+                ...fixedColumnKeys.map(key => fixedValues[key]),
+                ...subsystemKeys.map(subsystemKey => (animationScheduler.count(subsystemKey) * MILLISECONDS_PER_SECOND / sampleDurationMs).toFixed(1)),
+                ...summaryColumnKeys.map(key => summaryValues[key])
             ];
             return row;
         }
@@ -9329,21 +9330,21 @@
         function formatMeasurement(value, unit = '') {
             return value == null || value === '' ? '–' : String(value).replace(/^(\d+)\.(\d+)$/, '$1,$2') + unit;
         }
-        function formatPerformanceRow(row) {
-            const values = Object.fromEntries(Object.keys(PERFORMANCE_FIXED_COLUMNS).map(key => [key, row[PERFORMANCE_COLUMN[key]]]));
-            const summaryOffset = Object.keys(PERFORMANCE_FIXED_COLUMNS).length + Object.keys(subsystemUpdateRatesHz).length;
-            Object.keys(PERFORMANCE_SUMMARY_COLUMNS).forEach((key, index) => { values[key] = row[summaryOffset + index]; });
+        const fixedColumnKeys = Object.keys(PERFORMANCE_FIXED_COLUMNS);
+        const subsystemKeys = Object.keys(subsystemUpdateRatesHz);
+        const summaryColumnKeys = Object.keys(PERFORMANCE_SUMMARY_COLUMNS);
+        const subsystemColumnOffset = fixedColumnKeys.length;
+        const summaryColumnOffset = subsystemColumnOffset + subsystemKeys.length;
+        function formatPerformanceRow(row, sceneStatus) {
+            const values = Object.fromEntries(fixedColumnKeys.map(key => [key, row[PERFORMANCE_COLUMN[key]]]));
+            summaryColumnKeys.forEach((key, index) => { values[key] = row[summaryColumnOffset + index]; });
             return {
                 ...values,
                 RAF_HZ: Number(values.RAF_HZ).toFixed(1),
                 ACTIVE_SECONDS: Number(values.ACTIVE_SECONDS).toFixed(1),
                 PAUSED_SECONDS: Number(values.PAUSED_SECONDS).toFixed(1),
                 INTERRUPTED_SECONDS: Number(values.INTERRUPTED_SECONDS).toFixed(1),
-                RESOLUTION: `${SCENE_WIDTH} × ${SCENE_HEIGHT}`,
-                MODE: 'SVG',
-                WINDOW_WIDTHS: [WINDOW_MARGIN, WINDOW_WIDTH, WINDOW_GAP, WINDOW_WIDTH, WINDOW_MARGIN].join(' / '),
-                SAMPLE_COUNT: sampleRows.length,
-                METEOR_STATUS: meteorState.isMeteorActive ? 'aktiv' : !$(DOM_ID.STARS_ON).checked ? 'deaktiviert' : `in ${Math.ceil(Math.max(0, meteorState.nextMeteorTimeSeconds - meteorState.meteorClockSeconds))} s`,
+                ...sceneStatus,
             };
         }
         // Reuse the CSV ring; no additional history, timer or animation loop.
@@ -9355,73 +9356,117 @@
             [SUBSYSTEM.WIND]: 'Wind', [SUBSYSTEM.CLOUD]: 'Wolken',
             [SUBSYSTEM.STAR]: 'Sterne', [SUBSYSTEM.STATUS]: 'Status',
         });
-        function renderPerformanceDashboard(row) {
-            const dashboard = $(DOM_ID.PERF_STATS);
-            for (const element of dashboard.querySelectorAll('[data-perf]')) {
-                const value = row?.[PERFORMANCE_COLUMN[element.getAttribute('data-perf')]];
-                element.textContent = formatMeasurement(value);
-            }
-            const details = row ? formatPerformanceRow(row) : {};
-            $(DOM_ID.INTERACTION_STATUS).textContent = interactionController.status;
+        const CHART_LAYOUT = Object.freeze({
+            leftMarginPx: 34, topMarginPx: 12, bottomMarginPx: 12,
+            rightMarginPx: 4, labelOffsetPx: 3, minimumMaximumFps: 30,
+            lineWidthPx: 1.5, singlePointSizePx: 4, font: '11px system-ui',
+            gridFractions: [0, 0.5, 1],
+        });
+        // Read live scene state at the presentation boundary, not in the renderer.
+        function collectDashboardStatus() {
             const windStrength = getWindStrengthAtPosition(SCENE_WIDTH / 2);
-            $(DOM_ID.WIND_STATUS).textContent = windStrength > WIND_STATUS_THRESHOLD ? ($(DOM_ID.ENABLE_STEADY_WIND).checked ? 'Dauerwind · ' : 'Windstoss · ') + Math.round(windStrength * 100) + ' %' : 'Windstill';
-            $(DOM_ID.BITMAP_CACHE_STATUS).textContent = bitmapCache.status;
-            for (const element of dashboard.querySelectorAll('[data-perf-detail]')) {
-                element.textContent = formatMeasurement(details[element.getAttribute('data-perf-detail')], element.getAttribute('data-unit') || '');
-            }
+            return {
+                RESOLUTION: `${SCENE_WIDTH} × ${SCENE_HEIGHT}`,
+                MODE: 'SVG',
+                WINDOW_WIDTHS: [WINDOW_MARGIN, WINDOW_WIDTH, WINDOW_GAP, WINDOW_WIDTH, WINDOW_MARGIN].join(' / '),
+                SAMPLE_COUNT: sampleRows.length,
+                METEOR_STATUS: meteorState.isMeteorActive ? 'aktiv' : !$(DOM_ID.STARS_ON).checked ? 'deaktiviert' : `in ${Math.ceil(Math.max(0, meteorState.nextMeteorTimeSeconds - meteorState.meteorClockSeconds))} s`,
+                interaction: interactionController.status,
+                wind: windStrength > WIND_STATUS_THRESHOLD ? ($(DOM_ID.ENABLE_STEADY_WIND).checked ? 'Dauerwind · ' : 'Windstoss · ') + Math.round(windStrength * 100) + ' %' : 'Windstill',
+                bitmap: bitmapCache.status,
+            };
+        }
+        function createDashboardView() {
+            const dashboard = $(DOM_ID.PERF_STATS);
+            const metrics = Array.from(dashboard.querySelectorAll('[data-perf]'), element => ({element, index: PERFORMANCE_COLUMN[element.getAttribute('data-perf')]}));
+            const details = Array.from(dashboard.querySelectorAll('[data-perf-detail]'), element => ({element, key: element.getAttribute('data-perf-detail'), unit: element.getAttribute('data-unit') || ''}));
             const subsystems = dashboard.querySelector('.perf-subsystems');
-            if (!subsystems.children.length) {
-                for (const key of Object.keys(subsystemUpdateRatesHz)) {
-                    const item = document.createElement('div');
-                    item.className = 'perf-subsystem';
-                    const label = document.createElement('span');
-                    label.textContent = DASHBOARD_SUBSYSTEM_LABELS[key];
-                    const meter = document.createElement('meter');
-                    meter.max = subsystemUpdateRatesHz[key];
-                    meter.setAttribute('aria-label', label.textContent);
-                    const value = document.createElement('span');
-                    item.append(label, meter, value);
-                    subsystems.append(item);
-                }
-            }
-            Object.keys(subsystemUpdateRatesHz).forEach((key, index) => {
-                const item = subsystems.children[index];
-                const measured = row ? Number(row[Object.keys(PERFORMANCE_FIXED_COLUMNS).length + index]) : 0;
-                const target = subsystemUpdateRatesHz[key];
-                const meter = item.querySelector('meter');
-                meter.max = Math.max(target, measured);
-                meter.value = measured;
-                item.lastElementChild.textContent = row ? `${formatMeasurement(measured.toFixed(1))} / ${target}` : `– / ${target}`;
+            const meters = subsystemKeys.map((key, index) => {
+                const item = document.createElement('div');
+                item.className = 'perf-subsystem';
+                const label = document.createElement('span');
+                label.textContent = DASHBOARD_SUBSYSTEM_LABELS[key];
+                const meter = document.createElement('meter');
+                meter.max = subsystemUpdateRatesHz[key];
+                meter.setAttribute('aria-label', label.textContent);
+                const value = document.createElement('span');
+                item.append(label, meter, value);
+                subsystems.append(item);
+                return {key, index: subsystemColumnOffset + index, meter, value};
             });
             const canvas = dashboard.querySelector('canvas');
-            const context = canvas.getContext('2d');
-            if (!context) return;
-            const count = Math.min(sampleRows.length, DASHBOARD_HISTORY_LIMIT);
-            const values = Array.from({length:count}, (_, index) => Number(sampleRows[(performanceRingHead + sampleRows.length - count + index) % sampleRows.length][PERFORMANCE_COLUMN.UPDATE_FPS]));
-            const width = canvas.width, height = canvas.height;
-            const left = 34, top = 12, bottom = height - 12;
-            const maximum = Math.max(30, ...values);
-            context.clearRect(0, 0, width, height);
-            context.font = '11px system-ui';
             const theme = getComputedStyle(dashboard);
-            context.fillStyle = theme.getPropertyValue('--text-secondary').trim();
-            context.strokeStyle = theme.getPropertyValue('--panel-border').trim();
-            for (const fraction of [0, .5, 1]) {
-                const y = bottom - fraction * (bottom - top);
-                context.fillText((maximum * fraction).toFixed(0), 0, y + 3);
-                context.beginPath(); context.moveTo(left, y); context.lineTo(width - 4, y); context.stroke();
+            return {metrics, details, meters, canvas, context: canvas.getContext('2d'),
+                panel: $(DOM_ID.WORKSPACE_DIAGNOSTICS),
+                interaction: $(DOM_ID.INTERACTION_STATUS), wind: $(DOM_ID.WIND_STATUS), bitmap: $(DOM_ID.BITMAP_CACHE_STATUS),
+                colors: {text: theme.getPropertyValue('--text-secondary').trim(), grid: theme.getPropertyValue('--panel-border').trim(), accent: theme.getPropertyValue('--accent-color').trim()}};
+        }
+        let dashboardView;
+        function renderDashboardMetrics(view, row, details, status) {
+            for (const metric of view.metrics) metric.element.textContent = formatMeasurement(row?.[metric.index]);
+            for (const detail of view.details) detail.element.textContent = formatMeasurement(details[detail.key], detail.unit);
+            view.interaction.textContent = status.interaction;
+            view.wind.textContent = status.wind;
+            view.bitmap.textContent = status.bitmap;
+        }
+        function renderDashboardSubsystems(view, row) {
+            for (const entry of view.meters) {
+                const measured = row ? Number(row[entry.index]) : 0;
+                const target = subsystemUpdateRatesHz[entry.key];
+                entry.meter.max = Math.max(target, measured);
+                entry.meter.value = measured;
+                entry.value.textContent = row ? `${formatMeasurement(measured.toFixed(1))} / ${target}` : `– / ${target}`;
             }
-            context.strokeStyle = theme.getPropertyValue('--accent-color').trim();
+        }
+        function getDashboardFpsHistory() {
+            const count = Math.min(sampleRows.length, DASHBOARD_HISTORY_LIMIT);
+            return Array.from({length: count}, (_, index) => Number(sampleRows[(performanceRingHead + sampleRows.length - count + index) % sampleRows.length][PERFORMANCE_COLUMN.UPDATE_FPS]));
+        }
+        function renderDashboardChart(view, fpsHistory) {
+            const {canvas, context, colors} = view;
+            if (!context) return;
+            const {width: chartWidth, height: chartHeight} = canvas;
+            const layout = CHART_LAYOUT;
+            const plotLeft = layout.leftMarginPx;
+            const plotRight = chartWidth - layout.rightMarginPx;
+            const plotBottom = chartHeight - layout.bottomMarginPx;
+            const plotHeight = plotBottom - layout.topMarginPx;
+            const maximumFps = Math.max(layout.minimumMaximumFps, ...fpsHistory);
+            context.clearRect(0, 0, chartWidth, chartHeight);
+            context.font = layout.font;
+            context.fillStyle = colors.text;
+            context.strokeStyle = colors.grid;
+            for (const fraction of layout.gridFractions) {
+                const y = plotBottom - fraction * plotHeight;
+                context.fillText((maximumFps * fraction).toFixed(0), 0, y + layout.labelOffsetPx);
+                context.beginPath(); context.moveTo(plotLeft, y); context.lineTo(plotRight, y); context.stroke();
+            }
+            context.strokeStyle = colors.accent;
             context.fillStyle = context.strokeStyle;
-            context.lineWidth = 1.5;
+            context.lineWidth = layout.lineWidthPx;
             context.beginPath();
-            values.forEach((value, index) => {
-                const x = width - 4 - (count - 1 - index) * (width - left - 4) / (DASHBOARD_HISTORY_LIMIT - 1);
-                const y = bottom - value / maximum * (bottom - top);
+            fpsHistory.forEach((fps, index) => {
+                const x = plotRight - (fpsHistory.length - 1 - index) * (plotRight - plotLeft) / (DASHBOARD_HISTORY_LIMIT - 1);
+                const y = plotBottom - fps / maximumFps * plotHeight;
                 if (index === 0) context.moveTo(x, y); else context.lineTo(x, y);
-                if (count === 1) context.fillRect(x - 2, y - 2, 4, 4);
+                if (fpsHistory.length === 1) {
+                    const size = layout.singlePointSizePx;
+                    context.fillRect(x - size / 2, y - size / 2, size, size);
+                }
             });
             context.stroke();
+        }
+        function renderPerformanceDashboard(row) {
+            if (!dashboardView || dashboardView.panel.hidden) return;
+            const status = collectDashboardStatus();
+            renderDashboardMetrics(dashboardView, row, row ? formatPerformanceRow(row, status) : {}, status);
+            renderDashboardSubsystems(dashboardView, row);
+            renderDashboardChart(dashboardView, getDashboardFpsHistory());
+        }
+        function refreshDashboard() {
+            if (!measurementEnabled) return;
+            const latestRow = sampleRows.length ? sampleRows[(performanceRingHead + sampleRows.length - 1) % sampleRows.length] : null;
+            renderPerformanceDashboard(latestRow);
         }
         // The export URL is temporary and revoked after the download is initiated.
         function exportPerformanceCsv() {
@@ -9458,7 +9503,7 @@
         }
         return Object.freeze({
             updateClock: updateSimulationClock, record: recordPerformanceSample,
-            countFrame, suspendSampling, countPause, bindControls,
+            countFrame, suspendSampling, countPause, bindControls, refreshDashboard,
             get enabled() { return measurementEnabled; }
         });
     })();
@@ -9913,6 +9958,7 @@
             control.panel.toggleAttribute('hidden', !visible);
             workspace.classList.toggle(control.hiddenClass, !visible);
             control.button.setAttribute('aria-pressed', String(visible));
+            if (visible && control.panel === diagnostics) performanceMonitor.refreshDashboard();
         }
         function selectCategory(category, moveFocus = false) {
             categories.forEach(item => item.link.setAttribute('aria-current', String(item === category)));
