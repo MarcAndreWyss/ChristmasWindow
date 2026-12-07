@@ -1338,7 +1338,7 @@
         }
     }
     svgFormattingWhitespace.forEach(node => node.remove());
-    const APP_VERSION = '1.47.9.6';
+    const APP_VERSION = '1.47.9.7';
     // Dynamic randomness: native by default; opt in with ?seed=123 before loading.
     // Fixed artwork streams retain their independent seeds.
     function createSeededRandom(seed) {
@@ -5201,15 +5201,15 @@
     const describeCityWindow = (relativeX, relativeY, width, height, isLit = true, isArched = true) => [relativeX, relativeY, width, height, isLit, isArched];
     // Back-to-front painter order, with gaps and overlapping terraces.
     [
-        [1280, 460, 62, 72, 'flat', [describeCityWindow(.3, .35, 8, 12), describeCityWindow(.73, .52, 7, 9, false, false)]],
+        [1280, 460, 62, 72, 'flat', [describeCityWindow(.3, .35, 8, 12), describeCityWindow(.73, .52, 7, 9, true, false)]],
         [1340, 445, 83, 91, 'terrace', [describeCityWindow(.25, .31, 10, 15), describeCityWindow(.7, .42, 9, 13)]],
         [1430, 438, 55, 88, 'dome', [describeCityWindow(.5, .38, 11, 17)]],
-        [1490, 455, 89, 79, 'flat', [describeCityWindow(.22, .3, 8, 12), describeCityWindow(.65, .35, 9, 13), describeCityWindow(.83, .65, 7, 10, false)]],
+        [1490, 455, 89, 79, 'flat', [describeCityWindow(.22, .3, 8, 12), describeCityWindow(.65, .35, 9, 13), describeCityWindow(.83, .65, 7, 10, true)]],
         [1580, 482, 64, 78, 'terrace', [describeCityWindow(.32, .38, 10, 14), describeCityWindow(.72, .48, 8, 11)]],
-        [1194, 525, 65, 64, 'flat', [describeCityWindow(.3, .33, 9, 13), describeCityWindow(.7, .45, 8, 10, false)]],
+        [1194, 525, 65, 64, 'flat', [describeCityWindow(.3, .33, 9, 13), describeCityWindow(.7, .45, 8, 10, true)]],
         [1250, 512, 78, 92, 'dome', [describeCityWindow(.25, .32, 10, 15), describeCityWindow(.72, .42, 11, 15)]],
         [1320, 522, 65, 61, 'flat', [describeCityWindow(.32, .32, 9, 12), describeCityWindow(.73, .42, 8, 10)]],
-        [1390, 510, 80, 87, 'terrace', [describeCityWindow(.22, .29, 10, 14), describeCityWindow(.62, .38, 9, 12), describeCityWindow(.83, .63, 7, 9, false)]],
+        [1390, 510, 80, 87, 'terrace', [describeCityWindow(.22, .29, 10, 14), describeCityWindow(.62, .38, 9, 12), describeCityWindow(.83, .63, 7, 9, true)]],
         [1475, 518, 65, 67, 'flat', [describeCityWindow(.32, .34, 9, 13), describeCityWindow(.72, .43, 8, 11)]],
         [1535, 530, 81, 86, 'dome', [describeCityWindow(.25, .3, 10, 14), describeCityWindow(.65, .43, 9, 12)]],
         [1620, 548, 57, 58, 'flat', [describeCityWindow(.3, .34, 9, 13), describeCityWindow(.73, .46, 7, 10)]],
