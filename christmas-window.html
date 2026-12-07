@@ -1378,7 +1378,7 @@
         }
     }
     svgFormattingWhitespace.forEach(node => node.remove());
-    const APP_VERSION = '1.48.14.16';
+    const APP_VERSION = '1.48.14.17';
     // SUBSECTION: Internationalization — presentation only, never CSV or SVG geometry.
     let uiLocale = {language: 'en', decimalSeparator: '.'};
     const GERMAN_MESSAGES = Object.freeze({
@@ -6950,6 +6950,23 @@
         actor.legRigs = [];
         actor.resting = true;
     }
+    /** Creates a sheep path drawer with the selected coat outline.
+     * @param {string} defaultOutline - Default SVG stroke paint.
+     */
+    function createSheepPathDrawer(defaultOutline) {
+        /** @param {Element} parent
+         * @param {string} d
+         * @param {string} fill
+         * @param {string} [stroke]
+         */
+        return function drawSheepPath(parent, d, fill, stroke = defaultOutline, width = 1.6) {
+            return createSvgElement(
+                'path',
+                { d, fill, stroke, 'stroke-width': width, 'stroke-linecap': 'round' },
+                parent
+            );
+        };
+    }
     const grazingAnimals = [createActor(ACTOR_TYPE.SHEEP, { x: 1250, y: 1015, scale: .7488, direction: -1 }, $(DOM_ID.GRAZING_ANIMAL_LAYER)), createActor(ACTOR_TYPE.SHEEP, { x: 1520, y: 1050, scale: .8352, direction: 1 }, $(DOM_ID.GRAZING_ANIMAL_LAYER))];
     /**
      * Rebuilds the GrazingSheep SVG artwork and pose resources.
@@ -6965,19 +6982,7 @@
         const wool = sheepIndex ? COLORS.grazingSheep.woolVariantOne : COLORS.grazingSheep.woolVariantZero;
         const shade = sheepIndex ? COLORS.grazingSheep.shadeVariantOne : COLORS.grazingSheep.shadeVariantZero;
         const face = sheepIndex ? COLORS.grazingSheep.faceVariantOne : COLORS.grazingSheep.faceVariantZero;
-        /** Draws a sheep path.
-         * @param {Element} parent
-         * @param {string} d
-         * @param {string} fill
-         * @param {string} [stroke] - SVG stroke paint.
-         */
-        function drawSheepPath(parent, d, fill, stroke = COLORS.grazingSheep.defaultOutline, width = 1.6) {
-            return createSvgElement(
-                'path',
-                { d, fill, stroke, 'stroke-width': width, 'stroke-linecap': 'round' },
-                parent
-            );
-        }
+        const drawSheepPath = createSheepPathDrawer(COLORS.grazingSheep.defaultOutline);
         // Leg rows contain two coordinates and the far-side flag.
         for (let [x, y, far] of /** @satisfies {[number, number, boolean][]} */ ([[400, 353, true], [532, 350, true], [422, 357, false], [553, 353, false]])) {
             const c = far ? COLORS.grazingSheep.farLegFill : face;
@@ -7051,11 +7056,7 @@
             shade,
             4
         ).setAttribute('opacity', '.18');
-        let seed = 135 + sheepIndex * 73;
-        function nextRandom() {
-            seed = advanceRandomSeed(seed);
-            return randomSeedToUnitInterval(seed);
-        }
+        const nextRandom = createSeededRandom(135 + sheepIndex * 73);
         drawFleece(drawSheepPath, b, nextRandom, { x: 383, y: 273, width: 185, height: 106, highlightColor: COLORS.grazingSheep.fleeceCurlLight, shadowColor: shade, count: 145 });
         // Neck is a continuous deforming silhouette, anchored inside the shoulder.
         const neck = drawSheepPath(b, '', wool, 'none');
@@ -7141,19 +7142,7 @@
         const wool = isLamb ? COLORS.walkingSheep.lambWool : sheepIndex % 2 ? COLORS.walkingSheep.adultWoolOdd : COLORS.walkingSheep.adultWoolEven;
         const shade = isLamb ? COLORS.walkingSheep.lambShade : sheepIndex % 2 ? COLORS.walkingSheep.adultShadeOdd : COLORS.walkingSheep.adultShadeEven;
         const face = isLamb ? COLORS.walkingSheep.lambFace : sheepIndex % 2 ? COLORS.walkingSheep.adultFaceOdd : COLORS.walkingSheep.adultFaceEven;
-        /** Draws a sheep path.
-         * @param {Element} parent
-         * @param {string} d
-         * @param {string} fill
-         * @param {string} [stroke] - SVG stroke paint.
-         */
-        function drawSheepPath(parent, d, fill, stroke = COLORS.walkingSheep.defaultOutline, width = 1.6) {
-            return createSvgElement(
-                'path',
-                { d, fill, stroke, 'stroke-width': width, 'stroke-linecap': 'round' },
-                parent
-            );
-        }
+        const drawSheepPath = createSheepPathDrawer(COLORS.walkingSheep.defaultOutline);
         // Leg rows contain a rig index, coordinate and far-side flag.
         for (let [i, x, far] of /** @satisfies {[number, number, boolean][]} */ ([[0, 400, true], [2, 532, true], [1, 422, false], [3, 553, false]])) {
             const y = 350;
@@ -7246,11 +7235,7 @@
             shade,
             4
         ).setAttribute('opacity', '.18');
-        let seed = 135 + sheepIndex * 73;
-        function nextRandom() {
-            seed = advanceRandomSeed(seed);
-            return randomSeedToUnitInterval(seed);
-        }
+        const nextRandom = createSeededRandom(135 + sheepIndex * 73);
         drawFleece(drawSheepPath, b, nextRandom, { x: 383, y: 273, width: 185, height: 106, highlightColor: COLORS.walkingSheep.fleeceCurlLight, shadowColor: shade, count: 145 });
         // Neck is a continuous deforming silhouette, anchored inside the shoulder.
         const neck = drawSheepPath(b, '', wool, 'none');
@@ -10749,7 +10734,7 @@
                 }
                 context.drawImage(sourceImage, 0, 0);
                 /** @type {Promise<Blob>} */
-                const pngResult = new Promise((resolve, reject) => canvas.toBlob(pngBlob => pngBlob ? resolve(pngBlob) : reject(Error('PNG fehlgeschlagen')), 'image/png'));
+                const pngResult = new Promise((resolve, reject) => canvas.toBlob(pngBlob => pngBlob ? resolve(pngBlob) : reject(Error('PNG encoding failed')), 'image/png'));
                 const blob = await pngResult;
                 if (requestGeneration !== bitmapCacheGeneration) {
                     return false;
@@ -10862,7 +10847,7 @@
                 cacheStatus = "bitmap_failed";
                 feedback.textContent = translate(cacheStatus, cacheParameters);
                 feedback.hidden = false;
-                console.warn('Bitmap-Cache', error);
+                console.warn('Bitmap cache', error);
             }
         }
         return Object.freeze({

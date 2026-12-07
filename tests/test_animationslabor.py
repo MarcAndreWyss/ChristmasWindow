@@ -1,7 +1,7 @@
 from common import *
 from xml.etree import ElementTree as ET
 
-LAYERS = ['holyFamilyLayer', 'foregroundWalkingLayer', 'distantWalkingLayer', 'angelLayer']
+LAYERS = ['holyFamilyLayer', 'foregroundWalkingLayer', 'distantWalkingLayer', 'angelLayer', 'grazingAnimalLayer']
 CLOCK = '''<script>
 let testTime = 0, pendingFrames = new Map(), frameId = 0;
 Object.defineProperty(performance, 'now', {value: () => testTime});

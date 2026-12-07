@@ -24,6 +24,16 @@ Repository layout and documentation consolidation.
 
 - Record pre-push security review and independent Gitleaks scan.
 
+## [V1.48.14.17](../../tree/v1.48.14.17)
+
+### Technical consolidation
+
+- Share the sheep path drawer while preserving per-coat outlines and SVG attributes.
+- Reuse the independent seeded random generator for sheep fleece artwork.
+- Standardize internal bitmap-cache diagnostics in English; retain localized UI feedback.
+- Extend deterministic SVG comparisons to include the grazing animal layer.
+- Preserve settings, initialization order, historical references and offline runtime architecture.
+
 ## [V1.48.14.16](../../tree/v1.48.14.16)
 
 ### Quality assurance
