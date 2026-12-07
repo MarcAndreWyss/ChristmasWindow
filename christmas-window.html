@@ -212,6 +212,34 @@
             @media (max-height: 600px) {
                 .preview-workspace, .settings-navigation { position: static; }
             }
+            /* Desktop workspace: allocate real remaining height, including playback. */
+            @media (min-width: 851px) and (min-height: 601px) {
+                body { height: 100vh; height: 100dvh; display: flex; flex-direction: column; overflow: hidden; }
+                header { flex: 0 0 auto; padding: 10px 20px; }
+                main { flex: 1 1 0; min-height: 0; grid-template-rows: auto minmax(0, 1fr); align-items: stretch; overflow: hidden; }
+                .preview-workspace { position: static; min-height: 0; display: grid; grid-template-rows: minmax(0, 1fr) auto; }
+                #windowStage:not(:fullscreen) { container-type: size; }
+                #windowStage:not(:fullscreen) #windowSvg { width: min(100cqw, calc(100cqh * 16 / 9)); height: auto; max-height: 100cqh; }
+                .playback-panel { padding: 8px 12px; }
+                .settings-workspace { min-height: 0; overflow: auto; align-content: start; }
+                .settings-navigation { position: static; min-height: 0; overflow: auto; align-content: start; }
+            }
+            @media (min-width: 851px) and (max-width: 1200px) and (max-aspect-ratio: 4/3) {
+                body { height: auto; display: block; overflow: visible; }
+                main { display: grid; grid-template-rows: auto; overflow: visible; }
+                .preview-workspace { display: block; }
+                #windowStage:not(:fullscreen) { container-type: normal; }
+                #windowStage:not(:fullscreen) #windowSvg { width: 100%; max-height: none; }
+                .settings-workspace, .settings-navigation { overflow: visible; }
+            }
+            @media (min-width: 1500px) and (min-aspect-ratio: 2/1) and (min-height: 601px) {
+                main { grid-template-rows: minmax(0, 1fr); }
+            }
+            @media (min-width: 2400px) and (min-aspect-ratio: 3/1) and (min-height: 601px) {
+                main { grid-template-columns: minmax(180px, 230px) minmax(0, 1fr) minmax(360px, 480px) minmax(340px, 460px); }
+                .settings-workspace > aside, .diagnostics-panel { position: static; min-height: 0; max-height: none; overflow: auto; }
+            }
+
             /* Compact preview rule must not override the fullscreen dimensions. */
             #windowStage:fullscreen #windowSvg { width: min(100vw, calc(100vh * 16 / 9)); }
         </style>
@@ -220,7 +248,7 @@
         <!-- SECTION: Application header -->
         <header>
             <h1>Weihnachtsfenster</h1>
-            <small id="applicationVersion">1.47.4</small>
+            <small id="applicationVersion">1.47.4.1</small>
         </header>
         <main id="windowMain">
                 <nav class="settings-navigation" aria-label="Einstellungsbereiche">
@@ -886,7 +914,7 @@
         }
     }
     svgFormattingWhitespace.forEach(node => node.remove());
-    const APP_VERSION = '1.47.4';
+    const APP_VERSION = '1.47.4.1';
     // Dynamic randomness: native by default; opt in with ?seed=123 before loading.
     // Fixed artwork streams retain their independent seeds.
     function createSeededRandom(seed) {
