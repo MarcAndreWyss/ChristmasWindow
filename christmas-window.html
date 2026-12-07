@@ -767,7 +767,7 @@
         }
     }
     svgFormattingWhitespace.forEach(node => node.remove());
-    const APP_VERSION = '1.46.123';
+    const APP_VERSION = '1.46.124';
     // Dynamic randomness: native by default; opt in with ?seed=123 before loading.
     // Fixed artwork streams retain their independent seeds.
     function createSeededRandom(seed) {
@@ -1865,6 +1865,7 @@
     const BITMAP_PIXEL_BUDGET = 24 * 1024 * 1024; // 96 MiB of raw RGBA pixels.
     const BITMAP_PADDING = 12;
     const PERFORMANCE_SAMPLE_INTERVAL_MS = 1000;
+    const CSV_URL_REVOCATION_DELAY_MS = 1000;
     const PERFORMANCE_SAMPLE_LIMIT = 86400;
     const PERFORMANCE_LONG_GAP_SECONDS = 1;
     const PERFORMANCE_INTERVAL_PERCENTILE = .95;
@@ -1879,15 +1880,27 @@
     // SUBSECTION: Event scheduling
     // All timing values in seconds; ranges are added to minimum delays.
     const EVENT_TIMING = Object.freeze({
-        meteorInitialMin: 20, meteorInitialRange: 25,
-        meteorRepeatMin: 45, meteorRepeatRange: 75,
-        interactionInitial: 18, interactionRepeatMin: 25, interactionRepeatRange: 40,
-        windInitial: 12, windRepeatMin: 35, windRepeatRange: 55,
-        windDurationMin: 9, windDurationRange: 5,
-        dustRepeatMin: 90, dustRepeatRange: 90,
-        dustDurationMin: 10, dustDurationRange: 4,
-        herdRepeatMin: 8, herdRepeatRange: 18
+        meteorInitialMinSeconds: 20, meteorInitialRangeSeconds: 25,
+        meteorRepeatMinSeconds: 45, meteorRepeatRangeSeconds: 75,
+        interactionInitialSeconds: 18, interactionRepeatMinSeconds: 25, interactionRepeatRangeSeconds: 40,
+        windInitialSeconds: 12, windRepeatMinSeconds: 35, windRepeatRangeSeconds: 55,
+        windDurationMinSeconds: 9, windDurationRangeSeconds: 5,
+        dustRepeatMinSeconds: 90, dustRepeatRangeSeconds: 90,
+        dustDurationMinSeconds: 10, dustDurationRangeSeconds: 4,
+        herdRepeatMinSeconds: 8, herdRepeatRangeSeconds: 18
     });
+
+    // Interaction durations use simulation time; visibility bounds use scene X units.
+    const HERD_INTERACTION_MIN_X = 1080;
+    const HERD_INTERACTION_MAX_X = 1690;
+    const SHEEP_INTERACTION_DURATION_SECONDS = 9;
+    const DEFAULT_INTERACTION_DURATION_SECONDS = 12;
+    const INTERACTION_ENVELOPE_DURATION_SECONDS = 7;
+    const SHEEP_INTERACTION_SPEED_REDUCTION = .55;
+    const SHEEP_INTERACTION_SPEED_DELAY_SECONDS = .8;
+    const INTERACTION_SPEED_RESPONSE_PER_SECOND = 2;
+    const SHEEP_INTERACTION_REST_WINDOW_SECONDS = 2.5;
+    const SHEEP_INTERACTION_MIN_REST_SECONDS = .25;
 
     // SUBSECTION: Weather and sky motion
     // Scene positions in SVG units; angular rates in radians per second unless spatial.
@@ -3852,17 +3865,17 @@
             get playing() { return playing; },
             get timeSeconds() { return timeSeconds; },
             toggle() { playing = !playing; },
-            rebase(now) { lastFrameTimeMs = now; },
-            consumeFrameDelta(now) {
+            rebase(nowMs) { lastFrameTimeMs = nowMs; },
+            consumeFrameDelta(nowMs) {
                 // Cap elapsed time after a stall so movement cannot jump across the scene.
-                const delta = Math.min(MAX_FRAME_DELTA_SECONDS, (now - lastFrameTimeMs) / MILLISECONDS_PER_SECOND);
-                lastFrameTimeMs = now;
-                return delta;
+                const deltaSeconds = Math.min(MAX_FRAME_DELTA_SECONDS, (nowMs - lastFrameTimeMs) / MILLISECONDS_PER_SECOND);
+                lastFrameTimeMs = nowMs;
+                return deltaSeconds;
             },
-            advance(delta, rate) {
-                const scaledDelta = playing ? delta * rate : 0;
-                timeSeconds += scaledDelta;
-                return scaledDelta;
+            advance(deltaSeconds, playbackRate) {
+                const scaledDeltaSeconds = playing ? deltaSeconds * playbackRate : 0;
+                timeSeconds += scaledDeltaSeconds;
+                return scaledDeltaSeconds;
             }
         });
     })();
@@ -3957,7 +3970,7 @@
     }
     // Mutable state owned by the meteor subsystem.
     const meteorState = {
-        nextMeteorTimeSeconds: EVENT_TIMING.meteorInitialMin + nextSceneRandom() * EVENT_TIMING.meteorInitialRange,
+        nextMeteorTimeSeconds: EVENT_TIMING.meteorInitialMinSeconds + nextSceneRandom() * EVENT_TIMING.meteorInitialRangeSeconds,
         meteorPositionX: 0,
         meteorPositionY: 0,
         isMeteorActive: false
@@ -4047,7 +4060,7 @@
         $('meteorTailGradient').setAttribute('x1', -meteorState.meteorLength);
     }
     function scheduleNextMeteor() {
-        meteorState.nextMeteorTimeSeconds = meteorState.meteorClockSeconds + EVENT_TIMING.meteorRepeatMin + nextSceneRandom() * EVENT_TIMING.meteorRepeatRange;
+        meteorState.nextMeteorTimeSeconds = meteorState.meteorClockSeconds + EVENT_TIMING.meteorRepeatMinSeconds + nextSceneRandom() * EVENT_TIMING.meteorRepeatRangeSeconds;
     }
     function updateMeteors(realDeltaSeconds) {
         meteorState.meteorClockSeconds += realDeltaSeconds;
@@ -6866,7 +6879,7 @@
     // timer. Herd replacement must notify this controller to clear that reference.
     const interactionController = (() => {
         let activeInteraction = null;
-        let nextInteractionTimeSeconds = EVENT_TIMING.interactionInitial;
+        let nextInteractionTimeSeconds = EVENT_TIMING.interactionInitialSeconds;
         let interactionSpeedFactor = 1;
         const interactionLabels = {
             [INTERACTION_TYPE.CHILD]: 'Jesuskind bewegt sich',
@@ -6877,7 +6890,7 @@
         };
         // SUBSECTION: Random events and character interactions
         function isHerdInteractionVisible() {
-            return herdQueries.isMoving && herdQueries.shepherdPositionX > 1080 && herdQueries.shepherdPositionX < 1690;
+            return herdQueries.isMoving && herdQueries.shepherdPositionX > HERD_INTERACTION_MIN_X && herdQueries.shepherdPositionX < HERD_INTERACTION_MAX_X;
         }
         function startInteraction(kind, isManual = false) {
             if (kind === INTERACTION_TYPE.SHEEP && !isHerdInteractionVisible()) {
@@ -6889,7 +6902,7 @@
             activeInteraction = {
                 kind,
                 startTimeSeconds: simulationClock.timeSeconds,
-                durationSeconds: kind === INTERACTION_TYPE.SHEEP ? 9 : 12,
+                durationSeconds: kind === INTERACTION_TYPE.SHEEP ? SHEEP_INTERACTION_DURATION_SECONDS : DEFAULT_INTERACTION_DURATION_SECONDS,
                 manual: isManual,
                 sheep: herdQueries.firstFollowingActor
             };
@@ -6898,16 +6911,16 @@
         }
         function stopInteraction() {
             activeInteraction = null;
-            nextInteractionTimeSeconds = simulationClock.timeSeconds + EVENT_TIMING.interactionRepeatMin + nextSceneRandom() * EVENT_TIMING.interactionRepeatRange;
+            nextInteractionTimeSeconds = simulationClock.timeSeconds + EVENT_TIMING.interactionRepeatMinSeconds + nextSceneRandom() * EVENT_TIMING.interactionRepeatRangeSeconds;
             $('interactionStatus').textContent = 'Ruhephase';
         }
         // A squared sine starts and ends at zero with zero slope, avoiding abrupt pose changes.
-        function getInteractionEnvelope(kind, delaySeconds = 0, durationSeconds = 7) {
+        function getInteractionEnvelope(kind, delaySeconds = 0, durationSeconds = INTERACTION_ENVELOPE_DURATION_SECONDS) {
             if (activeInteraction?.kind !== kind) {
                 return 0;
             }
-            const u = (simulationClock.timeSeconds - activeInteraction.startTimeSeconds - delaySeconds) / durationSeconds;
-            return u > 0 && u < 1 ? Math.sin(Math.PI * u) ** 2 : 0;
+            const interactionProgress = (simulationClock.timeSeconds - activeInteraction.startTimeSeconds - delaySeconds) / durationSeconds;
+            return interactionProgress > 0 && interactionProgress < 1 ? Math.sin(Math.PI * interactionProgress) ** 2 : 0;
         }
         function updateInteractions(deltaSeconds) {
             if (activeInteraction && ((!$('enableAutomaticInteractions').checked && !activeInteraction.manual) || simulationClock.timeSeconds - activeInteraction.startTimeSeconds >= activeInteraction.durationSeconds)) {
@@ -6922,10 +6935,10 @@
                 }
                 startInteraction(choices[Math.floor(nextSceneRandom() * choices.length)]);
             }
-            const target = 1 - .55 * getInteractionEnvelope(INTERACTION_TYPE.SHEEP, .8, 7);
-            interactionSpeedFactor += (target - interactionSpeedFactor) * Math.min(1, deltaSeconds * 2);
-            if (activeInteraction?.kind === INTERACTION_TYPE.SHEEP && activeInteraction.sheep === herdQueries.firstFollowingActor && simulationClock.timeSeconds - activeInteraction.startTimeSeconds < 2.5) {
-                activeInteraction.sheep.rest = Math.max(activeInteraction.sheep.rest, .25);
+            const targetSpeedFactor = 1 - SHEEP_INTERACTION_SPEED_REDUCTION * getInteractionEnvelope(INTERACTION_TYPE.SHEEP, SHEEP_INTERACTION_SPEED_DELAY_SECONDS, INTERACTION_ENVELOPE_DURATION_SECONDS);
+            interactionSpeedFactor += (targetSpeedFactor - interactionSpeedFactor) * Math.min(1, deltaSeconds * INTERACTION_SPEED_RESPONSE_PER_SECOND);
+            if (activeInteraction?.kind === INTERACTION_TYPE.SHEEP && activeInteraction.sheep === herdQueries.firstFollowingActor && simulationClock.timeSeconds - activeInteraction.startTimeSeconds < SHEEP_INTERACTION_REST_WINDOW_SECONDS) {
+                activeInteraction.sheep.rest = Math.max(activeInteraction.sheep.rest, SHEEP_INTERACTION_MIN_REST_SECONDS);
             }
         }
         // Do not let an interaction retain a reference to a recycled sheep.
@@ -7749,7 +7762,7 @@
     // Mutable state owned by the wind subsystem.
     const windState = {
         activeWindGust: null,
-        nextWindTimeSeconds: simulationClock.timeSeconds + EVENT_TIMING.windInitial,
+        nextWindTimeSeconds: simulationClock.timeSeconds + EVENT_TIMING.windInitialSeconds,
         cloudDrift: 0
     };
     const treeCrowns = [...document.querySelectorAll('[data-tree-crown]')];
@@ -7788,7 +7801,7 @@
     const dustState = {
         dustStartTimeSeconds: -100,
         dustDevilPositionX: 1200,
-        nextDustTimeSeconds: simulationClock.timeSeconds + EVENT_TIMING.dustRepeatMin + nextSceneRandom() * EVENT_TIMING.dustRepeatRange,
+        nextDustTimeSeconds: simulationClock.timeSeconds + EVENT_TIMING.dustRepeatMinSeconds + nextSceneRandom() * EVENT_TIMING.dustRepeatRangeSeconds,
         dustDurationSeconds: 12,
         isDustDevilVisible: false
     };
@@ -7797,10 +7810,10 @@
     function startWindGust() {
         windState.activeWindGust = {
             startTimeSeconds: simulationClock.timeSeconds,
-            durationSeconds: EVENT_TIMING.windDurationMin + nextSceneRandom() * EVENT_TIMING.windDurationRange,
+            durationSeconds: EVENT_TIMING.windDurationMinSeconds + nextSceneRandom() * EVENT_TIMING.windDurationRangeSeconds,
             strength: WIND_GUST_STRENGTH_MIN + nextSceneRandom() * WIND_GUST_STRENGTH_RANGE
         };
-        windState.nextWindTimeSeconds = simulationClock.timeSeconds + EVENT_TIMING.windRepeatMin + nextSceneRandom() * EVENT_TIMING.windRepeatRange;
+        windState.nextWindTimeSeconds = simulationClock.timeSeconds + EVENT_TIMING.windRepeatMinSeconds + nextSceneRandom() * EVENT_TIMING.windRepeatRangeSeconds;
     }
     function getWindStrengthAtPosition(sceneX) {
         if (!$('enableWind').checked) {
@@ -7821,8 +7834,8 @@
     function startDustDevil() {
         dustState.dustStartTimeSeconds = simulationClock.timeSeconds;
         dustState.dustDevilPositionX = DUST_SPAWN_MIN_X + nextSceneRandom() * DUST_SPAWN_RANGE_X;
-        dustState.dustDurationSeconds = EVENT_TIMING.dustDurationMin + nextSceneRandom() * EVENT_TIMING.dustDurationRange;
-        dustState.nextDustTimeSeconds = simulationClock.timeSeconds + EVENT_TIMING.dustRepeatMin + nextSceneRandom() * EVENT_TIMING.dustRepeatRange;
+        dustState.dustDurationSeconds = EVENT_TIMING.dustDurationMinSeconds + nextSceneRandom() * EVENT_TIMING.dustDurationRangeSeconds;
+        dustState.nextDustTimeSeconds = simulationClock.timeSeconds + EVENT_TIMING.dustRepeatMinSeconds + nextSceneRandom() * EVENT_TIMING.dustRepeatRangeSeconds;
     }
     // Weather controls coordinate checkbox state with weather commands.
     function handleSteadyWindChange() {
@@ -8435,20 +8448,20 @@
         let initialMeteorCount = 0;
         let pauseCount = 0;
         // SUBSECTION: Simulation clock and performance diagnostics
-        function updateSimulationClock(now) {
-            const elapsed = Math.max(0, (now - lastClockTickMs) / MILLISECONDS_PER_SECOND);
-            lastClockTickMs = now;
-            if (document.hidden || elapsed > PERFORMANCE_LONG_GAP_SECONDS) {
-                if (elapsed > PERFORMANCE_LONG_GAP_SECONDS) {
-                    sampleStartTimeMs = now;
+        function updateSimulationClock(nowMs) {
+            const elapsedWallSeconds = Math.max(0, (nowMs - lastClockTickMs) / MILLISECONDS_PER_SECOND);
+            lastClockTickMs = nowMs;
+            if (document.hidden || elapsedWallSeconds > PERFORMANCE_LONG_GAP_SECONDS) {
+                if (elapsedWallSeconds > PERFORMANCE_LONG_GAP_SECONDS) {
+                    sampleStartTimeMs = nowMs;
                     lastSampleFrameTimeMs = sampleFrameCount = sampleCpuTotalMs = sampleCpuMaxMs = 0;
                     sampleFrameIntervalsMs = [];
                     animationFrameCount = longTaskCount = longTaskDurationMs = 0;
                     animationScheduler.resetCounts();
                 }
                 if ($('perfOn').checked) {
-                    interruptedSeconds += elapsed;
-                    if (elapsed > PERFORMANCE_LONG_GAP_SECONDS) {
+                    interruptedSeconds += elapsedWallSeconds;
+                    if (elapsedWallSeconds > PERFORMANCE_LONG_GAP_SECONDS) {
                         longGapCount++;
                     }
                 }
@@ -8456,13 +8469,13 @@
             }
             if ($('perfOn').checked) {
                 if (simulationClock.playing) {
-                    activeSeconds += elapsed;
+                    activeSeconds += elapsedWallSeconds;
                 }
                 else {
-                    pausedSeconds += elapsed;
+                    pausedSeconds += elapsedWallSeconds;
                 }
             }
-            return simulationClock.playing ? elapsed : 0;
+            return simulationClock.playing ? elapsedWallSeconds : 0;
         }
         let sampleStartTimeMs = performance.now();
         let sampleFrameCount = 0;
@@ -8593,7 +8606,7 @@
                 a.click();
             }
             finally {
-                setTimeout(() => URL.revokeObjectURL(url), 1000);
+                setTimeout(() => URL.revokeObjectURL(url), CSV_URL_REVOCATION_DELAY_MS);
             }
         }
         // The animation loop reports lifecycle events without accessing counters.
@@ -8628,8 +8641,8 @@
             }
             // Keep the deadline cadence without replaying missed frames after a stall.
             if (frameRateCap) {
-                const step = MILLISECONDS_PER_SECOND / frameRateCap;
-                nextFrameDeadlineMs = nextFrameDeadlineMs ? Math.max(nextFrameDeadlineMs + step, nowMs) : nowMs + step;
+                const frameIntervalMs = MILLISECONDS_PER_SECOND / frameRateCap;
+                nextFrameDeadlineMs = nextFrameDeadlineMs ? Math.max(nextFrameDeadlineMs + frameIntervalMs, nowMs) : nowMs + frameIntervalMs;
             }
             else {
                 nextFrameDeadlineMs = 0;
@@ -8648,7 +8661,7 @@
     // Scheduling state is separate from simulation state. Invalidation requests
     // a refresh; completeFrame clears it only after the admitted frame finishes.
     const animationScheduler = (() => {
-        const nextUpdateTimes = {};
+        const nextUpdateDeadlinesMs = {};
         const subsystemUpdateCounts = {};
         let forceRenderUpdate = true;
         function consumeScheduledUpdate(subsystemKey, nowMs, frameRateCap) {
@@ -8657,21 +8670,21 @@
                 updateRateHz = STANDARD_WEATHER_RATE_HZ;
             }
             const intervalMs = MILLISECONDS_PER_SECOND / updateRateHz;
-            const previousDeadlineMs = nextUpdateTimes[subsystemKey];
+            const previousDeadlineMs = nextUpdateDeadlinesMs[subsystemKey];
             if (!forceRenderUpdate && previousDeadlineMs !== undefined && nowMs + FRAME_TOLERANCE_MS < previousDeadlineMs) {
                 return false;
             }
-            nextUpdateTimes[subsystemKey] = forceRenderUpdate || previousDeadlineMs === undefined ? nowMs + intervalMs : Math.max(previousDeadlineMs + intervalMs, nowMs);
+            nextUpdateDeadlinesMs[subsystemKey] = forceRenderUpdate || previousDeadlineMs === undefined ? nowMs + intervalMs : Math.max(previousDeadlineMs + intervalMs, nowMs);
             countUpdate(subsystemKey);
             return true;
         }
-        function countUpdate(key) {
-            subsystemUpdateCounts[key] = (subsystemUpdateCounts[key] || 0) + 1;
+        function countUpdate(subsystemKey) {
+            subsystemUpdateCounts[subsystemKey] = (subsystemUpdateCounts[subsystemKey] || 0) + 1;
         }
         return Object.freeze({
             consumeScheduledUpdate, countUpdate,
-            count(key) { return subsystemUpdateCounts[key] || 0; },
-            resetCounts() { for (const key in subsystemUpdateCounts) subsystemUpdateCounts[key] = 0; },
+            count(subsystemKey) { return subsystemUpdateCounts[subsystemKey] || 0; },
+            resetCounts() { for (const subsystemKey in subsystemUpdateCounts) subsystemUpdateCounts[subsystemKey] = 0; },
             invalidate() { forceRenderUpdate = true; },
             completeFrame() { forceRenderUpdate = false; }
         });
@@ -8819,7 +8832,7 @@
                 herdState.shepherdPositionX -= HERD_SPEED * deltaSeconds * interactionController.speedFactor;
                 updateSheepHerd(deltaSeconds);
                 if (hasHerdExited(useBehindRoute ? HERD_BEHIND_EXIT_X : useBothRoutes ? WINDOW_MARGIN : RIGHT_WINDOW_START)) {
-                    herdState.herdWaitSeconds = EVENT_TIMING.herdRepeatMin + nextSceneRandom() * EVENT_TIMING.herdRepeatRange;
+                    herdState.herdWaitSeconds = EVENT_TIMING.herdRepeatMinSeconds + nextSceneRandom() * EVENT_TIMING.herdRepeatRangeSeconds;
                 }
             }
         },
