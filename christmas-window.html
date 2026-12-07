@@ -225,6 +225,7 @@
         </header>
         <main id="windowMain">
             <aside>
+                <!-- Route and simulation speed -->
                 <h2>Doppelfenster</h2>
                 <label for="route">Wanderweg</label>
                 <select id="route">
@@ -232,8 +233,9 @@
                     <option value="right">Nur rechtes Fenster (Vergleich)</option>
                     <option value="both">Beide Fenster (Vergleich)</option>
                 </select>
-                <label for="windowRate">Tempo <output id="windowRateText">1×</output></label>
+                <label for="windowRate">Tempo <output id="windowRateText" for="windowRate">1×</output></label>
                 <input id="windowRate" type="range" min="0.2" max="5" step="0.2" value="1">
+                <!-- Scene visibility and animation switches -->
                 <label><input type="checkbox" id="clouds" checked> Wolken</label>
                 <label><input type="checkbox" id="lightsOn" checked> Flackernde Lichter</label>
                 <label><input type="checkbox" id="starsOn" checked> Sterne</label>
@@ -247,28 +249,53 @@
                 <label><input type="checkbox" id="beamOn" checked> Lichtstrahl zur Krippe</label>
                 <label><input type="checkbox" id="enableLocalLighting" checked> Dynamisches Figurenlicht und Schatten</label>
                 <label><input type="checkbox" id="enableAutomaticInteractions" checked> Automatische Interaktionen</label>
-                <label>Ereignis testen <select id="interactionSelection"><option value="child">Jesuskind bewegt sich</option><option value="family">Maria und Josef</option><option value="lamb">Lamm erwacht</option><option value="sheep">Neugieriges Schaf</option><option value="star">Stern von Bethlehem</option></select></label>
-                <button id="startTestEvent">Ereignis starten</button>
-                <button id="stopTestEvent">Ereignis beenden</button>
+                <!-- Manual interaction diagnostics -->
+                <label>Ereignis testen <select id="interactionSelection">
+                    <option value="child">Jesuskind bewegt sich</option>
+                    <option value="family">Maria und Josef</option>
+                    <option value="lamb">Lamm erwacht</option>
+                    <option value="sheep">Neugieriges Schaf</option>
+                    <option value="star">Stern von Bethlehem</option>
+                </select></label>
+                <button type="button" id="startTestEvent">Ereignis starten</button>
+                <button type="button" id="stopTestEvent">Ereignis beenden</button>
                 <small id="interactionStatus" aria-live="polite">Ruhephase</small>
-                <label for="lightRate">Lichtintensität <output id="lightText">100%</output></label>
+                <!-- Lighting intensity -->
+                <label for="lightRate">Lichtintensität <output id="lightText" for="lightRate">100%</output></label>
                 <input id="lightRate" type="range" min="0" max="1.5" step=".05" value="1">
+                <!-- Performance diagnostics and frame-rate profile -->
                 <div class="control-panel">
                     <strong>Performance</strong>
-                    <label>Leistungsprofil<select id="perfProfile"><option value="60">Hoch · max. 60 FPS</option><option value="30" selected>Standard · max. 30 FPS</option><option value="20">Sparsam · max. 20 FPS</option><option value="0">Unbegrenzt (Referenz)</option></select></label>
+                    <label>Leistungsprofil<select id="perfProfile">
+                    <option value="60">Hoch · max. 60 FPS</option>
+                    <option value="30" selected>Standard · max. 30 FPS</option>
+                    <option value="20">Sparsam · max. 20 FPS</option>
+                    <option value="0">Unbegrenzt (Referenz)</option>
+                </select></label>
                     <label><input type="checkbox" id="perfOn" checked> Diagnose anzeigen</label>
                     <div id="perfStats" style="font:13px/1.6 monospace;white-space:pre-line">Messung läuft …</div>
-                    <button id="perfReset">Messung zurücksetzen</button>
-                    <button id="perfExport">Messwerte exportieren (CSV)</button>
+                    <button type="button" id="perfReset">Messung zurücksetzen</button>
+                    <button type="button" id="perfExport">Messwerte exportieren (CSV)</button>
                     <small>FPS = Szenenupdates, nicht garantierte Monitorbilder. CPU-Zeit ohne GPU/Rendering.</small>
                 </div>
-                <button id="windowPause">Pause</button>
-                <button id="windowReset">Neue Wandergruppe</button>
-                <button id="windowFull">Vollbild</button>
+                <!-- Playback and presentation controls -->
+                <button type="button" id="windowPause">Pause</button>
+                <button type="button" id="windowReset">Neue Wandergruppe</button>
+                <button type="button" id="windowFull">Vollbild</button>
                 <p id="windowInfo"></p>
                 <small>188 / 704 / 136 / 704 / 188 Pixel · 1920 × 1080</small>
             </aside>
+            <!-- Scene viewport; SVG layer order is significant -->
             <section id="windowStage">
+                <!-- SVG painter order (back to front):
+                     Sky gradients, stars, meteor and clouds;
+                     distant ridges, terrain, Bethlehem and caravan;
+                     foreground road, distant walkers and stable architecture;
+                     light beam, angels and main star;
+                     foreground walkers, grazing animals, shadows and Holy Family;
+                     illuminated dust, legacy placeholder and window masks.
+                     Keep definition blocks and layer IDs in their existing positions.
+                     JavaScript inserts additional elements relative to existing siblings. -->
                 <svg id="windowSvg" viewBox="0 0 1920 1080" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg">
                     <defs>
                         <linearGradient id="skyGradient" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="1080">
@@ -636,7 +663,7 @@
         }
     }
     svgFormattingWhitespace.forEach(node => node.remove());
-    const APP_VERSION = '1.46.73';
+    const APP_VERSION = '1.46.74';
     // Central artwork palette, grouped by scene responsibility.
     // Keep independent paint roles separate even when their values match.
     // Gradient stops are ordered from the first SVG stop to the last.
