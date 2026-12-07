@@ -29,6 +29,8 @@ def capture(browser, path):
         page.close()
 
 def compare(a,b,label):
+    assert len(a) == len(b) == 4, "Unexpected frame count"
+    assert all(len(frame) == len(LAYERS) for frame in [*a, *b]), "Unexpected layer count"
     for frame,(left,right) in enumerate(zip(a,b)):
         for layer,x,y in zip(LAYERS,left,right):
             if x == y: continue
@@ -52,6 +54,6 @@ if __name__=='__main__':
         try:
             actual=capture(b,APP)
             assert compare(actual,capture(b,APP),'self-repeat'), 'Test is not repeatable'
-            results=[compare(actual,capture(b,ref),ref.name) for ref in [ROOT/'reference/christmas-window-v1.48.14.13.html',REF]]
+            results=[compare(actual,capture(b,ref),ref.name) for ref in [Path(os.environ.get('CW_PREVIOUS_REF', ROOT/'reference/christmas-window-v1.48.14.13.html')),REF]]
             assert all(results), 'Cross-version SVG mismatch'
         finally: b.close()
