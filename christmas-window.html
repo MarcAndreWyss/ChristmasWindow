@@ -767,7 +767,7 @@
         }
     }
     svgFormattingWhitespace.forEach(node => node.remove());
-    const APP_VERSION = '1.46.122';
+    const APP_VERSION = '1.46.123';
     // Dynamic randomness: native by default; opt in with ?seed=123 before loading.
     // Fixed artwork streams retain their independent seeds.
     function createSeededRandom(seed) {
@@ -1907,6 +1907,32 @@
     const TREE_WIND_MAX_SKEW_DEGREES = 7;
     const DUST_TRIGGER_WIND_THRESHOLD = .35;
 
+    const HIGH_CLOUD_SPEED = .32;
+    const HIGH_CLOUD_WIND_FACTOR = .30;
+    const LOW_CLOUD_SPEED = .72;
+    const LOW_CLOUD_WIND_FACTOR = .65;
+    const CLOUD_WRAP_DISTANCE = 2400;
+    const CLOUD_START_OFFSET = 250;
+    const CLOUD_WARMTH_RADIUS = 300;
+    const FOG_SWAY_DISTANCE = 65;
+    const FOG_CYCLE_SECONDS = 620;
+    const SKY_STAR_MIN_OPACITY = .08;
+    const SKY_STAR_TWINKLE_AMPLITUDE = .10;
+    const SKY_STAR_CLOUD_DIMMING = .55;
+    const METEOR_FADE_IN_RATE = 8;
+    const METEOR_FADE_OUT_RATE = 4;
+    const DUST_DEVIL_MAX_HEIGHT = 119;
+    const DUST_DEVIL_TRAVEL_DISTANCE = 130;
+    const DUST_DEVIL_ROTATION_RATE = 5.5;
+    const DUST_RIBBON_SEGMENTS = 24;
+    const WIND_STATUS_THRESHOLD = .08;
+    const BEAM_DUST_UPDATE_HZ = 15;
+    const BEAM_DUST_START_Y = 575;
+    const BEAM_DUST_TRAVEL_HEIGHT = 375;
+    const BEAM_DUST_INITIAL_SPREAD = 25;
+    const BEAM_DUST_SPREAD_GAIN = 56;
+    const BEAM_DUST_CENTER_X = 535;
+
     // SUBSECTION: Herd travel and walking
     // Distances in SVG units, speed in units per second, stance fractions dimensionless.
     const HERD_SPEED = 20;
@@ -2085,7 +2111,7 @@
     const ACTOR_LIGHT_SAMPLE_OFFSET_Y = 35;
     const FAMILY_LIGHT_CENTER_X = 535;
     const LAMP_EDGE_FADE_HALF_WIDTH = 30;
-    const LAMP_EDGE_FADE_WIDTH = 60;
+    const LAMP_EDGE_FADE_WIDTH = LAMP_EDGE_FADE_HALF_WIDTH * 2;
     const SHADOW_GROUND_OFFSET_Y = 2;
     const CONTACT_SHADOW_OPACITY = .48;
     const CAST_SHADOW_MAX_OPACITY = .22;
@@ -3955,7 +3981,7 @@
     // SECTION: Sky animation and meteor scheduling
     function updateSky(cloudUpdateDue, starUpdateDue) {
         if (cloudUpdateDue) {
-            const offsets = [(simulationClock.timeSeconds * .32 + windState.cloudDrift * .30) % 2400 - 250, (simulationClock.timeSeconds * .72 + windState.cloudDrift * .65) % 2400 - 250];
+            const offsets = [(simulationClock.timeSeconds * HIGH_CLOUD_SPEED + windState.cloudDrift * HIGH_CLOUD_WIND_FACTOR) % CLOUD_WRAP_DISTANCE - CLOUD_START_OFFSET, (simulationClock.timeSeconds * LOW_CLOUD_SPEED + windState.cloudDrift * LOW_CLOUD_WIND_FACTOR) % CLOUD_WRAP_DISTANCE - CLOUD_START_OFFSET];
             $('highCloudLayer').setAttribute('transform', `translate(${offsets[0]} 0)`);
             $('lowCloudLayer').setAttribute('transform', `translate(${offsets[1]} 0)`);
             cloudBoundingBoxes = cloudShapes.map((p, i) => {
@@ -3967,27 +3993,27 @@
                     }
                 }
                 const x = b.x + offsets[i < 2 ? 0 : 1];
-                const warmth = Math.max(0, 1 - Math.hypot(x + b.width / 2 - 535, b.y + b.height / 2 - 154) / 300);
+                const warmth = Math.max(0, 1 - Math.hypot(x + b.width / 2 - 535, b.y + b.height / 2 - 154) / CLOUD_WARMTH_RADIUS);
                 if ($('clouds').checked && isWithinVisibleBounds(x + b.width / 2, b.width / 2 + 20)) {
                     p.setAttribute('fill', `rgb(${Math.round(COLORS.cloudLighting.redBase + COLORS.cloudLighting.redWarmth * warmth)},${Math.round(COLORS.cloudLighting.greenBase + COLORS.cloudLighting.greenWarmth * warmth)},${Math.round(COLORS.cloudLighting.blueBase - COLORS.cloudLighting.blueWarmth * warmth)})`);
                 }
                 return { x, y: b.y, w: b.width, h: b.height };
             });
-            $('fogLayer').setAttribute('transform', `translate(${65 * Math.sin(simulationClock.timeSeconds * 6.283 / 620)} 0)`);
+            $('fogLayer').setAttribute('transform', `translate(${FOG_SWAY_DISTANCE * Math.sin(simulationClock.timeSeconds * 6.283 / FOG_CYCLE_SECONDS)} 0)`);
             $('fogLayer').style.display = $('clouds').checked ? '' : 'none';
         }
         if (starUpdateDue) {
             for (let a of skyStars) {
                 let x = a.x ?? (a.x = +a.node.getAttribute('cx'));
                 let y = a.y ?? (a.y = +a.node.getAttribute('cy'));
-                let cover = 0;
+                let cloudCoverage = 0;
                 if ($('clouds').checked) {
                     for (let b of cloudBoundingBoxes) {
-                        const d = ((x - b.x - b.w / 2) / (b.w / 2)) ** 2 + ((y - b.y - b.h / 2) / (b.h / 2)) ** 2;
-                        cover = Math.max(cover, Math.max(0, 1 - d));
+                        const normalizedEllipseDistanceSquared = ((x - b.x - b.w / 2) / (b.w / 2)) ** 2 + ((y - b.y - b.h / 2) / (b.h / 2)) ** 2;
+                        cloudCoverage = Math.max(cloudCoverage, Math.max(0, 1 - normalizedEllipseDistanceSquared));
                     }
                 }
-                a.node.setAttribute('opacity', Math.max(.08, (a.base + .10 * Math.sin(simulationClock.timeSeconds * 6.283 / a.period + a.phase)) * (1 - .55 * cover)));
+                a.node.setAttribute('opacity', Math.max(SKY_STAR_MIN_OPACITY, (a.base + SKY_STAR_TWINKLE_AMPLITUDE * Math.sin(simulationClock.timeSeconds * 6.283 / a.period + a.phase)) * (1 - SKY_STAR_CLOUD_DIMMING * cloudCoverage)));
             }
         }
     }
@@ -4007,15 +4033,15 @@
         meteorState.isMeteorActive = true;
         meteorState.meteorCount++;
         meteorState.meteorStartSeconds = meteorState.meteorClockSeconds;
-        const left = nextSceneRandom() < .5;
-        const dir = nextSceneRandom() < .5 ? 1 : -1;
+        const isLeftPane = nextSceneRandom() < .5;
+        const horizontalDirection = nextSceneRandom() < .5 ? 1 : -1;
         // Left pane: use a lateral sky corridor, avoiding the central star.
-        meteorState.meteorDX = dir * (left ? 135 : 320);
-        meteorState.meteorDY = left ? 65 + nextSceneRandom() * 20 : 95 + nextSceneRandom() * 40;
-        meteorState.meteorPositionY = left ? 42 + nextSceneRandom() * 12 : 45 + nextSceneRandom() * 75;
-        meteorState.meteorPositionX = left ? (dir > 0 ? 245 : 425) : (1028 + (dir > 0 ? 185 : 519));
+        meteorState.meteorDX = horizontalDirection * (isLeftPane ? 135 : 320);
+        meteorState.meteorDY = isLeftPane ? 65 + nextSceneRandom() * 20 : 95 + nextSceneRandom() * 40;
+        meteorState.meteorPositionY = isLeftPane ? 42 + nextSceneRandom() * 12 : 45 + nextSceneRandom() * 75;
+        meteorState.meteorPositionX = isLeftPane ? (horizontalDirection > 0 ? 245 : 425) : (RIGHT_WINDOW_START + (horizontalDirection > 0 ? 185 : 519));
         meteorState.meteorAngle = radiansToDegrees(Math.atan2(meteorState.meteorDY, meteorState.meteorDX));
-        meteorState.meteorLength = left ? 65 + nextSceneRandom() * 15 : 135 + nextSceneRandom() * 30;
+        meteorState.meteorLength = isLeftPane ? 65 + nextSceneRandom() * 15 : 135 + nextSceneRandom() * 30;
         meteorState.meteorBrightness = METEOR_BRIGHTNESS_MIN + nextSceneRandom() * METEOR_BRIGHTNESS_RANGE;
         meteorTail.setAttribute('d', `M-${meteorState.meteorLength} 0L0 0`);
         $('meteorTailGradient').setAttribute('x1', -meteorState.meteorLength);
@@ -4042,17 +4068,17 @@
         if (!meteorState.isMeteorActive) {
             startMeteor();
         }
-        const age = meteorState.meteorClockSeconds - meteorState.meteorStartSeconds;
-        if (age >= METEOR_DURATION_SECONDS) {
+        const ageSeconds = meteorState.meteorClockSeconds - meteorState.meteorStartSeconds;
+        if (ageSeconds >= METEOR_DURATION_SECONDS) {
             meteorElement.setAttribute('opacity', 0);
             meteorState.isMeteorVisible = false;
             meteorState.isMeteorActive = false;
             scheduleNextMeteor();
             return;
         }
-        const u = age / METEOR_DURATION_SECONDS;
-        meteorElement.setAttribute('transform', `translate(${meteorState.meteorPositionX + u * meteorState.meteorDX} ${meteorState.meteorPositionY + u * meteorState.meteorDY}) rotate(${meteorState.meteorAngle})`);
-        meteorElement.setAttribute('opacity', meteorState.meteorBrightness * Math.min(1, u * 8, (1 - u) * 4));
+        const travelProgress = ageSeconds / METEOR_DURATION_SECONDS;
+        meteorElement.setAttribute('transform', `translate(${meteorState.meteorPositionX + travelProgress * meteorState.meteorDX} ${meteorState.meteorPositionY + travelProgress * meteorState.meteorDY}) rotate(${meteorState.meteorAngle})`);
+        meteorElement.setAttribute('opacity', meteorState.meteorBrightness * Math.min(1, travelProgress * METEOR_FADE_IN_RATE, (1 - travelProgress) * METEOR_FADE_OUT_RATE));
         meteorState.isMeteorVisible = true;
     }
     function triggerTestMeteor() {
@@ -6580,18 +6606,18 @@
             illuminatedDustLayer.style.display = visible ? '' : 'none';
             lastIlluminatedDustUpdate = -Infinity;
         }
-        if (visible && (timeSeconds < lastIlluminatedDustUpdate || timeSeconds - lastIlluminatedDustUpdate >= 1 / 15)) {
+        if (visible && (timeSeconds < lastIlluminatedDustUpdate || timeSeconds - lastIlluminatedDustUpdate >= 1 / BEAM_DUST_UPDATE_HZ)) {
             lastIlluminatedDustUpdate = timeSeconds;
             for (const particle of illuminatedDustParticles) {
                 const travelProgress = ((particle.phase + timeSeconds * particle.speed) % 1 + 1) % 1;
-                const y = 575 + travelProgress * 375;
-                const spread = 25 + travelProgress * 56;
-                const x = 535 + particle.side * spread + Math.sin(timeSeconds * particle.drift + particle.seed) * particle.amp + Math.sin(timeSeconds * .071 + particle.seed2) * 5;
-                const edgeIntensity = Math.max(0, 1 - Math.abs(x - 535) / (spread + 15));
+                const particleY = BEAM_DUST_START_Y + travelProgress * BEAM_DUST_TRAVEL_HEIGHT;
+                const beamHalfWidth = BEAM_DUST_INITIAL_SPREAD + travelProgress * BEAM_DUST_SPREAD_GAIN;
+                const particleX = BEAM_DUST_CENTER_X + particle.side * beamHalfWidth + Math.sin(timeSeconds * particle.drift + particle.seed) * particle.amp + Math.sin(timeSeconds * .071 + particle.seed2) * 5;
+                const edgeIntensity = Math.max(0, 1 - Math.abs(particleX - BEAM_DUST_CENTER_X) / (beamHalfWidth + 15));
                 const fadeEnvelope = Math.min(1, travelProgress * 9, (1 - travelProgress) * 9);
                 const lightIntensity = (BEAM_DUST_LIGHT_BASE + BEAM_DUST_EDGE_GAIN * edgeIntensity) * fadeEnvelope * particle.brightness * (BEAM_DUST_PULSE_BASE + BEAM_DUST_PULSE_AMPLITUDE * Math.sin(timeSeconds * BEAM_DUST_PULSE_RATE + particle.seed2));
-                setCachedSvgAttribute(particle.n, 'cx', x.toFixed(1));
-                setCachedSvgAttribute(particle.n, 'cy', y.toFixed(1));
+                setCachedSvgAttribute(particle.n, 'cx', particleX.toFixed(1));
+                setCachedSvgAttribute(particle.n, 'cy', particleY.toFixed(1));
                 setCachedSvgAttribute(particle.n, 'opacity', lightIntensity.toFixed(2));
             }
         }
@@ -7274,13 +7300,14 @@
                     g
                 );
             }
+            // Increase grain size toward the foreground to suggest depth.
             const marks = ['', '', '', ''];
             for (let i = 0; i < 5500; i++) {
                 const x = nextRandom() * SCENE_WIDTH;
                 const y = 540 + nextRandom() * 540;
-                const k = .3 + (y - 540) / 540 * .9;
-                const l = (2 + nextRandom() * 10) * k;
-                marks[i % 4] += `M ${formatCoordinate(x)} ${formatCoordinate(y)} q ${formatCoordinate(l * .5)} ${formatCoordinate(-nextRandom() * 2 * k)} ${formatCoordinate(l)} ${formatCoordinate((nextRandom() - .5) * 3 * k)}`;
+                const perspectiveScale = .3 + (y - 540) / 540 * .9;
+                const grainLength = (2 + nextRandom() * 10) * perspectiveScale;
+                marks[i % 4] += `M ${formatCoordinate(x)} ${formatCoordinate(y)} q ${formatCoordinate(grainLength * .5)} ${formatCoordinate(-nextRandom() * 2 * perspectiveScale)} ${formatCoordinate(grainLength)} ${formatCoordinate((nextRandom() - .5) * 3 * perspectiveScale)}`;
             }
             marks.forEach((d, i) => createSvgElement(
                 'path',
@@ -7775,21 +7802,21 @@
         };
         windState.nextWindTimeSeconds = simulationClock.timeSeconds + EVENT_TIMING.windRepeatMin + nextSceneRandom() * EVENT_TIMING.windRepeatRange;
     }
-    function getWindStrengthAtPosition(x) {
+    function getWindStrengthAtPosition(sceneX) {
         if (!$('enableWind').checked) {
             return 0;
         }
         if ($('enableSteadyWind').checked) {
-            return (WIND_WAVE_BASE + WIND_WAVE_AMPLITUDE * Math.sin(simulationClock.timeSeconds * WIND_WAVE_ANGULAR_RATE + x * WIND_WAVE_SPATIAL_RATE)) * +$('windStrength').value;
+            return (WIND_WAVE_BASE + WIND_WAVE_AMPLITUDE * Math.sin(simulationClock.timeSeconds * WIND_WAVE_ANGULAR_RATE + sceneX * WIND_WAVE_SPATIAL_RATE)) * +$('windStrength').value;
         }
         if (!windState.activeWindGust) {
             return 0;
         }
-        const u = (simulationClock.timeSeconds - windState.activeWindGust.startTimeSeconds - x / SCENE_WIDTH * WIND_CROSS_SCENE_DELAY_SECONDS) / windState.activeWindGust.durationSeconds;
-        if (u <= 0 || u >= 1) {
+        const gustProgress = (simulationClock.timeSeconds - windState.activeWindGust.startTimeSeconds - sceneX / SCENE_WIDTH * WIND_CROSS_SCENE_DELAY_SECONDS) / windState.activeWindGust.durationSeconds;
+        if (gustProgress <= 0 || gustProgress >= 1) {
             return 0;
         }
-        return Math.sin(Math.PI * u) ** 2 * windState.activeWindGust.strength * (WIND_WAVE_BASE + WIND_WAVE_AMPLITUDE * Math.sin(simulationClock.timeSeconds * WIND_WAVE_ANGULAR_RATE + x * WIND_WAVE_SPATIAL_RATE)) * +$('windStrength').value;
+        return Math.sin(Math.PI * gustProgress) ** 2 * windState.activeWindGust.strength * (WIND_WAVE_BASE + WIND_WAVE_AMPLITUDE * Math.sin(simulationClock.timeSeconds * WIND_WAVE_ANGULAR_RATE + sceneX * WIND_WAVE_SPATIAL_RATE)) * +$('windStrength').value;
     }
     function startDustDevil() {
         dustState.dustStartTimeSeconds = simulationClock.timeSeconds;
@@ -7842,55 +7869,55 @@
         if ($('enableWind').checked && simulationClock.timeSeconds >= windState.nextWindTimeSeconds) {
             startWindGust();
         }
-        const windStrength = getWindStrengthAtPosition(960);
+        const windStrength = getWindStrengthAtPosition(SCENE_WIDTH / 2);
         windState.cloudDrift += deltaSeconds * windStrength * CLOUD_WIND_DRIFT_RATE;
         // Animate whole tree crowns; individual foliage and straw remain static.
         for (let treeCrown of treeCrowns) {
             const metadata = getOrCreateWindMetadata(treeCrown, () => ({ x: /** @type {SVGGElement} */ (treeCrown.parentNode).transform.baseVal.getItem(0).matrix.e }));
-            const local = getWindStrengthAtPosition(metadata.x);
-            setCachedWindTransform(treeCrown, `translate(0 -42) skewX(${-local * TREE_WIND_MAX_SKEW_DEGREES}) translate(0 42)`);
+            const localWindStrength = getWindStrengthAtPosition(metadata.x);
+            setCachedWindTransform(treeCrown, `translate(0 -42) skewX(${-localWindStrength * TREE_WIND_MAX_SKEW_DEGREES}) translate(0 42)`);
         }
         if (simulationClock.timeSeconds >= dustState.nextDustTimeSeconds && windStrength > DUST_TRIGGER_WIND_THRESHOLD) {
             startDustDevil();
         }
-        const u = (simulationClock.timeSeconds - dustState.dustStartTimeSeconds) / dustState.dustDurationSeconds;
-        const active = $('enableWind').checked && u >= 0 && u < 1;
+        const dustProgress = (simulationClock.timeSeconds - dustState.dustStartTimeSeconds) / dustState.dustDurationSeconds;
+        const active = $('enableWind').checked && dustProgress >= 0 && dustProgress < 1;
         if (active !== dustState.isDustDevilVisible) {
             dustState.isDustDevilVisible = active;
             dustDevilGroup.setAttribute('display', active ? 'inline' : 'none');
         }
         if (active) {
-            const age = simulationClock.timeSeconds - dustState.dustStartTimeSeconds;
-            const fade = Math.sin(Math.PI * u) ** .8;
-            const height = 119 * Math.min(1, u * 6, (1 - u) * 5);
-            const x = dustState.dustDevilPositionX + u * 130;
-            const y = calculateRoadYAtSceneX(x) + Math.sin(u * 3) * 5;
-            const bend = h => h * (13 + 6.5 * Math.sin(age * 1.1 + h * 2));
+            const ageSeconds = simulationClock.timeSeconds - dustState.dustStartTimeSeconds;
+            const fade = Math.sin(Math.PI * dustProgress) ** .8;
+            const height = DUST_DEVIL_MAX_HEIGHT * Math.min(1, dustProgress * 6, (1 - dustProgress) * 5);
+            const x = dustState.dustDevilPositionX + dustProgress * DUST_DEVIL_TRAVEL_DISTANCE;
+            const y = calculateRoadYAtSceneX(x) + Math.sin(dustProgress * 3) * 5;
+            const bend = h => h * (13 + 6.5 * Math.sin(ageSeconds * 1.1 + h * 2));
             const radius = h => 11.5 + 16.5 * h;
             dustDevilBase.setAttribute('cx', x);
             dustDevilBase.setAttribute('cy', y);
             dustDevilBase.setAttribute('opacity', fade * .72);
-            dustDevilParticles.forEach((treeCrown, i) => {
-                const h = (i / 32 + age * .29) % 1;
-                const a = age * 5.5 + i * 2.399 + h * 5;
+            dustDevilParticles.forEach((particle, i) => {
+                const h = (i / DUST_DEVIL_PARTICLE_COUNT + ageSeconds * .29) % 1;
+                const a = ageSeconds * DUST_DEVIL_ROTATION_RATE + i * 2.399 + h * 5;
                 const depth = Math.cos(a);
-                treeCrown.setAttribute('cx', (x + bend(h) + Math.sin(a) * radius(h)).toFixed(2));
-                treeCrown.setAttribute('cy', (y - height * h + depth * 3).toFixed(2));
-                setCachedSvgAttribute(treeCrown, 'fill', `url(#dustSandGradient_${h < .28 ? 0 : h < .67 ? 1 : 2})`);
-                treeCrown.setAttribute('opacity', (fade * (.32 + .28 * (depth + 1) / 2) * Math.min(1, h * 12, (1 - h) * 5)).toFixed(3));
+                particle.setAttribute('cx', (x + bend(h) + Math.sin(a) * radius(h)).toFixed(2));
+                particle.setAttribute('cy', (y - height * h + depth * 3).toFixed(2));
+                setCachedSvgAttribute(particle, 'fill', `url(#dustSandGradient_${h < .28 ? 0 : h < .67 ? 1 : 2})`);
+                particle.setAttribute('opacity', (fade * (.32 + .28 * (depth + 1) / 2) * Math.min(1, h * 12, (1 - h) * 5)).toFixed(3));
             });
-            dustDevilRibbons.forEach((treeCrown, i) => {
+            dustDevilRibbons.forEach((ribbon, i) => {
                 let d = '';
-                for (let j = 0; j <= 24; j++) {
-                    const h = j / 24;
-                    const a = age * 5.5 + i * 2.094 + h * 10;
+                for (let j = 0; j <= DUST_RIBBON_SEGMENTS; j++) {
+                    const h = j / DUST_RIBBON_SEGMENTS;
+                    const a = ageSeconds * DUST_DEVIL_ROTATION_RATE + i * 2.094 + h * 10;
                     d += (j ? ' L' : 'M') + (x + bend(h) + Math.sin(a) * radius(h)).toFixed(1) + ' ' + (y - height * h + Math.cos(a) * 3).toFixed(1);
                 }
-                treeCrown.setAttribute('d', d);
-                treeCrown.setAttribute('opacity', fade * (.22 + i * .06));
+                ribbon.setAttribute('d', d);
+                ribbon.setAttribute('opacity', fade * (.22 + i * .06));
             });
         }
-        $('windStatus').textContent = windStrength > .08 ? ($('enableSteadyWind').checked ? 'Dauerwind · ' : 'Windstoss · ') + Math.round(windStrength * 100) + ' %' : 'Windstill';
+        $('windStatus').textContent = windStrength > WIND_STATUS_THRESHOLD ? ($('enableSteadyWind').checked ? 'Dauerwind · ' : 'Windstoss · ') + Math.round(windStrength * 100) + ' %' : 'Windstill';
     }
     // SECTION: Stable floor, vessels and bedding
     // Floor details are painted below the light and family actors.
