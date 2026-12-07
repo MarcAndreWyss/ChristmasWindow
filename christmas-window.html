@@ -616,7 +616,7 @@
         }
     }
     svgFormattingWhitespace.forEach(node => node.remove());
-    const APP_VERSION = '1.46.47';
+    const APP_VERSION = '1.46.48';
     // Shared configuration. Scene coordinates are SVG user units; event times are seconds.
     const SCENE_WIDTH = 1920;
     const SCENE_HEIGHT = 1080;
@@ -694,7 +694,6 @@
         return $;
     })();
     const ns = 'http://www.w3.org/2000/svg';
-    let parts = {};
     const pendingPoseTransforms = new Map(), appliedPoseTransforms = new WeakMap();
     let isPoseBatching = false;
     function flushPoseTransforms() {
@@ -738,11 +737,14 @@
         colors.forEach((color, index) => createSvgElement('stop', { offset: (index * 50) + '%', 'stop-color': color }, gradient));
         return gradient;
     }
-    let groupParent = null;
+    // Each construction owns its SVG root and joint registry. Pose functions use the actor directly.
+    function createActorContext(rootElement) {
+        return { rootElement, bodyParts: {}, legRigs: [] };
+    }
     // Pivot coordinates are in the figure coordinate system, not relative to the group.
-    function createBodyPartGroup(name, x, y, parent = groupParent) {
+    function createBodyPartGroup(context, name, x, y, parent = context.rootElement) {
         const element = createSvgElement('g', {}, parent);
-        parts[name] = { n: element, x, y };
+        context.bodyParts[name] = { n: element, x, y };
         return element;
     }
     function createSvgPath(parent, pathData, fill) {
@@ -754,8 +756,8 @@
     function createSvgCircle(parent, cx, cy, radius, fill) {
         return createSvgElement('circle', { cx, cy, r: radius, fill }, parent);
     }
-    function transformBodyPart(partName, rotationAngle = 0, offsetX = 0, offsetY = 0, scaleX = 1, scaleY = 1) {
-        const bodyPart = parts[partName];
+    function transformBodyPart(context, partName, rotationAngle = 0, offsetX = 0, offsetY = 0, scaleX = 1, scaleY = 1) {
+        const bodyPart = context.bodyParts[partName];
         if (bodyPart) {
             if (isPoseBatching && rotationAngle === 0 && offsetX === 0 && offsetY === 0 && scaleX === 1 && scaleY === 1) {
                 pendingPoseTransforms.set(bodyPart.n, null);
@@ -772,27 +774,26 @@
             }
         }
     }
-    let rigs = [];
-    function createArticulatedLeg(legIndex, x, y, upperLegLength, lowerLegLength, fillColor, isAnimal) {
-        const upper = createBodyPartGroup('leg' + legIndex, x, y);
+    function createArticulatedLeg(context, legIndex, x, y, upperLegLength, lowerLegLength, fillColor, isAnimal) {
+        const upper = createBodyPartGroup(context, 'leg' + legIndex, x, y);
         createSvgPath(
             upper,
             `M ${x - 12} ${y - 8} Q ${x + 14} ${y - 8} ${x + 12} ${y + 12} L ${x + 8} ${y + upperLegLength} H ${x - 8} Z`,
             fillColor
         );
-        const lower = createBodyPartGroup('knee' + legIndex, x, y + upperLegLength, upper);
+        const lower = createBodyPartGroup(context, 'knee' + legIndex, x, y + upperLegLength, upper);
         createSvgPath(
             lower,
             `M ${x - 8} ${y + upperLegLength - 6} H ${x + 8} L ${x + 6} ${y + upperLegLength + lowerLegLength} H ${x - 6} Z`,
             fillColor
         );
-        const foot = createBodyPartGroup('foot' + legIndex, x, y + upperLegLength + lowerLegLength, lower);
+        const foot = createBodyPartGroup(context, 'foot' + legIndex, x, y + upperLegLength + lowerLegLength, lower);
         createSvgPath(
             foot,
             `M ${x - 7} ${y + upperLegLength + lowerLegLength - 8} H ${x + 7} L ${x + (isAnimal ? 10 : 22)} ${y + upperLegLength + lowerLegLength + 3} H ${x - 9} Z`,
             '#40352e'
         );
-        rigs.push({
+        context.legRigs.push({
             legIndex: legIndex,
             x,
             y,
@@ -825,9 +826,9 @@
         r.hoof.setAttribute('d', `M ${h(-5.5, -6)} Q ${h(0, -8)} ${h(5.5, -6)} L ${h(8, 0)} Q ${h(8, 3)} ${h(5, 3)} L ${h(-6, 3)} Q ${h(-8, 2)} ${h(-7, 0)} Z`);
         r.split.setAttribute('d', `M ${h(2, 0)} L ${h(2, 3)}`);
     }
-    function updateWalkingGait(timeSeconds, strideScale, travel, position = null) {
+    function updateWalkingGait(context, timeSeconds, strideScale, travel, position = null) {
         const stride = 48 * strideScale, cycle = timeSeconds / 1.3;
-        for (let r of rigs) {
+        for (let r of context.legRigs) {
             const offset = r.isAnimal ? [0, .5, .75, .25][r.legIndex] : r.legIndex * .5;
             const p = (cycle + offset) % 1, stance = .65;
             let x, z;
@@ -858,16 +859,16 @@
                 continue;
             }
             const deg = 180 / Math.PI;
-            transformBodyPart('leg' + r.legIndex, hip * deg);
-            transformBodyPart('knee' + r.legIndex, knee * deg);
-            transformBodyPart('foot' + r.legIndex, -(hip + knee) * deg);
+            transformBodyPart(context, 'leg' + r.legIndex, hip * deg);
+            transformBodyPart(context, 'knee' + r.legIndex, knee * deg);
+            transformBodyPart(context, 'foot' + r.legIndex, -(hip + knee) * deg);
         }
     }
-    function buildAnimalFigure(actorType) {
+    function buildAnimalFigure(context, actorType) {
         const wool = actorType === 'Schaf', don = actorType === 'Esel', c = wool ? '#e7d8b6' : don ? '#8e929d' : '#a66a37';
         for (let i = 0; i < 4; i++) {
             const x = [365, 395, 535, 565][i];
-            createArticulatedLeg(
+            createArticulatedLeg(context, 
                 i,
                 x,
                 340,
@@ -877,7 +878,7 @@
                 true
             );
         }
-        const bodyGroup = createBodyPartGroup('body', 465, 330);
+        const bodyGroup = createBodyPartGroup(context, 'body', 465, 330);
         createSvgEllipse(bodyGroup, 465, 320, 125, 70, c);
         if (wool) {
             for (let i = 0; i < 11; i++) {
@@ -903,15 +904,15 @@
                     );
                 }
             }
-            const tail = createBodyPartGroup('tail', 345, 310, bodyGroup);
+            const tail = createBodyPartGroup(context, 'tail', 345, 310, bodyGroup);
             createSvgEllipse(tail, 340, 315, 13, 19, tint);
         }
-        const headGroup = createBodyPartGroup('head', 560, 300);
+        const headGroup = createBodyPartGroup(context, 'head', 560, 300);
         createSvgPath(headGroup, 'M 535 305 Q 540 250 580 239 L 620 267 594 327 Z', c);
         createSvgEllipse(headGroup, 610, 260, 39, 43, c);
         createSvgEllipse(headGroup, 637, 283, 29, 21, wool ? '#d1b995' : '#c4ad92');
         for (let i = 0; i < 2; i++) {
-            const x = 590 + i * 27, p = createBodyPartGroup('ear' + i, x, 231, headGroup);
+            const x = 590 + i * 27, p = createBodyPartGroup(context, 'ear' + i, x, 231, headGroup);
             createSvgPath(
                 p,
                 don ? `M ${x - 8} 238 Q ${x - 24} 166 ${x + 1} 171 Q ${x + 19} 205 ${x + 8} 239 Z` : `M ${x} 241 Q ${x - 36} 205 ${x - 35} 235 Q ${x - 18} 253 ${x} 248 Z`,
@@ -922,10 +923,10 @@
             createSvgPath(headGroup, 'M 581 237 Q 553 222 560 193 Q 575 216 596 220 Z', '#e7cf9d');
             createSvgPath(headGroup, 'M 622 225 Q 648 212 651 190 Q 662 222 637 239 Z', '#e7cf9d');
         }
-        const eye = createBodyPartGroup('eye', 619, 252, headGroup);
+        const eye = createBodyPartGroup(context, 'eye', 619, 252, headGroup);
         createSvgEllipse(eye, 619, 252, 5, 6, '#171a20');
         createSvgCircle(eye, 620, 250, 1.6, '#fff2d9');
-        const jaw = createBodyPartGroup('jaw', 621, 280, headGroup);
+        const jaw = createBodyPartGroup(context, 'jaw', 621, 280, headGroup);
         if (wool) {
             createSvgEllipse(jaw, 646, 278, 3, 2.5, '#59483d');
             createSvgElement(
@@ -934,7 +935,7 @@
                 jaw
             );
             for (let i = 0; i < 2; i++) {
-                createSvgEllipse(parts['ear' + i].n, 575 + i * 27, 237, 10, 4, '#b49a84');
+                createSvgEllipse(context.bodyParts['ear' + i].n, 575 + i * 27, 237, 10, 4, '#b49a84');
             }
         }
         else {
@@ -955,10 +956,10 @@
     // ============================================================================
     // Human figures: Mary, Joseph, shepherd and infant
     // ============================================================================
-    function createMary() {
+    function createMary(context) {
         const drawStyledPath = createStyledPathDrawer('none', 1.4, true);
         // Figure-local gradient palette and body layer.
-        const bodyGroup = createBodyPartGroup('body', 480, 330);
+        const bodyGroup = createBodyPartGroup(context, 'body', 480, 330);
         const defs = createSvgElement('defs', {}, bodyGroup);
         for (const [id, colors] of [
             ['maryRobeGradient', ['#244b69', '#497fa3', '#315b7c']],
@@ -974,7 +975,7 @@
             '#514334'
         );
         // Robe hem and fabric layers; preserve paint order.
-        const hem = createBodyPartGroup('robeHem', 480, 350, bodyGroup);
+        const hem = createBodyPartGroup(context, 'robeHem', 480, 350, bodyGroup);
         drawStyledPath(
             hem,
             `M 464 247
@@ -1028,7 +1029,7 @@
         );
         drawStyledPath(hem, 'M 451 347 Q 449 380 434 413 L 425 430 Q 438 422 445 403 Q 458 373 456 349 Z', '#6087a0');
         drawStyledPath(hem, 'M 493 350 Q 489 381 502 407 L 512 434 L 518 435 Q 508 410 502 387 Q 497 366 498 349 Z', '#63849a');
-        const folds = createBodyPartGroup('maryClothFolds', 480, 340, hem);
+        const folds = createBodyPartGroup(context, 'maryClothFolds', 480, 340, hem);
         for (const d of [
             'M 459 260 Q 450 284 458 309 Q 466 341 454 370 Q 444 403 439 426',
             'M 480 276 Q 473 299 481 324 Q 489 349 484 372',
@@ -1064,9 +1065,9 @@
                 Z`,
             '#ffe0a0'
         );
-        parts.robeLight = { n: shine, x: 480, y: 330 };
+        context.bodyParts.robeLight = { n: shine, x: 480, y: 330 };
         shine.setAttribute('opacity', '.13');
-        const leftArmGroup = createBodyPartGroup('maryLeft', 450, 269, bodyGroup);
+        const leftArmGroup = createBodyPartGroup(context, 'maryLeft', 450, 269, bodyGroup);
         drawStyledPath(
             leftArmGroup,
             `M 449 259
@@ -1092,9 +1093,9 @@
         );
         faceLine(leftArmGroup, 'M 474 328 L 485 333 M 472 331 L 480 336', '#a57b60', .8);
         // Head layer and neck pivot.
-        const headGroup = createBodyPartGroup('head', 480, 245);
+        const headGroup = createBodyPartGroup(context, 'head', 480, 245);
         const scaledHeadGroup = createSvgElement('g', { transform: 'translate(480 245) scale(.92) translate(-480 -245)' }, headGroup);
-        const halo = createBodyPartGroup('saintNimbus', 480, 205, scaledHeadGroup);
+        const halo = createBodyPartGroup(context, 'saintNimbus', 480, 205, scaledHeadGroup);
         createSvgElement(
             'ellipse',
             { cx: 480, cy: 205, rx: 53, ry: 58, fill: '#f2cf80', opacity: .13, stroke: 'none' },
@@ -1184,7 +1185,7 @@
             faceLine(scaledHeadGroup, d, '#e4e8dc', 1.6);
         }
         // Eye layer, animated independently for blinking.
-        const eyeGroup = createBodyPartGroup('eye', 486, 205, scaledHeadGroup);
+        const eyeGroup = createBodyPartGroup(context, 'eye', 486, 205, scaledHeadGroup);
         for (const [x, y, r] of [[473, 205, 6], [495, 204, 5]]) {
             drawStyledPath(
                 eyeGroup,
@@ -1210,7 +1211,7 @@
             scaledHeadGroup
         );
         // Upper arm layer; pivot at the shoulder.
-        const armGroup = createBodyPartGroup('arm', 505, 265, bodyGroup);
+        const armGroup = createBodyPartGroup(context, 'arm', 505, 265, bodyGroup);
         drawStyledPath(
             armGroup,
             'M 500 257 Q 514 253 520 270 Q 526 291 522 308 Q 514 320 501 313 L 493 296 Q 501 281 500 257 Z',
@@ -1220,7 +1221,7 @@
         );
         faceLine(armGroup, 'M 510 266 Q 519 286 512 303', '#7897aa', 1.3);
         // Forearm layer; pivot at the elbow.
-        const forearmGroup = createBodyPartGroup('maryFore', 510, 306, armGroup);
+        const forearmGroup = createBodyPartGroup(context, 'maryFore', 510, 306, armGroup);
         drawStyledPath(
             forearmGroup,
             'M 501 297 Q 514 294 522 307 Q 515 322 493 339 Q 481 338 477 325 Q 496 315 501 297 Z',
@@ -1230,7 +1231,7 @@
         );
         drawStyledPath(forearmGroup, 'M 509 306 Q 500 324 487 333 Q 497 331 508 320 Z', '#294f70');
         faceLine(forearmGroup, 'M 516 308 Q 503 322 487 330 M 480 325 Q 484 333 492 336', '#829eaf', 1.2);
-        const hand = createBodyPartGroup('maryHand', 485, 332, forearmGroup);
+        const hand = createBodyPartGroup(context, 'maryHand', 485, 332, forearmGroup);
         drawStyledPath(
             hand,
             `M 486 325
@@ -1249,10 +1250,10 @@
         );
         faceLine(hand, 'M 477 329 L 469 335 M 481 332 L 474 338', '#a77b60', .8);
     }
-    function createJoseph() {
+    function createJoseph(context) {
         const drawStyledPath = createStyledPathDrawer('none', 1.4, true);
         // Figure-local gradient palette and body layer.
-        const bodyGroup = createBodyPartGroup('body', 480, 330);
+        const bodyGroup = createBodyPartGroup(context, 'body', 480, 330);
         const defs = createSvgElement('defs', {}, bodyGroup);
         for (const [id, colors] of [
             ['josephRobeGradient', ['#865a3e', '#b18154', '#9d704a']],
@@ -1271,7 +1272,7 @@
             '#514334'
         );
         // Robe hem and fabric layers; preserve paint order.
-        const hem = createBodyPartGroup('robeHem', 480, 350, bodyGroup);
+        const hem = createBodyPartGroup(context, 'robeHem', 480, 350, bodyGroup);
         drawStyledPath(
             hem,
             `M 464 247
@@ -1325,7 +1326,7 @@
         );
         drawStyledPath(hem, 'M 451 347 Q 449 380 434 413 L 425 430 Q 438 422 445 403 Q 458 373 456 349 Z', '#bd9465');
         drawStyledPath(hem, 'M 493 350 Q 489 381 502 407 L 512 434 L 518 435 Q 508 410 502 387 Q 497 366 498 349 Z', '#b48a5d');
-        const folds = createBodyPartGroup('joseClothFolds', 480, 340, hem);
+        const folds = createBodyPartGroup(context, 'joseClothFolds', 480, 340, hem);
         for (const d of [
             'M 459 260 Q 450 284 458 309 Q 466 341 454 370 Q 444 403 439 426',
             'M 480 276 Q 473 299 481 324 Q 489 349 484 372',
@@ -1371,7 +1372,7 @@
                 Z`,
             '#ffe0a0'
         );
-        parts.robeLight = { n: shine, x: 480, y: 330 };
+        context.bodyParts.robeLight = { n: shine, x: 480, y: 330 };
         shine.setAttribute('opacity', '.22');
         drawStyledPath(
             bodyGroup,
@@ -1398,7 +1399,7 @@
         drawStyledPath(bodyGroup, 'M 449 327 Q 480 335 513 325 L 514 334 Q 481 344 448 336 Z', '#715039', '#533c2b', 1.2);
         faceLine(bodyGroup, 'M 454 330 Q 480 338 508 329', '#b18b61', 1.3);
         // Fixed staff and grip: sleeve, palm, shaft, then overlapping fingers.
-        const staff = createSvgElement('g', {}, groupParent);
+        const staff = createSvgElement('g', {}, context.rootElement);
         drawStyledPath(
             staff,
             'M 449 257 Q 432 258 426 280 Q 420 298 412 308 Q 419 319 432 322 Q 448 306 455 285 L 461 269 Z',
@@ -1476,8 +1477,8 @@
             .85
         );
         // Head layer and neck pivot.
-        const headGroup = createBodyPartGroup('head', 480, 245), scaledHeadGroup = createSvgElement('g', { transform: 'translate(480 245) scale(.94) translate(-480 -245)' }, headGroup);
-        const halo = createBodyPartGroup('saintNimbus', 480, 205, scaledHeadGroup);
+        const headGroup = createBodyPartGroup(context, 'head', 480, 245), scaledHeadGroup = createSvgElement('g', { transform: 'translate(480 245) scale(.94) translate(-480 -245)' }, headGroup);
+        const halo = createBodyPartGroup(context, 'saintNimbus', 480, 205, scaledHeadGroup);
         createSvgElement(
             'ellipse',
             { cx: 480, cy: 205, rx: 53, ry: 58, fill: '#f2cf80', opacity: .13, stroke: 'none' },
@@ -1567,7 +1568,7 @@
             faceLine(scaledHeadGroup, d, '#94704e', .8);
         }
         // Eye layer, animated independently for blinking.
-        const eyeGroup = createBodyPartGroup('eye', 486, 205, scaledHeadGroup);
+        const eyeGroup = createBodyPartGroup(context, 'eye', 486, 205, scaledHeadGroup);
         for (const [x, y, r] of [[473, 205, 6], [495, 204, 5]]) {
             drawStyledPath(
                 eyeGroup,
@@ -1588,7 +1589,7 @@
         faceLine(scaledHeadGroup, 'M 477 229 Q 484 231 491 228', '#d3a37e', 1.3);
         faceLine(scaledHeadGroup, 'M 464 212 q 3 2 6 1 M 496 211 q 3 1 5 -1', '#b78b6a', .8);
         // Upper arm layer; pivot at the shoulder.
-        const armGroup = createBodyPartGroup('arm', 505, 265, bodyGroup);
+        const armGroup = createBodyPartGroup(context, 'arm', 505, 265, bodyGroup);
         drawStyledPath(
             armGroup,
             'M 499 255 Q 518 251 526 272 Q 536 294 526 315 Q 516 322 504 319 Q 494 304 497 283 Z',
@@ -1599,7 +1600,7 @@
         faceLine(armGroup, 'M 511 266 Q 520 285 515 306', '#c49b72', 1.3);
         faceLine(armGroup, 'M 507 262 Q 514 279 510 294', '#d3ad81', .85);
         // Forearm layer; pivot at the elbow.
-        const forearmGroup = createBodyPartGroup('joseFore', 515, 309, armGroup);
+        const forearmGroup = createBodyPartGroup(context, 'joseFore', 515, 309, armGroup);
         drawStyledPath(
             forearmGroup,
             'M 505 300 Q 521 296 528 309 Q 522 329 499 342 Q 491 339 485 326 Q 501 315 505 300 Z',
@@ -1611,7 +1612,7 @@
         faceLine(armGroup, 'M 503 265 Q 500 286 508 302', '#765035', 1.2);
         faceLine(forearmGroup, 'M 510 310 Q 505 322 492 331', '#765035', 1.1);
         faceLine(forearmGroup, 'M 522 311 Q 516 321 506 327', '#d3ad81', .85);
-        const hand = createBodyPartGroup('joseHand', 494, 334, forearmGroup);
+        const hand = createBodyPartGroup(context, 'joseHand', 494, 334, forearmGroup);
         drawStyledPath(
             hand,
             'M 494 327 Q 488 324 482 329 L 474 335 Q 472 339 477 340 L 484 336 Q 480 342 484 343 Q 492 340 500 334 Z',
@@ -1621,10 +1622,10 @@
         );
         faceLine(hand, 'M 484 331 L 477 337 M 488 334 L 482 340', '#a77b60', .8);
     }
-    function createShepherd() {
+    function createShepherd(context) {
         const drawStyledPath = createStyledPathDrawer('none', 1.3, true);
         // Figure-local gradient palette and body layer.
-        const bodyGroup = createBodyPartGroup('body', 480, 330);
+        const bodyGroup = createBodyPartGroup(context, 'body', 480, 330);
         const defs = createSvgElement('defs', {}, bodyGroup);
         for (const [id, cs] of [
             ['shepherdClothGradient', ['#55583f', '#858363', '#69694e']],
@@ -1635,15 +1636,15 @@
         }
         // Legs behind the tunic; use distance-driven inverse kinematics.
         for (let i = 0; i < 2; i++) {
-            createArticulatedLeg(i, 474 + i * 12, 340, 55, 55, i ? '#76654c' : '#514b3b', false);
-            const n = parts['leg' + i].n;
-            groupParent.insertBefore(n, bodyGroup);
+            createArticulatedLeg(context, i, 474 + i * 12, 340, 55, 55, i ? '#76654c' : '#514b3b', false);
+            const n = context.bodyParts['leg' + i].n;
+            context.rootElement.insertBefore(n, bodyGroup);
             for (const k of ['leg', 'knee', 'foot']) {
-                const p = parts[k + i].n.querySelector('path');
+                const p = context.bodyParts[k + i].n.querySelector('path');
                 p.setAttribute('stroke', '#554936');
                 p.setAttribute('stroke-width', '1.4');
             }
-            const foot = parts['foot' + i].n;
+            const foot = context.bodyParts['foot' + i].n;
             foot.replaceChildren();
             const x = 474 + i * 12;
             drawStyledPath(
@@ -1654,7 +1655,7 @@
             );
         }
         // Robe hem and fabric layers; preserve paint order.
-        const hem = createBodyPartGroup('robeHem', 480, 350, bodyGroup);
+        const hem = createBodyPartGroup(context, 'robeHem', 480, 350, bodyGroup);
         drawStyledPath(
             hem,
             `M 443 326
@@ -1690,7 +1691,7 @@
             weave += `M ${x} ${y} l 1 2`;
         }
         drawStyledPath(bodyGroup, weave, 'none', '#c5b18b', .65).setAttribute('opacity', '.24');
-        const cape = createBodyPartGroup('herdCape', 457, 253, bodyGroup);
+        const cape = createBodyPartGroup(context, 'herdCape', 457, 253, bodyGroup);
         drawStyledPath(
             cape,
             `M 463 244
@@ -1744,7 +1745,7 @@
         }
         createSvgEllipse(bodyGroup, 480, 258, 4, 3, '#b69a62');
         faceLine(bodyGroup, 'M 476 259 Q 480 264 484 259', '#71563c', 1.3);
-        const farArmGroup = createBodyPartGroup('herdFarArm', 447, 265);
+        const farArmGroup = createBodyPartGroup(context, 'herdFarArm', 447, 265);
         // Continuous sleeve: relaxed arm hangs beside the body, with a soft elbow curve.
         drawStyledPath(
             farArmGroup,
@@ -1771,7 +1772,7 @@
         );
         faceLine(farArmGroup, 'M 445 354 Q 449 357 448 362', '#a47656', .85);
         // Head layer and neck pivot.
-        const headGroup = createBodyPartGroup('head', 480, 245);
+        const headGroup = createBodyPartGroup(context, 'head', 480, 245);
         drawStyledPath(headGroup, 'M 467 230 L 466 248 Q 480 258 494 246 L 492 229 Z', 'url(#shepherdSkinGradient)', '#997052');
         drawStyledPath(
             headGroup,
@@ -1828,7 +1829,7 @@
             faceLine(headGroup, `M ${x} ${y} q 2 4 1 7`, '#917458', .85);
         }
         // Eye layer, animated independently for blinking.
-        const eyeGroup = createBodyPartGroup('eye', 486, 205, headGroup);
+        const eyeGroup = createBodyPartGroup(context, 'eye', 486, 205, headGroup);
         for (const [x, y, r] of [[477, 205, 5.5], [503, 203, 3.5]]) {
             createSvgEllipse(eyeGroup, x, y, r, 3.5, '#f0dfc5').setAttribute('stroke', '#86664e');
             createSvgEllipse(eyeGroup, x + 2, y, .9 + r * .25, 2.5, '#49392c').setAttribute('stroke', 'none');
@@ -1838,7 +1839,7 @@
         drawStyledPath(headGroup, 'M 477 224 Q 484 219 490 223 Q 497 219 504 225 Q 498 229 490 227 Q 483 230 477 224 Z', '#594536');
         faceLine(headGroup, 'M 483 231 Q 490 233 497 230', '#b98b6b', 1.1);
         // Upper arm layer; pivot at the shoulder.
-        const armGroup = createBodyPartGroup('arm', 510, 265);
+        const armGroup = createBodyPartGroup(context, 'arm', 510, 265);
         // One uninterrupted sleeve contour, ending at the staff grip (548,326).
         drawStyledPath(
             armGroup,
@@ -1865,7 +1866,7 @@
             '#986d50'
         );
         // Staff and fingers in front of the sleeve; independent planted/swing phase.
-        const staff = createBodyPartGroup('herdStaff', 548, 326);
+        const staff = createBodyPartGroup(context, 'herdStaff', 548, 326);
         drawStyledPath(
             staff,
             'M 546 446 Q 550 385 548 326 Q 545 270 551 218 Q 554 205 564 209 Q 576 212 574 224',
@@ -1887,7 +1888,7 @@
             '#d0ad7b',
             .9
         );
-        const grip = createBodyPartGroup('herdGrip', 548, 326);
+        const grip = createBodyPartGroup(context, 'herdGrip', 548, 326);
         drawStyledPath(
             grip,
             'M 541 320 Q 548 317 554 321 L 556 329 Q 551 335 545 331 Z',
@@ -1898,7 +1899,7 @@
     }
     function updateShepherdPose(actor, poseTimeSeconds, isWalking) {
         const phase = (actor.travel ?? 0) / (48 / .65 * actor.scale) * 2 * Math.PI, s = isWalking ? Math.sin(phase) : 0;
-        for (const r of rigs) {
+        for (const r of actor.legRigs) {
             const p = (((actor.travel ?? 0) / actor.scale / (48 / .65) + r.legIndex * .5) % 1 + 1) % 1, u = Math.max(0, (p - .65) / .35);
             const x = isWalking ? (p < .65 ? 24 - p * (48 / .65) : -24 + 48 * u * u * (3 - 2 * u)) : 0;
             const z = isWalking && p > .65 ? 7 * Math.sin(Math.PI * u) ** 2 : 0;
@@ -1907,12 +1908,12 @@
             const knee = Math.acos((d * d - 6050) / 6050);
             const hip = Math.atan2(-x, y) - Math.atan2(Math.sin(knee), 1 + Math.cos(knee));
             const foot = isWalking ? (p < .12 ? -9 * (1 - p / .12) : p > .52 && p < .65 ? 12 * (p - .52) / .13 : p > .65 ? 12 * Math.cos(Math.PI * u) : 0) : 0;
-            transformBodyPart('leg' + r.legIndex, hip * 180 / Math.PI);
-            transformBodyPart('knee' + r.legIndex, knee * 180 / Math.PI);
-            transformBodyPart('foot' + r.legIndex, foot - (hip + knee) * 180 / Math.PI);
+            transformBodyPart(actor, 'leg' + r.legIndex, hip * 180 / Math.PI);
+            transformBodyPart(actor, 'knee' + r.legIndex, knee * 180 / Math.PI);
+            transformBodyPart(actor, 'foot' + r.legIndex, foot - (hip + knee) * 180 / Math.PI);
         }
-        transformBodyPart('body');
-        transformBodyPart(
+        transformBodyPart(actor, 'body');
+        transformBodyPart(actor, 
             'head',
             2 * Math.sin(poseTimeSeconds * .45) - 5 * Math.pow(Math.max(0, Math.sin(poseTimeSeconds * .19)), 8),
             0,
@@ -1920,9 +1921,9 @@
             .90,
             .90
         );
-        transformBodyPart('robeHem', 2.5 * s);
-        transformBodyPart('herdCape', 3 * Math.sin(phase - .6) + getWindStrengthAtPosition(actor.x || 0) * 2);
-        transformBodyPart('herdFarArm', -7 * s);
+        transformBodyPart(actor, 'robeHem', 2.5 * s);
+        transformBodyPart(actor, 'herdCape', 3 * Math.sin(phase - .6) + getWindStrengthAtPosition(actor.x || 0) * 2);
+        transformBodyPart(actor, 'herdFarArm', -7 * s);
         // Keep the hand, staff and lantern aligned; small staff swing around the grip.
         const stride = 48 / .65, p = ((actor.travel ?? 0) / actor.scale / stride) % 1, u = Math.max(0, (p - .65) / .35);
         const dx = isWalking ? (p < .65 ? 24 - p * stride : -24 + 48 * u * u * (3 - 2 * u)) : 0;
@@ -1930,29 +1931,29 @@
         const armAngle = -dx * .40, ar = armAngle * Math.PI / 180, gx = 510 + 38 * Math.cos(ar) - 61 * Math.sin(ar), gy = 265 + 38 * Math.sin(ar) + 61 * Math.cos(ar);
         const tx = gx - 548, ty = gy - 326;
         const angle = Math.asin(Math.max(-.8, Math.min(.8, (tx - dx) / 120))) * 180 / Math.PI;
-        transformBodyPart('arm', armAngle);
+        transformBodyPart(actor, 'arm', armAngle);
         const tipX = dx - tx, tipY = 120 - ty - lift, length = Math.hypot(tipX, tipY);
-        transformBodyPart('herdStaff', -Math.atan2(tipX, tipY) * 180 / Math.PI, tx, ty, 1, length / 120);
-        transformBodyPart('herdGrip', 0, tx, ty);
-        transformBodyPart('herdLantern', -angle * .5, tx, ty);
+        transformBodyPart(actor, 'herdStaff', -Math.atan2(tipX, tipY) * 180 / Math.PI, tx, ty, 1, length / 120);
+        transformBodyPart(actor, 'herdGrip', 0, tx, ty);
+        transformBodyPart(actor, 'herdLantern', -angle * .5, tx, ty);
     }
-    function buildHumanFigure(actorType) {
+    function buildHumanFigure(context, actorType) {
         if (actorType === 'Hirte') {
-            createShepherd();
+            createShepherd(context);
             return;
         }
         if (actorType === 'Josef') {
-            createJoseph();
+            createJoseph(context);
             return;
         }
         if (actorType === 'Maria') {
-            createMary();
+            createMary(context);
             return;
         }
         const baby = actorType === 'Jesuskind', mary = actorType === 'Maria', robe = mary ? '#367db2' : actorType === 'Josef' ? '#a65a36' : '#8b8550';
         if (baby) {
             const drawStyledPath = createStyledPathDrawer('#79634e', 1.5, false);
-            const bodyGroup = createBodyPartGroup('body', 480, 345);
+            const bodyGroup = createBodyPartGroup(context, 'body', 480, 345);
             const babySwaddleOutline = `M 425 321
                 Q 448 306 472 312
                 Q 506 310 541 326
@@ -1983,14 +1984,14 @@
                 d += `M ${x} ${y} l 2 1`;
             }
             drawStyledPath(bodyGroup, d, 'none', '#b5a68c', .65).setAttribute('opacity', '.45');
-            const headGroup = createBodyPartGroup('head', 425, 337);
+            const headGroup = createBodyPartGroup(context, 'head', 425, 337);
             const defs = createSvgElement('defs', {}, headGroup);
             const glow = createSvgElement('radialGradient', { id: 'babyNimbusGradient' }, defs);
             for (let [offset, color, opacity] of [['0%', '#fff5d6', .51], ['48%', '#ffe8ae', .57], ['70%', '#f9d68a', .33], ['100%', '#edbd65', 0]]) {
                 createSvgElement('stop', { offset, 'stop-color': color, 'stop-opacity': opacity }, glow);
             }
             const nimbus = createSvgElement('g', { stroke: 'none', 'pointer-events': 'none' }, headGroup);
-            parts.babyNimbus = { n: nimbus, x: 425, y: 332 };
+            context.bodyParts.babyNimbus = { n: nimbus, x: 425, y: 332 };
             createSvgElement(
                 'ellipse',
                 { cx: 425, cy: 331, rx: 65, ry: 61.25, fill: 'url(#babyNimbusGradient)' },
@@ -2051,9 +2052,9 @@
             }
             drawStyledPath(headGroup, 'M 397 329 Q 388 325 389 335 Q 390 343 399 342', '#d8a581', '#a7795e', 1.1);
             faceLine(headGroup, 'M 393 331 Q 397 332 395 337', '#a7795e', 1);
-            const eyeGroup = createBodyPartGroup('eye', 427, 330, headGroup);
+            const eyeGroup = createBodyPartGroup(context, 'eye', 427, 330, headGroup);
             faceLine(eyeGroup, 'M 405 330 Q 411 334 417 330 M 430 329 Q 436 332 441 328', '#594034', 2.1);
-            const open = createBodyPartGroup('babyOpen', 427, 330, headGroup);
+            const open = createBodyPartGroup(context, 'babyOpen', 427, 330, headGroup);
             for (const [x, y] of [[411, 330], [435, 329]]) {
                 const white = createSvgEllipse(open, x, y, 5.5, 3.6, '#f5e5d0');
                 white.setAttribute('stroke-width', '.8');
@@ -2062,13 +2063,13 @@
             open.setAttribute('opacity', '0');
             faceLine(headGroup, 'M 407 325 Q 412 323 416 325 M 431 324 Q 436 322 440 324', '#aa8060', .85);
             faceLine(headGroup, 'M 423 330 Q 420 336 425 338 Q 428 338 429 336', '#986044', 1.7);
-            const mouth = createBodyPartGroup('babyMouth', 425, 345, headGroup);
+            const mouth = createBodyPartGroup(context, 'babyMouth', 425, 345, headGroup);
             faceLine(mouth, 'M 419 345 Q 425 347 431 344', '#92584b', 1.8);
             const lips = createSvgEllipse(mouth, 425, 345, 3.2, 2.1, '#92584b');
             lips.setAttribute('stroke', 'none');
             lips.setAttribute('opacity', '0');
             createSvgEllipse(headGroup, 410, 339, 5, 2.5, '#cf947d').setAttribute('stroke', 'none');
-            const armGroup = createBodyPartGroup('arm', 449, 340);
+            const armGroup = createBodyPartGroup(context, 'arm', 449, 340);
             drawStyledPath(armGroup, 'M 450 336 Q 460 329 470 333 L 481 340 Q 483 346 476 348 L 459 345 Z', '#e6d9bd');
             drawStyledPath(
                 armGroup,
@@ -2077,18 +2078,18 @@
                 '#a77d61',
                 1
             );
-            const fingers = createBodyPartGroup('babyFingers', 481, 340, armGroup);
+            const fingers = createBodyPartGroup(context, 'babyFingers', 481, 340, armGroup);
             faceLine(fingers, 'M 482 339 l 4 3 M 480 342 l 4 3', '#ae8064', .8);
             return;
         }
         for (let i = 0; i < 2; i++) {
             const x = 460 + i * 40;
-            createArticulatedLeg(i, x, 350, 48, 48, '#756044', false);
+            createArticulatedLeg(context, i, x, 350, 48, 48, '#756044', false);
         }
-        const bodyGroup = createBodyPartGroup('body', 480, 330);
+        const bodyGroup = createBodyPartGroup(context, 'body', 480, 330);
         createSvgPath(bodyGroup, 'M 450 245 Q 480 230 510 245 L 545 423 Q 480 446 415 423 Z', robe);
         const jose = actorType === 'Josef', shade = mary ? '#245580' : jose ? '#713d2b' : '#595c3c', light = mary ? '#78a7c9' : jose ? '#ca9162' : '#aaa477', trim = mary ? '#c9ac6c' : jose ? '#a27b51' : '#77704b';
-        const hem = createBodyPartGroup('robeHem', 480, 350, bodyGroup);
+        const hem = createBodyPartGroup(context, 'robeHem', 480, 350, bodyGroup);
         createSvgPath(hem, 'M 437 350 Q 480 361 523 350 L 545 423 Q 480 446 415 423 Z', robe);
         createSvgPath(hem, 'M 455 350 Q 469 383 443 429 L 463 433 Q 484 388 475 354 Z', shade);
         createSvgPath(hem, 'M 500 353 Q 492 395 510 432 L 529 427 Q 509 391 514 353 Z', shade);
@@ -2123,10 +2124,10 @@
             },
             bodyGroup
         );
-        parts.robeLight = { n: shine, x: 480, y: 330 };
-        const headGroup = createBodyPartGroup('head', 480, 245);
+        context.bodyParts.robeLight = { n: shine, x: 480, y: 330 };
+        const headGroup = createBodyPartGroup(context, 'head', 480, 245);
         if (actorType !== 'Hirte') {
-            const halo = createBodyPartGroup('saintNimbus', 480, 205, headGroup);
+            const halo = createBodyPartGroup(context, 'saintNimbus', 480, 205, headGroup);
             createSvgCircle(halo, 480, 205, 57, '#c89b42');
         }
         createSvgEllipse(headGroup, 480, 207, 35, 43, '#e5b68c');
@@ -2142,7 +2143,7 @@
         if (actorType === 'Josef') {
             createSvgPath(headGroup, 'M 450 218 Q 480 260 510 218 Q 510 260 480 265 Q 450 260 450 218 Z', '#65452e');
         }
-        const eyeGroup = createBodyPartGroup('eye', 484, 205, headGroup);
+        const eyeGroup = createBodyPartGroup(context, 'eye', 484, 205, headGroup);
         for (let [x, y, rx] of [[473, 205, 7], [495, 204, 5.5]]) {
             const white = createSvgEllipse(eyeGroup, x, y, rx, 4.5, '#f4e5ce');
             white.setAttribute('stroke-width', '1.2');
@@ -2158,7 +2159,7 @@
             actorType === 'Josef' ? '#d0a17b' : '#96584b',
             1.8
         );
-        const armGroup = createBodyPartGroup('arm', 505, 265);
+        const armGroup = createBodyPartGroup(context, 'arm', 505, 265);
         createSvgPath(armGroup, 'M 493 260 Q 516 250 526 272 L 548 319 530 330 505 295 Z', robe);
         faceLine(armGroup, 'M 503 266 Q 517 282 528 309', light, 3);
         faceLine(armGroup, 'M 529 320 L 543 313', trim, 3);
@@ -2172,18 +2173,15 @@
     // Actor construction and scene state
     // ============================================================================
     function createActor(actorType, x, y, scale, direction, parent) {
-        const save = parts, sr = rigs, sp = groupParent;
         const root = createSvgElement('g', { stroke: '#30251e', 'stroke-width': 3, 'stroke-linejoin': 'round' }, parent);
-        parts = {};
-        rigs = [];
-        groupParent = root;
-        (['Esel', 'Ochse', 'Schaf'].includes(actorType) ? buildAnimalFigure : buildHumanFigure)(actorType);
+        const context = createActorContext(root);
+        (['Esel', 'Ochse', 'Schaf'].includes(actorType) ? buildAnimalFigure : buildHumanFigure)(context, actorType);
         if (actorType === 'Schaf') {
             const palettes = [['#d8c8ab', '#b9a78e'], ['#d3c3a7', '#b5a38b'], ['#dfceb3', '#c0ad95']];
             const colors = palettes[Math.floor(Math.random() * palettes.length)];
             for (let i = 0; i < 4; i++) {
                 for (let n of ['leg', 'knee']) {
-                    parts[n + i]?.n?.querySelector('path')?.setAttribute('fill', colors[i % 2 ? 0 : 1]);
+                    context.bodyParts[n + i]?.n?.querySelector('path')?.setAttribute('fill', colors[i % 2 ? 0 : 1]);
                 }
             }
         }
@@ -2194,13 +2192,10 @@
             scale,
             direction: direction,
             root,
-            bodyParts: parts,
-            legRigs: rigs,
+            bodyParts: context.bodyParts,
+            legRigs: context.legRigs,
             seed: Math.random() * 20
         };
-        parts = save;
-        rigs = sr;
-        groupParent = sp;
         return a;
     }
     const skyStars = [];
@@ -2804,10 +2799,7 @@
     // Foreground animal construction and poses
     // ============================================================================
     function createOx(a) {
-        const save = parts, sr = rigs, sp = groupParent;
-        parts = {};
-        rigs = [];
-        groupParent = a.root;
+        const context = createActorContext(a.root);
         const r = a.root;
         r.replaceChildren();
         r.setAttribute('stroke-width', '1.7');
@@ -2839,14 +2831,14 @@
                 n.setAttribute('opacity', [.46, .42, .48][i]);
             }
         }
-        const tailBase = createSvgElement('g', { transform: 'translate(-35 0)' }, r), tail = createBodyPartGroup('tail', 357, 409, tailBase);
+        const tailBase = createSvgElement('g', { transform: 'translate(-35 0)' }, r), tail = createBodyPartGroup(context, 'tail', 357, 409, tailBase);
         drawStyledPath(tail, 'M 360 405 Q 349 412 369 426', 'none', '#79503a', 6);
-        const mid = createBodyPartGroup('tailMid', 369, 426, tail);
+        const mid = createBodyPartGroup(context, 'tailMid', 369, 426, tail);
         drawStyledPath(mid, 'M 369 426 Q 365 437 383 439', 'none', '#79503a', 4.5);
-        const tuft = createBodyPartGroup('tailTuft', 383, 439, mid);
+        const tuft = createBodyPartGroup(context, 'tailTuft', 383, 439, mid);
         drawStyledPath(tuft, 'M 380 435 Q 393 431 402 439 Q 394 446 380 442 Z', '#513326');
         drawStyledPath(tuft, 'M 385 438 q 8 -2 13 1 M 385 440 l 10 1', 'none', '#a37b59', .8);
-        const bodyGroup = createBodyPartGroup('body', 475, 444, r), oxBodyOutline = `M 315 414
+        const bodyGroup = createBodyPartGroup(context, 'body', 475, 444, r), oxBodyOutline = `M 315 414
             Q 309 389 330 373
             Q 353 353 389 354
             Q 420 353 444 365
@@ -2937,7 +2929,7 @@
             drawStyledPath(r, d, hoof, '#695344', .8);
             drawStyledPath(r, crease, 'none', '#493a30', .9).setAttribute('opacity', .65);
         }
-        const headRig = createBodyPartGroup('head', 495, 377, r), h = createSvgElement(
+        const headRig = createBodyPartGroup(context, 'head', 495, 377, r), h = createSvgElement(
             'g',
             { transform: 'translate(495 377) scale(.79 .94) translate(-495 -377)' },
             headRig
@@ -2946,7 +2938,7 @@
         drawStyledPath(h, 'M 520 304 Q 543 299 555 284 Q 562 275 564 261 Q 572 280 563 298 Q 552 316 530 322 Z', horn);
         drawStyledPath(h, 'M 436 286 q 6 13 16 17 M 558 286 q -5 13 -15 19', 'none', '#9c8163', 1.2);
         for (const [i, x, dir] of [[0, 466, -1], [1, 526, 1]]) {
-            const e = createBodyPartGroup('ear' + i, x, 325, h);
+            const e = createBodyPartGroup(context, 'ear' + i, x, 325, h);
             drawStyledPath(
                 e,
                 `M ${x} 320 Q ${x + dir * 20} 309 ${x + dir * 40} 322 Q ${x + dir * 36} 340 ${x + dir * 18} 340 Q ${x + dir * 5} 337 ${x} 330 Z`,
@@ -2977,16 +2969,16 @@
             '#79503a',
             1.6
         );
-        const eye = createBodyPartGroup('eye', 498, 330, h);
+        const eye = createBodyPartGroup(context, 'eye', 498, 330, h);
         for (const [x, y] of [[468, 329], [527, 327]]) {
             drawStyledPath(eye, `M ${x - 6} ${y} Q ${x} ${y - 5} ${x + 6} ${y - 1} Q ${x} ${y + 4} ${x - 6} ${y} Z`, '#49352b');
             createSvgEllipse(eye, x, y, 2.8, 2.4, '#231e1a');
             createSvgCircle(eye, x + 1, y - 1, 1, '#e7d5b9');
         }
-        const jaw = createBodyPartGroup('jaw', 500, 374, h);
+        const jaw = createBodyPartGroup(context, 'jaw', 500, 374, h);
         drawStyledPath(jaw, 'M 476 365 Q 500 357 525 365 L 527 379 Q 519 389 500 390 Q 481 388 475 379 Z', '#946f55');
         drawStyledPath(jaw, 'M 480 380 Q 502 387 522 379', 'none', '#543b30', 1.6);
-        const nostrilGroup = createBodyPartGroup('nostrils', 500, 366, h);
+        const nostrilGroup = createBodyPartGroup(context, 'nostrils', 500, 366, h);
         drawStyledPath(
             nostrilGroup,
             'M 473 357 Q 483 349 500 352 Q 519 349 530 358 Q 535 369 525 378 Q 503 383 480 377 Q 470 371 473 357 Z',
@@ -3001,17 +2993,11 @@
             drawStyledPath(nostrilGroup, `M ${x - 5} ${y - 3} q 5 -3 10 0`, 'none', '#e0c4a7', .9);
         }
         drawStyledPath(nostrilGroup, 'M 492 356 q 8 -3 16 0 M 485 373 q 15 3 29 0', 'none', '#e0c4a7', .9);
-        a.bodyParts = parts;
-        a.legRigs = rigs;
-        parts = save;
-        rigs = sr;
-        groupParent = sp;
+        a.bodyParts = context.bodyParts;
+        a.legRigs = context.legRigs;
     }
     function createDonkey(a) {
-        const save = parts, sr = rigs, sp = groupParent;
-        parts = {};
-        rigs = [];
-        groupParent = a.root;
+        const context = createActorContext(a.root);
         const r = a.root;
         r.replaceChildren();
         r.setAttribute('stroke-width', '1.7');
@@ -3029,12 +3015,12 @@
             drawStyledPath(r, `M ${k - 8} 431 Q ${k} 434 ${k + 9} 431 L ${k + 13} 443 Q ${k + 1} 449 ${k - 11} 443 Z`, '#514a43');
             drawStyledPath(r, `M ${k - 5} 438 L ${k + 8} 438`, 'none', '#827568', 1.1);
         }
-        const bodyGroup = createBodyPartGroup('body', 475, 355, r);
-        const tail = createBodyPartGroup('tail', 401, 343, bodyGroup);
+        const bodyGroup = createBodyPartGroup(context, 'body', 475, 355, r);
+        const tail = createBodyPartGroup(context, 'tail', 401, 343, bodyGroup);
         drawStyledPath(tail, 'M 385 337 Q 377 352 387 379', 'none', '#6c6861', 6);
-        const mid = createBodyPartGroup('tailMid', 387, 379, tail);
+        const mid = createBodyPartGroup(context, 'tailMid', 387, 379, tail);
         drawStyledPath(mid, 'M 387 379 Q 387 390 382 397', 'none', '#6c6861', 5);
-        const tuft = createBodyPartGroup('tailTuft', 382, 397, mid);
+        const tuft = createBodyPartGroup(context, 'tailTuft', 382, 397, mid);
         drawStyledPath(tuft, 'M 382 389 Q 372 398 379 412 Q 390 408 390 396 Z', '#59554f');
         drawStyledPath(tuft, 'M 382 395 q -5 7 -2 13 M 385 395 q 2 7 -3 13 M 388 397 q 0 6 -3 9', 'none', '#938575', .8);
         const donkeyBodyOutline = `M 374 330
@@ -3112,13 +3098,13 @@
             const n = drawStyledPath(tex, d, 'none', ['#68645c', '#c5bfb0', '#898175'][i], .8);
             n.setAttribute('opacity', .55);
         });
-        const headRig = createBodyPartGroup('head', 495, 285, r), h = createSvgElement(
+        const headRig = createBodyPartGroup(context, 'head', 495, 285, r), h = createSvgElement(
             'g',
             { transform: 'translate(495 285) scale(.89 .96) translate(-495 -285)' },
             headRig
         );
         for (let [i, x, lean] of [[0, 472, -15], [1, 513, 13]]) {
-            const e = createBodyPartGroup('ear' + i, x, 221, h);
+            const e = createBodyPartGroup(context, 'ear' + i, x, 221, h);
             drawStyledPath(
                 e,
                 `M ${x - 9} 232 Q ${x - 22 + lean} 187 ${x - 5 + lean} 143 Q ${x + 4 + lean} 132 ${x + 9 + lean} 151 Q ${x + 20 + lean} 189 ${x + 9} 232 Z`,
@@ -3179,14 +3165,14 @@
             '#9a8e7c',
             .9
         );
-        const eye = createBodyPartGroup('eye', 495, 239, h);
+        const eye = createBodyPartGroup(context, 'eye', 495, 239, h);
         drawStyledPath(eye, 'M 463 239 Q 469 233 476 239 Q 472 246 466 244 Z', '#302c28', '#54483d', 1);
         drawStyledPath(eye, 'M 516 238 Q 524 230 531 237 Q 527 245 520 244 Z', '#302c28', '#54483d', 1);
         createSvgCircle(eye, 470, 238, 1.3, '#e8d9bd');
         createSvgCircle(eye, 524, 236, 1.5, '#e8d9bd');
         drawStyledPath(eye, 'M 463 239 Q 469 232 476 239 M 516 238 Q 524 229 531 237', 'none', '#4e443a', 1.3);
         drawStyledPath(eye, 'M 465 244 Q 470 247 475 241 M 518 243 Q 525 247 530 239', 'none', '#b8aa96', .8);
-        const jawGroup = createBodyPartGroup('jaw', 505, 274, h);
+        const jawGroup = createBodyPartGroup(context, 'jaw', 505, 274, h);
         drawStyledPath(
             jawGroup,
             'M 481 274 Q 491 267 506 267 Q 525 266 535 280 Q 540 294 527 304 Q 510 311 493 304 Q 481 297 481 274 Z',
@@ -3205,11 +3191,8 @@
             .65
         );
         drawStyledPath(jawGroup, 'M 496 303 Q 508 307 520 302', 'none', '#ded0b9', .9);
-        a.bodyParts = parts;
-        a.legRigs = rigs;
-        parts = save;
-        rigs = sr;
-        groupParent = sp;
+        a.bodyParts = context.bodyParts;
+        a.legRigs = context.legRigs;
     }
     function drawFleece(P, parent, rnd, x, y, w, h, light, shade, count = 90) {
         const paths = ['', '', ''];
@@ -3228,13 +3211,12 @@
         });
     }
     function createRestingLamb(a) {
-        const save = parts;
-        parts = {};
+        const context = createActorContext(a.root);
         const r = a.root;
         r.replaceChildren();
         r.setAttribute('stroke-width', '1.7');
         const P = createStyledPathDrawer('#74634e', 1.7, false);
-        const b = createBodyPartGroup('body', 466, 443, r);
+        const b = createBodyPartGroup(context, 'body', 466, 443, r);
         // Folded far legs and compact hindquarter, all resting on the same ground plane.
         P(r, 'M 405 412 Q 385 421 398 435 Q 416 447 450 441 L 470 433 Q 463 424 443 428 L 426 430 L 438 414 Z', '#a99a82');
         P(r, 'M 500 419 Q 515 426 539 434 L 558 434 Q 566 440 557 445 L 527 445 Q 508 442 491 432 Z', '#b7a58a');
@@ -3292,7 +3274,7 @@
         P(r, 'M 403 437 L 418 436 L 423 442 Q 417 447 404 444 Z', '#746353');
         // Broad neck overlaps shoulder and head. Texture is clipped to its moving outline.
         const mount = createSvgElement('g', { transform: 'translate(-5 -18)' }, r);
-        const h = createBodyPartGroup('head', 520, 398, mount);
+        const h = createBodyPartGroup(context, 'head', 520, 398, mount);
         const neck = 'M 478 382 Q 491 350 520 356 Q 548 355 558 382 L 557 422 Q 540 449 515 445 Q 490 438 478 413 Z';
         P(h, neck, '#e4d5b9', 'none');
         const nd = createSvgElement('defs', {}, h), nc = createSvgElement('clipPath', { id: 'lambNeckClip' }, nd);
@@ -3310,7 +3292,7 @@
             );
         }
         const face = createSvgElement('g', { transform: 'translate(520 390) scale(1.08 1.22) translate(-520 -390)' }, h);
-        const far = createBodyPartGroup('ear1', 551, 378, face);
+        const far = createBodyPartGroup(context, 'ear1', 551, 378, face);
         P(far, 'M 548 380 Q 557 362 578 365 Q 581 372 570 379 L 554 386 Z', '#c2ad91');
         P(far, 'M 556 378 Q 566 368 575 369 Q 569 376 556 381 Z', '#a98b7c', 'none');
         P(
@@ -3337,11 +3319,11 @@
             'M 519 384 Q 519 373 530 371 Q 538 365 546 372 Q 555 370 558 379 L 550 386 Q 543 379 535 387 L 524 391 Z',
             '#eadcc1'
         );
-        const near = createBodyPartGroup('ear0', 530, 386, face);
+        const near = createBodyPartGroup(context, 'ear0', 530, 386, face);
         P(near, 'M 532 385 Q 517 375 502 380 Q 496 384 505 391 Q 516 397 530 392 Z', '#d1b99c');
         P(near, 'M 524 387 Q 512 381 504 383 Q 511 390 524 390 Z', '#ad8e7e', 'none');
         for (let [id, x, y, rx] of [['eyeNear', 544, 392, 3.3], ['eyeFar', 562, 390, 2]]) {
-            const e = createBodyPartGroup(id, x, y, face);
+            const e = createBodyPartGroup(context, id, x, y, face);
             createSvgEllipse(e, x, y, rx, 1.8, '#43372d');
             createSvgCircle(e, x + .6, y - .5, .55, '#f4e4c7');
             P(face, `M ${x - rx - 1} ${y} q ${rx} -2 ${2 * rx + 1} 0`, 'none', '#77624e', .8);
@@ -3349,15 +3331,13 @@
         P(face, 'M 569 409 q 2 -2 4 -.6 q -1 2 -3 2.2 Z', '#77604d', 'none');
         P(face, 'M 578 408 q 1.4 -1.3 2 .1 q -.6 1.5 -1.8 1.5 Z', '#77604d', 'none');
         P(face, 'M 574 414 Q 574 418 570 419 Q 565 420 561 416 M 574 418 Q 578 419 580 416', 'none', '#8b725a', 1.15);
-        a.bodyParts = parts;
+        a.bodyParts = context.bodyParts;
         a.legRigs = [];
         a.resting = true;
-        parts = save;
     }
     const grazingAnimals = [createActor('Schaf', 1250, 1015, .7488, -1, $('grazingAnimalLayer')), createActor('Schaf', 1520, 1050, .8352, 1, $('grazingAnimalLayer'))];
     function createGrazingSheep(a, index) {
-        const save = parts;
-        parts = {};
+        const context = createActorContext(a.root);
         const r = a.root;
         r.replaceChildren();
         r.setAttribute('stroke-width', '1.8');
@@ -3378,7 +3358,7 @@
             );
             P(r, `M ${x - 7} 438 L ${x + 7} 438 L ${x + 10} 449 L ${x - 9} 449 Z`, '#51483e');
         }
-        const b = createBodyPartGroup('body', 477, 355, r), tail = createBodyPartGroup('tail', 376, 325, b);
+        const b = createBodyPartGroup(context, 'body', 477, 355, r), tail = createBodyPartGroup(context, 'tail', 376, 325, b);
         P(tail, 'M 382 320 Q 360 316 358 337 Q 358 350 370 356 Q 382 342 386 329 Z', shade);
         P(
             b,
@@ -3453,9 +3433,9 @@
         const neckTexture = createSvgElement('g', { 'clip-path': `url(#${clipId})` }, b);
         const neckShade = P(neckTexture, '', shade, 'none');
         const neckCurls = Array.from({ length: 6 }, (_, j) => P(neckTexture, '', 'none', j % 3 === 0 ? '#f3e7ce' : shade, 1.2));
-        const h = createBodyPartGroup('head', 0, 0, r);
+        const h = createBodyPartGroup(context, 'head', 0, 0, r);
         // Three-quarter face: far ear behind skull, near ear overlapping temple.
-        const e1 = createBodyPartGroup('ear1', 7, -13, h);
+        const e1 = createBodyPartGroup(context, 'ear1', 7, -13, h);
         P(e1, 'M 7 -13 Q 16 -29 29 -25 Q 28 -17 13 -8 Z', shade);
         P(e1, 'M 13 -14 Q 20 -23 25 -22 Q 22 -17 15 -12 Z', '#827365', 'none');
         P(
@@ -3467,16 +3447,16 @@
         P(h, 'M -19 -13 Q -15 -24 -5 -23 Q 5 -25 12 -17 L 7 -10 Q -2 -15 -10 -6 L -18 -3 Z', wool);
         P(h, 'M -15 -15 q 4 -6 8 -3 M -5 -20 q 5 -3 9 1', 'none', shade, 1.1);
         P(h, 'M -8 9 Q 5 13 14 23 Q 23 30 29 24 L 31 18 Q 22 23 14 16 Z', shade, 'none');
-        const e0 = createBodyPartGroup('ear0', -6, -7, h);
+        const e0 = createBodyPartGroup(context, 'ear0', -6, -7, h);
         P(e0, 'M -5 -8 Q -20 -18 -33 -12 Q -29 -3 -10 0 Z', face);
         P(e0, 'M -12 -7 Q -23 -12 -28 -10 Q -22 -5 -12 -4 Z', '#8d796c', 'none');
-        const eye = createBodyPartGroup('eye', 10, -4, h);
+        const eye = createBodyPartGroup(context, 'eye', 10, -4, h);
         createSvgEllipse(eye, 7, -3, 2.8, 1.8, '#302a25');
         createSvgCircle(eye, 8, -3.8, .6, '#e9d8b9');
         createSvgEllipse(eye, 19, -6, 1.6, 1.35, '#302a25');
         createSvgCircle(eye, 19.4, -6.5, .4, '#e9d8b9');
         P(h, 'M 14 -1 Q 17 7 23 13', 'none', '#8f806e', .9);
-        const jaw = createBodyPartGroup('jaw', 17, 19, h);
+        const jaw = createBodyPartGroup(context, 'jaw', 17, 19, h);
         P(jaw, 'M 9 18 Q 20 25 31 19 Q 34 25 27 28 Q 17 30 9 22 Z', face, 'none');
         P(jaw, 'M 15 23 Q 22 28 27 24 Q 30 25 32 22', 'none', '#625449', 1.1);
         P(h, 'M 20 14 Q 26 11 32 15 Q 35 19 32 22 Q 26 24 20 19 Z', shade, 'none');
@@ -3500,15 +3480,11 @@
             h.setAttribute('transform', `translate(${x} ${y}) rotate(${ang}) scale(1.25)`);
         };
         a.poseGraze(0);
-        a.bodyParts = parts;
+        a.bodyParts = context.bodyParts;
         a.legRigs = [];
-        parts = save;
     }
     function createWalkingSheep(a, index, lamb) {
-        const save = parts, sr = rigs, sp = groupParent;
-        parts = {};
-        rigs = [];
-        groupParent = a.root;
+        const context = createActorContext(a.root);
         const r = a.root;
         r.replaceChildren();
         r.setAttribute('stroke-width', '1.8');
@@ -3541,10 +3517,10 @@
                 hoof,
                 split
             };
-            rigs.push(rig);
+            context.legRigs.push(rig);
             drawSheepLeg(rig, 0, 0, 0);
         }
-        const b = createBodyPartGroup('body', 477, 355, r), tail = createBodyPartGroup('tail', 376, 325, b);
+        const b = createBodyPartGroup(context, 'body', 477, 355, r), tail = createBodyPartGroup(context, 'tail', 376, 325, b);
         P(tail, 'M 382 320 Q 360 316 358 337 Q 358 350 370 356 Q 382 342 386 329 Z', shade);
         P(
             b,
@@ -3620,9 +3596,9 @@
         const neckShade = P(neckTexture, '', shade, 'none');
         const neckCurls = Array.from({ length: 6 }, (_, j) => P(neckTexture, '', 'none', j % 3 === 0 ? '#f3e7ce' : shade, 1.2));
         const mount = createSvgElement('g', { transform: 'translate(580 300) rotate(-8) scale(1.25)' }, r);
-        const h = createBodyPartGroup('head', -10, 5, mount);
+        const h = createBodyPartGroup(context, 'head', -10, 5, mount);
         // Three-quarter face: far ear behind skull, near ear overlapping temple.
-        const e1 = createBodyPartGroup('ear1', 7, -13, h);
+        const e1 = createBodyPartGroup(context, 'ear1', 7, -13, h);
         P(e1, 'M 7 -13 Q 16 -29 29 -25 Q 28 -17 13 -8 Z', shade);
         P(e1, 'M 13 -14 Q 20 -23 25 -22 Q 22 -17 15 -12 Z', '#827365', 'none');
         P(
@@ -3634,16 +3610,16 @@
         P(h, 'M -19 -13 Q -15 -24 -5 -23 Q 5 -25 12 -17 L 7 -10 Q -2 -15 -10 -6 L -18 -3 Z', wool);
         P(h, 'M -15 -15 q 4 -6 8 -3 M -5 -20 q 5 -3 9 1', 'none', shade, 1.1);
         P(h, 'M -8 9 Q 5 13 14 23 Q 23 30 29 24 L 31 18 Q 22 23 14 16 Z', shade, 'none');
-        const e0 = createBodyPartGroup('ear0', -6, -7, h);
+        const e0 = createBodyPartGroup(context, 'ear0', -6, -7, h);
         P(e0, 'M -5 -8 Q -20 -18 -33 -12 Q -29 -3 -10 0 Z', face);
         P(e0, 'M -12 -7 Q -23 -12 -28 -10 Q -22 -5 -12 -4 Z', '#8d796c', 'none');
-        const eye = createBodyPartGroup('eye', 10, -4, h);
+        const eye = createBodyPartGroup(context, 'eye', 10, -4, h);
         createSvgEllipse(eye, 7, -3, 2.8, 1.8, '#302a25');
         createSvgCircle(eye, 8, -3.8, .6, '#e9d8b9');
         createSvgEllipse(eye, 19, -6, 1.6, 1.35, '#302a25');
         createSvgCircle(eye, 19.4, -6.5, .4, '#e9d8b9');
         P(h, 'M 14 -1 Q 17 7 23 13', 'none', '#8f806e', .9);
-        const jaw = createBodyPartGroup('jaw', 17, 19, h);
+        const jaw = createBodyPartGroup(context, 'jaw', 17, 19, h);
         P(jaw, 'M 9 18 Q 20 25 31 19 Q 34 25 27 28 Q 17 30 9 22 Z', face, 'none');
         P(jaw, 'M 15 23 Q 22 28 27 24 Q 30 25 32 22', 'none', '#625449', 1.1);
         P(h, 'M 20 14 Q 26 11 32 15 Q 35 19 32 22 Q 26 24 20 19 Z', shade, 'none');
@@ -3663,11 +3639,8 @@
         if (lamb) {
             mount.setAttribute('transform', 'translate(580 300) rotate(-8) scale(1.35)');
         }
-        a.bodyParts = parts;
-        a.legRigs = rigs;
-        parts = save;
-        rigs = sr;
-        groupParent = sp;
+        a.bodyParts = context.bodyParts;
+        a.legRigs = context.legRigs;
     }
     grazingAnimals.forEach(createGrazingSheep);
     // ============================================================================
@@ -3697,16 +3670,13 @@
         if (restDue) {
             for (let a of grazingAnimals) {
                 renderActor(a, a.x, false);
-                const save = parts;
-                parts = a.bodyParts;
                 const q = simulationTimeSeconds + a.seed;
                 const graze = Math.max(0, Math.min(1, (Math.sin(q * .22) + .55) * 1.5));
-                transformBodyPart('body');
+                transformBodyPart(a, 'body');
                 a.poseGraze(graze * graze * (3 - 2 * graze));
                 const blink = Math.pow(Math.max(0, Math.cos(q * 1.1)), 180);
-                transformBodyPart('eye', 0, 0, 0, 1, 1 - .94 * blink);
-                transformBodyPart('jaw', 0, 0, 1.6 * Math.sin(q * 5) * (.3 + .7 * graze));
-                parts = save;
+                transformBodyPart(a, 'eye', 0, 0, 0, 1, 1 - .94 * blink);
+                transformBodyPart(a, 'jaw', 0, 0, 1.6 * Math.sin(q * 5) * (.3 + .7 * graze));
             }
         }
     }
@@ -3945,16 +3915,13 @@
     }
     createShepherdGroup();
     function renderActor(actor, x, isWalking) {
-        const save = parts, sr = rigs;
-        parts = actor.bodyParts;
-        rigs = actor.legRigs;
-        for (let n in parts) {
-            transformBodyPart(n);
+        for (let n in actor.bodyParts) {
+            transformBodyPart(actor, n);
         }
         const q = simulationTimeSeconds + actor.seed;
-        transformBodyPart('body', 0, 0, 0, 1 + .008 * Math.sin(q * 1.5), 1 + .012 * Math.sin(q * 1.5));
-        transformBodyPart('head', 3 * Math.sin(q * .45));
-        transformBodyPart(
+        transformBodyPart(actor, 'body', 0, 0, 0, 1 + .008 * Math.sin(q * 1.5), 1 + .012 * Math.sin(q * 1.5));
+        transformBodyPart(actor, 'head', 3 * Math.sin(q * .45));
+        transformBodyPart(actor, 
             'eye',
             0,
             0,
@@ -3963,23 +3930,23 @@
             actor.actorType === 'Jesuskind' ? 1 : 1 - .9 * Math.exp(-Math.pow(((q % 7) - .2) / .09, 2))
         );
         if (actor.actorType === 'Esel' || actor.actorType === 'Schaf') {
-            transformBodyPart('ear0', 12 * Math.sin(q * 1.4));
-            transformBodyPart('ear1', 8 * Math.sin(q * 1.4 + 1));
+            transformBodyPart(actor, 'ear0', 12 * Math.sin(q * 1.4));
+            transformBodyPart(actor, 'ear1', 8 * Math.sin(q * 1.4 + 1));
         }
         if (actor.actorType === 'Schaf') {
-            transformBodyPart('jaw', 0, 0, 1.2 * Math.sin(q * 4) * Math.max(0, Math.sin(q * .23)));
+            transformBodyPart(actor, 'jaw', 0, 0, 1.2 * Math.sin(q * 4) * Math.max(0, Math.sin(q * .23)));
         }
         if (actor.actorType === 'Ochse') {
             const phase = q % 26, env = Math.min(1, Math.max(0, (phase - 2) / 2), Math.max(0, (16 - phase) / 2)), chew = q * 4.4, swallow = Math.exp(-((phase - 17) ** 2) / .18);
-            transformBodyPart(
+            transformBodyPart(actor, 
                 'jaw',
                 .8 * env * Math.sin(chew),
                 2.1 * env * Math.sin(chew),
                 .9 * env * (1 - Math.cos(chew))
             );
-            transformBodyPart('head', 1.8 * Math.sin(q * .32), 0, -1.5 * swallow);
-            transformBodyPart('nostrils', 0, 0, 0, 1 + .018 * Math.sin(q * 1.5), 1);
-            transformBodyPart('body', 0, 0, 0, 1 + .005 * Math.sin(q * 1.5), 1 + .012 * Math.sin(q * 1.5));
+            transformBodyPart(actor, 'head', 1.8 * Math.sin(q * .32), 0, -1.5 * swallow);
+            transformBodyPart(actor, 'nostrils', 0, 0, 0, 1 + .018 * Math.sin(q * 1.5), 1);
+            transformBodyPart(actor, 'body', 0, 0, 0, 1 + .005 * Math.sin(q * 1.5), 1 + .012 * Math.sin(q * 1.5));
         }
         if (actor.actorType === 'Esel') {
             const cycle = Math.floor(q / 18), hash = Math.sin(cycle * 127.1 + actor.seed * 31.7) * 43758.5453, u = hash - Math.floor(hash), local = q - cycle * 18, start = 3 + u * 7, duration = 1.4 + u * .8;
@@ -3990,45 +3957,45 @@
                 }
                 return Math.sin(Math.PI * p) ** 2 * Math.sin(p * Math.PI * (u > .55 ? 4 : 2));
             };
-            transformBodyPart('tail', 2 * Math.sin(q * .65) + 22 * swing(0));
-            transformBodyPart('tailMid', 2 * Math.sin(q * .65 - .4) + 16 * swing(.10));
-            transformBodyPart('tailTuft', 3 * Math.sin(q * .65 - .8) + 19 * swing(.19));
+            transformBodyPart(actor, 'tail', 2 * Math.sin(q * .65) + 22 * swing(0));
+            transformBodyPart(actor, 'tailMid', 2 * Math.sin(q * .65 - .4) + 16 * swing(.10));
+            transformBodyPart(actor, 'tailTuft', 3 * Math.sin(q * .65 - .8) + 19 * swing(.19));
         }
         else {
-            transformBodyPart('tail', 9 * Math.sin(q * 2) * Math.max(0, Math.sin(q * .31)));
+            transformBodyPart(actor, 'tail', 9 * Math.sin(q * 2) * Math.max(0, Math.sin(q * .31)));
         }
         if (actor.actorType === 'Ochse') {
-            transformBodyPart('ear0', 7 * Math.sin(q * 1.7) * Math.max(0, Math.sin(q * .31)));
-            transformBodyPart('ear1', 5 * Math.sin(q * 1.3) * Math.max(0, Math.sin(q * .27 + 2)));
+            transformBodyPart(actor, 'ear0', 7 * Math.sin(q * 1.7) * Math.max(0, Math.sin(q * .31)));
+            transformBodyPart(actor, 'ear1', 5 * Math.sin(q * 1.3) * Math.max(0, Math.sin(q * .27 + 2)));
             const p = q % 23;
             const swing = lag => {
                 const u = (p - 8 - lag) / 1.8;
                 return u > 0 && u < 1 ? Math.sin(Math.PI * u) ** 2 * Math.sin(2 * Math.PI * u) : 0;
             };
-            transformBodyPart('tail', 9 * swing(0));
-            transformBodyPart('tailMid', 12 * swing(.12));
-            transformBodyPart('tailTuft', 17 * swing(.23));
+            transformBodyPart(actor, 'tail', 9 * swing(0));
+            transformBodyPart(actor, 'tailMid', 12 * swing(.12));
+            transformBodyPart(actor, 'tailTuft', 17 * swing(.23));
         }
         if (actor.resting) {
-            transformBodyPart('head', -9 * Math.max(0, Math.sin(q * .17)));
-            transformBodyPart('eye', 0, 0, 0, 1, .12 + .88 * Math.max(0, Math.sin(q * .12)));
+            transformBodyPart(actor, 'head', -9 * Math.max(0, Math.sin(q * .17)));
+            transformBodyPart(actor, 'eye', 0, 0, 0, 1, .12 + .88 * Math.max(0, Math.sin(q * .12)));
         }
         if (actor.actorType === 'Esel') {
-            transformBodyPart('body', .6 * Math.sin(q * .4), 0, 0, 1, 1 + .012 * Math.sin(q * 1.5));
+            transformBodyPart(actor, 'body', .6 * Math.sin(q * .4), 0, 0, 1, 1 + .012 * Math.sin(q * 1.5));
         }
         if (actor.actorType === 'Jesuskind') {
-            transformBodyPart('arm', 8 * Math.sin(q));
+            transformBodyPart(actor, 'arm', 8 * Math.sin(q));
         }
-        if (parts.robeLight) {
-            parts.robeLight.n.setAttribute('opacity', .10 + .045 * Math.sin(simulationTimeSeconds * .4));
+        if (actor.bodyParts.robeLight) {
+            actor.bodyParts.robeLight.n.setAttribute('opacity', .10 + .045 * Math.sin(simulationTimeSeconds * .4));
         }
-        transformBodyPart('robeHem', (actor.actorType === 'Hirte' && isWalking ? 2.8 * Math.sin((actor.travel ?? 0) / (48 / .65 * actor.scale) * 2 * Math.PI) : .5 * Math.sin(q * .8)) + getWindStrengthAtPosition(x) * (actor.actorType === 'Hirte' ? 5 : .9) * actor.direction);
+        transformBodyPart(actor, 'robeHem', (actor.actorType === 'Hirte' && isWalking ? 2.8 * Math.sin((actor.travel ?? 0) / (48 / .65 * actor.scale) * 2 * Math.PI) : .5 * Math.sin(q * .8)) + getWindStrengthAtPosition(x) * (actor.actorType === 'Hirte' ? 5 : .9) * actor.direction);
         if (isWalking) {
             const distance = actor.travel ?? (1850 - shepherdPositionX);
-            updateWalkingGait(distance / (48 / .65 * actor.scale) * 1.3, 1, false, 0);
+            updateWalkingGait(actor, distance / (48 / .65 * actor.scale) * 1.3, 1, false, 0);
             if (actor.actorType === 'Schaf') {
                 const rest = actor.headRest || 0;
-                transformBodyPart('head', 2.2 * Math.sin(q * .45) + rest * (8 + 2 * Math.sin(q * 1.3)));
+                transformBodyPart(actor, 'head', 2.2 * Math.sin(q * .45) + rest * (8 + 2 * Math.sin(q * 1.3)));
             }
         }
         if (actor.actorType === 'Hirte') {
@@ -4040,8 +4007,6 @@
             'transform',
             `translate(${x} ${actor.y}) scale(${actor.scale * actor.direction} ${actor.scale}) translate(-480 -450)`
         );
-        parts = save;
-        rigs = sr;
     }
     // Decorative architecture and independently animated angels.
     const stableStoneGroup = $('stableStoneLayer'), stableRoofGroup = $('stableRoofLayer');
@@ -4903,13 +4868,13 @@
         const c = interactionController.envelope('child'), m = interactionController.envelope('child', 1, 8), j = interactionController.envelope('child', 2, 8), f = interactionController.envelope('family', 0, 10), l = interactionController.envelope('lamb', 0, 10), st = interactionController.envelope('star', 1, 9);
         if (actor === stationaryActors[2]) {
             const reaction = $('enableAutomaticInteractions').checked ? updateBabyPose(simulationTimeSeconds).mary : 0;
-            transformBodyPart('head', 3 * Math.sin(poseTimeSeconds * .45) + 10 * Math.max(m, reaction) - 7 * f);
+            transformBodyPart(actor, 'head', 3 * Math.sin(poseTimeSeconds * .45) + 10 * Math.max(m, reaction) - 7 * f);
             const reach = Math.max(m, reaction);
-            transformBodyPart('arm', -2 - 17 * reach + 1.4 * Math.sin(poseTimeSeconds * .6));
-            transformBodyPart('maryFore', -28 * reach + 1.8 * Math.sin(poseTimeSeconds * .6 - .25));
-            transformBodyPart('maryHand', -8 * reach + 1.2 * Math.sin(poseTimeSeconds * .6 - .5));
-            transformBodyPart('maryLeft', 1.3 * Math.sin(poseTimeSeconds * .6 + .4));
-            transformBodyPart(
+            transformBodyPart(actor, 'arm', -2 - 17 * reach + 1.4 * Math.sin(poseTimeSeconds * .6));
+            transformBodyPart(actor, 'maryFore', -28 * reach + 1.8 * Math.sin(poseTimeSeconds * .6 - .25));
+            transformBodyPart(actor, 'maryHand', -8 * reach + 1.2 * Math.sin(poseTimeSeconds * .6 - .5));
+            transformBodyPart(actor, 'maryLeft', 1.3 * Math.sin(poseTimeSeconds * .6 + .4));
+            transformBodyPart(actor, 
                 'maryClothFolds',
                 .18 * Math.sin(poseTimeSeconds * .6) + .45 * reach,
                 .4 * reach,
@@ -4920,17 +4885,17 @@
         }
         if (actor === stationaryActors[3]) {
             const reach = Math.max(j, $('enableAutomaticInteractions').checked ? updateBabyPose(simulationTimeSeconds).jose : 0);
-            transformBodyPart('head', 3 * Math.sin(poseTimeSeconds * .45) + 9 * reach - 8 * f);
-            transformBodyPart('arm', -2 - 14 * reach + 1.2 * Math.sin(poseTimeSeconds * .6));
-            transformBodyPart('joseFore', -22 * reach + 1.4 * Math.sin(poseTimeSeconds * .6 - .25));
-            transformBodyPart('joseHand', -6 * reach);
-            transformBodyPart('joseClothFolds', .2 * Math.sin(poseTimeSeconds * .6) + .4 * reach);
+            transformBodyPart(actor, 'head', 3 * Math.sin(poseTimeSeconds * .45) + 9 * reach - 8 * f);
+            transformBodyPart(actor, 'arm', -2 - 14 * reach + 1.2 * Math.sin(poseTimeSeconds * .6));
+            transformBodyPart(actor, 'joseFore', -22 * reach + 1.4 * Math.sin(poseTimeSeconds * .6 - .25));
+            transformBodyPart(actor, 'joseHand', -6 * reach);
+            transformBodyPart(actor, 'joseClothFolds', .2 * Math.sin(poseTimeSeconds * .6) + .4 * reach);
         }
         if (actor === stationaryActors[4]) {
-            parts.babyNimbus.n.setAttribute('opacity', $('showSaints').checked ? (.88 + .10 * Math.sin(simulationTimeSeconds * 2 * Math.PI / 16)) : 0);
+            actor.bodyParts.babyNimbus.n.setAttribute('opacity', $('showSaints').checked ? (.88 + .10 * Math.sin(simulationTimeSeconds * 2 * Math.PI / 16)) : 0);
             const p = updateBabyPose(simulationTimeSeconds);
             const stir = Math.max(c, p.stir), wake = Math.max(p.wake, .75 * c);
-            transformBodyPart(
+            transformBodyPart(actor, 
                 'body',
                 0,
                 0,
@@ -4938,22 +4903,22 @@
                 1 + .012 * Math.sin(poseTimeSeconds * 1.8),
                 1 + .045 * Math.sin(poseTimeSeconds * 1.8) + .035 * stir * Math.sin(poseTimeSeconds * 4)
             );
-            transformBodyPart('head', p.turn + 5 * c, 0, -2 * stir);
-            transformBodyPart('arm', stir * (12 + 9 * Math.sin(poseTimeSeconds * 3)), 0, -5 * stir);
-            transformBodyPart('babyFingers', 8 * stir * Math.sin(poseTimeSeconds * 5));
-            transformBodyPart('babyMouth', 0, 0, 0, 1, 1 + .5 * stir);
-            parts.babyMouth.n.lastElementChild.setAttribute('opacity', Math.max(0, stir * Math.sin(poseTimeSeconds * 2)));
-            parts.eye.n.setAttribute('opacity', 1 - wake);
-            parts.babyOpen.n.setAttribute('opacity', wake);
-            transformBodyPart('babyOpen', 0, 0, 0, 1, Math.max(.1, wake));
+            transformBodyPart(actor, 'head', p.turn + 5 * c, 0, -2 * stir);
+            transformBodyPart(actor, 'arm', stir * (12 + 9 * Math.sin(poseTimeSeconds * 3)), 0, -5 * stir);
+            transformBodyPart(actor, 'babyFingers', 8 * stir * Math.sin(poseTimeSeconds * 5));
+            transformBodyPart(actor, 'babyMouth', 0, 0, 0, 1, 1 + .5 * stir);
+            actor.bodyParts.babyMouth.n.lastElementChild.setAttribute('opacity', Math.max(0, stir * Math.sin(poseTimeSeconds * 2)));
+            actor.bodyParts.eye.n.setAttribute('opacity', 1 - wake);
+            actor.bodyParts.babyOpen.n.setAttribute('opacity', wake);
+            transformBodyPart(actor, 'babyOpen', 0, 0, 0, 1, Math.max(.1, wake));
         }
         if (actor === stationaryActors[0]) {
-            transformBodyPart('ear0', 12 * Math.sin(poseTimeSeconds * 1.4) + 18 * j);
-            transformBodyPart('head', 3 * Math.sin(poseTimeSeconds * .45) + 5 * j);
+            transformBodyPart(actor, 'ear0', 12 * Math.sin(poseTimeSeconds * 1.4) + 18 * j);
+            transformBodyPart(actor, 'head', 3 * Math.sin(poseTimeSeconds * .45) + 5 * j);
         }
         if (actor === stationaryActors[1]) {
-            transformBodyPart('head', 3 * Math.sin(poseTimeSeconds * .45) - 8 * j);
-            transformBodyPart(
+            transformBodyPart(actor, 'head', 3 * Math.sin(poseTimeSeconds * .45) - 8 * j);
+            transformBodyPart(actor, 
                 'jaw',
                 0,
                 0,
@@ -4962,16 +4927,16 @@
         }
         if (actor === stationaryActors[5]) {
             const awake = Math.max(l, Math.pow(Math.max(0, Math.sin(poseTimeSeconds * .075)), 8) * .8), blink = 1 - .9 * Math.exp(-Math.pow(((poseTimeSeconds % 8) - .3) / .11, 2));
-            transformBodyPart('body', 0, 0, 0, 1, 1 + .012 * Math.sin(poseTimeSeconds * 1.35));
-            transformBodyPart('head', 5 - 16 * awake, 0, -2 * awake);
+            transformBodyPart(actor, 'body', 0, 0, 0, 1, 1 + .012 * Math.sin(poseTimeSeconds * 1.35));
+            transformBodyPart(actor, 'head', 5 - 16 * awake, 0, -2 * awake);
             for (let n of ['eyeNear', 'eyeFar']) {
-                transformBodyPart(n, 0, 0, 0, 1, (.09 + .91 * awake) * blink);
+                transformBodyPart(actor, n, 0, 0, 0, 1, (.09 + .91 * awake) * blink);
             }
-            transformBodyPart('ear0', 5 * Math.sin(poseTimeSeconds * 8) * Math.pow(Math.max(0, Math.sin(poseTimeSeconds * .31)), 18));
-            transformBodyPart('ear1', 3 * Math.sin(poseTimeSeconds * 7) * Math.pow(Math.max(0, Math.sin(poseTimeSeconds * .23 + 1)), 20));
+            transformBodyPart(actor, 'ear0', 5 * Math.sin(poseTimeSeconds * 8) * Math.pow(Math.max(0, Math.sin(poseTimeSeconds * .31)), 18));
+            transformBodyPart(actor, 'ear1', 3 * Math.sin(poseTimeSeconds * 7) * Math.pow(Math.max(0, Math.sin(poseTimeSeconds * .23 + 1)), 20));
         }
         if (actor.actorType === 'Hirte') {
-            transformBodyPart('head', 3 * Math.sin(poseTimeSeconds * .45) - 12 * st + 7 * interactionController.envelope('sheep', 1, 7));
+            transformBodyPart(actor, 'head', 3 * Math.sin(poseTimeSeconds * .45) - 12 * st + 7 * interactionController.envelope('sheep', 1, 7));
         }
     }
     $('startTestEvent').onclick = () => interactionController.start($('interactionSelection').value, true);
