@@ -686,7 +686,7 @@
         }
     }
     svgFormattingWhitespace.forEach(node => node.remove());
-    const APP_VERSION = '1.46.103';
+    const APP_VERSION = '1.46.104';
     // Dynamic randomness: native by default; opt in with ?seed=123 before loading.
     // Fixed artwork streams retain their independent seeds.
     function createSeededRandom(seed) {
@@ -2111,7 +2111,7 @@
             }
         }
     }
-    function createArticulatedLeg(context, legIndex, x, y, upperLegLength, lowerLegLength, fillColor, { isAnimal }) {
+    function createArticulatedLeg(context, legIndex, { x, y, upperLegLength, lowerLegLength, fillColor }, { isAnimal }) {
         const upper = createBodyPartGroup(context, 'leg' + legIndex, x, y);
         createSvgPath(
             upper,
@@ -2304,11 +2304,7 @@
             const x = [365, 395, 535, 565][i];
             createArticulatedLeg(context, 
                 i,
-                x,
-                340,
-                53,
-                53,
-                wool ? (i % 2 ? COLORS.genericAnimal.woolTextureLight : COLORS.genericAnimal.woolTextureDark) : (i % 2 ? c : COLORS.genericAnimal.nonWoolTextureShadow),
+                { x, y: 340, upperLegLength: 53, lowerLegLength: 53, fillColor: wool ? (i % 2 ? COLORS.genericAnimal.woolTextureLight : COLORS.genericAnimal.woolTextureDark) : (i % 2 ? c : COLORS.genericAnimal.nonWoolTextureShadow) },
                 { isAnimal: true }
             );
         }
@@ -3206,7 +3202,7 @@
         }
         // Legs behind the tunic; use distance-driven inverse kinematics.
         for (let i = 0; i < 2; i++) {
-            createArticulatedLeg(context, i, 474 + i * 12, 340, 55, 55, i ? COLORS.shepherdBody.nearLeg : COLORS.shepherdBody.farLeg, { isAnimal: false });
+            createArticulatedLeg(context, i, { x: 474 + i * 12, y: 340, upperLegLength: 55, lowerLegLength: 55, fillColor: i ? COLORS.shepherdBody.nearLeg : COLORS.shepherdBody.farLeg }, { isAnimal: false });
             const n = context.bodyParts['leg' + i].element;
             context.rootElement.insertBefore(n, bodyGroup);
             for (const k of ['leg', 'knee', 'foot']) {
@@ -3534,7 +3530,7 @@
             1.8
         );
     }
-    function createFallbackHumanBody(context, mary, jose, robe, shade, light, trim) {
+    function createFallbackHumanBody(context, { mary, jose, robe, shade, light, trim }) {
         const bodyGroup = createBodyPartGroup(context, 'body', 480, 330);
         createSvgPath(bodyGroup, 'M 450 245 Q 480 230 510 245 L 545 423 Q 480 446 415 423 Z', robe);
         const hem = createBodyPartGroup(context, 'robeHem', 480, 350, bodyGroup);
@@ -3596,13 +3592,13 @@
         }
         for (let i = 0; i < 2; i++) {
             const x = 460 + i * 40;
-            createArticulatedLeg(context, i, x, 350, 48, 48, COLORS.fallbackFigures.legBase, { isAnimal: false });
+            createArticulatedLeg(context, i, { x, y: 350, upperLegLength: 48, lowerLegLength: 48, fillColor: COLORS.fallbackFigures.legBase }, { isAnimal: false });
         }
         const jose = actorType === ACTOR_TYPE.JOSEPH;
         const shade = mary ? COLORS.fallbackFigures.maryShade : jose ? COLORS.fallbackFigures.josephShade : COLORS.fallbackFigures.defaultShade;
         const light = mary ? COLORS.fallbackFigures.maryHighlight : jose ? COLORS.fallbackFigures.josephHighlight : COLORS.fallbackFigures.defaultHighlight;
         const trim = mary ? COLORS.fallbackFigures.maryTrim : jose ? COLORS.fallbackFigures.josephTrim : COLORS.fallbackFigures.defaultTrim;
-        createFallbackHumanBody(context, mary, jose, robe, shade, light, trim);
+        createFallbackHumanBody(context, { mary, jose, robe, shade, light, trim });
         createFallbackHumanHead(context, actorType, mary);
         const armGroup = createBodyPartGroup(context, 'arm', 505, 265);
         createSvgPath(armGroup, 'M 493 260 Q 516 250 526 272 L 548 319 530 330 505 295 Z', robe);
@@ -4177,7 +4173,7 @@
             parent
         );
     }
-    function createMasonryTexture(parentGroup, textureId, outlinePath, x, y, width, height, colors) {
+    function createMasonryTexture(parentGroup, textureId, outlinePath, { x, y, width, height, colors }) {
         const clip = createSvgElement('clipPath', { id: textureId }, cityDefs);
         createCityPath(clip, outlinePath, COLORS.shared.clipMaskWhite);
         const layer = createSvgElement('g', { 'clip-path': `url(#${textureId})` }, parentGroup);
@@ -4200,7 +4196,7 @@
             }
         }
     }
-    function createCityWindow(parentGroup, x, y, width, height, isLit, isArched) {
+    function createCityWindow(parentGroup, { x, y, width, height, isLit, isArched }) {
         const d = isArched ? `M${x - width / 2} ${y + height / 2}v-${height * .65}q${width / 2} -${height * .7} ${width} 0v${height * .65}Z` : `M${x - width / 2} ${y - height / 2}h${width}v${height}h-${width}Z`;
         createCityPath(parentGroup, d, COLORS.town.windowRecess, COLORS.town.windowFrame, 1.3);
         if (isLit) {
@@ -4212,7 +4208,7 @@
         }
         createCityPath(parentGroup, `M ${x - width / 2 - 1} ${y + height / 2 + 1} h ${width + 2}`, 'none', COLORS.town.windowSill, 1.5);
     }
-    function createCityHouse(x, y, width, height, houseIndex, roof, windows) {
+    function createCityHouse({ x, y, width, height, houseIndex, roof, windows }) {
         const g = createSvgElement('g', {}, town);
         // Each house sits on a shallow stone platform, with a darker retaining face.
         const dep = 12 + houseIndex % 3 * 5;
@@ -4261,7 +4257,7 @@
             1.3
         );
         createCityPath(g, d, c, COLORS.town.houseFacadeOutline, 1.4);
-        createMasonryTexture(g, 'cityStoneClip_' + houseIndex, d, x, t, width, height, [COLORS.town.houseStoneLight, COLORS.town.houseStoneShadow, COLORS.town.houseStoneMiddle]);
+        createMasonryTexture(g, 'cityStoneClip_' + houseIndex, d, { x, y: t, width, height, colors: [COLORS.town.houseStoneLight, COLORS.town.houseStoneShadow, COLORS.town.houseStoneMiddle] });
         createCityPath(
             g,
             `M${x} ${t}l${depth} -${dy} ${width} 1 -${depth} ${dy}Z`,
@@ -4298,7 +4294,7 @@
             }
         }
         for (let [fx, fy, ww, hh, lit, arch] of windows) {
-            createCityWindow(g, x + width * fx, t + height * fy, ww, hh, lit, arch);
+            createCityWindow(g, { x: x + width * fx, y: t + height * fy, width: ww, height: hh, isLit: lit, isArched: arch });
         }
         if (houseIndex % 3 !== 1) {
             const dx = x + width * (houseIndex % 2 ? .7 : .28);
@@ -4322,7 +4318,7 @@
         [1620, 548, 57, 58, 'flat', [W(.3, .34, 9, 13), W(.73, .46, 7, 10)]],
         [1288, 550, 51, 48, 'flat', [W(.5, .35, 8, 11)]],
         [1500, 548, 49, 43, 'flat', [W(.5, .36, 8, 11)]]
-    ].forEach(([x, y, w, h, r, ws], i) => createCityHouse(x, y, w, h, i, r, ws));
+    ].forEach(([x, y, w, h, r, ws], i) => createCityHouse({ x, y, width: w, height: h, houseIndex: i, roof: r, windows: ws }));
     const townWallGroup = createSvgElement('g', {}, town);
     const townWallOutline = `M 1175 535
         Q 1210 530 1240 535
@@ -4336,7 +4332,7 @@
         L 1175 580
         Z`;
     createCityPath(townWallGroup, townWallOutline, COLORS.town.platformTopAndCityWall, COLORS.town.cityWallOutline, 1.8);
-    createMasonryTexture(townWallGroup, 'cityWallClip', townWallOutline, 1175, 515, 525, 65, [COLORS.town.cityWallStoneLight, COLORS.town.cityWallStoneShadow, COLORS.town.cityWallStoneMiddle]);
+    createMasonryTexture(townWallGroup, 'cityWallClip', townWallOutline, { x: 1175, y: 515, width: 525, height: 65, colors: [COLORS.town.cityWallStoneLight, COLORS.town.cityWallStoneShadow, COLORS.town.cityWallStoneMiddle] });
     createCityPath(town, 'M 1420 559 V 533 Q 1445 501 1470 533 V 557 Z', COLORS.town.gateFrame, COLORS.town.gateFrameOutline, 2);
     createCityPath(town, 'M 1428 559 V 534 Q 1445 511 1462 534 V 559 Z', COLORS.town.gateRecess);
     createCityPath(town, 'M 1437 548 H 1453 L 1455 562 H 1435 Z', COLORS.town.gateRoad);
@@ -4358,7 +4354,7 @@
     // ============================================================================
     // Foreground animal construction and poses
     // ============================================================================
-    function createOxHead(context, rootGroup, drawStyledPath, horn, face, muzzle, coat, fur) {
+    function createOxHead(context, rootGroup, drawStyledPath, { horn, face, muzzle, coat }, fur) {
         const headRig = createBodyPartGroup(context, 'head', 495, 377, rootGroup);
         const headGroup = createSvgElement(
             'g',
@@ -4392,7 +4388,7 @@
             Q 467 350 459 325
             Z`;
         drawStyledPath(headGroup, oxHeadOutline, face);
-        fur(headGroup, 'oxHeadClip', oxHeadOutline, 456, 298, 86, 88, 100);
+        fur(headGroup, 'oxHeadClip', oxHeadOutline, { x: 456, y: 298, w: 86, h: 88, count: 100 });
         drawStyledPath(
             headGroup,
             'M 470 316 Q 478 308 487 313 M 510 312 Q 521 309 530 320 M 481 341 Q 475 352 479 361 M 519 340 Q 527 350 524 359',
@@ -4448,7 +4444,7 @@
             seed = advanceRandomSeed(seed);
             return randomSeedToUnitInterval(seed);
         };
-        function fur(parent, id, clipOutline, x, y, w, h, count) {
+        function fur(parent, id, clipOutline, { x, y, w, h, count }) {
             const c = createSvgElement('clipPath', { id }, defs);
             drawStyledPath(c, clipOutline, COLORS.shared.clipMaskWhite, 'none');
             const t = createSvgElement('g', { 'clip-path': `url(#${id})` }, parent);
@@ -4515,7 +4511,7 @@
             COLORS.oxBody.bellyShadow,
             'none'
         ).setAttribute('opacity', .32);
-        fur(bodyGroup, 'oxBodyClip', oxBodyOutline, 310, 340, 268, 115, 390);
+        fur(bodyGroup, 'oxBodyClip', oxBodyOutline, { x: 310, y: 340, w: 268, h: 115, count: 390 });
         // Folded limbs: open creases, soft coat transitions and rounded cloven hooves.
         const limb = grad('oxLimbGradient', [[0, COLORS.oxBody.limbGradientStart], [.55, COLORS.oxBody.limbGradientMiddle], [1, COLORS.oxBody.limbGradientEnd]]);
         const hoof = grad('oxHoofGradient', [[0, COLORS.oxBody.hoofGradientStart], [.55, COLORS.oxBody.hoofGradientMiddle], [1, COLORS.oxBody.hoofGradientEnd]]);
@@ -4556,9 +4552,9 @@
         drawStyledPath(r, 'M 485 418 Q 499 423 510 417 M 466 430 Q 475 427 484 425', 'none', COLORS.oxBody.legShadowCrease, 1.1).setAttribute('opacity', .45);
         // Independent texture seed keeps head texture deterministic.
         const limbSeed = seed;
-        fur(r, 'oxHindFurGradient', oxHindLegOutline, 328, 379, 117, 69, 85);
-        fur(r, 'oxFarFurGradient', oxFarForelegOutline, 515, 390, 53, 50, 40);
-        fur(r, 'oxNearFurGradient', oxNearForelegOutline, 450, 381, 75, 64, 75);
+        fur(r, 'oxHindFurGradient', oxHindLegOutline, { x: 328, y: 379, w: 117, h: 69, count: 85 });
+        fur(r, 'oxFarFurGradient', oxFarForelegOutline, { x: 515, y: 390, w: 53, h: 50, count: 40 });
+        fur(r, 'oxNearFurGradient', oxNearForelegOutline, { x: 450, y: 381, w: 75, h: 64, count: 75 });
         seed = limbSeed;
         for (const [d, crease] of [
             ['M 427 437 Q 434 432 443 435 Q 448 437 448 442 Q 446 447 437 447 Q 428 447 426 443 Z', 'M 438 437 q 1 4 0 8'],
@@ -4568,7 +4564,7 @@
             drawStyledPath(r, d, hoof, COLORS.oxBody.hoofOutline, .8);
             drawStyledPath(r, crease, 'none', COLORS.oxBody.hoofSplit, .9).setAttribute('opacity', .65);
         }
-        createOxHead(context, r, drawStyledPath, horn, face, muzzle, coat, fur);
+        createOxHead(context, r, drawStyledPath, { horn, face, muzzle, coat }, fur);
         actor.bodyParts = context.bodyParts;
         actor.legRigs = context.legRigs;
     }
@@ -4783,7 +4779,7 @@
         actor.bodyParts = context.bodyParts;
         actor.legRigs = context.legRigs;
     }
-    function drawFleece(drawStyledPath, parent, nextRandom, x, y, width, height, highlightColor, shadowColor, count = 90) {
+    function drawFleece(drawStyledPath, parent, nextRandom, { x, y, width, height, highlightColor, shadowColor, count = 90 }) {
         const paths = ['', '', ''];
         for (let i = 0; i < count; i++) {
             const u = nextRandom() * 2 - 1;
@@ -4847,7 +4843,7 @@
             seed = advanceRandomSeed(seed);
             return randomSeedToUnitInterval(seed);
         };
-        drawFleece(drawStyledPath, tex, rnd, 367, 323, 190, 120, COLORS.restingLamb.fleeceCurlLight, COLORS.restingLamb.fleeceCurlShadow, 150);
+        drawFleece(drawStyledPath, tex, rnd, { x: 367, y: 323, width: 190, height: 120, highlightColor: COLORS.restingLamb.fleeceCurlLight, shadowColor: COLORS.restingLamb.fleeceCurlShadow, count: 150 });
         // Near folded foreleg and hind hoof overlap the fleece, not the ground.
         drawStyledPath(
             rootGroup,
@@ -5024,7 +5020,7 @@
             seed = advanceRandomSeed(seed);
             return randomSeedToUnitInterval(seed);
         }
-        drawFleece(drawSheepPath, b, nextRandom, 383, 273, 185, 106, COLORS.grazingSheep.fleeceCurlLight, shade, 145);
+        drawFleece(drawSheepPath, b, nextRandom, { x: 383, y: 273, width: 185, height: 106, highlightColor: COLORS.grazingSheep.fleeceCurlLight, shadowColor: shade, count: 145 });
         // Neck is a continuous deforming silhouette, anchored inside the shoulder.
         const neck = drawSheepPath(b, '', wool, 'none');
         const clipId = 'grazingSheepNeckClip_' + sheepIndex;
@@ -5199,7 +5195,7 @@
             seed = advanceRandomSeed(seed);
             return randomSeedToUnitInterval(seed);
         }
-        drawFleece(drawSheepPath, b, nextRandom, 383, 273, 185, 106, COLORS.walkingSheep.fleeceCurlLight, shade, 145);
+        drawFleece(drawSheepPath, b, nextRandom, { x: 383, y: 273, width: 185, height: 106, highlightColor: COLORS.walkingSheep.fleeceCurlLight, shadowColor: shade, count: 145 });
         // Neck is a continuous deforming silhouette, anchored inside the shoulder.
         const neck = drawSheepPath(b, '', wool, 'none');
         const clipId = 'walkingSheepNeckClip_' + sheepIndex;
