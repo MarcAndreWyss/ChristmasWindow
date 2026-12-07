@@ -686,7 +686,7 @@
         }
     }
     svgFormattingWhitespace.forEach(node => node.remove());
-    const APP_VERSION = '1.46.92';
+    const APP_VERSION = '1.46.93';
     // Dynamic randomness: native by default; opt in with ?seed=123 before loading.
     // Fixed artwork streams retain their independent seeds.
     function createSeededRandom(seed) {
@@ -1923,6 +1923,12 @@
     const SHEPHERD_LAMP_OFFSET_Y = 76.5;
     const ACTOR_LIGHT_SAMPLE_OFFSET_Y = 35;
     const FAMILY_LIGHT_CENTER_X = 535;
+    const SHADOW_MIN_RADIUS_Y = 3;
+    const SHADOW_BASE_RADIUS_Y = 8;
+    const SHADOW_MAX_OFFSET_X = 22;
+    const SHADOW_OFFSET_FACTOR = .065;
+    const FAMILY_SHADOW_STRENGTH_FACTOR = 3;
+    const ROUTE_MODE = Object.freeze({ BOTH: 'both', BEHIND: 'behind' });
     const RESTING_SHADOW_RADIUS = 105;
     const SHEEP_SHADOW_RADIUS = 55;
     const LARGE_ANIMAL_SHADOW_RADIUS = 75;
@@ -6232,13 +6238,13 @@
     // ============================================================================
     // Local lighting and contact shadows
     // ============================================================================
-    function smoothShadow(progress) {
+    function smoothShadowProgress(progress) {
         progress = clamp(progress, 0, 1);
         return progress * progress * (3 - 2 * progress);
     }
     function calculateLampInfluence(lampX) {
-        const left = ['both', 'behind'].includes($('route').value) ? 188 : 1028;
-        return herdState.herdWaitSeconds <= 0 && herdState.wanderingHerd[0]?.root.style.visibility !== 'hidden' ? smoothShadow((lampX - left + 30) / 60) * smoothShadow((1732 + 30 - lampX) / 60) : 0;
+        const left = [ROUTE_MODE.BOTH, ROUTE_MODE.BEHIND].includes($('route').value) ? 188 : 1028;
+        return herdState.herdWaitSeconds <= 0 && herdState.wanderingHerd[0]?.root.style.visibility !== 'hidden' ? smoothShadowProgress((lampX - left + 30) / 60) * smoothShadowProgress((1732 + 30 - lampX) / 60) : 0;
     }
     const getLightFlicker = (() => {
         let lastFlickerTimeSeconds;
@@ -6332,7 +6338,7 @@
         const lighting = actor.lightingResources;
         const lampDistance = Math.hypot(sceneX - lampX, (actor.y - ACTOR_LIGHT_SAMPLE_OFFSET_Y) - lampY);
         const flicker = getLightFlicker();
-        const influence = isFamily ? 0 : calculateLampInfluence(lampX) * clamp(power, 0, 1) * (1 - smoothShadow((lampDistance - LAMP_FULL_INFLUENCE_RADIUS) / LAMP_FALLOFF_DISTANCE));
+        const influence = isFamily ? 0 : calculateLampInfluence(lampX) * clamp(power, 0, 1) * (1 - smoothShadowProgress((lampDistance - LAMP_FULL_INFLUENCE_RADIUS) / LAMP_FALLOFF_DISTANCE));
         const warm = isFamily ? power * (FAMILY_LIGHT_BASE + FAMILY_LIGHT_PULSE_AMPLITUDE * Math.sin(simulationClock.timeSeconds * 2 * Math.PI / FAMILY_LIGHT_PULSE_SECONDS)) * Math.exp(-Math.abs(sceneX - FAMILY_LIGHT_CENTER_X) / FAMILY_LIGHT_FALLOFF_DISTANCE) : influence * flicker * (isLeader ? SHEPHERD_LIGHT_WARMTH : HERD_LIGHT_WARMTH);
         const cool = isFamily ? 0 : OUTDOOR_COOL_TINT;
         updateActorColorMatrix(lighting, enabled, refreshColorMatrix, warm, cool);
@@ -6348,9 +6354,9 @@
         }
         const visible = enabled && actor.root.style.visibility !== 'hidden';
         const rx = getActorBaseShadowRadius(actor) * actor.scale;
-        const ry = Math.max(3, 8 * actor.scale);
-        const strength = isFamily ? Math.min(1, warm * 3) : influence * flicker;
-        const offset = Math.max(-22, Math.min(22, (sceneX - (isFamily ? FAMILY_LIGHT_CENTER_X : lampX)) * .065)) * strength;
+        const ry = Math.max(SHADOW_MIN_RADIUS_Y, SHADOW_BASE_RADIUS_Y * actor.scale);
+        const strength = isFamily ? Math.min(1, warm * FAMILY_SHADOW_STRENGTH_FACTOR) : influence * flicker;
+        const offset = Math.max(-SHADOW_MAX_OFFSET_X, Math.min(SHADOW_MAX_OFFSET_X, (sceneX - (isFamily ? FAMILY_LIGHT_CENTER_X : lampX)) * SHADOW_OFFSET_FACTOR)) * strength;
         if (!visible) {
             for (const node of [lighting.shadow, lighting.cast]) {
                 let cachedShadow = shadowAttributeCache.get(node);
@@ -7350,7 +7356,7 @@
             const fade = Math.sin(Math.PI * u) ** .8;
             const height = 119 * Math.min(1, u * 6, (1 - u) * 5);
             const x = dustState.dustDevilPositionX + u * 130;
-            const y = getRoadY(x) + Math.sin(u * 3) * 5;
+            const y = calculateRoadYAtSceneX(x) + Math.sin(u * 3) * 5;
             const bend = h => h * (13 + 6.5 * Math.sin(age * 1.1 + h * 2));
             const radius = h => 11.5 + 16.5 * h;
             dustDevilBase.setAttribute('cx', x);
@@ -8020,13 +8026,13 @@
     const frameDeadline = (() => {
         let nextFrameDeadlineMs = 0;
         // Advance the deadline only when a frame is eligible to render.
-        function advanceFrameDeadline(now, cap) {
-            if (cap && now + FRAME_TOLERANCE_MS < nextFrameDeadlineMs) {
+        function advanceFrameDeadline(nowMs, frameRateCap) {
+            if (frameRateCap && nowMs + FRAME_TOLERANCE_MS < nextFrameDeadlineMs) {
                 return false;
             }
-            if (cap) {
-                const step = MILLISECONDS_PER_SECOND / cap;
-                nextFrameDeadlineMs = nextFrameDeadlineMs ? Math.max(nextFrameDeadlineMs + step, now) : now + step;
+            if (frameRateCap) {
+                const step = MILLISECONDS_PER_SECOND / frameRateCap;
+                nextFrameDeadlineMs = nextFrameDeadlineMs ? Math.max(nextFrameDeadlineMs + step, nowMs) : nowMs + step;
             }
             else {
                 nextFrameDeadlineMs = 0;
@@ -8103,7 +8109,7 @@
         return points.reverse();
     })();
     // Scene-space X maps to the painted road Y; outside the route use its endpoints.
-    function getRoadY(sceneX) {
+    function calculateRoadYAtSceneX(sceneX) {
         const routePoints = sampledRoadRoute;
         if (sceneX <= routePoints[0].x) {
             return routePoints[0].y;
@@ -8145,9 +8151,9 @@
                 updateMeteors(meteorDeltaSeconds);
             }
         },
-        updateWindAndInteraction(deltaSeconds, now, cap) {
+        updateWindAndInteraction(deltaSeconds, nowMs, frameRateCap) {
             windUpdateBuffer.accumulate(deltaSeconds);
-            if (animationScheduler.consumeScheduledUpdate(SUBSYSTEM.WIND, now, cap)) {
+            if (animationScheduler.consumeScheduledUpdate(SUBSYSTEM.WIND, nowMs, frameRateCap)) {
                 windUpdateBuffer.flush();
             }
             interactionController.update(deltaSeconds);
@@ -8160,9 +8166,9 @@
     });
 
     const herdSystem = Object.freeze({
-        updateRouteLayers(both, behind) {
+        updateRouteLayers(useBothRoutes, useBehindRoute) {
             const walk = $('distantWalkingLayer');
-            if (behind || both) {
+            if (useBehindRoute || useBothRoutes) {
                 if (walk.parentNode !== $('windowSvg') || walk.nextElementSibling !== $('stableBackdrop')) {
                     $('windowSvg').insertBefore(walk, $('stableBackdrop'));
                 }
@@ -8173,16 +8179,16 @@
             setCachedSvgAttribute(
                 $('walkingAreaRect'),
                 'x',
-                (both || behind) ? WINDOW_MARGIN : RIGHT_WINDOW_START
+                (useBothRoutes || useBehindRoute) ? WINDOW_MARGIN : RIGHT_WINDOW_START
             );
             setCachedSvgAttribute(
                 $('walkingAreaRect'),
                 'width',
-                (both || behind) ? VISIBLE_SCENE_WIDTH : WINDOW_WIDTH
+                (useBothRoutes || useBehindRoute) ? VISIBLE_SCENE_WIDTH : WINDOW_WIDTH
             );
             setDisplayIfChanged($('legacyHillShape'), 'none');
         },
-        advanceMovement(deltaSeconds, both, behind) {
+        advanceMovement(deltaSeconds, useBothRoutes, useBehindRoute) {
             if (herdState.herdWaitSeconds > 0) {
                 herdState.herdWaitSeconds -= deltaSeconds;
                 if (herdState.herdWaitSeconds <= 0) {
@@ -8192,35 +8198,35 @@
             else {
                 herdState.shepherdPositionX -= HERD_SPEED * deltaSeconds * interactionController.speedFactor;
                 updateSheepHerd(deltaSeconds);
-                if (hasHerdExited(behind ? HERD_BEHIND_EXIT_X : both ? WINDOW_MARGIN : RIGHT_WINDOW_START)) {
+                if (hasHerdExited(useBehindRoute ? HERD_BEHIND_EXIT_X : useBothRoutes ? WINDOW_MARGIN : RIGHT_WINDOW_START)) {
                     herdState.herdWaitSeconds = EVENT_TIMING.herdRepeatMin + nextSceneRandom() * EVENT_TIMING.herdRepeatRange;
                 }
             }
         },
-        updateActorPoses(restPoseUpdateDue, both, behind) {
-            for (const k of [SUBSYSTEM.WALK, SUBSYSTEM.CAMEL]) {
-                animationScheduler.countUpdate(k);
+        updateActorPoses(restPoseUpdateDue, useBothRoutes, useBehindRoute) {
+            for (const subsystemKey of [SUBSYSTEM.WALK, SUBSYSTEM.CAMEL]) {
+                animationScheduler.countUpdate(subsystemKey);
             }
             if (restPoseUpdateDue) {
-                for (let a of stationaryActors) {
-                    renderStationaryActor(a, a.x);
+                for (const actor of stationaryActors) {
+                    renderStationaryActor(actor, actor.x);
                 }
             }
-            for (let a of herdState.wanderingHerd) {
-                const x = a.actorType === ACTOR_TYPE.SHEPHERD ? herdState.shepherdPositionX : a.positionX;
-                a.y = getRoadY(x) + (a.actorType === ACTOR_TYPE.SHEEP ? Math.max(-HERD_ROUTE_MAX_OFFSET, Math.min(HERD_ROUTE_MAX_OFFSET, a.routeBaseY - HERD_ROUTE_REFERENCE_Y)) : 0);
-                const visibility = behind && x < HERD_BEHIND_HIDE_X ? 'hidden' : '';
-                if (a.root.style.visibility !== visibility) {
-                    a.root.style.visibility = visibility;
+            for (const actor of herdState.wanderingHerd) {
+                const x = actor.actorType === ACTOR_TYPE.SHEPHERD ? herdState.shepherdPositionX : actor.positionX;
+                actor.y = calculateRoadYAtSceneX(x) + (actor.actorType === ACTOR_TYPE.SHEEP ? Math.max(-HERD_ROUTE_MAX_OFFSET, Math.min(HERD_ROUTE_MAX_OFFSET, actor.routeBaseY - HERD_ROUTE_REFERENCE_Y)) : 0);
+                const visibility = useBehindRoute && x < HERD_BEHIND_HIDE_X ? 'hidden' : '';
+                if (actor.root.style.visibility !== visibility) {
+                    actor.root.style.visibility = visibility;
                 }
-                if (a.root.style.visibility !== 'hidden' && isWithinVisibleBounds(x, 220 * a.scale + 70, (both || behind) ? WINDOW_MARGIN : RIGHT_WINDOW_START)) {
-                    renderWalkingActor(a, x);
+                if (actor.root.style.visibility !== 'hidden' && isWithinVisibleBounds(x, 220 * actor.scale + 70, (useBothRoutes || useBehindRoute) ? WINDOW_MARGIN : RIGHT_WINDOW_START)) {
+                    renderWalkingActor(actor, x);
                 }
                 else {
                     setCachedSvgAttribute(
-                        a.root,
+                        actor.root,
                         'transform',
-                        `translate(${x} ${a.y}) scale(${a.scale * a.direction} ${a.scale}) translate(-480 -450)`
+                        `translate(${x} ${actor.y}) scale(${actor.scale * actor.direction} ${actor.scale}) translate(-480 -450)`
                     );
                 }
             }
@@ -8297,8 +8303,8 @@
     });
 
     const frameStatusSystem = Object.freeze({
-        update(statusDue, rate) {
-            if (statusDue) {
+        update(statusUpdateDue, rate) {
+            if (statusUpdateDue) {
                 $('windowRateText').value = rate.toFixed(1) + '×';
                 $('windowInfo').textContent = herdState.herdWaitSeconds > 0 ? 'Nächste Gruppe in ' + Math.ceil(herdState.herdWaitSeconds) + ' s' : 'Hirte mit ' + (herdState.wanderingHerd.length - 1) + ' Schafen' + (herdState.wanderingHerd.some(a => a.lamb) ? ' (mit Lamm)' : '');
             }
@@ -8308,52 +8314,52 @@
     const angelSystem = Object.freeze({ update: updateAngelsAndDust });
 
     // Coordinate scheduling, simulation and rendering; schedule exactly one successor.
-    function animationFrame(now) {
+    function animationFrame(nowMs) {
         try {
-            runAnimationFrame(now);
+            runAnimationFrame(nowMs);
         }
         catch (error) {
             console.error('Animation stopped after an unexpected frame error.', error);
             $('windowInfo').textContent = 'Animationsfehler – bitte Seite neu laden.';
         }
     }
-    function runAnimationFrame(now) {
-        const meteorDeltaSeconds = performanceMonitor.updateClock(now);
+    function runAnimationFrame(nowMs) {
+        const meteorDeltaSeconds = performanceMonitor.updateClock(nowMs);
         atmosphereSystem.updateMeteors(meteorDeltaSeconds);
         performanceMonitor.countFrame();
         if (document.hidden) {
-            performanceMonitor.suspendSampling(now);
+            performanceMonitor.suspendSampling(nowMs);
             animationScheduler.invalidate();
             windUpdateBuffer.reset();
-            simulationClock.rebase(now);
+            simulationClock.rebase(nowMs);
             frameDeadline.reset();
             requestAnimationFrame(animationFrame);
             return;
         }
-        const cap = +$('perfProfile').value;
-        if (!frameDeadline.advance(now, cap)) {
+        const frameRateCap = +$('perfProfile').value;
+        if (!frameDeadline.advance(nowMs, frameRateCap)) {
             requestAnimationFrame(animationFrame);
             return;
         }
         const frameCpuStartMs = performance.now();
-        let deltaSeconds = simulationClock.consumeFrameDelta(now);
+        let deltaSeconds = simulationClock.consumeFrameDelta(nowMs);
         {
             const rate = +$('windowRate').value;
             deltaSeconds = simulationClock.advance(deltaSeconds, rate);
-            const restPoseUpdateDue = animationScheduler.consumeScheduledUpdate(SUBSYSTEM.REST_POSE, now, cap);
-            const lightUpdateDue = animationScheduler.consumeScheduledUpdate(SUBSYSTEM.LIGHTING, now, cap);
-            const starUpdateDue = animationScheduler.consumeScheduledUpdate(SUBSYSTEM.STAR, now, cap);
-            const cloudUpdateDue = animationScheduler.consumeScheduledUpdate(SUBSYSTEM.CLOUD, now, cap);
-            const angelDue = animationScheduler.consumeScheduledUpdate(SUBSYSTEM.ANGEL, now, cap);
-            const statusDue = animationScheduler.consumeScheduledUpdate(SUBSYSTEM.STATUS, now, cap);
-            atmosphereSystem.updateWindAndInteraction(deltaSeconds, now, cap);
-            const both = $('route').value === 'both';
-            const behind = $('route').value === 'behind';
-            herdSystem.updateRouteLayers(both, behind);
-            herdSystem.advanceMovement(deltaSeconds, both, behind);
+            const restPoseUpdateDue = animationScheduler.consumeScheduledUpdate(SUBSYSTEM.REST_POSE, nowMs, frameRateCap);
+            const lightUpdateDue = animationScheduler.consumeScheduledUpdate(SUBSYSTEM.LIGHTING, nowMs, frameRateCap);
+            const starUpdateDue = animationScheduler.consumeScheduledUpdate(SUBSYSTEM.STAR, nowMs, frameRateCap);
+            const cloudUpdateDue = animationScheduler.consumeScheduledUpdate(SUBSYSTEM.CLOUD, nowMs, frameRateCap);
+            const angelUpdateDue = animationScheduler.consumeScheduledUpdate(SUBSYSTEM.ANGEL, nowMs, frameRateCap);
+            const statusUpdateDue = animationScheduler.consumeScheduledUpdate(SUBSYSTEM.STATUS, nowMs, frameRateCap);
+            atmosphereSystem.updateWindAndInteraction(deltaSeconds, nowMs, frameRateCap);
+            const useBothRoutes = $('route').value === ROUTE_MODE.BOTH;
+            const useBehindRoute = $('route').value === ROUTE_MODE.BEHIND;
+            herdSystem.updateRouteLayers(useBothRoutes, useBehindRoute);
+            herdSystem.advanceMovement(deltaSeconds, useBothRoutes, useBehindRoute);
             poseBatch.begin();
             try {
-                herdSystem.updateActorPoses(restPoseUpdateDue, both, behind);
+                herdSystem.updateActorPoses(restPoseUpdateDue, useBothRoutes, useBehindRoute);
                 caravanSystem.updatePoses();
                 lightingSystem.updateStar(lightUpdateDue);
                 atmosphereSystem.updateSkyAndAmbientEffects(cloudUpdateDue, starUpdateDue, lightUpdateDue, restPoseUpdateDue);
@@ -8363,13 +8369,13 @@
                 poseBatch.end();
             }
             lightingSystem.updateActors(lightUpdateDue);
-            if (angelDue) {
+            if (angelUpdateDue) {
                 angelSystem.update();
             }
-            frameStatusSystem.update(statusDue, rate);
+            frameStatusSystem.update(statusUpdateDue, rate);
             animationScheduler.completeFrame();
         }
-        performanceMonitor.record(now, performance.now() - frameCpuStartMs);
+        performanceMonitor.record(nowMs, performance.now() - frameCpuStartMs);
         requestAnimationFrame(animationFrame);
     }
     // Playback commands coordinate simulation state and UI feedback.
