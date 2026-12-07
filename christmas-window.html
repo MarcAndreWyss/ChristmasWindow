@@ -7,7 +7,7 @@
  * SVG IDs and external identifiers remain stable for compatibility.
  * Simulation time, wall-clock scheduling and render cadence are distinct.
  */
-const APP_VERSION = '1.46.29';
+const APP_VERSION = '1.46.30';
 const svgAttributeCache = new WeakMap();
 function setCachedSvgAttribute(n, k, v) { v = String(v); let c = svgAttributeCache.get(n); if (!c) {
     c = Object.create(null);
@@ -37,6 +37,27 @@ function flushPoseTransforms() { for (const [n, raw] of pendingPoseTransforms) {
 } pendingPoseTransforms.clear(); }
 function el(tag, a, parent) { let n = document.createElementNS(ns, tag); for (let k in a)
     n.setAttribute(k, a[k]); parent.append(n); return n; }
+// Shared SVG path factories preserve each caller's stroke defaults and join style.
+function createStyledPathDrawer(defaultStroke, defaultWidth, roundedJoin = true) {
+    return (parent, d, fill, stroke = defaultStroke, width = defaultWidth) => {
+        const attributes = { d, fill, stroke, 'stroke-width': width, 'stroke-linecap': 'round' };
+        if (roundedJoin) attributes['stroke-linejoin'] = 'round';
+        return el('path', attributes, parent);
+    };
+}
+// Advance a deterministic 32-bit random stream without sharing its state.
+function advanceRandomSeed(seed) {
+    return (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+}
+function randomSeedToUnitInterval(seed) {
+    return seed / 4294967296;
+}
+// Three-stop gradients used by the human figure artwork.
+function createFigureGradient(parent, id, colors, y1, y2) {
+    const gradient = el('linearGradient', { id, x1: '0%', y1, x2: '100%', y2 }, parent);
+    colors.forEach((color, index) => el('stop', { offset: (index * 50) + '%', 'stop-color': color }, gradient));
+    return gradient;
+}
 let groupParent = null;
 function g(name, x, y, parent = groupParent) { let n = el('g', {}, parent); parts[name] = { n, x, y }; return n; }
 function path(p, d, f) { return el('path', { d, fill: f }, p); }
@@ -139,11 +160,10 @@ function faceLine(p, d, stroke, width) { return el('path', { d, fill: 'none', st
 // Human figures: Mary, Joseph, shepherd and infant
 // ============================================================================
 function createMary() {
-    const P = (p, d, f, st = 'none', w = 1.4) => el('path', { d, fill: f, stroke: st, 'stroke-width': w, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, p);
+    const P = createStyledPathDrawer('none', 1.4, true);
     const b = g('body', 480, 330), defs = el('defs', {}, b);
     for (const [id, colors] of [['maryBlue144', ['#244b69', '#497fa3', '#315b7c']], ['maryFace144', ['#c48e69', '#efc49c', '#d6a17b']], ['maryVeil144', ['#8aa8b9', '#d5dfdb', '#a5bdc9']]]) {
-        let gr = el('linearGradient', { id, x1: '0%', y1: '15%', x2: '100%', y2: '65%' }, defs);
-        colors.forEach((c, i) => el('stop', { offset: (i * 50) + '%', 'stop-color': c }, gr));
+        createFigureGradient(defs, id, colors, '15%', '65%');
     }
     P(b, 'M445 423 Q438 433 435 443 Q449 449 468 444 L474 431 M492 430 L492 444 Q511 449 525 442 L514 429', '#66533e', '#514334');
     let hem = g('robeHem', 480, 350, b);
@@ -213,15 +233,13 @@ function createMary() {
     faceLine(hand, 'M477 329 L469 335 M481 332 L474 338', '#a77b60', .8);
 }
 function createJoseph() {
-    const P = (p, d, f, st = 'none', w = 1.4) => el('path', { d, fill: f, stroke: st, 'stroke-width': w, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, p);
+    const P = createStyledPathDrawer('none', 1.4, true);
     const b = g('body', 480, 330), defs = el('defs', {}, b);
     for (const [id, colors] of [['joseRobe145', ['#865a3e', '#b18154', '#9d704a']], ['joseFace145', ['#c48e69', '#efc49c', '#d6a17b']], ['joseUnused145', ['#8aa8b9', '#d5dfdb', '#a5bdc9']]]) {
-        let gr = el('linearGradient', { id, x1: '0%', y1: '15%', x2: '100%', y2: '65%' }, defs);
-        colors.forEach((c, i) => el('stop', { offset: (i * 50) + '%', 'stop-color': c }, gr));
+        createFigureGradient(defs, id, colors, '15%', '65%');
     }
     for (const [id, colors] of [['josePanel1452', ['#a77b50', '#8e603f', '#a4774d']], ['joseFold1452', ['#a4774d', '#8c6042', '#a77b50']]]) {
-        let gr = el('linearGradient', { id, x1: '0%', y1: '0%', x2: '100%', y2: '15%' }, defs);
-        colors.forEach((c, i) => el('stop', { offset: (i * 50) + '%', 'stop-color': c }, gr));
+        createFigureGradient(defs, id, colors, '0%', '15%');
     }
     P(b, 'M445 423 Q438 433 435 443 Q449 449 468 444 L474 431 M492 430 L492 444 Q511 449 525 442 L514 429', '#66533e', '#514334');
     let hem = g('robeHem', 480, 350, b);
@@ -324,11 +342,10 @@ function createJoseph() {
     faceLine(hand, 'M484 331 L477 337 M488 334 L482 340', '#a77b60', .8);
 }
 function createShepherd() {
-    const P = (p, d, f, st = 'none', w = 1.3) => el('path', { d, fill: f, stroke: st, 'stroke-width': w, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, p);
+    const P = createStyledPathDrawer('none', 1.3, true);
     const b = g('body', 480, 330), defs = el('defs', {}, b);
     for (const [id, cs] of [['herdCloth146', ['#55583f', '#858363', '#69694e']], ['herdCape146', ['#64503b', '#9a805b', '#766346']], ['herdSkin146', ['#b98561', '#e6ba91', '#c89670']]]) {
-        let gr = el('linearGradient', { id, x1: '0%', y1: '10%', x2: '100%', y2: '70%' }, defs);
-        cs.forEach((c, i) => el('stop', { offset: i * 50 + '%', 'stop-color': c }, gr));
+        createFigureGradient(defs, id, cs, '10%', '70%');
     }
     // Legs behind the tunic; retain the existing distance-driven IK rig.
     for (let i = 0; i < 2; i++) {
@@ -471,7 +488,7 @@ function human(f) {
     }
     let baby = f === 'Jesuskind', mary = f === 'Maria', robe = mary ? '#367db2' : f === 'Josef' ? '#a65a36' : '#8b8550';
     if (baby) {
-        const P = (p, d, f, st = '#79634e', w = 1.5) => el('path', { d, fill: f, stroke: st, 'stroke-width': w, 'stroke-linecap': 'round' }, p);
+        const P = createStyledPathDrawer('#79634e', 1.5, false);
         let b = g('body', 480, 345);
         let outline = 'M425 321 Q448 306 472 312 Q506 310 541 326 Q561 337 558 353 Q553 372 527 377 Q485 385 447 367 Q428 356 425 321Z';
         P(b, outline, '#f0dfbf');
@@ -705,7 +722,7 @@ function triggerTestMeteor() { if (isMeteorActive || !$('starsOn').checked || !i
 // V1.41: illustrated distant caravan, restrained night palette.
 for (let i = 0; i < 3; i++) {
     const g = el('g', { transform: `translate(${i * 100} 0)`, fill: '#39494a', stroke: 'none' }, $('camel16'));
-    const P = (p, d, fill, stroke = 'none', w = .65) => el('path', { d, fill, stroke, 'stroke-width': w, 'stroke-linejoin': 'round', 'stroke-linecap': 'round' }, p);
+    const P = createStyledPathDrawer('none', .65, true);
     const makeLeg = (parent, j, far, front, offset) => el('path', { 'data-camel-leg': j, 'data-side': far, 'data-front': front, 'data-phase': offset, fill: far ? '#303e40' : '#52605b', stroke: '#303e40', 'stroke-width': .65, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, parent);
     const rear = el('g', {}, g);
     makeLeg(rear, -15, 1, 1, .68);
@@ -726,7 +743,7 @@ for (let i = 0; i < 3; i++) {
     P(body, 'M28 -3 Q36 3 33 13 Q32 16 35 19', 'none', '#4b5853', 1.8);
     P(body, 'M32 16 Q37 17 36 22 Q32 21 32 16Z', '#303e40');
     let seed = 410 + i;
-    const rnd = () => { seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0; return seed / 4294967296; };
+    const rnd = () => { seed = advanceRandomSeed(seed); return randomSeedToUnitInterval(seed); };
     const defs = el('defs', {}, body), clip = el('clipPath', { id: 'camel41clip' + i }, defs);
     P(clip, outline, 'white');
     const fur = el('g', { 'clip-path': `url(#camel41clip${i})` }, body);
@@ -842,7 +859,7 @@ let road = 'M1437 548 L1453 548 C1453 580 1482 590 1528 608 C1600 636 1620 660 1
 townPath(road, '#a99b78', 'none', 0);
 // V1.46.8: irregular hillside settlement; existing lamp registry and animation retained.
 let cityRandomSeed = 13291;
-function nextCityRandom() { cityRandomSeed = (Math.imul(cityRandomSeed, 1664525) + 1013904223) >>> 0; return cityRandomSeed / 4294967296; }
+function nextCityRandom() { cityRandomSeed = advanceRandomSeed(cityRandomSeed); return randomSeedToUnitInterval(cityRandomSeed); }
 const cityDefs = el('defs', {}, town);
 function cityP(g, d, fill, stroke = 'none', sw = 1) { return el('path', { d, fill, stroke, 'stroke-width': sw, 'stroke-linejoin': 'round', 'stroke-linecap': 'round' }, g); }
 function masonry(g, id, d, x, y, w, h, colors) { let clip = el('clipPath', { id }, cityDefs); cityP(clip, d, 'white'); let layer = el('g', { 'clip-path': `url(#${id})` }, g); for (let yy = y + 3; yy < y + h; yy += 8 + nextCityRandom() * 4) {
@@ -996,13 +1013,13 @@ function createOx(a) {
     const r = a.root;
     r.replaceChildren();
     r.setAttribute('stroke-width', '1.7');
-    const P = (p, d, fill, stroke = '#665044', w = 2.1) => el('path', { d, fill, stroke, 'stroke-width': w, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, p);
+    const P = createStyledPathDrawer('#665044', 2.1, true);
     const defs = el('defs', {}, r);
     function grad(id, stops) { const n = el('radialGradient', { id, cx: '.38', cy: '.24', r: '.85' }, defs); for (const [offset, color] of stops)
         el('stop', { offset, 'stop-color': color }, n); return `url(#${id})`; }
     const coat = grad('ox139coat', [[0, '#b58d6b'], [.48, '#a37b59'], [1, '#896449']]), face = grad('ox139face', [[0, '#b99574'], [.55, '#a47d5d'], [1, '#89664e']]), horn = grad('ox139horn', [[0, '#f0d9b3'], [.65, '#c5ad88'], [1, '#806b55']]), muzzle = grad('ox139muzzle', [[0, '#d0bba4'], [.6, '#c1a78f'], [1, '#a58a74']]);
     let seed = 139;
-    const rnd = () => { seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0; return seed / 4294967296; };
+    const rnd = () => { seed = advanceRandomSeed(seed); return randomSeedToUnitInterval(seed); };
     function fur(parent, id, outline, x, y, w, h, count) { const c = el('clipPath', { id }, defs); P(c, outline, 'white', 'none'); const t = el('g', { 'clip-path': `url(#${id})` }, parent), ds = ['', '', '']; for (let i = 0; i < count; i++) {
         let xx = x + rnd() * w, yy = y + rnd() * h, l = 2 + rnd() * 5;
         ds[i % 3] += `M${xx.toFixed(1)} ${yy.toFixed(1)}q${(l * .65).toFixed(1)} ${(l * .2).toFixed(1)} ${l.toFixed(1)} ${(l * .65).toFixed(1)}`;
@@ -1093,7 +1110,7 @@ function createDonkey(a) {
     let r = a.root;
     r.replaceChildren();
     r.setAttribute('stroke-width', '1.7');
-    const P = (p, d, fill, stroke = '#61594f', w = 1.7) => el('path', { d, fill, stroke, 'stroke-width': w, 'stroke-linecap': 'round' }, p);
+    const P = createStyledPathDrawer('#61594f', 1.7, false);
     // Four tapered legs, with separate shaded far limbs and solid hooves.
     for (let [x, y, far] of [[402, 340, true], [505, 340, true], [425, 350, false], [530, 350, false]]) {
         let k = x + (x < 470 ? -8 : 3) + (far ? -3 : 0);
@@ -1121,7 +1138,7 @@ function createDonkey(a) {
     P(tex, 'M395 323Q417 300 444 301Q464 307 477 300Q489 278 503 271Q516 277 521 290Q501 294 489 320Q463 313 443 318Q418 316 395 336Z', '#b4afa2', 'none').setAttribute('opacity', .42);
     P(tex, 'M467 299Q483 287 493 262L505 264Q491 289 483 318Z', '#68645e', 'none').setAttribute('opacity', .32);
     let seed = 138;
-    const rnd = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
+    const rnd = () => { seed = advanceRandomSeed(seed); return randomSeedToUnitInterval(seed); };
     P(tex, 'M386 318Q420 290 451 297Q476 304 488 279', 'none', '#817a6e', 1.5);
     // Soft belly coat shading, clipped to the existing body; hair paths remain above it.
     let bellyGrad = el('radialGradient', { id: 'donkey138BellyGrad', gradientUnits: 'userSpaceOnUse', cx: 0, cy: 0, r: 1, gradientTransform: 'translate(474 389) rotate(-4) scale(77 29)' }, defs);
@@ -1195,7 +1212,7 @@ function createRestingLamb(a) {
     let r = a.root;
     r.replaceChildren();
     r.setAttribute('stroke-width', '1.7');
-    const P = (p, d, fill, stroke = '#74634e', w = 1.7) => el('path', { d, fill, stroke, 'stroke-width': w, 'stroke-linecap': 'round' }, p);
+    const P = createStyledPathDrawer('#74634e', 1.7, false);
     let b = g('body', 466, 443, r);
     // Folded far legs and compact hindquarter, all resting on the same ground plane.
     P(r, 'M405 412Q385 421 398 435Q416 447 450 441L470 433Q463 424 443 428L426 430L438 414Z', '#a99a82');
@@ -1209,7 +1226,7 @@ function createRestingLamb(a) {
     P(tex, 'M365 407Q393 423 423 416Q459 434 488 419Q524 431 556 399L564 451H360Z', '#b8a58a', 'none');
     P(tex, 'M370 373Q397 329 446 337Q490 330 530 357Q475 347 425 368Q393 387 370 373Z', '#f1e3c8', 'none');
     let seed = 371;
-    const rnd = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
+    const rnd = () => { seed = advanceRandomSeed(seed); return randomSeedToUnitInterval(seed); };
     drawFleece(P, tex, rnd, 367, 323, 190, 120, '#f7e9ce', '#b6a487', 150);
     // Near folded foreleg and hind hoof overlap the fleece, not the ground.
     P(r, 'M505 415Q519 414 526 425L511 435Q524 439 546 438Q552 442 547 447L515 447Q498 443 494 435Q494 425 505 415Z', '#d4c1a2');
@@ -1274,7 +1291,7 @@ function createGrazingSheep(a, index) {
     P(b, 'M389 304Q410 277 450 280Q489 268 527 286Q550 293 558 312Q527 300 499 308Q470 294 441 308Q411 298 389 316Z', '#f4e7cc', 'none').setAttribute('opacity', '.48');
     P(b, 'M390 331Q405 317 425 325M436 339Q453 324 472 331M487 320Q510 307 531 321M512 348Q539 338 550 326', 'none', shade, 4).setAttribute('opacity', '.18');
     let seed = 135 + index * 73;
-    function rnd() { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; }
+    function rnd() { seed = advanceRandomSeed(seed); return randomSeedToUnitInterval(seed); }
     drawFleece(P, b, rnd, 383, 273, 185, 106, '#f5e9d1', shade, 145);
     // Neck is a continuous deforming silhouette, anchored inside the shoulder.
     let neck = P(b, '', wool, 'none');
@@ -1359,7 +1376,7 @@ function createWalkingSheep(a, index, lamb) {
     P(b, 'M389 304Q410 277 450 280Q489 268 527 286Q550 293 558 312Q527 300 499 308Q470 294 441 308Q411 298 389 316Z', '#f4e7cc', 'none').setAttribute('opacity', '.48');
     P(b, 'M390 331Q405 317 425 325M436 339Q453 324 472 331M487 320Q510 307 531 321M512 348Q539 338 550 326', 'none', shade, 4).setAttribute('opacity', '.18');
     let seed = 135 + index * 73;
-    function rnd() { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; }
+    function rnd() { seed = advanceRandomSeed(seed); return randomSeedToUnitInterval(seed); }
     drawFleece(P, b, rnd, 383, 273, 185, 106, '#f5e9d1', shade, 145);
     // Neck is a continuous deforming silhouette, anchored inside the shoulder.
     let neck = P(b, '', wool, 'none');
@@ -1641,7 +1658,7 @@ else
 let stone113 = $('stone113'), roof113 = $('roof113');
 // Local deterministic random stream: does not change the actors' random behaviour.
 let timberRandomSeed = 130;
-function nextTimberRandom() { timberRandomSeed = (Math.imul(timberRandomSeed, 1664525) + 1013904223) >>> 0; return timberRandomSeed / 4294967296; }
+function nextTimberRandom() { timberRandomSeed = advanceRandomSeed(timberRandomSeed); return randomSeedToUnitInterval(timberRandomSeed); }
 function drawTimberLine(g, d, c, w = 1, o = 1) { return el('path', { d, fill: 'none', stroke: c, 'stroke-width': w, opacity: o, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, g); }
 for (let x = 270; x < 830; x += 34 + nextTimberRandom() * 24) {
     let y = 350 + Math.abs(x - 535) * .75;
@@ -1657,7 +1674,7 @@ for (let side of [0, 1])
 // V1.46.14: continuous low masonry plinth on three connected wall planes.
 {
     let seed = 4613;
-    const r = () => ((seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296);
+    const r = () => ((seed = advanceRandomSeed(seed)) / 4294967296);
     const defs = el('defs', {}, stone113);
     // The back wall meets the floor at y=884; side walls project towards the posts.
     const planes = [{ x: 315, y: 811, w: 451, h: 73, transform: '', shade: .12 },
@@ -1740,7 +1757,7 @@ for (let side of [-1, 1]) {
 {
     const g = el('g', { 'id': 'thatch1344' }, roof113);
     let seed = 344;
-    const r = () => ((seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296);
+    const r = () => ((seed = advanceRandomSeed(seed)) / 4294967296);
     for (const side of [-1, 1]) {
         const span = side === 1 ? 349 : 339;
         const xy = (t, v) => [535 + side * span * t - side * 7 * (1 - t), 265 + 278 * t + 10 * Math.sin(t * 3.1) + v];
@@ -1770,7 +1787,7 @@ for (let side of [-1, 1]) {
 {
     const wall = $('wallBoards130'), depth = $('stallDepth4611');
     let seed = 4611;
-    const r = () => ((seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296);
+    const r = () => ((seed = advanceRandomSeed(seed)) / 4294967296);
     for (let x = 325; x < 755; x += 22 + r() * 25) {
         let top = 365 + Math.abs(x - 535) * .72;
         let d = `M${x} ${top + 20}q${r() * 8 - 4} 90 ${r() * 8 - 4} 160t${r() * 8 - 4} 145`;
@@ -1888,7 +1905,7 @@ createAngel(715, 235, -1, '#b6c9df', 13);
 const dustLayer4616 = $('dustLayer113');
 dustLayer4616.setAttribute('pointer-events', 'none');
 // Independent seeded parameters: no correlation between height and lateral position.
-const dusts113 = (() => { let state = 0x73a9c251; const rnd = () => { state = (Math.imul(state, 1664525) + 1013904223) >>> 0; return state / 4294967296; }; return Array.from({ length: 30 }, () => ({ n: el('circle', { r: 1.1 + rnd() * 2.3, fill: rnd() < .33 ? '#fff1c9' : 'url(#mote4616)', opacity: 0 }, dustLayer4616), phase: rnd(), speed: (rnd() < .55 ? -1 : 1) * (.006 + rnd() * .012), side: (rnd() * 2 - 1) * .85, seed: rnd() * Math.PI * 2, seed2: rnd() * Math.PI * 2, drift: .09 + rnd() * .19, amp: 5 + rnd() * 12, brightness: .65 + rnd() * .35 })); })();
+const dusts113 = (() => { let state = 0x73a9c251; const rnd = () => { state = advanceRandomSeed(state); return randomSeedToUnitInterval(state); }; return Array.from({ length: 30 }, () => ({ n: el('circle', { r: 1.1 + rnd() * 2.3, fill: rnd() < .33 ? '#fff1c9' : 'url(#mote4616)', opacity: 0 }, dustLayer4616), phase: rnd(), speed: (rnd() < .55 ? -1 : 1) * (.006 + rnd() * .012), side: (rnd() * 2 - 1) * .85, seed: rnd() * Math.PI * 2, seed2: rnd() * Math.PI * 2, drift: .09 + rnd() * .19, amp: 5 + rnd() * 12, brightness: .65 + rnd() * .35 })); })();
 let dustTick4616 = -Infinity, dustVisible4616 = false;
 
 // ============================================================================
@@ -2126,7 +2143,7 @@ $('stop129').onclick = stopInteraction;
     for (const [d, c, o] of [['M1030 690 Q1150 635 1260 650 T1450 625 Q1350 675 1230 690 T1030 710Z', '#b0ad88', .15], ['M1040 755 Q1170 690 1290 715 Q1350 730 1400 720 Q1280 770 1170 760 T1040 780Z', '#536b59', .14], ['M1570 680 Q1660 640 1730 660 L1730 690 Q1650 675 1570 700Z', '#b0ad88', .13]])
         el('path', { d, fill: c, opacity: o, stroke: 'none' }, relief);
     let seed = 131;
-    const r = () => ((seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296);
+    const r = () => ((seed = advanceRandomSeed(seed)) / 4294967296);
     const line = (g, d, c, w, o = 1) => el('path', { d, fill: 'none', stroke: c, 'stroke-width': w, opacity: o, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, g);
     function tree(parent, x, y, s) {
         const g = el('g', { transform: `translate(${x} ${y}) scale(${s})` }, parent), v = Math.sin(x * 1.73), lean = v * 9;
@@ -2199,7 +2216,7 @@ $('stop129').onclick = stopInteraction;
 (() => {
     const svg = $('windowSvg'), main = [...svg.children].find(n => n.getAttribute('d')?.startsWith('M1920 830Q1450')), far = [...town.children].find(n => n.getAttribute('d') === road);
     let seed = 413;
-    const r = () => ((seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296), f = n => n.toFixed(2);
+    const r = () => ((seed = advanceRandomSeed(seed)) / 4294967296), f = n => n.toFixed(2);
     const defs = el('defs', {}, svg);
     const colors = ['#777e62', '#929078', '#596d5c', '#a29a77'];
     const terrain = $('terrain19');
@@ -2357,7 +2374,7 @@ $('stop129').onclick = stopInteraction;
 (() => {
     const svg = $('windowSvg'), defs = el('defs', {}, svg);
     let seed = 417;
-    const r = () => ((seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296), f = n => n.toFixed(2);
+    const r = () => ((seed = advanceRandomSeed(seed)) / 4294967296), f = n => n.toFixed(2);
     const hills = [...svg.children].filter(n => n.tagName.toLowerCase() === 'path' && ['#405467', '#53676b', '#69776b', '#727b58'].includes(n.getAttribute('fill')));
     hills.forEach((p, i) => { const base = p.getAttribute('fill'), id = 'hill417_' + i, gr = el('linearGradient', { id, x1: '0%', y1: '0%', x2: '30%', y2: '100%' }, defs); const shades = { '#405467': ['#4b5e70', '#344657'], '#53676b': ['#607477', '#46595e'], '#69776b': ['#788477', '#59685d'], '#727b58': ['#808765', '#626d51'] }[base]; [[0, shades[0]], [.48, base], [1, shades[1]]].forEach(([offset, c]) => el('stop', { offset, 'stop-color': c }, gr)); p.setAttribute('fill', `url(#${id})`); });
     const main = [...svg.children].find(n => n.getAttribute('d')?.startsWith('M1920 830Q1450'));
@@ -2464,7 +2481,7 @@ function updateWind(dt) {
 const floor34 = el('g', { id: 'floor34', 'pointer-events': 'none' }, $('windowSvg'));
 $('windowSvg').insertBefore(floor34, $('straw110'));
 let floorRandomSeed = 34127;
-function nextFloorRandom() { floorRandomSeed = (Math.imul(floorRandomSeed, 1664525) + 1013904223) >>> 0; return floorRandomSeed / 4294967296; }
+function nextFloorRandom() { floorRandomSeed = advanceRandomSeed(floorRandomSeed); return randomSeedToUnitInterval(floorRandomSeed); }
 function drawFloorPath(d, fill, stroke = 'none', sw = 1, parent = floor34) { return el('path', { d, fill, stroke, 'stroke-width': sw, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, parent); }
 for (let i = 0; i < 65; i++) {
     let x = 258 + nextFloorRandom() * 565, y = 907 + nextFloorRandom() * 88, w = 8 + nextFloorRandom() * 28, h = 2 + nextFloorRandom() * 5;
@@ -2494,7 +2511,7 @@ const props34 = el('g', { id: 'props341' }, $('windowSvg'));
 $('windowSvg').insertBefore(props34, $('dustLayer113'));
 // V1.39.8: hand-drawn earthenware and woven basket, static batched textures.
 let propRandomSeed = 397;
-function nextPropRandom() { propRandomSeed = (Math.imul(propRandomSeed, 1664525) + 1013904223) >>> 0; return propRandomSeed / 4294967296; }
+function nextPropRandom() { propRandomSeed = advanceRandomSeed(propRandomSeed); return randomSeedToUnitInterval(propRandomSeed); }
 function createJar(x, y, k) {
     let g = el('g', { transform: `translate(${x} ${y}) scale(${k})` }, props34);
     el('ellipse', { cx: 0, cy: 2, rx: 19, ry: 5, fill: '#493b2b', opacity: .32 }, g);
@@ -2562,7 +2579,7 @@ for (let i = 0; i < 28; i++) {
 drawFloorPath('M-23 -23Q-11 -15 1 -17Q14 -17 23 -24', 'none', '#a38450', 1.2, basket34);
 // Additional static bedding, clustered around the resting animals and manger.
 let seed398 = 398;
-const rnd398 = () => { seed398 = (Math.imul(seed398, 1664525) + 1013904223) >>> 0; return seed398 / 4294967296; };
+const rnd398 = () => { seed398 = advanceRandomSeed(seed398); return randomSeedToUnitInterval(seed398); };
 const bedding398 = el('g', { 'pointer-events': 'none' }, hay34), beddingPaths398 = ['', '', '', ''];
 for (const [cx, cy, rx, ry, count] of [[315, 988, 105, 36, 240], [510, 980, 100, 35, 190], [735, 990, 105, 38, 260], [425, 936, 95, 18, 100], [690, 935, 95, 18, 100]]) {
     for (let i = 0; i < count; i++) {
@@ -2576,7 +2593,7 @@ for (const [cx, cy, rx, ry, count] of [[315, 988, 105, 36, 240], [510, 980, 100,
 beddingPaths398.forEach((d, i) => drawFloorPath(d, 'none', ['#9e814c', '#c4a568', '#dfc18a', '#e8cc95'][i], [1.5, 1.6, 1.3, 1][i], bedding398).setAttribute('opacity', [.72, .82, .86, .75][i]));
 // V1.40: bedding aligned with the actual ground anchors of the animals.
 let seed399 = 399;
-const rnd399 = () => { seed399 = (Math.imul(seed399, 1664525) + 1013904223) >>> 0; return seed399 / 4294967296; };
+const rnd399 = () => { seed399 = advanceRandomSeed(seed399); return randomSeedToUnitInterval(seed399); };
 const bed399 = el('g', { 'pointer-events': 'none' }, hay34), strands399 = ['', '', '', ''];
 for (const [cx, cy, rx, ry, count] of [[355, 1035, 98, 25, 520], [714, 1003, 116, 25, 430], [327, 965, 65, 22, 240], [535, 1008, 72, 19, 110]]) {
     for (let i = 0; i < count; i++) {
