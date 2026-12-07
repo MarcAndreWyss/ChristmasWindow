@@ -44,17 +44,17 @@
             small { color: var(--text-secondary); }
             #applicationVersion { font-variant-numeric: tabular-nums; }
 
-            /* SECTION: Base workspace layout. Advanced ultrawide layouts follow later. */
+            /* SECTION: Responsive workspace layout. */
             main {
                 display: grid;
                 grid-template-columns: minmax(0, 1fr) minmax(300px, 350px);
+                grid-template-areas: "preview navigation" "preview settings";
+                grid-template-rows: auto 1fr;
                 gap: var(--layout-gap);
                 padding: var(--layout-gap);
                 align-items: start;
             }
             aside {
-                grid-column: 2;
-                grid-row: 1;
                 min-width: 0;
                 padding: 18px;
                 background: var(--panel-background);
@@ -90,8 +90,7 @@
             input[type=range] { width: 100%; margin: 5px 0; }
             input[type=checkbox] { margin-right: 6px; }
             .preview-workspace {
-                grid-column: 1;
-                grid-row: 1;
+                grid-area: preview;
                 position: sticky;
                 top: var(--layout-gap);
                 min-width: 0;
@@ -105,11 +104,7 @@
                 border: 1px solid var(--panel-border);
                 border-radius: var(--panel-radius);
             }
-            @media (max-width: 850px) {
-                main { grid-template-columns: minmax(0, 1fr); padding: 12px; gap: 12px; }
-                .preview-workspace { grid-column: 1; grid-row: 1; position: static; }
-                aside { grid-column: 1; grid-row: 2; }
-            }
+
 
             /* SECTION: Fullscreen and SVG stage */
             /* Fullscreen rules intentionally override the normal sticky stage layout. */
@@ -156,7 +151,7 @@
             }
 
             /* SECTION: Developer control groups and diagnostics */
-            .settings-navigation { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin: 16px 0; }
+            .settings-navigation { grid-area: navigation; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; padding: 10px; background: var(--panel-background); border: 1px solid var(--panel-border); border-radius: var(--panel-radius); }
             .settings-navigation a { color: var(--text-primary); text-decoration: none; padding: 8px; border: 1px solid var(--panel-border); border-radius: 6px; }
             .settings-navigation a:hover, .settings-navigation a:focus-visible { color: var(--accent-color); outline: 1px solid var(--accent-color); }
             .settings-section { border-top: 1px solid var(--panel-border); padding: 16px 0; scroll-margin-top: 12px; }
@@ -193,15 +188,50 @@
                 white-space: pre-line;
                 overflow-wrap: anywhere;
             }
+
+            /* Layout thresholds combine usable width and aspect ratio. */
+            .settings-workspace { grid-area: settings; min-width: 0; display: grid; gap: var(--layout-gap); }
+            .diagnostics-panel .settings-section { border-top: 0; padding: 0; }
+            .settings-navigation a { overflow-wrap: anywhere; }
+            .settings-section:first-child { border-top: 0; padding-top: 0; }
+            @media (max-width: 850px), (max-width: 1200px) and (max-aspect-ratio: 4/3) {
+                main { grid-template-columns: minmax(0, 1fr); grid-template-areas: "preview" "navigation" "settings"; grid-template-rows: auto; padding: 12px; gap: 12px; }
+                .preview-workspace { position: static; }
+                #windowSvg { width: 100%; }
+            }
+            @media (min-width: 1500px) and (min-aspect-ratio: 2/1) {
+                main { grid-template-columns: minmax(170px, 210px) minmax(0, 1fr) minmax(300px, 360px); grid-template-areas: "navigation preview settings"; grid-template-rows: auto; }
+                .settings-navigation { grid-template-columns: minmax(0, 1fr); position: sticky; top: var(--layout-gap); }
+            }
+            @media (min-width: 2400px) and (min-aspect-ratio: 3/1) {
+                main { grid-template-columns: minmax(180px, 230px) minmax(0, 1fr) minmax(320px, 400px) minmax(300px, 380px); grid-template-areas: "navigation preview settings diagnostics"; }
+                .settings-workspace { display: contents; }
+                .settings-workspace > aside:first-child { grid-area: settings; }
+                .diagnostics-panel { grid-area: diagnostics; position: sticky; top: var(--layout-gap); max-height: calc(100vh - 2 * var(--layout-gap)); overflow: auto; }
+            }
+            @media (max-height: 600px) {
+                .preview-workspace, .settings-navigation { position: static; }
+            }
+            /* Compact preview rule must not override the fullscreen dimensions. */
+            #windowStage:fullscreen #windowSvg { width: min(100vw, calc(100vh * 16 / 9)); }
         </style>
     </head>
     <body>
         <!-- SECTION: Application header -->
         <header>
             <h1>Weihnachtsfenster</h1>
-            <small id="applicationVersion">1.47.3</small>
+            <small id="applicationVersion">1.47.4</small>
         </header>
         <main id="windowMain">
+                <nav class="settings-navigation" aria-label="Einstellungsbereiche">
+                    <a href="#settings-0">Simulation</a>
+                    <a href="#settings-1">Beleuchtung</a>
+                    <a href="#settings-2">Figuren</a>
+                    <a href="#settings-3">Himmel und Wetter</a>
+                    <a href="#settings-4">Ereignisse</a>
+                    <a href="#settings-6">System</a>
+                    <a href="#settings-5">Performance</a>
+                </nav>
             <!-- SECTION: Scene viewport; SVG layer order is significant -->
             <div class="preview-workspace">
             <section id="windowStage" aria-label="Vorschau des Weihnachtsfensters">
@@ -557,16 +587,8 @@
                 </div>
             </div>
             <!-- SECTION: Control panel -->
+            <div class="settings-workspace">
             <aside aria-label="Simulationseinstellungen">
-                <nav class="settings-navigation" aria-label="Einstellungsbereiche">
-                    <a href="#settings-0">Simulation</a>
-                    <a href="#settings-1">Beleuchtung</a>
-                    <a href="#settings-2">Figuren</a>
-                    <a href="#settings-3">Himmel und Wetter</a>
-                    <a href="#settings-4">Ereignisse</a>
-                    <a href="#settings-5">Performance</a>
-                    <a href="#settings-6">System</a>
-                </nav>
                 <section class="settings-section" id="settings-0" aria-labelledby="settings-heading-0">
                     <h2 id="settings-heading-0">Simulation</h2>
                     <label for="route">Wegführung</label>
@@ -624,6 +646,13 @@
                     <button id="startDustDevil">Staubwirbel</button>
                     <small id="windStatus">Windstill</small>
                 </section>
+                <section class="settings-section" id="settings-6" aria-labelledby="settings-heading-6">
+                    <h2 id="settings-heading-6">System</h2>
+                    <div class="control-panel"><b>Grafik-Cache</b><label><input type="checkbox" id="enableBitmapCache"> Cache aktivieren</label><small id="bitmapCacheStatus">SVG-Original aktiv</small></div>
+                    <small>1920 × 1080 · Fensterbreiten: 188 / 704 / 136 / 704 / 188 Pixel</small>
+                </section>
+            </aside>
+            <aside class="diagnostics-panel" aria-label="Performancediagnose">
                 <section class="settings-section" id="settings-5" aria-labelledby="settings-heading-5">
                     <h2 id="settings-heading-5">Performance</h2>
                     <div class="control-panel">
@@ -640,12 +669,8 @@
                         <small>FPS = Szenenupdates, nicht garantierte Monitorbilder. CPU-Zeit ohne GPU/Rendering.</small>
                     </div>
                 </section>
-                <section class="settings-section" id="settings-6" aria-labelledby="settings-heading-6">
-                    <h2 id="settings-heading-6">System</h2>
-                    <div class="control-panel"><b>Grafik-Cache</b><label><input type="checkbox" id="enableBitmapCache"> Cache aktivieren</label><small id="bitmapCacheStatus">SVG-Original aktiv</small></div>
-                    <small>1920 × 1080 · Fensterbreiten: 188 / 704 / 136 / 704 / 188 Pixel</small>
-                </section>
             </aside>
+            </div>
         </main>
         <script>
     /*
@@ -861,7 +886,7 @@
         }
     }
     svgFormattingWhitespace.forEach(node => node.remove());
-    const APP_VERSION = '1.47.3';
+    const APP_VERSION = '1.47.4';
     // Dynamic randomness: native by default; opt in with ?seed=123 before loading.
     // Fixed artwork streams retain their independent seeds.
     function createSeededRandom(seed) {
