@@ -767,7 +767,7 @@
         }
     }
     svgFormattingWhitespace.forEach(node => node.remove());
-    const APP_VERSION = '1.46.124';
+    const APP_VERSION = '1.46.125';
     // Dynamic randomness: native by default; opt in with ?seed=123 before loading.
     // Fixed artwork streams retain their independent seeds.
     function createSeededRandom(seed) {
@@ -2030,6 +2030,21 @@
     const CAMEL_FRONT_KNEE_RATIO = .49;
     const CAMEL_REAR_KNEE_RATIO = .55;
     const CARAVAN_START_X = 2050;
+    const CARAVAN_GROUND_BASE_Y = 735;
+    const CARAVAN_GROUND_WAVE_HEIGHT = 23;
+    const CARAVAN_GROUND_WAVE_SCALE = 320;
+    const CARAVAN_GROUND_DIP_DEPTH = 30;
+    const CARAVAN_GROUND_DIP_CENTER_X = 1450;
+    const CARAVAN_GROUND_DIP_WIDTH = 350;
+    const CARAVAN_SCALE_BASE = .68;
+    const CARAVAN_SCALE_AMPLITUDE = .04;
+    const CARAVAN_SCALE_WAVE_DISTANCE = 400;
+    const CAMEL_KNEE_BASE_FLEX = .65;
+    const CAMEL_KNEE_LIFT_FACTOR = .75;
+    const CARAVAN_VISIBLE_MARGIN = 100;
+    const CARAVAN_PACK_SWAY_DEGREES = 2;
+    const CARAVAN_PACK_SWAY_RATE = 3;
+    const CARAVAN_PACK_PIVOT_Y = -10;
     const CARAVAN_FIRST_GAP_BASE = 100;
     const CARAVAN_SECOND_GAP_BASE = 112;
     const CARAVAN_FIRST_SPACING_RATE = .031;
@@ -4244,8 +4259,19 @@
     }
     // Four distinct footfall phases, lateral-sequence walk.
     const camelTransformCache = new WeakMap();
+    const CAMEL_BODY_SELECTOR = '[data-camel-body]';
+    const CAMEL_LEG_SELECTOR = '[data-camel-leg]';
+    const CAMEL_KING_SELECTOR = '[data-king]';
+    const CAMEL_KING_HEAD_SELECTOR = '[data-king-head]';
+    const CAMEL_PACK_SELECTOR = '[data-pack]';
 
     // SECTION: Distant caravan animation
+    // Shared distant terrain profile: a sinusoidal slope with a Gaussian depression.
+    // Both the caravan placement and local foot contact use this same surface.
+    function calculateCaravanGroundY(sceneX) {
+        return CARAVAN_GROUND_BASE_Y + CARAVAN_GROUND_WAVE_HEIGHT * Math.sin(sceneX / CARAVAN_GROUND_WAVE_SCALE)
+            - CARAVAN_GROUND_DIP_DEPTH * Math.exp(-Math.pow((sceneX - CARAVAN_GROUND_DIP_CENTER_X) / CARAVAN_GROUND_DIP_WIDTH, 2));
+    }
     function updateCaravanPose(timeSeconds, camelIndex) {
         // Gap rates are the time derivatives of the sinusoidal spacing offsets.
         const cycleIndex = Math.floor(timeSeconds * CARAVAN_SPEED / CARAVAN_ROUTE_LENGTH);
@@ -4275,7 +4301,7 @@
         const bodyBob = CAMEL_BOB_AMPLITUDE * Math.cos(4 * Math.PI * phase);
         let cached = camelTransformCache.get(camelGroup);
         if (!cached) {
-            cached = { body: camelGroup.querySelector('[data-camel-body]'), legs: [...camelGroup.querySelectorAll('[data-camel-leg]')].map(leg => ({
+            cached = { body: camelGroup.querySelector(CAMEL_BODY_SELECTOR), legs: [...camelGroup.querySelectorAll(CAMEL_LEG_SELECTOR)].map(leg => ({
                 leg,
                 j: +leg.dataset.camelLeg,
                 front: +leg.dataset.front,
@@ -4285,15 +4311,14 @@
         }
         cached.body.setAttribute('transform', `translate(0 ${bodyBob})`);
         if (!cached.king) {
-            cached.king = camelGroup.querySelector('[data-king]');
-            cached.head = camelGroup.querySelector('[data-king-head]');
+            cached.king = camelGroup.querySelector(CAMEL_KING_SELECTOR);
+            cached.head = camelGroup.querySelector(CAMEL_KING_HEAD_SELECTOR);
         }
         if (cached.king) {
             cached.king.setAttribute('transform', `rotate(${KING_SWAY_DEGREES * Math.sin(2 * Math.PI * phase)} 0 -24)`);
             cached.head.setAttribute('transform', `rotate(${KING_HEAD_SWAY_DEGREES * Math.sin(timeSeconds * KING_HEAD_SWAY_RATE + camelIndex)} 0 -44)`);
         }
-        const ground = q => 735 + 23 * Math.sin(q / 320) - 30 * Math.exp(-Math.pow((q - 1450) / 350, 2));
-        const baseGround = ground(sceneX);
+        const baseGround = calculateCaravanGroundY(sceneX);
         for (const { leg, j, front, phase: legPhase } of cached.legs) {
             const gaitPhase = ((phase + legPhase) % 1 + 1) % 1;
             let strideOffset;
@@ -4309,12 +4334,12 @@
             const hipX = j;
             const hipY = CAMEL_HIP_Y + bodyBob;
             const footX = j - 1 + strideOffset;
-            const footY = CAMEL_RESTING_FOOT_Y - footLift + (ground(sceneX + footX * scale) - baseGround) / scale;
+            const footY = CAMEL_RESTING_FOOT_Y - footLift + (calculateCaravanGroundY(sceneX + footX * scale) - baseGround) / scale;
             const legVectorX = footX - hipX;
             const legVectorY = footY - hipY;
             const legReach = Math.hypot(legVectorX, legVectorY);
             const kneeRatio = front ? CAMEL_FRONT_KNEE_RATIO : CAMEL_REAR_KNEE_RATIO;
-            const kneeFlex = (front ? -1 : 1) * (.65 + footLift * .75);
+            const kneeFlex = (front ? -1 : 1) * (CAMEL_KNEE_BASE_FLEX + footLift * CAMEL_KNEE_LIFT_FACTOR);
             const kneeX = hipX + legVectorX * kneeRatio + legVectorY / legReach * kneeFlex;
             const kneeY = hipY + legVectorY * kneeRatio - legVectorX / legReach * kneeFlex;
             const legWidth = leg.dataset.side === '1' ? 1.45 : 1.8;
@@ -8853,24 +8878,24 @@
 
     const caravanSystem = Object.freeze({
         updatePoses() {
-            Array.prototype.forEach.call($('caravanLayer').children, (g, i) => {
-                const pose = updateCaravanPose(simulationClock.timeSeconds, i);
-                const x = pose.x;
-                const ground = 735 + 23 * Math.sin(x / 320) - 30 * Math.exp(-Math.pow((x - 1450) / 350, 2)) + pose.lateral;
-                const scale = .68 + .04 * Math.sin(x / 400);
-                setCachedSvgAttribute(g, 'transform', `translate(${x} ${ground - 37 * scale}) scale(${scale})`);
-                if (isWithinVisibleBounds(x, 100)) {
-                    updateCamelGait(g, i, simulationClock.timeSeconds, scale, x, pose.travel);
-                    let packs = actorTransformCache.get(g);
+            Array.prototype.forEach.call($('caravanLayer').children, (camelGroup, camelIndex) => {
+                const pose = updateCaravanPose(simulationClock.timeSeconds, camelIndex);
+                const sceneX = pose.x;
+                const groundY = calculateCaravanGroundY(sceneX) + pose.lateral;
+                const scale = CARAVAN_SCALE_BASE + CARAVAN_SCALE_AMPLITUDE * Math.sin(sceneX / CARAVAN_SCALE_WAVE_DISTANCE);
+                setCachedSvgAttribute(camelGroup, 'transform', `translate(${sceneX} ${groundY - CAMEL_RESTING_FOOT_Y * scale}) scale(${scale})`);
+                if (isWithinVisibleBounds(sceneX, CARAVAN_VISIBLE_MARGIN)) {
+                    updateCamelGait(camelGroup, camelIndex, simulationClock.timeSeconds, scale, sceneX, pose.travel);
+                    let packs = actorTransformCache.get(camelGroup);
                     if (!packs) {
-                        packs = Array.from(g.querySelectorAll('[data-pack]'), p => ({ p, phase: Number(p.dataset.pack) }));
-                        actorTransformCache.set(g, packs);
+                        packs = Array.from(camelGroup.querySelectorAll(CAMEL_PACK_SELECTOR), packElement => ({ packElement, phaseRadians: Number(packElement.dataset.pack) }));
+                        actorTransformCache.set(camelGroup, packs);
                     }
-                    for (const { p, phase } of packs) {
+                    for (const { packElement, phaseRadians } of packs) {
                         setCachedSvgAttribute(
-                            p,
+                            packElement,
                             'transform',
-                            `rotate(${2 * Math.sin(simulationClock.timeSeconds * 3 + phase)} 0 -10)`
+                            `rotate(${CARAVAN_PACK_SWAY_DEGREES * Math.sin(simulationClock.timeSeconds * CARAVAN_PACK_SWAY_RATE + phaseRadians)} 0 ${CARAVAN_PACK_PIVOT_Y})`
                         );
                     }
                 }
