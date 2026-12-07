@@ -634,8 +634,8 @@
         }
     }
     svgFormattingWhitespace.forEach(node => node.remove());
-    const APP_VERSION = '1.46.58';
-    // Central artwork palette, part 1: figure construction.
+    const APP_VERSION = '1.46.59';
+    // Central artwork palette: figure and animal construction.
     // Keep independent figure roles separate even when their current values match.
     const COLORS = Object.freeze({
         maryHead: Object.freeze({
@@ -886,6 +886,294 @@
             detailColor6: '#dce7ed',
             detailColor7: '#82745e',
             detailColor8: '#687b8c'
+        }),
+        genericAnimal: Object.freeze({
+            coatColor: '#e7d8b6',
+            coatColor2: '#8e929d',
+            coatColor3: '#a66a37',
+            detailColor: '#d8c8ab',
+            detailColor2: '#b9a78e',
+            detailColor3: '#81766b',
+            detailColor4: '#e7d8b6',
+            detailColor5: '#dfcfb0',
+            detailColor6: '#eee0c5',
+            outlineColor: '#b5a487',
+            shapeFill: '#d1b995',
+            shapeFill2: '#c4ad92',
+            shapeFill3: '#e7cf9d',
+            shapeFill4: '#171a20',
+            shapeFill5: '#fff2d9',
+            shapeFill6: '#59483d',
+            outlineColor2: '#796451',
+            shapeFill7: '#b49a84',
+            outlineColor3: '#59483d'
+        }),
+        infant: Object.freeze({
+            defaultOutline: '#79634e',
+            pathFill: '#f0dfbf',
+            pathFill2: '#b29a77',
+            pathFill3: '#f0e4ca',
+            faceDetail: '#8e795d',
+            faceDetail2: '#f7ead0',
+            pathOutline: '#b5a68c',
+            detailColor: '#fff5d6',
+            detailColor2: '#ffe8ae',
+            detailColor3: '#f9d68a',
+            detailColor4: '#edbd65',
+            outlineColor: '#ffe0a0',
+            outlineColor2: '#fff6d8',
+            pathFill4: '#e8b58d',
+            pathOutline2: '#896044',
+            pathFill5: '#c99775',
+            pathFill6: '#a47b56',
+            faceDetail3: '#805e43',
+            pathFill7: '#d8a581',
+            pathOutline3: '#a7795e',
+            faceDetail4: '#a7795e',
+            faceDetail5: '#594034',
+            shapeFill: '#f5e5d0',
+            shapeFill2: '#584235',
+            faceDetail6: '#aa8060',
+            faceDetail7: '#986044',
+            faceDetail8: '#92584b',
+            shapeFill3: '#92584b',
+            shapeFill4: '#cf947d',
+            pathFill8: '#e6d9bd',
+            pathFill9: '#e1b38e',
+            pathOutline4: '#a77d61',
+            faceDetail9: '#ae8064'
+        }),
+        camels: Object.freeze({
+            fillColor: '#39494a',
+            fillColor2: '#303e40',
+            fillColor3: '#52605b',
+            outlineColor: '#303e40',
+            pathFill: '#59645c',
+            pathOutline: '#354347',
+            pathFill2: '#46534f',
+            pathOutline2: '#748078',
+            pathFill3: '#657168',
+            pathFill4: '#53615b',
+            pathFill5: '#73796a',
+            shapeFill: '#202e32',
+            shapeFill2: '#b8b7a0',
+            pathOutline3: '#303e40',
+            pathOutline4: '#4b5853',
+            pathFill6: '#303e40',
+            pathOutline5: '#879080',
+            pathOutline6: '#354743'
+        }),
+        camelPack: Object.freeze({
+            detailColor: '#75634e',
+            detailColor2: '#665c68',
+            detailColor3: '#81715a',
+            pathOutline: '#3e4643',
+            pathOutline2: '#a08a67',
+            pathOutline3: '#b09a76',
+            shapeFill: '#716452'
+        }),
+        kings: Object.freeze({
+            detailColor: '#80534e',
+            detailColor2: '#4d627b',
+            detailColor3: '#586b50',
+            detailColor4: '#b39a68',
+            detailColor5: '#c0a775',
+            detailColor6: '#a99b70',
+            detailColor7: '#b99b78',
+            detailColor8: '#c1a17e',
+            detailColor9: '#85634e',
+            pathOutline: '#394344',
+            pathFill: '#41433d',
+            pathOutline2: '#80745d',
+            pathOutline3: '#44423b',
+            pathFill2: '#b4ac98',
+            pathFill3: '#50463d',
+            shapeFill: '#333b3b',
+            pathOutline4: '#665c45',
+            pathFill4: '#a18c71',
+            pathFill5: '#9a9a7a',
+            pathOutline5: '#514e43',
+            pathOutline6: '#514d40'
+        }),
+        oxHead: Object.freeze({
+            pathOutline: '#9c8163',
+            pathFill: '#906b58',
+            pathOutline2: '#c09a7e',
+            pathOutline3: '#79503a',
+            pathFill2: '#49352b',
+            shapeFill: '#231e1a',
+            shapeFill2: '#e7d5b9',
+            pathFill3: '#946f55',
+            pathOutline4: '#543b30',
+            pathFill4: '#4b382f',
+            pathOutline5: '#e0c4a7'
+        }),
+        oxBody: Object.freeze({
+            defaultOutline: '#665044',
+            detailColor: '#b58d6b',
+            detailColor2: '#a37b59',
+            detailColor3: '#896449',
+            detailColor4: '#b99574',
+            detailColor5: '#a47d5d',
+            detailColor6: '#89664e',
+            detailColor7: '#f0d9b3',
+            detailColor8: '#c5ad88',
+            detailColor9: '#806b55',
+            detailColor10: '#d0bba4',
+            detailColor11: '#c1a78f',
+            detailColor12: '#a58a74',
+            detailColor13: '#d0ab83',
+            detailColor14: '#72543e',
+            detailColor15: '#b58a65',
+            pathOutline: '#79503a',
+            pathFill: '#513326',
+            pathOutline2: '#a37b59',
+            gradientColor: '#d4ab80',
+            pathFill2: '#896b51',
+            detailColor16: '#b08a68',
+            detailColor17: '#a17a59',
+            detailColor18: '#87664e',
+            detailColor19: '#806c58',
+            detailColor20: '#655344',
+            detailColor21: '#4c4035',
+            pathOutline3: '#80634d',
+            pathOutline4: '#79543d',
+            pathFill3: '#946e50',
+            pathOutline5: '#76553f',
+            pathOutline6: '#695344',
+            pathOutline7: '#493a30'
+        }),
+        donkeyHead: Object.freeze({
+            pathFill: '#9e9b91',
+            pathFill2: '#85837c',
+            pathFill3: '#aa9388',
+            pathOutline: '#796c65',
+            pathFill4: '#a5a198',
+            pathFill5: '#858078',
+            pathFill6: '#bdb6a8',
+            pathFill7: '#625e57',
+            pathOutline2: '#71665b',
+            pathOutline3: '#81776b',
+            pathOutline4: '#9b9285',
+            pathOutline5: '#c9c0af',
+            pathOutline6: '#9a8e7c',
+            pathFill8: '#302c28',
+            pathOutline7: '#54483d',
+            shapeFill: '#e8d9bd',
+            pathOutline8: '#4e443a',
+            pathOutline9: '#b8aa96',
+            pathFill9: '#c9bca6',
+            pathFill10: '#ad9c87',
+            pathFill11: '#64564b',
+            pathOutline10: '#776658',
+            pathOutline11: '#403932',
+            pathOutline12: '#827261',
+            pathOutline13: '#ded0b9'
+        }),
+        donkeyBody: Object.freeze({
+            defaultOutline: '#61594f',
+            pathFill: '#77746e',
+            pathFill2: '#96938b',
+            pathOutline: '#777269',
+            pathFill3: '#514a43',
+            pathOutline2: '#827568',
+            pathOutline3: '#6c6861',
+            pathFill4: '#59554f',
+            pathOutline4: '#938575',
+            detailColor: '#b0aa9e',
+            detailColor2: '#96938a',
+            detailColor3: '#77736b',
+            pathOutline5: '#716b61',
+            pathFill5: '#79766f',
+            pathFill6: '#b4afa2',
+            pathFill7: '#68645e',
+            pathOutline6: '#817a6e',
+            gradientColor: '#b4aa98',
+            detailColor4: '#68645c',
+            detailColor5: '#c5bfb0',
+            detailColor6: '#898175'
+        }),
+        restingLamb: Object.freeze({
+            defaultOutline: '#74634e',
+            pathFill: '#a99a82',
+            pathFill2: '#b7a58a',
+            pathFill3: '#65564a',
+            pathFill4: '#e4d5b9',
+            pathFill5: '#b8a58a',
+            pathFill6: '#f1e3c8',
+            detailColor: '#f7e9ce',
+            detailColor2: '#b6a487',
+            pathFill7: '#d4c1a2',
+            pathFill8: '#746353',
+            pathFill9: '#d0bea0',
+            pathFill10: '#c2af93',
+            pathOutline: '#b6a487',
+            pathOutline2: '#f7e9ce',
+            pathFill11: '#c2ad91',
+            pathFill12: '#a98b7c',
+            pathFill13: '#d5c1a2',
+            pathFill14: '#b7a286',
+            pathFill15: '#eadcc1',
+            pathFill16: '#d1b99c',
+            pathFill17: '#ad8e7e',
+            shapeFill: '#43372d',
+            shapeFill2: '#f4e4c7',
+            pathOutline3: '#77624e',
+            pathFill18: '#77604d',
+            pathOutline4: '#8b725a'
+        }),
+        grazingSheep: Object.freeze({
+            wool: '#d8c9ad',
+            wool2: '#e5d7bd',
+            shade: '#a99b84',
+            shade2: '#b9aa90',
+            face: '#a99b86',
+            face2: '#c1b39c',
+            detailColor: '#65594b',
+            coatColor: '#8e8271',
+            pathFill: '#51483e',
+            pathFill2: '#f4e7cc',
+            detailColor2: '#f5e9d1',
+            pathOutline: '#f3e7ce',
+            pathFill3: '#827365',
+            pathFill4: '#8d796c',
+            shapeFill: '#302a25',
+            shapeFill2: '#e9d8b9',
+            pathOutline2: '#8f806e',
+            pathOutline3: '#625449',
+            pathFill5: '#605247',
+            pathOutline4: '#756456'
+        }),
+        walkingSheep: Object.freeze({
+            wool: '#e4d5b9',
+            wool2: '#d8c9ad',
+            wool3: '#e5d7bd',
+            shade: '#b8a58a',
+            shade2: '#a99b84',
+            shade3: '#b9aa90',
+            face: '#c9b79a',
+            face2: '#a99b86',
+            face3: '#c1b39c',
+            detailColor: '#65594b',
+            coatColor: '#938a7b',
+            pathOutline: '#746b60',
+            pathOutline2: '#817567',
+            pathOutline3: '#a49a89',
+            pathOutline4: '#e0d1b7',
+            pathFill: '#62594e',
+            pathOutline5: '#514a41',
+            pathOutline6: '#49433b',
+            pathFill2: '#f4e7cc',
+            detailColor2: '#f5e9d1',
+            pathOutline7: '#f3e7ce',
+            pathFill3: '#827365',
+            pathFill4: '#8d796c',
+            shapeFill: '#302a25',
+            shapeFill2: '#e9d8b9',
+            pathOutline8: '#8f806e',
+            pathOutline9: '#625449',
+            pathFill5: '#605247',
+            pathOutline10: '#756456'
         }),
     });
 
@@ -1148,7 +1436,7 @@
         }
     }
     function buildAnimalFigure(context, actorType) {
-        const wool = actorType === 'Schaf', don = actorType === 'Esel', c = wool ? '#e7d8b6' : don ? '#8e929d' : '#a66a37';
+        const wool = actorType === 'Schaf', don = actorType === 'Esel', c = wool ? COLORS.genericAnimal.coatColor : don ? COLORS.genericAnimal.coatColor2 : COLORS.genericAnimal.coatColor3;
         for (let i = 0; i < 4; i++) {
             const x = [365, 395, 535, 565][i];
             createArticulatedLeg(context, 
@@ -1157,7 +1445,7 @@
                 340,
                 53,
                 53,
-                wool ? (i % 2 ? '#d8c8ab' : '#b9a78e') : (i % 2 ? c : '#81766b'),
+                wool ? (i % 2 ? COLORS.genericAnimal.detailColor : COLORS.genericAnimal.detailColor2) : (i % 2 ? c : COLORS.genericAnimal.detailColor3),
                 true
             );
         }
@@ -1169,7 +1457,7 @@
             }
         }
         if (wool) {
-            const tint = ['#e7d8b6', '#dfcfb0', '#eee0c5'][Math.floor(Math.random() * 3)];
+            const tint = [COLORS.genericAnimal.detailColor4, COLORS.genericAnimal.detailColor5, COLORS.genericAnimal.detailColor6][Math.floor(Math.random() * 3)];
             bodyGroup.querySelectorAll('ellipse').forEach(n => n.setAttribute('fill', tint));
             for (let i = 0; i < 34; i++) {
                 const x = 365 + (i * 37) % 195, y = 291 + (i * 23) % 73;
@@ -1179,7 +1467,7 @@
                         {
                             d: `M ${x - 9} ${y + 3} q -3 -10 6 -11 q 10 -1 10 8`,
                             fill: 'none',
-                            stroke: '#b5a487',
+                            stroke: COLORS.genericAnimal.outlineColor,
                             'stroke-width': 1.8,
                             opacity: .55
                         },
@@ -1193,7 +1481,7 @@
         const headGroup = createBodyPartGroup(context, 'head', 560, 300);
         createSvgPath(headGroup, 'M 535 305 Q 540 250 580 239 L 620 267 594 327 Z', c);
         createSvgEllipse(headGroup, 610, 260, 39, 43, c);
-        createSvgEllipse(headGroup, 637, 283, 29, 21, wool ? '#d1b995' : '#c4ad92');
+        createSvgEllipse(headGroup, 637, 283, 29, 21, wool ? COLORS.genericAnimal.shapeFill : COLORS.genericAnimal.shapeFill2);
         for (let i = 0; i < 2; i++) {
             const x = 590 + i * 27, p = createBodyPartGroup(context, 'ear' + i, x, 231, headGroup);
             createSvgPath(
@@ -1203,28 +1491,28 @@
             );
         }
         if (actorType === 'Ochse') {
-            createSvgPath(headGroup, 'M 581 237 Q 553 222 560 193 Q 575 216 596 220 Z', '#e7cf9d');
-            createSvgPath(headGroup, 'M 622 225 Q 648 212 651 190 Q 662 222 637 239 Z', '#e7cf9d');
+            createSvgPath(headGroup, 'M 581 237 Q 553 222 560 193 Q 575 216 596 220 Z', COLORS.genericAnimal.shapeFill3);
+            createSvgPath(headGroup, 'M 622 225 Q 648 212 651 190 Q 662 222 637 239 Z', COLORS.genericAnimal.shapeFill3);
         }
         const eye = createBodyPartGroup(context, 'eye', 619, 252, headGroup);
-        createSvgEllipse(eye, 619, 252, 5, 6, '#171a20');
-        createSvgCircle(eye, 620, 250, 1.6, '#fff2d9');
+        createSvgEllipse(eye, 619, 252, 5, 6, COLORS.genericAnimal.shapeFill4);
+        createSvgCircle(eye, 620, 250, 1.6, COLORS.genericAnimal.shapeFill5);
         const jaw = createBodyPartGroup(context, 'jaw', 621, 280, headGroup);
         if (wool) {
-            createSvgEllipse(jaw, 646, 278, 3, 2.5, '#59483d');
+            createSvgEllipse(jaw, 646, 278, 3, 2.5, COLORS.genericAnimal.shapeFill6);
             createSvgElement(
                 'path',
-                { d: 'M 640 287 q 8 5 15 -1', fill: 'none', stroke: '#796451', 'stroke-width': 1.7 },
+                { d: 'M 640 287 q 8 5 15 -1', fill: 'none', stroke: COLORS.genericAnimal.outlineColor2, 'stroke-width': 1.7 },
                 jaw
             );
             for (let i = 0; i < 2; i++) {
-                createSvgEllipse(context.bodyParts['ear' + i].element, 575 + i * 27, 237, 10, 4, '#b49a84');
+                createSvgEllipse(context.bodyParts['ear' + i].element, 575 + i * 27, 237, 10, 4, COLORS.genericAnimal.shapeFill7);
             }
         }
         else {
             createSvgElement(
                 'path',
-                { d: 'M 611 287 Q 634 300 652 284', fill: 'none', stroke: '#59483d', 'stroke-width': 2 },
+                { d: 'M 611 287 Q 634 300 652 284', fill: 'none', stroke: COLORS.genericAnimal.outlineColor3, 'stroke-width': 2 },
                 jaw
             );
         }
@@ -2246,7 +2534,7 @@
         transformBodyPart(actor, 'herdLantern', -angle * .5, tx, ty);
     }
     function createInfantFigure(context) {
-            const drawStyledPath = createStyledPathDrawer('#79634e', 1.5, false);
+            const drawStyledPath = createStyledPathDrawer(COLORS.infant.defaultOutline, 1.5, false);
             const bodyGroup = createBodyPartGroup(context, 'body', 480, 345);
             const babySwaddleOutline = `M 425 321
                 Q 448 306 472 312
@@ -2256,18 +2544,18 @@
                 Q 485 385 447 367
                 Q 428 356 425 321
                 Z`;
-            drawStyledPath(bodyGroup, babySwaddleOutline, '#f0dfbf');
+            drawStyledPath(bodyGroup, babySwaddleOutline, COLORS.infant.pathFill);
             drawStyledPath(
                 bodyGroup,
                 'M 433 348 Q 479 373 527 362 Q 549 357 558 348 Q 555 374 527 377 Q 480 383 447 367 Z',
-                '#b29a77',
+                COLORS.infant.pathFill2,
                 'none'
             );
-            drawStyledPath(bodyGroup, 'M 439 323 Q 474 311 507 320 Q 531 325 544 337 Q 500 324 463 339 Z', '#f0e4ca', 'none');
+            drawStyledPath(bodyGroup, 'M 439 323 Q 474 311 507 320 Q 531 325 544 337 Q 500 324 463 339 Z', COLORS.infant.pathFill3, 'none');
             for (let i = 0; i < 5; i++) {
                 const x = 448 + i * 19;
-                faceLine(bodyGroup, `M ${x} ${319 + i * 2} Q ${x + 18} 340 ${x + 8} 370`, '#8e795d', 1.3);
-                faceLine(bodyGroup, `M ${x + 4} ${320 + i * 2} Q ${x + 22} 340 ${x + 12} 366`, '#f7ead0', 1.6);
+                faceLine(bodyGroup, `M ${x} ${319 + i * 2} Q ${x + 18} 340 ${x + 8} 370`, COLORS.infant.faceDetail, 1.3);
+                faceLine(bodyGroup, `M ${x + 4} ${320 + i * 2} Q ${x + 22} 340 ${x + 12} 366`, COLORS.infant.faceDetail2, 1.6);
             }
             let d = '';
             for (let i = 0; i < 75; i++) {
@@ -2277,11 +2565,11 @@
                 }
                 d += `M ${x} ${y} l 2 1`;
             }
-            drawStyledPath(bodyGroup, d, 'none', '#b5a68c', .65).setAttribute('opacity', '.45');
+            drawStyledPath(bodyGroup, d, 'none', COLORS.infant.pathOutline, .65).setAttribute('opacity', '.45');
             const headGroup = createBodyPartGroup(context, 'head', 425, 337);
             const defs = createSvgElement('defs', {}, headGroup);
             const glow = createSvgElement('radialGradient', { id: 'babyNimbusGradient' }, defs);
-            for (let [offset, color, opacity] of [['0%', '#fff5d6', .51], ['48%', '#ffe8ae', .57], ['70%', '#f9d68a', .33], ['100%', '#edbd65', 0]]) {
+            for (let [offset, color, opacity] of [['0%', COLORS.infant.detailColor, .51], ['48%', COLORS.infant.detailColor2, .57], ['70%', COLORS.infant.detailColor3, .33], ['100%', COLORS.infant.detailColor4, 0]]) {
                 createSvgElement('stop', { offset, 'stop-color': color, 'stop-opacity': opacity }, glow);
             }
             const nimbus = createSvgElement('g', { stroke: 'none', 'pointer-events': 'none' }, headGroup);
@@ -2296,7 +2584,7 @@
                 {
                     d: 'M 380 341 C 370 314 389 284 418 281 C 449 276 476 301 474 330 C 474 341 470 350 464 357',
                     fill: 'none',
-                    stroke: '#ffe0a0',
+                    stroke: COLORS.infant.outlineColor,
                     'stroke-width': 3.1,
                     'stroke-linecap': 'round',
                     opacity: .96
@@ -2308,7 +2596,7 @@
                 {
                     d: 'M 382 322 Q 390 292 418 288 Q 446 282 464 308',
                     fill: 'none',
-                    stroke: '#fff6d8',
+                    stroke: COLORS.infant.outlineColor2,
                     'stroke-width': 1.5,
                     'stroke-linecap': 'round',
                     opacity: .92
@@ -2325,55 +2613,55 @@
                     Q 398 353 395 338
                     Q 393 328 399 318
                     Z`,
-                '#e8b58d',
-                '#896044',
+                COLORS.infant.pathFill4,
+                COLORS.infant.pathOutline2,
                 1.5
             );
             drawStyledPath(
                 headGroup,
                 'M 399 337 Q 407 353 425 354 Q 440 354 450 342 Q 445 360 429 361 Q 405 361 399 337 Z',
-                '#c99775',
+                COLORS.infant.pathFill5,
                 'none'
             );
             drawStyledPath(
                 headGroup,
                 'M 401 318 Q 409 302 428 305 Q 441 307 445 316 Q 430 310 417 316 Q 408 320 401 318 Z',
-                '#a47b56',
+                COLORS.infant.pathFill6,
                 'none'
             );
             for (let i = 0; i < 7; i++) {
-                faceLine(headGroup, `M ${405 + i * 5} ${315 - Math.sin(i / 6 * Math.PI) * 7} q 3 -3 6 -1`, '#805e43', .9);
+                faceLine(headGroup, `M ${405 + i * 5} ${315 - Math.sin(i / 6 * Math.PI) * 7} q 3 -3 6 -1`, COLORS.infant.faceDetail3, .9);
             }
-            drawStyledPath(headGroup, 'M 397 329 Q 388 325 389 335 Q 390 343 399 342', '#d8a581', '#a7795e', 1.1);
-            faceLine(headGroup, 'M 393 331 Q 397 332 395 337', '#a7795e', 1);
+            drawStyledPath(headGroup, 'M 397 329 Q 388 325 389 335 Q 390 343 399 342', COLORS.infant.pathFill7, COLORS.infant.pathOutline3, 1.1);
+            faceLine(headGroup, 'M 393 331 Q 397 332 395 337', COLORS.infant.faceDetail4, 1);
             const eyeGroup = createBodyPartGroup(context, 'eye', 427, 330, headGroup);
-            faceLine(eyeGroup, 'M 405 330 Q 411 334 417 330 M 430 329 Q 436 332 441 328', '#594034', 2.1);
+            faceLine(eyeGroup, 'M 405 330 Q 411 334 417 330 M 430 329 Q 436 332 441 328', COLORS.infant.faceDetail5, 2.1);
             const open = createBodyPartGroup(context, 'babyOpen', 427, 330, headGroup);
             for (const [x, y] of [[411, 330], [435, 329]]) {
-                const white = createSvgEllipse(open, x, y, 5.5, 3.6, '#f5e5d0');
+                const white = createSvgEllipse(open, x, y, 5.5, 3.6, COLORS.infant.shapeFill);
                 white.setAttribute('stroke-width', '.8');
-                createSvgEllipse(open, x + .5, y, 2.4, 2.8, '#584235').setAttribute('stroke', 'none');
+                createSvgEllipse(open, x + .5, y, 2.4, 2.8, COLORS.infant.shapeFill2).setAttribute('stroke', 'none');
             }
             open.setAttribute('opacity', '0');
-            faceLine(headGroup, 'M 407 325 Q 412 323 416 325 M 431 324 Q 436 322 440 324', '#aa8060', .85);
-            faceLine(headGroup, 'M 423 330 Q 420 336 425 338 Q 428 338 429 336', '#986044', 1.7);
+            faceLine(headGroup, 'M 407 325 Q 412 323 416 325 M 431 324 Q 436 322 440 324', COLORS.infant.faceDetail6, .85);
+            faceLine(headGroup, 'M 423 330 Q 420 336 425 338 Q 428 338 429 336', COLORS.infant.faceDetail7, 1.7);
             const mouth = createBodyPartGroup(context, 'babyMouth', 425, 345, headGroup);
-            faceLine(mouth, 'M 419 345 Q 425 347 431 344', '#92584b', 1.8);
-            const lips = createSvgEllipse(mouth, 425, 345, 3.2, 2.1, '#92584b');
+            faceLine(mouth, 'M 419 345 Q 425 347 431 344', COLORS.infant.faceDetail8, 1.8);
+            const lips = createSvgEllipse(mouth, 425, 345, 3.2, 2.1, COLORS.infant.shapeFill3);
             lips.setAttribute('stroke', 'none');
             lips.setAttribute('opacity', '0');
-            createSvgEllipse(headGroup, 410, 339, 5, 2.5, '#cf947d').setAttribute('stroke', 'none');
+            createSvgEllipse(headGroup, 410, 339, 5, 2.5, COLORS.infant.shapeFill4).setAttribute('stroke', 'none');
             const armGroup = createBodyPartGroup(context, 'arm', 449, 340);
-            drawStyledPath(armGroup, 'M 450 336 Q 460 329 470 333 L 481 340 Q 483 346 476 348 L 459 345 Z', '#e6d9bd');
+            drawStyledPath(armGroup, 'M 450 336 Q 460 329 470 333 L 481 340 Q 483 346 476 348 L 459 345 Z', COLORS.infant.pathFill8);
             drawStyledPath(
                 armGroup,
                 'M 475 338 Q 480 333 484 336 L 489 339 Q 493 344 488 348 Q 481 351 476 345 Z',
-                '#e1b38e',
-                '#a77d61',
+                COLORS.infant.pathFill9,
+                COLORS.infant.pathOutline4,
                 1
             );
             const fingers = createBodyPartGroup(context, 'babyFingers', 481, 340, armGroup);
-            faceLine(fingers, 'M 482 339 l 4 3 M 480 342 l 4 3', '#ae8064', .8);
+            faceLine(fingers, 'M 482 339 l 4 3 M 480 342 l 4 3', COLORS.infant.faceDetail9, .8);
     }
     function buildHumanFigure(context, actorType) {
         if (actorType === 'Hirte') {
@@ -2667,7 +2955,7 @@
     for (let i = 0; i < 3; i++) {
         const g = createSvgElement(
             'g',
-            { transform: `translate(${i * 100} 0)`, fill: '#39494a', stroke: 'none' },
+            { transform: `translate(${i * 100} 0)`, fill: COLORS.camels.fillColor, stroke: 'none' },
             $('caravanLayer')
         );
         const P = createStyledPathDrawer('none', .65, true);
@@ -2678,8 +2966,8 @@
                 'data-side': far,
                 'data-front': front,
                 'data-phase': offset,
-                fill: far ? '#303e40' : '#52605b',
-                stroke: '#303e40',
+                fill: far ? COLORS.camels.fillColor2 : COLORS.camels.fillColor3,
+                stroke: COLORS.camels.outlineColor,
                 'stroke-width': .65,
                 'stroke-linecap': 'round',
                 'stroke-linejoin': 'round'
@@ -2701,13 +2989,13 @@
             Q 5 15 -12 11
             Q -25 12 -27 -3
             Z`;
-        P(body, camelBodyOutline, '#59645c', '#354347', .9);
-        P(body, 'M -25 -4 Q -14 4 0 5 Q 17 7 29 -2 Q 28 10 17 11 Q -1 14 -16 10 Q -25 8 -25 -4 Z', '#46534f');
+        P(body, camelBodyOutline, COLORS.camels.pathFill, COLORS.camels.pathOutline, .9);
+        P(body, 'M -25 -4 Q -14 4 0 5 Q 17 7 29 -2 Q 28 10 17 11 Q -1 14 -16 10 Q -25 8 -25 -4 Z', COLORS.camels.pathFill2);
         P(
             body,
             'M -23 -15 Q -18 -27 -12 -27 Q -6 -27 -2 -18 M 5 -20 Q 11 -29 16 -25 Q 21 -23 23 -15',
             'none',
-            '#748078',
+            COLORS.camels.pathOutline2,
             1.1
         );
         P(
@@ -2725,19 +3013,19 @@
                 Q -14 -3 -17 6
                 Q -21 9 -24 3
                 Z`,
-            '#59645c',
-            '#354347',
+            COLORS.camels.pathFill,
+            COLORS.camels.pathOutline,
             .85
         );
-        P(body, 'M -24 2 Q -31 -8 -35 -22 Q -37 -29 -41 -31 Q -35 -29 -32 -24 Q -27 -11 -20 -5 Z', '#46534f');
-        P(body, 'M -42 -39 Q -45 -45 -41 -44 Q -37 -43 -37 -39 Z', '#657168', '#354347');
-        P(body, 'M -40 -40 Q -40 -45 -37 -43 L -35 -39 Z', '#53615b', '#354347');
-        P(body, 'M -55 -35 Q -51 -37 -47 -35 L -47 -31 Q -53 -30 -55 -35 Z', '#73796a');
-        createSvgCircle(body, -43, -36.8, 1.1, '#202e32');
-        createSvgCircle(body, -43.3, -37.1, .32, '#b8b7a0');
-        P(body, 'M -53 -35 l 1.5 .2 M -53 -32.5 Q -50 -31.5 -47 -32.5', 'none', '#303e40', .65);
-        P(body, 'M 28 -3 Q 36 3 33 13 Q 32 16 35 19', 'none', '#4b5853', 1.8);
-        P(body, 'M 32 16 Q 37 17 36 22 Q 32 21 32 16 Z', '#303e40');
+        P(body, 'M -24 2 Q -31 -8 -35 -22 Q -37 -29 -41 -31 Q -35 -29 -32 -24 Q -27 -11 -20 -5 Z', COLORS.camels.pathFill2);
+        P(body, 'M -42 -39 Q -45 -45 -41 -44 Q -37 -43 -37 -39 Z', COLORS.camels.pathFill3, COLORS.camels.pathOutline);
+        P(body, 'M -40 -40 Q -40 -45 -37 -43 L -35 -39 Z', COLORS.camels.pathFill4, COLORS.camels.pathOutline);
+        P(body, 'M -55 -35 Q -51 -37 -47 -35 L -47 -31 Q -53 -30 -55 -35 Z', COLORS.camels.pathFill5);
+        createSvgCircle(body, -43, -36.8, 1.1, COLORS.camels.shapeFill);
+        createSvgCircle(body, -43.3, -37.1, .32, COLORS.camels.shapeFill2);
+        P(body, 'M -53 -35 l 1.5 .2 M -53 -32.5 Q -50 -31.5 -47 -32.5', 'none', COLORS.camels.pathOutline3, .65);
+        P(body, 'M 28 -3 Q 36 3 33 13 Q 32 16 35 19', 'none', COLORS.camels.pathOutline4, 1.8);
+        P(body, 'M 32 16 Q 37 17 36 22 Q 32 21 32 16 Z', COLORS.camels.pathFill6);
         let seed = 410 + i;
         const rnd = () => {
             seed = advanceRandomSeed(seed);
@@ -2752,49 +3040,49 @@
             hairs[k % 2] += `M ${x.toFixed(1)} ${y.toFixed(1)} q 1 .4 2 1.4`;
         }
         hairs.forEach((d, k) => {
-            const n = P(fur, d, 'none', k ? '#879080' : '#354743', .45);
+            const n = P(fur, d, 'none', k ? COLORS.camels.pathOutline5 : COLORS.camels.pathOutline6, .45);
             n.setAttribute('opacity', .42);
         });
         const pack = createSvgElement('g', { 'data-pack': i }, body);
         P(
             pack,
             'M -15 -19 Q 0 -14 17 -19 L 20 5 Q 1 8 -17 5 Z',
-            ['#75634e', '#665c68', '#81715a'][i],
-            '#3e4643',
+            [COLORS.camelPack.detailColor, COLORS.camelPack.detailColor2, COLORS.camelPack.detailColor3][i],
+            COLORS.camelPack.pathOutline,
             .8
         );
-        P(pack, 'M -14 -13 Q 0 -10 17 -13 M -15 -7 Q 0 -4 18 -7 M -15 1 Q 0 4 19 1', 'none', '#a08a67', .7);
-        P(pack, 'M -8 -17 Q -9 -6 -8 4 M 9 -17 Q 10 -6 9 4', 'none', '#b09a76', .85);
-        createSvgEllipse(pack, 0, -19, 12, 6, '#716452');
-        P(pack, 'M -10 -19 Q 0 -22 10 -19 M -6 -24 L -6 -15 M 6 -24 L 6 -15', 'none', '#a08a67', .65);
+        P(pack, 'M -14 -13 Q 0 -10 17 -13 M -15 -7 Q 0 -4 18 -7 M -15 1 Q 0 4 19 1', 'none', COLORS.camelPack.pathOutline2, .7);
+        P(pack, 'M -8 -17 Q -9 -6 -8 4 M 9 -17 Q 10 -6 9 4', 'none', COLORS.camelPack.pathOutline3, .85);
+        createSvgEllipse(pack, 0, -19, 12, 6, COLORS.camelPack.shapeFill);
+        P(pack, 'M -10 -19 Q 0 -22 10 -19 M -6 -24 L -6 -15 M 6 -24 L 6 -15', 'none', COLORS.camelPack.pathOutline2, .65);
         // Individually dressed riders, anchored to the saddle.
-        const king = createSvgElement('g', { 'data-king': i }, body), cloth = ['#80534e', '#4d627b', '#586b50'][i], trim = ['#b39a68', '#c0a775', '#a99b70'][i], skin = ['#b99b78', '#c1a17e', '#85634e'][i];
-        P(king, 'M -4 -24 Q -9 -15 -4 -7 L 5 -7 L 4 -12 L 0 -15 L 6 -24 Z', cloth, '#394344', .8);
-        P(king, 'M -4 -8 L 5 -8 L 7 -5 L -3 -5 Z', '#41433d');
-        P(king, 'M -7 -42 Q 0 -46 7 -41 L 10 -24 Q 2 -19 -8 -24 Z', cloth, '#394344', .8);
+        const king = createSvgElement('g', { 'data-king': i }, body), cloth = [COLORS.kings.detailColor, COLORS.kings.detailColor2, COLORS.kings.detailColor3][i], trim = [COLORS.kings.detailColor4, COLORS.kings.detailColor5, COLORS.kings.detailColor6][i], skin = [COLORS.kings.detailColor7, COLORS.kings.detailColor8, COLORS.kings.detailColor9][i];
+        P(king, 'M -4 -24 Q -9 -15 -4 -7 L 5 -7 L 4 -12 L 0 -15 L 6 -24 Z', cloth, COLORS.kings.pathOutline, .8);
+        P(king, 'M -4 -8 L 5 -8 L 7 -5 L -3 -5 Z', COLORS.kings.pathFill);
+        P(king, 'M -7 -42 Q 0 -46 7 -41 L 10 -24 Q 2 -19 -8 -24 Z', cloth, COLORS.kings.pathOutline, .8);
         P(king, 'M -4 -40 L -2 -25 M 4 -40 L 7 -25', 'none', trim, .8);
-        P(king, 'M -6 -39 Q -12 -34 -15 -31 L -12 -28 Q -5 -31 -2 -35 Z', cloth, '#394344', .65);
+        P(king, 'M -6 -39 Q -12 -34 -15 -31 L -12 -28 Q -5 -31 -2 -35 Z', cloth, COLORS.kings.pathOutline, .65);
         createSvgCircle(king, -14, -30, 2, skin);
-        P(king, 'M -14 -30 Q -25 -28 -48 -34', 'none', '#80745d', .55);
+        P(king, 'M -14 -30 Q -25 -28 -48 -34', 'none', COLORS.kings.pathOutline2, .55);
         const head = createSvgElement('g', { 'data-king-head': i }, king);
-        P(head, 'M -6 -51 Q 0 -55 5 -50 L 5 -44 Q 0 -40 -5 -44 L -8 -47 Z', skin, '#44423b', .65);
-        P(head, 'M -7 -46 Q -3 -43 3 -45 L 2 -41 Q -4 -41 -7 -46 Z', i === 1 ? '#b4ac98' : '#50463d');
-        createSvgCircle(head, -5, -48, .65, '#333b3b');
+        P(head, 'M -6 -51 Q 0 -55 5 -50 L 5 -44 Q 0 -40 -5 -44 L -8 -47 Z', skin, COLORS.kings.pathOutline3, .65);
+        P(head, 'M -7 -46 Q -3 -43 3 -45 L 2 -41 Q -4 -41 -7 -46 Z', i === 1 ? COLORS.kings.pathFill2 : COLORS.kings.pathFill3);
+        createSvgCircle(head, -5, -48, .65, COLORS.kings.shapeFill);
         if (i === 1) {
-            P(head, 'M -7 -51 L -8 -57 L -4 -54 L -1 -59 L 2 -54 L 6 -57 L 5 -51 Z', trim, '#665c45', .65);
+            P(head, 'M -7 -51 L -8 -57 L -4 -54 L -1 -59 L 2 -54 L 6 -57 L 5 -51 Z', trim, COLORS.kings.pathOutline4, .65);
         }
         else {
             P(
                 head,
                 'M -8 -51 Q -10 -57 -3 -58 Q 5 -59 7 -53 L 5 -51 Z',
-                i === 0 ? '#a18c71' : '#9a9a7a',
-                '#514e43',
+                i === 0 ? COLORS.kings.pathFill4 : COLORS.kings.pathFill5,
+                COLORS.kings.pathOutline5,
                 .65
             );
             P(head, 'M -7 -54 Q 0 -52 6 -55', 'none', trim, .85);
         }
-        P(king, 'M 6 -30 Q 11 -34 14 -30 L 15 -23 Q 10 -20 6 -23 Z', trim, '#514d40', .7);
-        P(king, 'M 7 -31 L 13 -31 L 12 -34 L 8 -34 Z', trim, '#514d40', .6);
+        P(king, 'M 6 -30 Q 11 -34 14 -30 L 15 -23 Q 10 -20 6 -23 Z', trim, COLORS.kings.pathOutline6, .7);
+        P(king, 'M 7 -31 L 13 -31 L 12 -34 L 8 -34 Z', trim, COLORS.kings.pathOutline6, .6);
         const near = createSvgElement('g', {}, g);
         makeLeg(near, -20, 0, 1, .18);
         makeLeg(near, 23, 0, 0, 0);
@@ -3139,7 +3427,7 @@
         );
         drawStyledPath(h, 'M 467 316 Q 443 316 431 298 Q 421 283 426 267 Q 432 287 449 296 Q 463 302 479 300 Z', horn);
         drawStyledPath(h, 'M 520 304 Q 543 299 555 284 Q 562 275 564 261 Q 572 280 563 298 Q 552 316 530 322 Z', horn);
-        drawStyledPath(h, 'M 436 286 q 6 13 16 17 M 558 286 q -5 13 -15 19', 'none', '#9c8163', 1.2);
+        drawStyledPath(h, 'M 436 286 q 6 13 16 17 M 558 286 q -5 13 -15 19', 'none', COLORS.oxHead.pathOutline, 1.2);
         for (const [i, x, dir] of [[0, 466, -1], [1, 526, 1]]) {
             const e = createBodyPartGroup(context, 'ear' + i, x, 325, h);
             drawStyledPath(
@@ -3150,9 +3438,9 @@
             drawStyledPath(
                 e,
                 `M ${x + dir * 5} 325 Q ${x + dir * 22} 316 ${x + dir * 33} 324 Q ${x + dir * 24} 335 ${x + dir * 9} 332 Z`,
-                '#906b58'
+                COLORS.oxHead.pathFill
             );
-            drawStyledPath(e, `M ${x + dir * 9} 326 l ${dir * 13} -3 m ${-dir * 9} 6 l ${dir * 12} -2`, 'none', '#c09a7e', .9);
+            drawStyledPath(e, `M ${x + dir * 9} 326 l ${dir * 13} -3 m ${-dir * 9} 6 l ${dir * 12} -2`, 'none', COLORS.oxHead.pathOutline2, .9);
         }
         const oxHeadOutline = `M 459 325
             Q 460 303 481 297
@@ -3169,18 +3457,18 @@
             h,
             'M 470 316 Q 478 308 487 313 M 510 312 Q 521 309 530 320 M 481 341 Q 475 352 479 361 M 519 340 Q 527 350 524 359',
             'none',
-            '#79503a',
+            COLORS.oxHead.pathOutline3,
             1.6
         );
         const eye = createBodyPartGroup(context, 'eye', 498, 330, h);
         for (const [x, y] of [[468, 329], [527, 327]]) {
-            drawStyledPath(eye, `M ${x - 6} ${y} Q ${x} ${y - 5} ${x + 6} ${y - 1} Q ${x} ${y + 4} ${x - 6} ${y} Z`, '#49352b');
-            createSvgEllipse(eye, x, y, 2.8, 2.4, '#231e1a');
-            createSvgCircle(eye, x + 1, y - 1, 1, '#e7d5b9');
+            drawStyledPath(eye, `M ${x - 6} ${y} Q ${x} ${y - 5} ${x + 6} ${y - 1} Q ${x} ${y + 4} ${x - 6} ${y} Z`, COLORS.oxHead.pathFill2);
+            createSvgEllipse(eye, x, y, 2.8, 2.4, COLORS.oxHead.shapeFill);
+            createSvgCircle(eye, x + 1, y - 1, 1, COLORS.oxHead.shapeFill2);
         }
         const jaw = createBodyPartGroup(context, 'jaw', 500, 374, h);
-        drawStyledPath(jaw, 'M 476 365 Q 500 357 525 365 L 527 379 Q 519 389 500 390 Q 481 388 475 379 Z', '#946f55');
-        drawStyledPath(jaw, 'M 480 380 Q 502 387 522 379', 'none', '#543b30', 1.6);
+        drawStyledPath(jaw, 'M 476 365 Q 500 357 525 365 L 527 379 Q 519 389 500 390 Q 481 388 475 379 Z', COLORS.oxHead.pathFill3);
+        drawStyledPath(jaw, 'M 480 380 Q 502 387 522 379', 'none', COLORS.oxHead.pathOutline4, 1.6);
         const nostrilGroup = createBodyPartGroup(context, 'nostrils', 500, 366, h);
         drawStyledPath(
             nostrilGroup,
@@ -3191,18 +3479,18 @@
             drawStyledPath(
                 nostrilGroup,
                 `M ${x - 6} ${y + 1} Q ${x - 4} ${y - 5} ${x + 3} ${y - 3} Q ${x + 7} ${y} ${x + 3} ${y + 3} Q ${x - 1} ${y + 4} ${x - 6} ${y + 1} Z`,
-                '#4b382f'
+                COLORS.oxHead.pathFill4
             );
-            drawStyledPath(nostrilGroup, `M ${x - 5} ${y - 3} q 5 -3 10 0`, 'none', '#e0c4a7', .9);
+            drawStyledPath(nostrilGroup, `M ${x - 5} ${y - 3} q 5 -3 10 0`, 'none', COLORS.oxHead.pathOutline5, .9);
         }
-        drawStyledPath(nostrilGroup, 'M 492 356 q 8 -3 16 0 M 485 373 q 15 3 29 0', 'none', '#e0c4a7', .9);
+        drawStyledPath(nostrilGroup, 'M 492 356 q 8 -3 16 0 M 485 373 q 15 3 29 0', 'none', COLORS.oxHead.pathOutline5, .9);
     }
     function createOx(actor) {
         const context = createActorContext(actor.root);
         const r = actor.root;
         r.replaceChildren();
         r.setAttribute('stroke-width', '1.7');
-        const drawStyledPath = createStyledPathDrawer('#665044', 2.1, true);
+        const drawStyledPath = createStyledPathDrawer(COLORS.oxBody.defaultOutline, 2.1, true);
         const defs = createSvgElement('defs', {}, r);
         function grad(id, stops) {
             const n = createSvgElement('radialGradient', { id, cx: '.38', cy: '.24', r: '.85' }, defs);
@@ -3211,7 +3499,7 @@
             }
             return `url(#${id})`;
         }
-        const coat = grad('oxCoatGradient', [[0, '#b58d6b'], [.48, '#a37b59'], [1, '#896449']]), face = grad('oxFaceGradient', [[0, '#b99574'], [.55, '#a47d5d'], [1, '#89664e']]), horn = grad('oxHornGradient', [[0, '#f0d9b3'], [.65, '#c5ad88'], [1, '#806b55']]), muzzle = grad('oxMuzzleGradient', [[0, '#d0bba4'], [.6, '#c1a78f'], [1, '#a58a74']]);
+        const coat = grad('oxCoatGradient', [[0, COLORS.oxBody.detailColor], [.48, COLORS.oxBody.detailColor2], [1, COLORS.oxBody.detailColor3]]), face = grad('oxFaceGradient', [[0, COLORS.oxBody.detailColor4], [.55, COLORS.oxBody.detailColor5], [1, COLORS.oxBody.detailColor6]]), horn = grad('oxHornGradient', [[0, COLORS.oxBody.detailColor7], [.65, COLORS.oxBody.detailColor8], [1, COLORS.oxBody.detailColor9]]), muzzle = grad('oxMuzzleGradient', [[0, COLORS.oxBody.detailColor10], [.6, COLORS.oxBody.detailColor11], [1, COLORS.oxBody.detailColor12]]);
         let seed = 139;
         const rnd = () => {
             seed = advanceRandomSeed(seed);
@@ -3226,17 +3514,17 @@
                 ds[i % 3] += `M ${xx.toFixed(1)} ${yy.toFixed(1)} q ${(l * .65).toFixed(1)} ${(l * .2).toFixed(1)} ${l.toFixed(1)} ${(l * .65).toFixed(1)}`;
             }
             for (let i = 0; i < 3; i++) {
-                const n = drawStyledPath(t, ds[i], 'none', ['#d0ab83', '#72543e', '#b58a65'][i], 1.05);
+                const n = drawStyledPath(t, ds[i], 'none', [COLORS.oxBody.detailColor13, COLORS.oxBody.detailColor14, COLORS.oxBody.detailColor15][i], 1.05);
                 n.setAttribute('opacity', [.46, .42, .48][i]);
             }
         }
         const tailBase = createSvgElement('g', { transform: 'translate(-35 0)' }, r), tail = createBodyPartGroup(context, 'tail', 357, 409, tailBase);
-        drawStyledPath(tail, 'M 360 405 Q 349 412 369 426', 'none', '#79503a', 6);
+        drawStyledPath(tail, 'M 360 405 Q 349 412 369 426', 'none', COLORS.oxBody.pathOutline, 6);
         const mid = createBodyPartGroup(context, 'tailMid', 369, 426, tail);
-        drawStyledPath(mid, 'M 369 426 Q 365 437 383 439', 'none', '#79503a', 4.5);
+        drawStyledPath(mid, 'M 369 426 Q 365 437 383 439', 'none', COLORS.oxBody.pathOutline, 4.5);
         const tuft = createBodyPartGroup(context, 'tailTuft', 383, 439, mid);
-        drawStyledPath(tuft, 'M 380 435 Q 393 431 402 439 Q 394 446 380 442 Z', '#513326');
-        drawStyledPath(tuft, 'M 385 438 q 8 -2 13 1 M 385 440 l 10 1', 'none', '#a37b59', .8);
+        drawStyledPath(tuft, 'M 380 435 Q 393 431 402 439 Q 394 446 380 442 Z', COLORS.oxBody.pathFill);
+        drawStyledPath(tuft, 'M 385 438 q 8 -2 13 1 M 385 440 l 10 1', 'none', COLORS.oxBody.pathOutline2, .8);
         const bodyGroup = createBodyPartGroup(context, 'body', 475, 444, r), oxBodyOutline = `M 315 414
             Q 309 389 330 373
             Q 353 353 389 354
@@ -3258,7 +3546,7 @@
             defs
         );
         for (const [offset, opacity] of [[0, .16], [.55, .08], [1, 0]]) {
-            createSvgElement('stop', { offset, 'stop-color': '#d4ab80', 'stop-opacity': opacity }, shoulder);
+            createSvgElement('stop', { offset, 'stop-color': COLORS.oxBody.gradientColor, 'stop-opacity': opacity }, shoulder);
         }
         drawStyledPath(bodyGroup, oxBodyOutline, 'url(#oxShoulderGradient)', 'none');
         drawStyledPath(
@@ -3272,13 +3560,13 @@
                 Q 399 455 345 443
                 Q 320 438 330 409
                 Z`,
-            '#896b51',
+            COLORS.oxBody.pathFill2,
             'none'
         ).setAttribute('opacity', .32);
         fur(bodyGroup, 'oxBodyClip', oxBodyOutline, 310, 340, 268, 115, 390);
         // Folded limbs: open creases, soft coat transitions and rounded cloven hooves.
-        const limb = grad('oxLimbGradient', [[0, '#b08a68'], [.55, '#a17a59'], [1, '#87664e']]);
-        const hoof = grad('oxHoofGradient', [[0, '#806c58'], [.55, '#655344'], [1, '#4c4035']]);
+        const limb = grad('oxLimbGradient', [[0, COLORS.oxBody.detailColor16], [.55, COLORS.oxBody.detailColor17], [1, COLORS.oxBody.detailColor18]]);
+        const hoof = grad('oxHoofGradient', [[0, COLORS.oxBody.detailColor19], [.55, COLORS.oxBody.detailColor20], [1, COLORS.oxBody.detailColor21]]);
         const oxHindLegOutline = `M 328 409
             Q 331 382 358 379
             Q 388 378 405 400
@@ -3289,8 +3577,8 @@
             Q 332 432 328 409
             Z`;
         drawStyledPath(r, oxHindLegOutline, coat, 'none');
-        drawStyledPath(r, 'M 336 399 Q 347 380 370 383 Q 395 385 405 406', 'none', '#80634d', 1.2).setAttribute('opacity', .48);
-        drawStyledPath(r, 'M 347 426 Q 368 437 395 433 Q 413 430 435 438', 'none', '#79543d', 1.2).setAttribute('opacity', .48);
+        drawStyledPath(r, 'M 336 399 Q 347 380 370 383 Q 395 385 405 406', 'none', COLORS.oxBody.pathOutline3, 1.2).setAttribute('opacity', .48);
+        drawStyledPath(r, 'M 347 426 Q 368 437 395 433 Q 413 430 435 438', 'none', COLORS.oxBody.pathOutline4, 1.2).setAttribute('opacity', .48);
         const oxFarForelegOutline = `M 540 390
             Q 558 397 565 414
             Q 568 426 554 432
@@ -3299,8 +3587,8 @@
             Q 531 423 545 418
             Q 535 409 540 390
             Z`;
-        drawStyledPath(r, oxFarForelegOutline, '#946e50', 'none');
-        drawStyledPath(r, 'M 557 406 Q 568 424 550 430 L 529 437', 'none', '#76553f', 1.2).setAttribute('opacity', .65);
+        drawStyledPath(r, oxFarForelegOutline, COLORS.oxBody.pathFill3, 'none');
+        drawStyledPath(r, 'M 557 406 Q 568 424 550 430 L 529 437', 'none', COLORS.oxBody.pathOutline5, 1.2).setAttribute('opacity', .65);
         const oxNearForelegOutline = `M 481 389
             Q 499 381 516 396
             Q 525 408 520 419
@@ -3312,8 +3600,8 @@
             Q 475 407 481 389
             Z`;
         drawStyledPath(r, oxNearForelegOutline, limb, 'none');
-        drawStyledPath(r, 'M 515 400 Q 525 414 513 424 Q 492 432 477 439', 'none', '#79543d', 1.35).setAttribute('opacity', .7);
-        drawStyledPath(r, 'M 485 418 Q 499 423 510 417 M 466 430 Q 475 427 484 425', 'none', '#79543d', 1.1).setAttribute('opacity', .45);
+        drawStyledPath(r, 'M 515 400 Q 525 414 513 424 Q 492 432 477 439', 'none', COLORS.oxBody.pathOutline4, 1.35).setAttribute('opacity', .7);
+        drawStyledPath(r, 'M 485 418 Q 499 423 510 417 M 466 430 Q 475 427 484 425', 'none', COLORS.oxBody.pathOutline4, 1.1).setAttribute('opacity', .45);
         // Independent texture seed keeps head texture deterministic.
         const limbSeed = seed;
         fur(r, 'oxHindFurGradient', oxHindLegOutline, 328, 379, 117, 69, 85);
@@ -3325,8 +3613,8 @@
             ['M 512 432 Q 520 429 528 432 Q 533 435 532 441 Q 529 446 520 445 Q 511 445 509 439 Z', 'M 521 434 q 0 5 -1 9'],
             ['M 448 434 Q 457 428 467 433 Q 474 436 473 442 Q 470 448 459 447 Q 449 447 446 441 Z', 'M 460 435 q 1 5 -1 10']
         ]) {
-            drawStyledPath(r, d, hoof, '#695344', .8);
-            drawStyledPath(r, crease, 'none', '#493a30', .9).setAttribute('opacity', .65);
+            drawStyledPath(r, d, hoof, COLORS.oxBody.pathOutline6, .8);
+            drawStyledPath(r, crease, 'none', COLORS.oxBody.pathOutline7, .9).setAttribute('opacity', .65);
         }
         createOxHead(context, r, drawStyledPath, horn, face, muzzle, coat, fur);
         actor.bodyParts = context.bodyParts;
@@ -3343,19 +3631,19 @@
             drawStyledPath(
                 e,
                 `M ${x - 9} 232 Q ${x - 22 + lean} 187 ${x - 5 + lean} 143 Q ${x + 4 + lean} 132 ${x + 9 + lean} 151 Q ${x + 20 + lean} 189 ${x + 9} 232 Z`,
-                i ? '#9e9b91' : '#85837c'
+                i ? COLORS.donkeyHead.pathFill : COLORS.donkeyHead.pathFill2
             );
             drawStyledPath(
                 e,
                 `M ${x - 3} 219 Q ${x - 13 + lean} 181 ${x + lean} 151 Q ${x + 9 + lean} 181 ${x + 3} 219 Z`,
-                '#aa9388',
+                COLORS.donkeyHead.pathFill3,
                 'none'
             );
             drawStyledPath(
                 e,
                 `M ${x} 211 Q ${x - 7 + lean} 181 ${x + lean} 159 M ${x + 2} 207 Q ${x + 7 + lean} 183 ${x + 3 + lean} 170`,
                 'none',
-                '#796c65',
+                COLORS.donkeyHead.pathOutline,
                 .9
             );
         }
@@ -3371,89 +3659,89 @@
                 Q 472 297 470 279
                 Q 455 263 457 238
                 Z`,
-            '#a5a198'
+            COLORS.donkeyHead.pathFill4
         );
         drawStyledPath(
             h,
             'M 458 238 Q 460 219 477 213 Q 471 238 482 260 L 491 293 Q 479 288 470 272 Q 455 257 458 238 Z',
-            '#858078',
+            COLORS.donkeyHead.pathFill5,
             'none'
         );
-        drawStyledPath(h, 'M 482 215 Q 500 205 517 218 Q 522 235 514 257 L 505 280 Q 492 264 490 244 Z', '#bdb6a8', 'none');
+        drawStyledPath(h, 'M 482 215 Q 500 205 517 218 Q 522 235 514 257 L 505 280 Q 492 264 490 244 Z', COLORS.donkeyHead.pathFill6, 'none');
         drawStyledPath(
             h,
             'M 469 215 Q 477 200 489 205 Q 502 196 515 208 L 525 218 Q 515 215 510 224 L 501 217 L 492 227 L 484 216 L 475 222 Z',
-            '#625e57'
+            COLORS.donkeyHead.pathFill7
         );
-        drawStyledPath(h, 'M 464 232 Q 470 225 478 233 M 514 231 Q 523 223 532 230', 'none', '#71665b', 1.3);
-        drawStyledPath(h, 'M 465 251 Q 470 265 478 271 M 530 249 Q 527 260 523 267', 'none', '#81776b', 1.1);
+        drawStyledPath(h, 'M 464 232 Q 470 225 478 233 M 514 231 Q 523 223 532 230', 'none', COLORS.donkeyHead.pathOutline2, 1.3);
+        drawStyledPath(h, 'M 465 251 Q 470 265 478 271 M 530 249 Q 527 260 523 267', 'none', COLORS.donkeyHead.pathOutline3, 1.1);
         const faceHair = ['', ''];
         for (let i = 0; i < 54; i++) {
             const x = 480 + rnd() * 34, y = 228 + rnd() * 35;
             faceHair[i % 2] += `M ${x.toFixed(1)} ${y.toFixed(1)} q 1 2 1.5 4`;
         }
-        faceHair.forEach((d, i) => drawStyledPath(h, d, 'none', i ? '#9b9285' : '#c9c0af', .65));
+        faceHair.forEach((d, i) => drawStyledPath(h, d, 'none', i ? COLORS.donkeyHead.pathOutline4 : COLORS.donkeyHead.pathOutline5, .65));
         drawStyledPath(
             h,
             'M 475 213 l 5 -7 M 483 216 l 6 -11 M 492 219 l 7 -13 M 503 215 l 5 -7 M 512 217 l 5 -5',
             'none',
-            '#9a8e7c',
+            COLORS.donkeyHead.pathOutline6,
             .9
         );
         const eye = createBodyPartGroup(context, 'eye', 495, 239, h);
-        drawStyledPath(eye, 'M 463 239 Q 469 233 476 239 Q 472 246 466 244 Z', '#302c28', '#54483d', 1);
-        drawStyledPath(eye, 'M 516 238 Q 524 230 531 237 Q 527 245 520 244 Z', '#302c28', '#54483d', 1);
-        createSvgCircle(eye, 470, 238, 1.3, '#e8d9bd');
-        createSvgCircle(eye, 524, 236, 1.5, '#e8d9bd');
-        drawStyledPath(eye, 'M 463 239 Q 469 232 476 239 M 516 238 Q 524 229 531 237', 'none', '#4e443a', 1.3);
-        drawStyledPath(eye, 'M 465 244 Q 470 247 475 241 M 518 243 Q 525 247 530 239', 'none', '#b8aa96', .8);
+        drawStyledPath(eye, 'M 463 239 Q 469 233 476 239 Q 472 246 466 244 Z', COLORS.donkeyHead.pathFill8, COLORS.donkeyHead.pathOutline7, 1);
+        drawStyledPath(eye, 'M 516 238 Q 524 230 531 237 Q 527 245 520 244 Z', COLORS.donkeyHead.pathFill8, COLORS.donkeyHead.pathOutline7, 1);
+        createSvgCircle(eye, 470, 238, 1.3, COLORS.donkeyHead.shapeFill);
+        createSvgCircle(eye, 524, 236, 1.5, COLORS.donkeyHead.shapeFill);
+        drawStyledPath(eye, 'M 463 239 Q 469 232 476 239 M 516 238 Q 524 229 531 237', 'none', COLORS.donkeyHead.pathOutline8, 1.3);
+        drawStyledPath(eye, 'M 465 244 Q 470 247 475 241 M 518 243 Q 525 247 530 239', 'none', COLORS.donkeyHead.pathOutline9, .8);
         const jawGroup = createBodyPartGroup(context, 'jaw', 505, 274, h);
         drawStyledPath(
             jawGroup,
             'M 481 274 Q 491 267 506 267 Q 525 266 535 280 Q 540 294 527 304 Q 510 311 493 304 Q 481 297 481 274 Z',
-            '#c9bca6'
+            COLORS.donkeyHead.pathFill9
         );
-        drawStyledPath(jawGroup, 'M 482 290 Q 503 303 537 287 Q 539 301 524 307 Q 498 313 485 301 Z', '#ad9c87', 'none');
-        drawStyledPath(jawGroup, 'M 487 281 Q 493 276 499 282 Q 493 289 488 286 Z', '#64564b', 'none');
-        drawStyledPath(jawGroup, 'M 520 279 Q 527 274 533 280 Q 529 286 522 285 Z', '#64564b', 'none');
-        drawStyledPath(jawGroup, 'M 491 299 Q 508 305 527 297', 'none', '#776658', 1.4);
-        drawStyledPath(jawGroup, 'M 487 281 Q 493 277 498 282 M 520 279 Q 527 275 532 280', 'none', '#403932', 1.2);
+        drawStyledPath(jawGroup, 'M 482 290 Q 503 303 537 287 Q 539 301 524 307 Q 498 313 485 301 Z', COLORS.donkeyHead.pathFill10, 'none');
+        drawStyledPath(jawGroup, 'M 487 281 Q 493 276 499 282 Q 493 289 488 286 Z', COLORS.donkeyHead.pathFill11, 'none');
+        drawStyledPath(jawGroup, 'M 520 279 Q 527 274 533 280 Q 529 286 522 285 Z', COLORS.donkeyHead.pathFill11, 'none');
+        drawStyledPath(jawGroup, 'M 491 299 Q 508 305 527 297', 'none', COLORS.donkeyHead.pathOutline10, 1.4);
+        drawStyledPath(jawGroup, 'M 487 281 Q 493 277 498 282 M 520 279 Q 527 275 532 280', 'none', COLORS.donkeyHead.pathOutline11, 1.2);
         drawStyledPath(
             jawGroup,
             'M 485 288 l -5 2 M 487 291 l -6 3 M 489 294 l -5 4 M 533 287 l 5 1 M 532 291 l 6 3 M 530 294 l 5 4',
             'none',
-            '#827261',
+            COLORS.donkeyHead.pathOutline12,
             .65
         );
-        drawStyledPath(jawGroup, 'M 496 303 Q 508 307 520 302', 'none', '#ded0b9', .9);
+        drawStyledPath(jawGroup, 'M 496 303 Q 508 307 520 302', 'none', COLORS.donkeyHead.pathOutline13, .9);
     }
     function createDonkey(a) {
         const context = createActorContext(a.root);
         const r = a.root;
         r.replaceChildren();
         r.setAttribute('stroke-width', '1.7');
-        const drawStyledPath = createStyledPathDrawer('#61594f', 1.7, false);
+        const drawStyledPath = createStyledPathDrawer(COLORS.donkeyBody.defaultOutline, 1.7, false);
         // Four tapered legs, with separate shaded far limbs and solid hooves.
         for (let [x, y, far] of /** @type {[number, number, boolean][]} */ ([[402, 340, true], [505, 340, true], [425, 350, false], [530, 350, false]])) {
             const k = x + (x < 470 ? -8 : 3) + (far ? -3 : 0);
             drawStyledPath(
                 r,
                 `M ${x - 14} ${y} Q ${x + 12} ${y - 8} ${x + 14} ${y + 13} L ${k + 5} 397 Q ${k + 2} 417 ${k + 6} 435 L ${k - 6} 437 Q ${k - 4} 415 ${k - 7} 400 L ${x - 14} ${y + 22} Z`,
-                far ? '#77746e' : '#96938b',
-                '#777269',
+                far ? COLORS.donkeyBody.pathFill : COLORS.donkeyBody.pathFill2,
+                COLORS.donkeyBody.pathOutline,
                 1.05
             );
-            drawStyledPath(r, `M ${k - 8} 431 Q ${k} 434 ${k + 9} 431 L ${k + 13} 443 Q ${k + 1} 449 ${k - 11} 443 Z`, '#514a43');
-            drawStyledPath(r, `M ${k - 5} 438 L ${k + 8} 438`, 'none', '#827568', 1.1);
+            drawStyledPath(r, `M ${k - 8} 431 Q ${k} 434 ${k + 9} 431 L ${k + 13} 443 Q ${k + 1} 449 ${k - 11} 443 Z`, COLORS.donkeyBody.pathFill3);
+            drawStyledPath(r, `M ${k - 5} 438 L ${k + 8} 438`, 'none', COLORS.donkeyBody.pathOutline2, 1.1);
         }
         const bodyGroup = createBodyPartGroup(context, 'body', 475, 355, r);
         const tail = createBodyPartGroup(context, 'tail', 401, 343, bodyGroup);
-        drawStyledPath(tail, 'M 385 337 Q 377 352 387 379', 'none', '#6c6861', 6);
+        drawStyledPath(tail, 'M 385 337 Q 377 352 387 379', 'none', COLORS.donkeyBody.pathOutline3, 6);
         const mid = createBodyPartGroup(context, 'tailMid', 387, 379, tail);
-        drawStyledPath(mid, 'M 387 379 Q 387 390 382 397', 'none', '#6c6861', 5);
+        drawStyledPath(mid, 'M 387 379 Q 387 390 382 397', 'none', COLORS.donkeyBody.pathOutline3, 5);
         const tuft = createBodyPartGroup(context, 'tailTuft', 382, 397, mid);
-        drawStyledPath(tuft, 'M 382 389 Q 372 398 379 412 Q 390 408 390 396 Z', '#59554f');
-        drawStyledPath(tuft, 'M 382 395 q -5 7 -2 13 M 385 395 q 2 7 -3 13 M 388 397 q 0 6 -3 9', 'none', '#938575', .8);
+        drawStyledPath(tuft, 'M 382 389 Q 372 398 379 412 Q 390 408 390 396 Z', COLORS.donkeyBody.pathFill4);
+        drawStyledPath(tuft, 'M 382 395 q -5 7 -2 13 M 385 395 q 2 7 -3 13 M 388 397 q 0 6 -3 9', 'none', COLORS.donkeyBody.pathOutline4, .8);
         const donkeyBodyOutline = `M 374 330
             Q 375 309 398 299
             Q 422 287 451 295
@@ -3473,14 +3761,14 @@
             { id: 'donkeyCoatGradient', cx: '.36', cy: '.25', r: '.83' },
             defs
         );
-        for (const [offset, color] of [[0, '#b0aa9e'], [.55, '#96938a'], [1, '#77736b']]) {
+        for (const [offset, color] of [[0, COLORS.donkeyBody.detailColor], [.55, COLORS.donkeyBody.detailColor2], [1, COLORS.donkeyBody.detailColor3]]) {
             createSvgElement('stop', { offset, 'stop-color': color }, coat);
         }
-        drawStyledPath(bodyGroup, donkeyBodyOutline, 'url(#donkeyCoatGradient)', '#716b61', 1.3);
+        drawStyledPath(bodyGroup, donkeyBodyOutline, 'url(#donkeyCoatGradient)', COLORS.donkeyBody.pathOutline5, 1.3);
         const clip = createSvgElement('clipPath', { id: 'donkeyBodyClip' }, defs);
         drawStyledPath(clip, donkeyBodyOutline, 'white', 'none');
         const tex = createSvgElement('g', { 'clip-path': 'url(#donkeyBodyClip)' }, bodyGroup);
-        drawStyledPath(tex, 'M 386 347 Q 411 370 443 373 Q 480 387 510 375 Q 532 367 548 348 L 553 415 H 385 Z', '#79766f', 'none').setAttribute('opacity', .48);
+        drawStyledPath(tex, 'M 386 347 Q 411 370 443 373 Q 480 387 510 375 Q 532 367 548 348 L 553 415 H 385 Z', COLORS.donkeyBody.pathFill5, 'none').setAttribute('opacity', .48);
         drawStyledPath(
             tex,
             `M 395 323
@@ -3492,16 +3780,16 @@
                 Q 463 313 443 318
                 Q 418 316 395 336
                 Z`,
-            '#b4afa2',
+            COLORS.donkeyBody.pathFill6,
             'none'
         ).setAttribute('opacity', .42);
-        drawStyledPath(tex, 'M 467 299 Q 483 287 493 262 L 505 264 Q 491 289 483 318 Z', '#68645e', 'none').setAttribute('opacity', .32);
+        drawStyledPath(tex, 'M 467 299 Q 483 287 493 262 L 505 264 Q 491 289 483 318 Z', COLORS.donkeyBody.pathFill7, 'none').setAttribute('opacity', .32);
         let seed = 138;
         const rnd = () => {
             seed = advanceRandomSeed(seed);
             return randomSeedToUnitInterval(seed);
         };
-        drawStyledPath(tex, 'M 386 318 Q 420 290 451 297 Q 476 304 488 279', 'none', '#817a6e', 1.5);
+        drawStyledPath(tex, 'M 386 318 Q 420 290 451 297 Q 476 304 488 279', 'none', COLORS.donkeyBody.pathOutline6, 1.5);
         // Soft belly coat shading, clipped to the body; hair paths remain above it.
         const bellyGrad = createSvgElement(
             'radialGradient',
@@ -3516,7 +3804,7 @@
             defs
         );
         for (let [offset, opacity] of [[0, .55], [.45, .40], [.75, .16], [1, 0]]) {
-            createSvgElement('stop', { offset, 'stop-color': '#b4aa98', 'stop-opacity': opacity }, bellyGrad);
+            createSvgElement('stop', { offset, 'stop-color': COLORS.donkeyBody.gradientColor, 'stop-opacity': opacity }, bellyGrad);
         }
         drawStyledPath(tex, 'M 390 350 H 550 V 415 H 390 Z', 'url(#donkeyBellyGradient)', 'none');
         const hairs = ['', '', ''];
@@ -3526,7 +3814,7 @@
             hairs[i % 3] += `M ${x.toFixed(1)} ${y.toFixed(1)} q ${(dx * .6).toFixed(1)} ${(dy * .3).toFixed(1)} ${dx.toFixed(1)} ${dy.toFixed(1)}`;
         }
         hairs.forEach((d, i) => {
-            const n = drawStyledPath(tex, d, 'none', ['#68645c', '#c5bfb0', '#898175'][i], .8);
+            const n = drawStyledPath(tex, d, 'none', [COLORS.donkeyBody.detailColor4, COLORS.donkeyBody.detailColor5, COLORS.donkeyBody.detailColor6][i], .8);
             n.setAttribute('opacity', .55);
         });
         createDonkeyHead(context, r, drawStyledPath, rnd);
@@ -3554,12 +3842,12 @@
         const r = a.root;
         r.replaceChildren();
         r.setAttribute('stroke-width', '1.7');
-        const P = createStyledPathDrawer('#74634e', 1.7, false);
+        const P = createStyledPathDrawer(COLORS.restingLamb.defaultOutline, 1.7, false);
         const b = createBodyPartGroup(context, 'body', 466, 443, r);
         // Folded far legs and compact hindquarter, all resting on the same ground plane.
-        P(r, 'M 405 412 Q 385 421 398 435 Q 416 447 450 441 L 470 433 Q 463 424 443 428 L 426 430 L 438 414 Z', '#a99a82');
-        P(r, 'M 500 419 Q 515 426 539 434 L 558 434 Q 566 440 557 445 L 527 445 Q 508 442 491 432 Z', '#b7a58a');
-        P(r, 'M 548 434 L 562 434 Q 569 438 562 445 L 550 445 Z', '#65564a');
+        P(r, 'M 405 412 Q 385 421 398 435 Q 416 447 450 441 L 470 433 Q 463 424 443 428 L 426 430 L 438 414 Z', COLORS.restingLamb.pathFill);
+        P(r, 'M 500 419 Q 515 426 539 434 L 558 434 Q 566 440 557 445 L 527 445 Q 508 442 491 432 Z', COLORS.restingLamb.pathFill2);
+        P(r, 'M 548 434 L 562 434 Q 569 438 562 445 L 550 445 Z', COLORS.restingLamb.pathFill3);
         const restingLambBodyOutline = `M 369 414
             Q 357 398 368 380
             Q 362 362 379 350
@@ -3577,15 +3865,15 @@
             Q 402 446 389 434
             Q 373 433 369 414
             Z`;
-        P(b, restingLambBodyOutline, '#e4d5b9');
+        P(b, restingLambBodyOutline, COLORS.restingLamb.pathFill4);
         const defs = createSvgElement('defs', {}, b), clip = createSvgElement('clipPath', { id: 'lambBodyClip' }, defs);
         P(clip, restingLambBodyOutline, 'white', 'none');
         const tex = createSvgElement('g', { 'clip-path': 'url(#lambBodyClip)' }, b);
-        P(tex, 'M 365 407 Q 393 423 423 416 Q 459 434 488 419 Q 524 431 556 399 L 564 451 H 360 Z', '#b8a58a', 'none');
+        P(tex, 'M 365 407 Q 393 423 423 416 Q 459 434 488 419 Q 524 431 556 399 L 564 451 H 360 Z', COLORS.restingLamb.pathFill5, 'none');
         P(
             tex,
             'M 370 373 Q 397 329 446 337 Q 490 330 530 357 Q 475 347 425 368 Q 393 387 370 373 Z',
-            '#f1e3c8',
+            COLORS.restingLamb.pathFill6,
             'none'
         );
         let seed = 371;
@@ -3593,7 +3881,7 @@
             seed = advanceRandomSeed(seed);
             return randomSeedToUnitInterval(seed);
         };
-        drawFleece(P, tex, rnd, 367, 323, 190, 120, '#f7e9ce', '#b6a487', 150);
+        drawFleece(P, tex, rnd, 367, 323, 190, 120, COLORS.restingLamb.detailColor, COLORS.restingLamb.detailColor2, 150);
         // Near folded foreleg and hind hoof overlap the fleece, not the ground.
         P(
             r,
@@ -3606,34 +3894,34 @@
                 Q 498 443 494 435
                 Q 494 425 505 415
                 Z`,
-            '#d4c1a2'
+            COLORS.restingLamb.pathFill7
         );
-        P(r, 'M 538 438 L 550 438 Q 557 442 550 447 L 539 447 Z', '#746353');
-        P(r, 'M 393 419 Q 406 411 421 420 Q 431 430 419 438 L 405 439 Q 393 434 393 419 Z', '#d0bea0');
-        P(r, 'M 403 437 L 418 436 L 423 442 Q 417 447 404 444 Z', '#746353');
+        P(r, 'M 538 438 L 550 438 Q 557 442 550 447 L 539 447 Z', COLORS.restingLamb.pathFill8);
+        P(r, 'M 393 419 Q 406 411 421 420 Q 431 430 419 438 L 405 439 Q 393 434 393 419 Z', COLORS.restingLamb.pathFill9);
+        P(r, 'M 403 437 L 418 436 L 423 442 Q 417 447 404 444 Z', COLORS.restingLamb.pathFill8);
         // Broad neck overlaps shoulder and head. Texture is clipped to its moving outline.
         const mount = createSvgElement('g', { transform: 'translate(-5 -18)' }, r);
         const h = createBodyPartGroup(context, 'head', 520, 398, mount);
         const neck = 'M 478 382 Q 491 350 520 356 Q 548 355 558 382 L 557 422 Q 540 449 515 445 Q 490 438 478 413 Z';
-        P(h, neck, '#e4d5b9', 'none');
+        P(h, neck, COLORS.restingLamb.pathFill4, 'none');
         const nd = createSvgElement('defs', {}, h), nc = createSvgElement('clipPath', { id: 'lambNeckClip' }, nd);
         P(nc, neck, 'white', 'none');
         const nt = createSvgElement('g', { 'clip-path': 'url(#lambNeckClip)' }, h);
-        P(nt, 'M 478 408 Q 517 430 557 405 L 560 450 H 476 Z', '#c2af93', 'none');
+        P(nt, 'M 478 408 Q 517 430 557 405 L 560 450 H 476 Z', COLORS.restingLamb.pathFill10, 'none');
         for (let i = 0; i < 38; i++) {
             const x = 478 + rnd() * 80, y = 352 + rnd() * 95, z = 3 + rnd() * 5;
             P(
                 nt,
                 `M ${x} ${y} q ${-z} ${-z} 0 ${-z} q ${z} 0 ${z * .6} ${z * .8}`,
                 'none',
-                i % 3 ? '#b6a487' : '#f7e9ce',
+                i % 3 ? COLORS.restingLamb.pathOutline : COLORS.restingLamb.pathOutline2,
                 1.2
             );
         }
         const face = createSvgElement('g', { transform: 'translate(520 390) scale(1.08 1.22) translate(-520 -390)' }, h);
         const far = createBodyPartGroup(context, 'ear1', 551, 378, face);
-        P(far, 'M 548 380 Q 557 362 578 365 Q 581 372 570 379 L 554 386 Z', '#c2ad91');
-        P(far, 'M 556 378 Q 566 368 575 369 Q 569 376 556 381 Z', '#a98b7c', 'none');
+        P(far, 'M 548 380 Q 557 362 578 365 Q 581 372 570 379 L 554 386 Z', COLORS.restingLamb.pathFill11);
+        P(far, 'M 556 378 Q 566 368 575 369 Q 569 376 556 381 Z', COLORS.restingLamb.pathFill12, 'none');
         P(
             face,
             `M 521 380
@@ -3645,31 +3933,31 @@
                 L 539 408
                 Q 525 407 519 395
                 Z`,
-            '#d5c1a2'
+            COLORS.restingLamb.pathFill13
         );
         P(
             face,
             'M 548 377 Q 560 378 565 389 Q 569 399 579 406 Q 585 414 578 422 L 570 416 Q 563 403 555 393 Z',
-            '#b7a286',
+            COLORS.restingLamb.pathFill14,
             'none'
         );
         P(
             face,
             'M 519 384 Q 519 373 530 371 Q 538 365 546 372 Q 555 370 558 379 L 550 386 Q 543 379 535 387 L 524 391 Z',
-            '#eadcc1'
+            COLORS.restingLamb.pathFill15
         );
         const near = createBodyPartGroup(context, 'ear0', 530, 386, face);
-        P(near, 'M 532 385 Q 517 375 502 380 Q 496 384 505 391 Q 516 397 530 392 Z', '#d1b99c');
-        P(near, 'M 524 387 Q 512 381 504 383 Q 511 390 524 390 Z', '#ad8e7e', 'none');
+        P(near, 'M 532 385 Q 517 375 502 380 Q 496 384 505 391 Q 516 397 530 392 Z', COLORS.restingLamb.pathFill16);
+        P(near, 'M 524 387 Q 512 381 504 383 Q 511 390 524 390 Z', COLORS.restingLamb.pathFill17, 'none');
         for (let [id, x, y, rx] of /** @type {[string, number, number, number][]} */ ([['eyeNear', 544, 392, 3.3], ['eyeFar', 562, 390, 2]])) {
             const e = createBodyPartGroup(context, id, x, y, face);
-            createSvgEllipse(e, x, y, rx, 1.8, '#43372d');
-            createSvgCircle(e, x + .6, y - .5, .55, '#f4e4c7');
-            P(face, `M ${x - rx - 1} ${y} q ${rx} -2 ${2 * rx + 1} 0`, 'none', '#77624e', .8);
+            createSvgEllipse(e, x, y, rx, 1.8, COLORS.restingLamb.shapeFill);
+            createSvgCircle(e, x + .6, y - .5, .55, COLORS.restingLamb.shapeFill2);
+            P(face, `M ${x - rx - 1} ${y} q ${rx} -2 ${2 * rx + 1} 0`, 'none', COLORS.restingLamb.pathOutline3, .8);
         }
-        P(face, 'M 569 409 q 2 -2 4 -.6 q -1 2 -3 2.2 Z', '#77604d', 'none');
-        P(face, 'M 578 408 q 1.4 -1.3 2 .1 q -.6 1.5 -1.8 1.5 Z', '#77604d', 'none');
-        P(face, 'M 574 414 Q 574 418 570 419 Q 565 420 561 416 M 574 418 Q 578 419 580 416', 'none', '#8b725a', 1.15);
+        P(face, 'M 569 409 q 2 -2 4 -.6 q -1 2 -3 2.2 Z', COLORS.restingLamb.pathFill18, 'none');
+        P(face, 'M 578 408 q 1.4 -1.3 2 .1 q -.6 1.5 -1.8 1.5 Z', COLORS.restingLamb.pathFill18, 'none');
+        P(face, 'M 574 414 Q 574 418 570 419 Q 565 420 561 416 M 574 418 Q 578 419 580 416', 'none', COLORS.restingLamb.pathOutline4, 1.15);
         a.bodyParts = context.bodyParts;
         a.legRigs = [];
         a.resting = true;
@@ -3680,8 +3968,8 @@
         const r = a.root;
         r.replaceChildren();
         r.setAttribute('stroke-width', '1.8');
-        const wool = index ? '#d8c9ad' : '#e5d7bd', shade = index ? '#a99b84' : '#b9aa90', face = index ? '#a99b86' : '#c1b39c';
-        function P(parent, d, fill, stroke = '#65594b', width = 1.6) {
+        const wool = index ? COLORS.grazingSheep.wool : COLORS.grazingSheep.wool2, shade = index ? COLORS.grazingSheep.shade : COLORS.grazingSheep.shade2, face = index ? COLORS.grazingSheep.face : COLORS.grazingSheep.face2;
+        function P(parent, d, fill, stroke = COLORS.grazingSheep.detailColor, width = 1.6) {
             return createSvgElement(
                 'path',
                 { d, fill, stroke, 'stroke-width': width, 'stroke-linecap': 'round' },
@@ -3689,13 +3977,13 @@
             );
         }
         for (let [x, y, far] of /** @type {[number, number, boolean][]} */ ([[400, 353, true], [532, 350, true], [422, 357, false], [553, 353, false]])) {
-            const c = far ? '#8e8271' : face;
+            const c = far ? COLORS.grazingSheep.coatColor : face;
             P(
                 r,
                 `M ${x - 12} ${y} Q ${x + 12} ${y - 4} ${x + 13} ${y + 18} L ${x + 5} 403 Q ${x + 1} 414 ${x + 5} 428 L ${x + 7} 442 L ${x - 7} 442 L ${x - 9} 425 L ${x - 6} 405 L ${x - 14} ${y + 23} Z`,
                 c
             );
-            P(r, `M ${x - 7} 438 L ${x + 7} 438 L ${x + 10} 449 L ${x - 9} 449 Z`, '#51483e');
+            P(r, `M ${x - 7} 438 L ${x + 7} 438 L ${x + 10} 449 L ${x - 9} 449 Z`, COLORS.grazingSheep.pathFill);
         }
         const b = createBodyPartGroup(context, 'body', 477, 355, r), tail = createBodyPartGroup(context, 'tail', 376, 325, b);
         P(tail, 'M 382 320 Q 360 316 358 337 Q 358 350 370 356 Q 382 342 386 329 Z', shade);
@@ -3749,7 +4037,7 @@
                 Q 470 294 441 308
                 Q 411 298 389 316
                 Z`,
-            '#f4e7cc',
+            COLORS.grazingSheep.pathFill2,
             'none'
         ).setAttribute('opacity', '.48');
         P(
@@ -3764,19 +4052,19 @@
             seed = advanceRandomSeed(seed);
             return randomSeedToUnitInterval(seed);
         }
-        drawFleece(P, b, nextRandom, 383, 273, 185, 106, '#f5e9d1', shade, 145);
+        drawFleece(P, b, nextRandom, 383, 273, 185, 106, COLORS.grazingSheep.detailColor2, shade, 145);
         // Neck is a continuous deforming silhouette, anchored inside the shoulder.
         const neck = P(b, '', wool, 'none');
         const clipId = 'grazingSheepNeckClip_' + index;
         const defs = createSvgElement('defs', {}, b), clip = createSvgElement('clipPath', { id: clipId, clipPathUnits: 'userSpaceOnUse' }, defs), clipShape = createSvgElement('path', { d: '' }, clip);
         const neckTexture = createSvgElement('g', { 'clip-path': `url(#${clipId})` }, b);
         const neckShade = P(neckTexture, '', shade, 'none');
-        const neckCurls = Array.from({ length: 6 }, (_, j) => P(neckTexture, '', 'none', j % 3 === 0 ? '#f3e7ce' : shade, 1.2));
+        const neckCurls = Array.from({ length: 6 }, (_, j) => P(neckTexture, '', 'none', j % 3 === 0 ? COLORS.grazingSheep.pathOutline : shade, 1.2));
         const h = createBodyPartGroup(context, 'head', 0, 0, r);
         // Three-quarter face: far ear behind skull, near ear overlapping temple.
         const e1 = createBodyPartGroup(context, 'ear1', 7, -13, h);
         P(e1, 'M 7 -13 Q 16 -29 29 -25 Q 28 -17 13 -8 Z', shade);
-        P(e1, 'M 13 -14 Q 20 -23 25 -22 Q 22 -17 15 -12 Z', '#827365', 'none');
+        P(e1, 'M 13 -14 Q 20 -23 25 -22 Q 22 -17 15 -12 Z', COLORS.grazingSheep.pathFill3, 'none');
         P(
             h,
             'M -17 -15 Q -9 -24 4 -19 Q 16 -19 21 -6 Q 23 3 31 12 Q 38 21 30 27 Q 20 32 10 25 L -4 12 Q -17 10 -19 -2 Z',
@@ -3788,20 +4076,20 @@
         P(h, 'M -8 9 Q 5 13 14 23 Q 23 30 29 24 L 31 18 Q 22 23 14 16 Z', shade, 'none');
         const e0 = createBodyPartGroup(context, 'ear0', -6, -7, h);
         P(e0, 'M -5 -8 Q -20 -18 -33 -12 Q -29 -3 -10 0 Z', face);
-        P(e0, 'M -12 -7 Q -23 -12 -28 -10 Q -22 -5 -12 -4 Z', '#8d796c', 'none');
+        P(e0, 'M -12 -7 Q -23 -12 -28 -10 Q -22 -5 -12 -4 Z', COLORS.grazingSheep.pathFill4, 'none');
         const eye = createBodyPartGroup(context, 'eye', 10, -4, h);
-        createSvgEllipse(eye, 7, -3, 2.8, 1.8, '#302a25');
-        createSvgCircle(eye, 8, -3.8, .6, '#e9d8b9');
-        createSvgEllipse(eye, 19, -6, 1.6, 1.35, '#302a25');
-        createSvgCircle(eye, 19.4, -6.5, .4, '#e9d8b9');
-        P(h, 'M 14 -1 Q 17 7 23 13', 'none', '#8f806e', .9);
+        createSvgEllipse(eye, 7, -3, 2.8, 1.8, COLORS.grazingSheep.shapeFill);
+        createSvgCircle(eye, 8, -3.8, .6, COLORS.grazingSheep.shapeFill2);
+        createSvgEllipse(eye, 19, -6, 1.6, 1.35, COLORS.grazingSheep.shapeFill);
+        createSvgCircle(eye, 19.4, -6.5, .4, COLORS.grazingSheep.shapeFill2);
+        P(h, 'M 14 -1 Q 17 7 23 13', 'none', COLORS.grazingSheep.pathOutline2, .9);
         const jaw = createBodyPartGroup(context, 'jaw', 17, 19, h);
         P(jaw, 'M 9 18 Q 20 25 31 19 Q 34 25 27 28 Q 17 30 9 22 Z', face, 'none');
-        P(jaw, 'M 15 23 Q 22 28 27 24 Q 30 25 32 22', 'none', '#625449', 1.1);
+        P(jaw, 'M 15 23 Q 22 28 27 24 Q 30 25 32 22', 'none', COLORS.grazingSheep.pathOutline3, 1.1);
         P(h, 'M 20 14 Q 26 11 32 15 Q 35 19 32 22 Q 26 24 20 19 Z', shade, 'none');
-        P(h, 'M 21.37 15.87 Q 23.45 16.26 25.14 18.73 Q 22.8 18.34 21.37 15.87 Z', '#605247', 'none');
-        P(h, 'M 32.17 15.59 Q 30.61 16.5 29.83 18.32 Q 31.65 17.67 32.17 15.59 Z', '#605247', 'none');
-        P(h, 'M 27 18.5 Q 27.2 20 27 22', 'none', '#756456', .7);
+        P(h, 'M 21.37 15.87 Q 23.45 16.26 25.14 18.73 Q 22.8 18.34 21.37 15.87 Z', COLORS.grazingSheep.pathFill5, 'none');
+        P(h, 'M 32.17 15.59 Q 30.61 16.5 29.83 18.32 Q 31.65 17.67 32.17 15.59 Z', COLORS.grazingSheep.pathFill5, 'none');
+        P(h, 'M 27 18.5 Q 27.2 20 27 22', 'none', COLORS.grazingSheep.pathOutline4, .7);
         a.poseGraze = function(t) {
             const x = 580 + 20 * t, y = 300 + 98 * t, ang = -8 + 70 * t, rad = degreesToRadians(ang);
             const pt = (u, v) => [x + 1.25 * (u * Math.cos(rad) - v * Math.sin(rad)), y + 1.25 * (u * Math.sin(rad) + v * Math.cos(rad))].join(' ');
@@ -3827,8 +4115,8 @@
         const r = a.root;
         r.replaceChildren();
         r.setAttribute('stroke-width', '1.8');
-        const wool = lamb ? '#e4d5b9' : index % 2 ? '#d8c9ad' : '#e5d7bd', shade = lamb ? '#b8a58a' : index % 2 ? '#a99b84' : '#b9aa90', face = lamb ? '#c9b79a' : index % 2 ? '#a99b86' : '#c1b39c';
-        function P(parent, d, fill, stroke = '#65594b', width = 1.6) {
+        const wool = lamb ? COLORS.walkingSheep.wool : index % 2 ? COLORS.walkingSheep.wool2 : COLORS.walkingSheep.wool3, shade = lamb ? COLORS.walkingSheep.shade : index % 2 ? COLORS.walkingSheep.shade2 : COLORS.walkingSheep.shade3, face = lamb ? COLORS.walkingSheep.face : index % 2 ? COLORS.walkingSheep.face2 : COLORS.walkingSheep.face3;
+        function P(parent, d, fill, stroke = COLORS.walkingSheep.detailColor, width = 1.6) {
             return createSvgElement(
                 'path',
                 { d, fill, stroke, 'stroke-width': width, 'stroke-linecap': 'round' },
@@ -3836,13 +4124,13 @@
             );
         }
         for (let [i, x, far] of [[0, 400, true], [2, 532, true], [1, 422, false], [3, 553, false]]) {
-            const y = 350, l1 = 49, l2 = 48, c = far ? '#938a7b' : face;
+            const y = 350, l1 = 49, l2 = 48, c = far ? COLORS.walkingSheep.coatColor : face;
             const group = createSvgElement('g', {}, r);
-            const skin = P(group, '', c, far ? '#746b60' : '#817567', 1.15);
-            const light = P(group, '', 'none', far ? '#a49a89' : '#e0d1b7', 1.5);
+            const skin = P(group, '', c, far ? COLORS.walkingSheep.pathOutline : COLORS.walkingSheep.pathOutline2, 1.15);
+            const light = P(group, '', 'none', far ? COLORS.walkingSheep.pathOutline3 : COLORS.walkingSheep.pathOutline4, 1.5);
             light.setAttribute('opacity', '.45');
-            const hoof = P(group, '', '#62594e', '#514a41', .8);
-            const split = P(group, '', 'none', '#49433b', .7);
+            const hoof = P(group, '', COLORS.walkingSheep.pathFill, COLORS.walkingSheep.pathOutline5, .8);
+            const split = P(group, '', 'none', COLORS.walkingSheep.pathOutline6, .7);
             const rig = {
                 legIndex: i,
                 x,
@@ -3911,7 +4199,7 @@
                 Q 470 294 441 308
                 Q 411 298 389 316
                 Z`,
-            '#f4e7cc',
+            COLORS.walkingSheep.pathFill2,
             'none'
         ).setAttribute('opacity', '.48');
         P(
@@ -3926,20 +4214,20 @@
             seed = advanceRandomSeed(seed);
             return randomSeedToUnitInterval(seed);
         }
-        drawFleece(P, b, nextRandom, 383, 273, 185, 106, '#f5e9d1', shade, 145);
+        drawFleece(P, b, nextRandom, 383, 273, 185, 106, COLORS.walkingSheep.detailColor2, shade, 145);
         // Neck is a continuous deforming silhouette, anchored inside the shoulder.
         const neck = P(b, '', wool, 'none');
         const clipId = 'walkingSheepNeckClip_' + index;
         const defs = createSvgElement('defs', {}, b), clip = createSvgElement('clipPath', { id: clipId, clipPathUnits: 'userSpaceOnUse' }, defs), clipShape = createSvgElement('path', { d: '' }, clip);
         const neckTexture = createSvgElement('g', { 'clip-path': `url(#${clipId})` }, b);
         const neckShade = P(neckTexture, '', shade, 'none');
-        const neckCurls = Array.from({ length: 6 }, (_, j) => P(neckTexture, '', 'none', j % 3 === 0 ? '#f3e7ce' : shade, 1.2));
+        const neckCurls = Array.from({ length: 6 }, (_, j) => P(neckTexture, '', 'none', j % 3 === 0 ? COLORS.walkingSheep.pathOutline7 : shade, 1.2));
         const mount = createSvgElement('g', { transform: 'translate(580 300) rotate(-8) scale(1.25)' }, r);
         const h = createBodyPartGroup(context, 'head', -10, 5, mount);
         // Three-quarter face: far ear behind skull, near ear overlapping temple.
         const e1 = createBodyPartGroup(context, 'ear1', 7, -13, h);
         P(e1, 'M 7 -13 Q 16 -29 29 -25 Q 28 -17 13 -8 Z', shade);
-        P(e1, 'M 13 -14 Q 20 -23 25 -22 Q 22 -17 15 -12 Z', '#827365', 'none');
+        P(e1, 'M 13 -14 Q 20 -23 25 -22 Q 22 -17 15 -12 Z', COLORS.walkingSheep.pathFill3, 'none');
         P(
             h,
             'M -17 -15 Q -9 -24 4 -19 Q 16 -19 21 -6 Q 23 3 31 12 Q 38 21 30 27 Q 20 32 10 25 L -4 12 Q -17 10 -19 -2 Z',
@@ -3951,20 +4239,20 @@
         P(h, 'M -8 9 Q 5 13 14 23 Q 23 30 29 24 L 31 18 Q 22 23 14 16 Z', shade, 'none');
         const e0 = createBodyPartGroup(context, 'ear0', -6, -7, h);
         P(e0, 'M -5 -8 Q -20 -18 -33 -12 Q -29 -3 -10 0 Z', face);
-        P(e0, 'M -12 -7 Q -23 -12 -28 -10 Q -22 -5 -12 -4 Z', '#8d796c', 'none');
+        P(e0, 'M -12 -7 Q -23 -12 -28 -10 Q -22 -5 -12 -4 Z', COLORS.walkingSheep.pathFill4, 'none');
         const eye = createBodyPartGroup(context, 'eye', 10, -4, h);
-        createSvgEllipse(eye, 7, -3, 2.8, 1.8, '#302a25');
-        createSvgCircle(eye, 8, -3.8, .6, '#e9d8b9');
-        createSvgEllipse(eye, 19, -6, 1.6, 1.35, '#302a25');
-        createSvgCircle(eye, 19.4, -6.5, .4, '#e9d8b9');
-        P(h, 'M 14 -1 Q 17 7 23 13', 'none', '#8f806e', .9);
+        createSvgEllipse(eye, 7, -3, 2.8, 1.8, COLORS.walkingSheep.shapeFill);
+        createSvgCircle(eye, 8, -3.8, .6, COLORS.walkingSheep.shapeFill2);
+        createSvgEllipse(eye, 19, -6, 1.6, 1.35, COLORS.walkingSheep.shapeFill);
+        createSvgCircle(eye, 19.4, -6.5, .4, COLORS.walkingSheep.shapeFill2);
+        P(h, 'M 14 -1 Q 17 7 23 13', 'none', COLORS.walkingSheep.pathOutline8, .9);
         const jaw = createBodyPartGroup(context, 'jaw', 17, 19, h);
         P(jaw, 'M 9 18 Q 20 25 31 19 Q 34 25 27 28 Q 17 30 9 22 Z', face, 'none');
-        P(jaw, 'M 15 23 Q 22 28 27 24 Q 30 25 32 22', 'none', '#625449', 1.1);
+        P(jaw, 'M 15 23 Q 22 28 27 24 Q 30 25 32 22', 'none', COLORS.walkingSheep.pathOutline9, 1.1);
         P(h, 'M 20 14 Q 26 11 32 15 Q 35 19 32 22 Q 26 24 20 19 Z', shade, 'none');
-        P(h, 'M 21.37 15.87 Q 23.45 16.26 25.14 18.73 Q 22.8 18.34 21.37 15.87 Z', '#605247', 'none');
-        P(h, 'M 32.17 15.59 Q 30.61 16.5 29.83 18.32 Q 31.65 17.67 32.17 15.59 Z', '#605247', 'none');
-        P(h, 'M 27 18.5 Q 27.2 20 27 22', 'none', '#756456', .7);
+        P(h, 'M 21.37 15.87 Q 23.45 16.26 25.14 18.73 Q 22.8 18.34 21.37 15.87 Z', COLORS.walkingSheep.pathFill5, 'none');
+        P(h, 'M 32.17 15.59 Q 30.61 16.5 29.83 18.32 Q 31.65 17.67 32.17 15.59 Z', COLORS.walkingSheep.pathFill5, 'none');
+        P(h, 'M 27 18.5 Q 27.2 20 27 22', 'none', COLORS.walkingSheep.pathOutline10, .7);
         const x = 580, y = 300, ang = -8, rad = degreesToRadians(ang);
         const pt = (u, v) => [x + 1.25 * (u * Math.cos(rad) - v * Math.sin(rad)), y + 1.25 * (u * Math.sin(rad) + v * Math.cos(rad))].join(' ');
         const top = pt(-8, -15), bottom = pt(-10, 15);
