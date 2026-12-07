@@ -3,7 +3,7 @@
     <head>
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width,initial-scale=1">
-        <title>Adventsfenster – Animationslabor</title>
+        <title>Weihnachtsfenster</title>
         <style>
             /* SECTION: Admin design system — independent of scene artwork. */
             :root {
@@ -38,13 +38,6 @@
                 padding: 18px 24px;
                 border-bottom: 1px solid var(--header-border);
                 background: var(--panel-background);
-            }
-            .app-eyebrow {
-                color: var(--accent-color);
-                font-size: 11px;
-                font-weight: 650;
-                letter-spacing: .13em;
-                text-transform: uppercase;
             }
             h1 { margin: 2px 0 0; font-size: 22px; font-weight: 600; }
             h2 { margin: 0 0 14px; font-size: 17px; font-weight: 600; }
@@ -160,37 +153,13 @@
             }
 
             /* SECTION: Developer control groups and diagnostics */
-            aside .control-group {
-                border: 1px solid var(--panel-border);
-                border-radius: 8px;
-                margin: 12px 0;
-                padding: 12px;
-            }
-
-            aside .control-group > summary {
-                cursor: pointer;
-                font-weight: 650;
-                color: var(--text-primary);
-            }
-
-            aside .control-group[open] > summary {
-                margin-bottom: 12px;
-            }
-
-            aside .control-group label {
-                margin: 10px 0 5px;
-            }
-
-            aside .control-group label:has(input[type=checkbox]) {
-                font-size: 14px;
-            }
-
-            aside .control-group h3 {
-                font-size: 14px;
-                color: var(--text-secondary);
-                margin: 18px 0 6px;
-            }
-
+            .settings-navigation { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin: 16px 0; }
+            .settings-navigation a { color: var(--text-primary); text-decoration: none; padding: 8px; border: 1px solid var(--panel-border); border-radius: 6px; }
+            .settings-navigation a:hover, .settings-navigation a:focus-visible { color: var(--accent-color); outline: 1px solid var(--accent-color); }
+            .settings-section { border-top: 1px solid var(--panel-border); padding: 16px 0; scroll-margin-top: 12px; }
+            .settings-section:target { border-top-color: var(--accent-color); }
+            .settings-section label { margin: 10px 0 5px; }
+            .settings-section h3 { font-size: 14px; color: var(--text-secondary); margin: 18px 0 6px; }
             aside .primary-actions {
                 display: grid;
                 grid-template-columns: 1fr 1fr;
@@ -217,56 +186,68 @@
     <body>
         <!-- SECTION: Application header -->
         <header>
-            <div>
-                <div class="app-eyebrow">Weihnachtsfenster · Simulation</div>
-                <h1>Animationslabor</h1>
-            </div>
-            <small id="applicationVersion">Animationslabor</small>
+            <h1>Weihnachtsfenster</h1>
+            <small id="applicationVersion">1.47.2</small>
         </header>
         <main id="windowMain">
             <!-- SECTION: Control panel -->
             <aside aria-label="Simulationseinstellungen">
-                <h2>Steuerung · Doppelfenster</h2>
                 <div class="primary-actions">
                     <button type="button" id="windowPause">Pause</button>
                     <button type="button" id="windowFull">Vollbild</button>
                 </div>
-                <details class="control-group" open>
-                    <summary>Allgemeine Einstellungen</summary>
-                    <label for="route">Wanderweg</label>
+                <p id="windowInfo"></p>
+                <nav class="settings-navigation" aria-label="Einstellungsbereiche">
+                    <a href="#settings-0">Simulation</a>
+                    <a href="#settings-1">Beleuchtung</a>
+                    <a href="#settings-2">Figuren</a>
+                    <a href="#settings-3">Himmel und Wetter</a>
+                    <a href="#settings-4">Ereignisse</a>
+                    <a href="#settings-5">Performance</a>
+                    <a href="#settings-6">System</a>
+                </nav>
+                <section class="settings-section" id="settings-0" aria-labelledby="settings-heading-0">
+                    <h2 id="settings-heading-0">Simulation</h2>
+                    <label for="route">Wegführung</label>
                     <select id="route">
-                        <option value="behind" selected>Zur Krippe – hinter den Stall</option>
-                        <option value="right">Nur rechtes Fenster (Vergleich)</option>
-                        <option value="both">Beide Fenster (Vergleich)</option>
+                        <option value="behind" selected>Zur Krippe</option>
+                        <option value="right">Rechtes Fenster</option>
+                        <option value="both">Beide Fenster</option>
                     </select>
-                    <label for="windowRate">Tempo <output id="windowRateText" for="windowRate">1×</output></label>
+                    <label for="windowRate">Geschwindigkeit <output id="windowRateText" for="windowRate">1×</output></label>
                     <input id="windowRate" type="range" min="0.2" max="5" step="0.2" value="1">
+                </section>
+                <section class="settings-section" id="settings-1" aria-labelledby="settings-heading-1">
+                    <h2 id="settings-heading-1">Beleuchtung</h2>
                     <label for="lightRate">Lichtintensität <output id="lightText" for="lightRate">100%</output></label>
                     <input id="lightRate" type="range" min="0" max="1.5" step=".05" value="1">
-                    <h3>Himmel und Beleuchtung</h3>
-                    <label><input type="checkbox" id="clouds" checked> Wolken</label>
-                    <label><input type="checkbox" id="starsOn" checked> Sterne</label>
-                    <label><input type="checkbox" id="lightsOn" checked> Flackernde Lichter</label>
+                    <label><input type="checkbox" id="lightsOn" checked> Lichtflackern</label>
                     <label><input type="checkbox" id="showSaints" checked> Heiligenscheine</label>
                     <label><input type="checkbox" id="showIlluminatedDust" checked> Staub im Lichtstrahl</label>
                     <label><input type="checkbox" id="beamOn" checked> Lichtstrahl zur Krippe</label>
-                    <label><input type="checkbox" id="enableLocalLighting" checked> Dynamisches Figurenlicht und Schatten</label>
+                    <label><input type="checkbox" id="enableLocalLighting" checked> Figurenbeleuchtung und Schatten</label>
+                </section>
+                <section class="settings-section" id="settings-2" aria-labelledby="settings-heading-2">
+                    <h2 id="settings-heading-2">Figuren</h2>
                     <h3>Engel</h3>
-                    <label><input type="checkbox" id="showAngels" checked> Engel</label>
-                    <label><input type="checkbox" id="enableAngelFloating" checked> Engel: Schweben</label>
-                    <label><input type="checkbox" id="enableAngelWingMovement" checked> Engel: Flügel</label>
-                    <label><input type="checkbox" id="enableAngelClothMovement" checked> Engel: Gewänder</label>
-                    <label><input type="checkbox" id="enableAngelLighting" checked> Engel: Lichtschein</label>
-                    <h3>Wind und Verhalten</h3>
-                    <label><input type="checkbox" id="enableWind" checked> Dynamischer Wind</label>
+                    <label><input type="checkbox" id="showAngels" checked> Anzeigen</label>
+                    <label><input type="checkbox" id="enableAngelFloating" checked> Schweben</label>
+                    <label><input type="checkbox" id="enableAngelWingMovement" checked> Flügelbewegung</label>
+                    <label><input type="checkbox" id="enableAngelClothMovement" checked> Gewandbewegung</label>
+                    <label><input type="checkbox" id="enableAngelLighting" checked> Lichtschein</label>
+                </section>
+                <section class="settings-section" id="settings-3" aria-labelledby="settings-heading-3">
+                    <h2 id="settings-heading-3">Himmel und Wetter</h2>
+                    <label><input type="checkbox" id="clouds" checked> Wolken</label>
+                    <label><input type="checkbox" id="starsOn" checked> Sterne</label>
+                    <label><input type="checkbox" id="enableWind" checked> Wind aktivieren</label>
                     <label>Windstärke <input id="windStrength" type="range" min="0" max="1.5" step="0.1" value="1"></label>
+                </section>
+                <section class="settings-section" id="settings-4" aria-labelledby="settings-heading-4">
+                    <h2 id="settings-heading-4">Ereignisse</h2>
                     <label><input type="checkbox" id="enableAutomaticInteractions" checked> Automatische Interaktionen</label>
-                </details>
-                <details class="control-group">
-                    <summary>Entwicklerwerkzeuge</summary>
-                    <h3>Wandergruppe und Ereignisse</h3>
-                    <button type="button" id="windowReset">Neue Wandergruppe</button>
-                    <label>Ereignis testen <select id="interactionSelection">
+                    <button type="button" id="windowReset">Wandergruppe starten</button>
+                    <label>Ereignis auswählen <select id="interactionSelection">
                         <option value="child">Jesuskind bewegt sich</option>
                         <option value="family">Maria und Josef</option>
                         <option value="lamb">Lamm erwacht</option>
@@ -277,32 +258,34 @@
                     <button type="button" id="stopTestEvent">Ereignis beenden</button>
                     <small id="interactionStatus" aria-live="polite">Ruhephase</small>
                     <h3>Himmel</h3>
-                    <button id="startTestMeteor">Sternschnuppe testen</button>
+                    <button id="startTestMeteor">Sternschnuppe</button>
                     <h3>Wind und Staub</h3>
-                    <label><input type="checkbox" id="enableSteadyWind"> Dauerwind (Test)</label>
-                    <button id="startWindGust">Windstoss testen</button>
-                    <button id="startDustDevil">Staubwirbel testen</button>
+                    <label><input type="checkbox" id="enableSteadyWind"> Dauerwind</label>
+                    <button id="startWindGust">Windstoss</button>
+                    <button id="startDustDevil">Staubwirbel</button>
                     <small id="windStatus">Windstill</small>
-                    <div class="control-panel"><b>Statische Grafikebenen (Bitmap-Cache)</b><label><input type="checkbox" id="enableBitmapCache"> Bitmap-Cache aktivieren</label><small id="bitmapCacheStatus">SVG-Original aktiv</small></div>
-                </details>
-                <details class="control-group">
-                    <summary>Performance-Monitor</summary>
+                </section>
+                <section class="settings-section" id="settings-5" aria-labelledby="settings-heading-5">
+                    <h2 id="settings-heading-5">Performance</h2>
                     <div class="control-panel">
                         <label>Leistungsprofil<select id="perfProfile">
                             <option value="60">Hoch · max. 60 FPS</option>
                             <option value="30" selected>Standard · max. 30 FPS</option>
                             <option value="20">Sparsam · max. 20 FPS</option>
-                            <option value="0">Unbegrenzt (Referenz)</option>
+                            <option value="0">Unbegrenzt</option>
                         </select></label>
                         <label><input type="checkbox" id="perfOn" checked> Diagnose anzeigen</label>
                         <div id="perfStats">Messung läuft …</div>
                         <button type="button" id="perfReset">Messung zurücksetzen</button>
-                        <button type="button" id="perfExport">Messwerte exportieren (CSV)</button>
+                        <button type="button" id="perfExport">CSV exportieren</button>
                         <small>FPS = Szenenupdates, nicht garantierte Monitorbilder. CPU-Zeit ohne GPU/Rendering.</small>
                     </div>
-                </details>
-                <p id="windowInfo"></p>
-                <small>188 / 704 / 136 / 704 / 188 Pixel · 1920 × 1080</small>
+                </section>
+                <section class="settings-section" id="settings-6" aria-labelledby="settings-heading-6">
+                    <h2 id="settings-heading-6">System</h2>
+                    <div class="control-panel"><b>Grafik-Cache</b><label><input type="checkbox" id="enableBitmapCache"> Cache aktivieren</label><small id="bitmapCacheStatus">SVG-Original aktiv</small></div>
+                    <small>1920 × 1080 · Fensterbreiten: 188 / 704 / 136 / 704 / 188 Pixel</small>
+                </section>
             </aside>
             <!-- SECTION: Scene viewport; SVG layer order is significant -->
             <section id="windowStage" aria-label="Vorschau des Weihnachtsfensters">
@@ -860,7 +843,7 @@
         }
     }
     svgFormattingWhitespace.forEach(node => node.remove());
-    const APP_VERSION = '1.47.1';
+    const APP_VERSION = '1.47.2';
     // Dynamic randomness: native by default; opt in with ?seed=123 before loading.
     // Fixed artwork streams retain their independent seeds.
     function createSeededRandom(seed) {
@@ -2328,7 +2311,7 @@
     const GROUND_GLOW_PULSE_AMPLITUDE = .055;
     const GROUND_GLOW_PULSE_RATE = 5.1;
     // SECTION: SVG and DOM helpers, geometry and animal artwork
-    document.getElementById(DOM_ID.APPLICATION_VERSION).textContent = `V${APP_VERSION} · Animationslabor`;
+    document.getElementById(DOM_ID.APPLICATION_VERSION).textContent = APP_VERSION;
     // Skip redundant DOM writes. Weak keys allow detached SVG nodes to be collected.
     // Cached attributes must not be changed by another writer without invalidation.
     const setCachedSvgAttribute = (() => {
