@@ -1338,7 +1338,7 @@
         }
     }
     svgFormattingWhitespace.forEach(node => node.remove());
-    const APP_VERSION = '1.48.3.1';
+    const APP_VERSION = '1.48.4';
     // Dynamic randomness: native by default; opt in with ?seed=123 before loading.
     // Fixed artwork streams retain their independent seeds.
     /**
@@ -1412,6 +1412,26 @@
     /**
      * Cache request region using the caller's coordinate names.
      * @typedef {Point2D & {width: number, height: number, scale: number}} BitmapCacheRegion
+     */
+    /**
+     * A named SVG joint with its pivot in figure-space user units.
+     * @typedef {{element: SVGGElement, pivotX: number, pivotY: number}} BodyPart
+     */
+    /** @typedef {Record<string, BodyPart>} BodyPartRegistry */
+    /**
+     * Shared geometry of an articulated leg, in figure-space user units.
+     * @typedef {Point2D & {legIndex: number, upperLegLength: number, lowerLegLength: number, isAnimal: boolean}} LegGeometry
+     */
+    /**
+     * A deformable sheep leg uses paths instead of rigid joint rotations.
+     * @typedef {LegGeometry & {usesDeformableSheepLeg: true, skin: SVGPathElement, light: SVGPathElement, hoof: SVGPathElement, split: SVGPathElement}} DeformableSheepLeg
+     */
+    /** @typedef {(LegGeometry & {usesDeformableSheepLeg?: false}) | DeformableSheepLeg} LegRig */
+    /** @typedef {{bodyParts: BodyPartRegistry, legRigs: LegRig[]}} ActorPoseResources */
+    /** @typedef {ActorPoseResources & {rootElement: SVGGElement}} ActorContext */
+    /**
+     * Initial actor state; lifecycle and lighting fields are added by their owners.
+     * @typedef {ActorPlacement & ActorPoseResources & {actorType: ActorType, root: SVGGElement, seed: number, poseGraze?: (amount: number) => void}} Actor
      */
     /** @typedef {() => number} RandomSource - Returns a value in [0, 1). */
     // Central artwork palette, grouped by scene responsibility.
@@ -3046,10 +3066,24 @@
         return gradient;
     }
     // Each construction owns its SVG root and joint registry. Pose functions use the actor directly.
+    /**
+     * Creates the joint and leg registries for a figure root.
+     * @param {SVGGElement} rootElement - Figure root.
+     * @returns {ActorContext} Empty construction context.
+     */
     function createActorContext(rootElement) {
         return { rootElement, bodyParts: {}, legRigs: [] };
     }
     // Pivot coordinates are in the figure coordinate system, not relative to the group.
+    /**
+     * Registers a named joint and appends its SVG group.
+     * @param {ActorContext} context - Figure construction context.
+     * @param {string} name - Joint registry key.
+     * @param {number} x - Pivot x in figure units.
+     * @param {number} y - Pivot y in figure units.
+     * @param {Element} [parent] - Destination, defaulting to the figure root.
+     * @returns {SVGGElement} Registered joint group.
+     */
     function createBodyPartGroup(context, name, x, y, parent = context.rootElement) {
         const element = createSvgElement('g', {}, parent);
         context.bodyParts[name] = { element, pivotX: x, pivotY: y };
@@ -3090,6 +3124,17 @@
     function createSvgCircle(parent, cx, cy, radius, fill) {
         return createSvgElement('circle', { cx, cy, r: radius, fill }, parent);
     }
+    /**
+     * Applies or queues a joint transform; missing joints are ignored.
+     * @param {{bodyParts: BodyPartRegistry}} context - Joint registry owner.
+     * @param {string} partName - Joint key.
+     * @param {number} [rotationAngleDegrees] - Rotation in degrees.
+     * @param {number} [offsetX] - Horizontal offset in figure units.
+     * @param {number} [offsetY] - Vertical offset in figure units.
+     * @param {number} [scaleX] - Horizontal scale factor.
+     * @param {number} [scaleY] - Vertical scale factor.
+     * @returns {void}
+     */
     function transformBodyPart(context, partName, rotationAngleDegrees = 0, offsetX = 0, offsetY = 0, scaleX = 1, scaleY = 1) {
         const bodyPart = context.bodyParts[partName];
         if (bodyPart) {
@@ -3108,6 +3153,14 @@
             }
         }
     }
+    /**
+     * Creates a rigid three-joint leg and registers its geometry.
+     * @param {ActorContext} context - Figure construction context.
+     * @param {number} legIndex - Leg index.
+     * @param {Point2D & {upperLegLength: number, lowerLegLength: number, fillColor: string}} geometry - Leg dimensions in figure units and paint.
+     * @param {{isAnimal: boolean}} options - Selects animal foot geometry.
+     * @returns {void}
+     */
     function createArticulatedLeg(context, legIndex, { x, y, upperLegLength, lowerLegLength, fillColor }, { isAnimal }) {
         const upper = createBodyPartGroup(context, 'leg' + legIndex, x, y);
         createSvgPath(
@@ -3136,6 +3189,14 @@
             isAnimal: isAnimal
         });
     }
+    /**
+     * Updates the deformable leg outline and hoof paths.
+     * @param {DeformableSheepLeg} legRig - Leg geometry and SVG paths.
+     * @param {number} hipAngleRadians - Hip angle in radians.
+     * @param {number} kneeAngleRadians - Knee angle in radians.
+     * @param {number} footAngleRadians - Hoof angle in radians.
+     * @returns {void}
+     */
     function drawSheepLeg(legRig, hipAngleRadians, kneeAngleRadians, footAngleRadians) {
         const { x, y, upperLegLength: upperLegLength, lowerLegLength: lowerLegLength } = legRig;
         const upperAngleRadians = hipAngleRadians;
@@ -3170,6 +3231,13 @@
         legRig.hoof.setAttribute('d', `M ${formatHoofPoint(-5.5, -6)} Q ${formatHoofPoint(0, -8)} ${formatHoofPoint(5.5, -6)} L ${formatHoofPoint(8, 0)} Q ${formatHoofPoint(8, 3)} ${formatHoofPoint(5, 3)} L ${formatHoofPoint(-6, 3)} Q ${formatHoofPoint(-8, 2)} ${formatHoofPoint(-7, 0)} Z`);
         legRig.split.setAttribute('d', `M ${formatHoofPoint(2, 0)} L ${formatHoofPoint(2, 3)}`);
     }
+    /**
+     * Solves the walking gait and updates each registered leg.
+     * @param {ActorPoseResources} context - Joint and leg registries.
+     * @param {number} timeSeconds - Gait time in seconds.
+     * @param {number} strideScale - Dimensionless stride multiplier.
+     * @returns {void}
+     */
     function updateWalkingGait(context, timeSeconds, strideScale) {
         const strideLength = WALK_STRIDE_LENGTH * strideScale;
         const gaitCycle = timeSeconds / WALK_CYCLE_SECONDS;
@@ -3294,6 +3362,12 @@
             createSvgEllipse(tail, 340, 315, 13, 19, tint);
         }
     }
+    /**
+     * Selects and builds artwork for the requested actor type.
+     * @param {ActorContext} context - Figure construction context.
+     * @param {ActorType} actorType - Requested figure type.
+     * @returns {void}
+     */
     function createAnimalFigure(context, actorType) {
         const wool = actorType === ACTOR_TYPE.SHEEP;
         const don = actorType === ACTOR_TYPE.DONKEY;
@@ -3541,6 +3615,11 @@
         shine.setAttribute('opacity', '.13');
     }
 
+    /**
+     * Builds the figure artwork and registers its movable joints.
+     * @param {ActorContext} context - Figure construction context.
+     * @returns {void}
+     */
     function createMary(context) {
         const drawStyledPath = createStyledPathDrawer('none', 1.4, { roundedJoin: true });
         // Figure-local gradient palette and body layer.
@@ -3961,6 +4040,11 @@
         );
     }
 
+    /**
+     * Builds the figure artwork and registers its movable joints.
+     * @param {ActorContext} context - Figure construction context.
+     * @returns {void}
+     */
     function createJoseph(context) {
         const drawStyledPath = createStyledPathDrawer('none', 1.4, { roundedJoin: true });
         // Figure-local gradient palette and body layer.
@@ -4184,6 +4268,11 @@
         createRoundedStrokePath(bodyGroup, 'M 476 259 Q 480 264 484 259', COLORS.shepherdClothing.claspDetail, 1.3);
     }
 
+    /**
+     * Builds the figure artwork and registers its movable joints.
+     * @param {ActorContext} context - Figure construction context.
+     * @returns {void}
+     */
     function createShepherd(context) {
         const drawStyledPath = createStyledPathDrawer('none', 1.3, { roundedJoin: true });
         // Figure-local gradient palette and body layer.
@@ -4389,6 +4478,11 @@
         transformBodyPart(actor, 'herdFarArm', SHEPHERD_FAR_ARM_SWAY_DEGREES * gaitSine);
         updateShepherdStaffPose(actor, isWalking);
     }
+    /**
+     * Builds the figure artwork and registers its movable joints.
+     * @param {ActorContext} context - Figure construction context.
+     * @returns {void}
+     */
     function createInfantFigure(context) {
             const drawStyledPath = createStyledPathDrawer(COLORS.infant.defaultOutline, 1.5, { roundedJoin: false });
             const bodyGroup = createBodyPartGroup(context, 'body', 480, 345);
@@ -4596,6 +4690,12 @@
         );
         context.bodyParts.robeLight = { element: shine, pivotX: 480, pivotY: 330 };
     }
+    /**
+     * Selects and builds artwork for the requested actor type.
+     * @param {ActorContext} context - Figure construction context.
+     * @param {string} actorType - Requested figure type, including fallback names.
+     * @returns {void}
+     */
     function createHumanFigure(context, actorType) {
         if (actorType === ACTOR_TYPE.SHEPHERD) {
             createShepherd(context);
@@ -4681,8 +4781,12 @@
     // SECTION: Actor construction and scene state
     /**
      * Constructs an actor and its initial SVG pose resources.
+     * @param {ActorType} actorType - Requested figure type.
+     * @param {ActorPlacement} placement - Initial position, scale and direction.
+     * @param {Element} parent - Destination SVG element.
+     * @returns {Actor} Initial actor state.
      */
-    function createActor(/** @type {ActorType} */ actorType, /** @type {ActorPlacement} */ { x, y, scale, direction }, parent) {
+    function createActor(actorType, { x, y, scale, direction }, parent) {
         const root = createSvgElement('g', {
             stroke: COLORS.fallbackFigures.actorOutline,
             'stroke-width': 3,
@@ -6148,7 +6252,7 @@
                 parent
             );
         }
-        for (let [i, x, far] of [[0, 400, true], [2, 532, true], [1, 422, false], [3, 553, false]]) {
+        for (let [i, x, far] of /** @type {[number, number, boolean][]} */ ([[0, 400, true], [2, 532, true], [1, 422, false], [3, 553, false]])) {
             const y = 350;
             const l1 = 49;
             const l2 = 48;
@@ -6159,6 +6263,7 @@
             light.setAttribute('opacity', '.45');
             const hoof = drawSheepPath(group, '', COLORS.walkingSheep.hoofFill, COLORS.walkingSheep.hoofOutline, .8);
             const split = drawSheepPath(group, '', 'none', COLORS.walkingSheep.hoofSplit, .7);
+            /** @type {DeformableSheepLeg} */
             const rig = {
                 legIndex: i,
                 x,
