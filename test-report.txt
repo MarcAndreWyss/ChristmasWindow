@@ -1,4 +1,7 @@
-V1.48.14.9
-PASS: JavaScript syntax, TypeScript 5.8.3 strict/noUnused, colors, wind_settings (four function bodies), weather_browser, angel_settings, angel_browser, browser.
-Browser: Chromium via set_content; no captured page/console errors in these smoke tests.
-NOT RUN: interactions, performance, global animationslabor source comparison (expected mismatch for intentional refactoring), full visual comparison, long-term tests.
+V1.48.14.10 validation
+PASS: JavaScript syntax, strict TypeScript 5.8.3, unused locals/parameters (test_typescript.py).
+PASS: palette and literal hex colors (test_colors.py).
+PASS: six lighting functions have no direct control reads (test_lighting_settings.py).
+PASS: Chromium smoke test: six toggles, intensity, route options, no page/console errors or invalid SVG transforms (test_lighting_browser.py).
+PASS: angel settings source comparison; wind settings source comparison.
+NOT RUN: full suite, historical animation reference, visual comparison, long-term performance. Existing global source comparison may reject intended refactoring.

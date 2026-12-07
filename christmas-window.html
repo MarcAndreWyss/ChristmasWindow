@@ -1228,8 +1228,8 @@
  *
  * TECHNICAL DEBT
  * DOM_ID centralizes identifiers, but animation subsystems still read controls
- * directly (e.g. updateActorLighting). Wind uses a shared frame input; sky
- * and meteor updates receive explicit visibility flags.
+ * directly (e.g. interaction poses). Wind uses a shared frame input; sky,
+ * meteor, ambient and local lighting updates receive explicit settings.
  * collectPerformanceRow reads live simulation state and DOM resources directly.
  * Consider explicit input and diagnostic snapshots only after behavior and
  * performance impact can be measured; neither dependency is a proven defect.
@@ -1367,7 +1367,7 @@
         }
     }
     svgFormattingWhitespace.forEach(node => node.remove());
-    const APP_VERSION = '1.48.14.9';
+    const APP_VERSION = '1.48.14.10';
     // SUBSECTION: Internationalization — presentation only, never CSV or SVG geometry.
     let uiLocale = {language: 'en', decimalSeparator: '.'};
     const GERMAN_MESSAGES = Object.freeze({
@@ -7320,13 +7320,14 @@
      * @param {boolean} lightUpdateDue - Whether lamp updates are due.
      * @param {boolean} starUpdateDue - Whether star updates are due.
      * @param {boolean} restPoseUpdateDue - Whether resting poses are due.
+     * @param {number} intensity - Light intensity.
+     * @param {boolean} active - Lights enabled.
+     * @param {boolean} starsVisible - Stars visible.
      * @returns {void}
      */
-    function updateAmbientEffects(lightUpdateDue, starUpdateDue, restPoseUpdateDue) {
-        const intensity = +$(DOM_ID.LIGHT_RATE).value;
-        const active = $(DOM_ID.LIGHTS_ON).checked;
+    function updateAmbientEffects(lightUpdateDue, starUpdateDue, restPoseUpdateDue, intensity, active, starsVisible) {
         setInputValueIfChanged($(DOM_ID.LIGHT_TEXT), Math.round(intensity * 100) + '%');
-        setDisplayIfChanged($(DOM_ID.STAR_LAYER), $(DOM_ID.STARS_ON).checked ? '' : 'none');
+        setDisplayIfChanged($(DOM_ID.STAR_LAYER), starsVisible ? '' : 'none');
         if (lightUpdateDue) {
             for (let lamp of sceneLamps) {
                 const lampTimeSeconds = simulationClock.timeSeconds + lamp.seed;
@@ -8619,23 +8620,24 @@
     }
     /**
      * Synchronizes saint halo visibility with the current settings.
+     * @param {boolean} visible - Halo visibility.
      * @returns {void}
      */
-    function updateSaintNimbusVisibility() {
+    function updateSaintNimbusVisibility(visible) {
         for (const actor of stationaryActors) {
             const saintNimbus = actor.bodyParts.saintNimbus?.element;
             if (saintNimbus) {
-                setDisplayIfChanged(saintNimbus, $(DOM_ID.SHOW_SAINTS).checked ? '' : 'none');
+                setDisplayIfChanged(saintNimbus, visible ? '' : 'none');
             }
         }
     }
     /**
      * Updates beam dust visibility and particle attributes at the configured cadence.
+     * @param {boolean} visible - Combined dust and beam visibility.
      * @param {number} timeSeconds - Simulation time in seconds.
      * @returns {void}
      */
-    function updateIlluminatedDust(timeSeconds) {
-        const visible = $(DOM_ID.SHOW_ILLUMINATED_DUST).checked && $(DOM_ID.BEAM_ON).checked;
+    function updateIlluminatedDust(timeSeconds, visible) {
         if (visible !== isIlluminatedDustVisible) {
             isIlluminatedDustVisible = visible;
             illuminatedDustLayer.style.display = visible ? '' : 'none';
@@ -8670,11 +8672,16 @@
             clothMovementEnabled: $(DOM_ID.ENABLE_ANGEL_CLOTH_MOVEMENT).checked,
             lightingEnabled: $(DOM_ID.ENABLE_ANGEL_LIGHTING).checked,
         });
-        updateSaintNimbusVisibility();
-        updateIlluminatedDust(timeSeconds);
+        updateSaintNimbusVisibility($(DOM_ID.SHOW_SAINTS).checked);
+        updateIlluminatedDust(timeSeconds, $(DOM_ID.SHOW_ILLUMINATED_DUST).checked && $(DOM_ID.BEAM_ON).checked);
     }
 
     // SECTION: Local lighting and contact shadows
+    /** @typedef {{enabled: boolean, active: boolean, intensity: number, routeMode: string}} LocalLightingSettings */
+    /** @returns {LocalLightingSettings} Current local lighting controls at the UI boundary. */
+    function readLocalLightingSettings() {
+        return { enabled: $(DOM_ID.ENABLE_LOCAL_LIGHTING).checked, active: $(DOM_ID.LIGHTS_ON).checked, intensity: +$(DOM_ID.LIGHT_RATE).value, routeMode: $(DOM_ID.ROUTE).value };
+    }
     /**
      * Clamps and smooths a normalized transition.
      * @param {number} progress - Dimensionless transition progress.
@@ -8687,10 +8694,10 @@
     /**
      * Computes moving lantern visibility at window boundaries.
      * @param {number} lampX - Lantern scene X in SVG user units.
+     * @param {string} routeMode - Selected route.
      * @returns {number}
      */
-    function calculateLampInfluence(lampX) {
-        const routeMode = $(DOM_ID.ROUTE).value;
+    function calculateLampInfluence(lampX, routeMode) {
         const leftBoundaryX = ([ROUTE_MODE.BOTH, ROUTE_MODE.BEHIND]).some(mode => mode === routeMode) ? WINDOW_MARGIN : RIGHT_WINDOW_START;
         return herdQueries.isMoving && herdQueries.isShepherdNotHidden ? smoothShadowProgress((lampX - leftBoundaryX + LAMP_EDGE_FADE_HALF_WIDTH) / LAMP_EDGE_FADE_WIDTH) * smoothShadowProgress((RIGHT_WINDOW_END + LAMP_EDGE_FADE_HALF_WIDTH - lampX) / LAMP_EDGE_FADE_WIDTH) : 0;
     }
@@ -8896,12 +8903,13 @@
      * Computes local illumination and updates actor-owned SVG resources.
      * @param {Actor} actor - Actor whose lighting resources are read or updated.
      * @param {number} sceneX - Actor scene X in SVG user units.
+     * @param {LocalLightingSettings} settings - Current lighting inputs.
      * @param {boolean} [refreshColorMatrix] - Whether to refresh the color matrix.
      * @returns {void}
      */
-    function updateActorLighting(actor, sceneX, refreshColorMatrix = true) {
-        const enabled = $(DOM_ID.ENABLE_LOCAL_LIGHTING).checked;
-        const lightPower = $(DOM_ID.LIGHTS_ON).checked ? +$(DOM_ID.LIGHT_RATE).value : 0;
+    function updateActorLighting(actor, sceneX, settings, refreshColorMatrix = true) {
+        const enabled = settings.enabled;
+        const lightPower = settings.active ? settings.intensity : 0;
         const isFamily = stationaryActors.includes(actor);
         const isShepherd = actor.actorType === ACTOR_TYPE.SHEPHERD;
         const lampX = herdQueries.shepherdPositionX - SHEPHERD_LAMP_OFFSET_X;
@@ -8910,7 +8918,7 @@
         const lampDistance = Math.hypot(sceneX - lampX, (actor.y - ACTOR_LIGHT_SAMPLE_OFFSET_Y) - lampY);
         const flickerIntensity = getLightFlicker();
         // Smooth distance falloff applies only to the moving lantern.
-        const lampInfluence = isFamily ? 0 : calculateLampInfluence(lampX) * clamp(lightPower, 0, 1) * (1 - smoothShadowProgress((lampDistance - LAMP_FULL_INFLUENCE_RADIUS) / LAMP_FALLOFF_DISTANCE));
+        const lampInfluence = isFamily ? 0 : calculateLampInfluence(lampX, settings.routeMode) * clamp(lightPower, 0, 1) * (1 - smoothShadowProgress((lampDistance - LAMP_FULL_INFLUENCE_RADIUS) / LAMP_FALLOFF_DISTANCE));
         // The stationary family uses an independent pulsing light with exponential distance falloff.
         const warmLightIntensity = isFamily ? lightPower * (FAMILY_LIGHT_BASE + FAMILY_LIGHT_PULSE_AMPLITUDE * Math.sin(simulationClock.timeSeconds * 2 * Math.PI / FAMILY_LIGHT_PULSE_SECONDS)) * Math.exp(-Math.abs(sceneX - FAMILY_LIGHT_CENTER_X) / FAMILY_LIGHT_FALLOFF_DISTANCE) : lampInfluence * flickerIntensity * (isShepherd ? SHEPHERD_LIGHT_WARMTH : HERD_LIGHT_WARMTH);
         const coolTintIntensity = isFamily ? 0 : OUTDOOR_COOL_TINT;
@@ -8924,9 +8932,10 @@
         let lanternGroundGlow = null;
         /**
          * Creates or updates the moving lantern ground glow.
+         * @param {LocalLightingSettings} settings - Current lighting inputs.
          * @returns {void}
          */
-        return function updateLanternGroundGlow() {
+        return function updateLanternGroundGlow(settings) {
             const group = $(DOM_ID.DISTANT_WALKING_LAYER);
             let glow = lanternGroundGlow;
             if (!glow || glow.parentNode !== group) {
@@ -8946,7 +8955,7 @@
             setCachedSvgAttribute(
                 glow,
                 'opacity',
-                $(DOM_ID.ENABLE_LOCAL_LIGHTING).checked && $(DOM_ID.LIGHTS_ON).checked && herdQueries.isShepherdNotHidden ? calculateLampInfluence(herdQueries.shepherdPositionX - SHEPHERD_LAMP_OFFSET_X) * Math.min(GROUND_GLOW_MAX, +$(DOM_ID.LIGHT_RATE).value * (GROUND_GLOW_BASE + GROUND_GLOW_PULSE_AMPLITUDE * Math.sin(simulationClock.timeSeconds * GROUND_GLOW_PULSE_RATE))) : 0
+                settings.enabled && settings.active && herdQueries.isShepherdNotHidden ? calculateLampInfluence(herdQueries.shepherdPositionX - SHEPHERD_LAMP_OFFSET_X, settings.routeMode) * Math.min(GROUND_GLOW_MAX, settings.intensity * (GROUND_GLOW_BASE + GROUND_GLOW_PULSE_AMPLITUDE * Math.sin(simulationClock.timeSeconds * GROUND_GLOW_PULSE_RATE))) : 0
             );
         };
     })();
@@ -11622,7 +11631,7 @@
             const cloudsEnabled = $(DOM_ID.CLOUDS).checked;
             setDisplayIfChanged($(DOM_ID.CLOUD_LAYER), cloudsEnabled ? '' : 'none');
             updateSky(cloudUpdateDue, starUpdateDue, cloudsEnabled);
-            updateAmbientEffects(lightUpdateDue, starUpdateDue, restPoseUpdateDue);
+            updateAmbientEffects(lightUpdateDue, starUpdateDue, restPoseUpdateDue, +$(DOM_ID.LIGHT_RATE).value, $(DOM_ID.LIGHTS_ON).checked, $(DOM_ID.STARS_ON).checked);
         },
     });
 
@@ -11795,18 +11804,19 @@
          * @returns {void}
          */
         updateActors(lightUpdateDue) {
+            const settings = readLocalLightingSettings();
             if (lightUpdateDue) {
-                updateLanternGroundGlow();
+                updateLanternGroundGlow(settings);
                 for (const actor of stationaryActors) {
-                    updateActorLighting(actor, actor.x);
+                    updateActorLighting(actor, actor.x, settings);
                 }
                 for (const actor of grazingAnimals) {
-                    updateActorLighting(actor, actor.x);
+                    updateActorLighting(actor, actor.x, settings);
                 }
-                setDisplayIfChanged($(DOM_ID.SHADOW_LAYER), !$(DOM_ID.ENABLE_LOCAL_LIGHTING).checked ? '' : 'none');
+                setDisplayIfChanged($(DOM_ID.SHADOW_LAYER), !settings.enabled ? '' : 'none');
             }
             for (const actor of herdState.wanderingHerd) {
-                updateActorLighting(actor, actor.actorType === ACTOR_TYPE.SHEPHERD ? herdState.shepherdPositionX : actor.positionX, lightUpdateDue);
+                updateActorLighting(actor, actor.actorType === ACTOR_TYPE.SHEPHERD ? herdState.shepherdPositionX : actor.positionX, settings, lightUpdateDue);
             }
         },
     });

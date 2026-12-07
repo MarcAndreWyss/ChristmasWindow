@@ -22,3 +22,6 @@
 - Wind-Einstellungen als typisierter Frame-Snapshot; Wolken und Meteore mit expliziten Sichtbarkeitsparametern.
 - Neue gezielte Wettertests, Referenz V1.48.14.8 zusätzlich archiviert.
 - Keine beabsichtigte Änderung an Bewegungsformeln, Farben oder Zufallsreihenfolge.
+
+
+V1.48.14.10: Lokale Beleuchtung erhält einen typisierten Snapshot pro updateActors-Aufruf. Route, Umgebungslicht, Heiligenscheine und Lichtstaub werden explizit übergeben. SVG-Rendering und Simulationszustand bleiben unverändert gekoppelt.
