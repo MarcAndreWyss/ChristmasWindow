@@ -3,7 +3,7 @@ import re, os
 from contextlib import contextmanager
 from playwright.sync_api import sync_playwright
 ROOT = Path(__file__).resolve().parents[1]
-APP = Path(os.environ.get('CW_APP', ROOT / 'christmas-window-v1.48.14.13.html'))
+APP = Path(os.environ.get('CW_APP', ROOT / 'christmas-window-v1.48.14.14.html'))
 REF = Path(os.environ.get('CW_REF', ROOT / 'reference/christmas-window-v1.48.14.5.html'))
 def script(path):
     return re.search(r'<script>(.*?)</script\s*>', path.read_text(encoding='utf-8'), re.S).group(1)

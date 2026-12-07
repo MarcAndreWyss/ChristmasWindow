@@ -1,21 +1,17 @@
-# Entwicklungsrichtlinien
+# Development rules
 
-Verbindlich bleiben die eingebetteten DEVELOPMENT RULES und der DEVELOPER GUIDE in der HTML-Datei. Diese nicht durch die Kurzfassung ersetzen.
+The embedded DEVELOPMENT RULES and DEVELOPER GUIDE remain authoritative; this summary does not replace them.
 
-Standalone-HTML ohne Laufzeitabhängigkeiten; Tests ausserhalb der Anwendung. Englische Bezeichner und Kommentare, UI-Texte im Sprachkatalog. JSDoc, zentrale Farbpalette, SVG-Zeichenreihenfolge und sparsame DOM-Zugriffe beibehalten. TypeScript 5.8.3 mit strict, noUnusedLocals und noUnusedParameters. Die zusätzlich geforderte Compiler-API-Prüfung und die ursprünglichen externen Release-Audits fehlen noch.
+## Language policy
 
-Vor Freigabe Tests ausführen, Ergebnisse dokumentieren, visuell prüfen. Referenzen nur nach bewusstem Review aktualisieren. Historische V1.26 ist nicht verfügbar; V1.48.14.5 dient als neue technische Vergleichsbasis, nicht als Nachweis korrekter Bewegungen.
+Use English for identifiers, comments, technical documentation, changelogs, test code, test reports and developer diagnostics. User-facing messages belong in the locale catalog, with English and Swiss Standard German (de-CH) translations. Preserve historical reference files without edits. Review new strings for localization before release.
 
-Aktuelle Prüfergebnisse stehen ausschliesslich im Testbericht; historische Änderungen im CHANGELOG. Fehlende Prüfungen explizit als offen ausweisen.
+## Engineering and release policy
 
-V1.48.14.10: WindSettings ist ein privater, vor jedem Frame und bei UI-Invalidierung sowie Wetterbefehlen aktualisierter Snapshot. Windberechnung und Wind-Rendering lesen diesen Zustand; Wolken- und Meteorupdates erhalten Sichtbarkeitsparameter. Die Windberechnung bleibt vom Simulationszustand abhängig. Die neuen Tests vergleichen die vier Funktionskörper nach Rückübersetzung der Einstellungszugriffe und prüfen Wetterbedienelemente im Browser.
+Keep standalone HTML free of runtime dependencies. Preserve JSDoc, the central palette, SVG drawing order and economical DOM access. Use TypeScript 5.8.3 with strict, noUnusedLocals and noUnusedParameters. The compiler API audit and original external release audits remain outstanding.
 
-V1.48.14.10: Neue Tests test_lighting_settings.py und test_lighting_browser.py; Ergebnisse und Grenzen siehe test-report.txt.
+Run tests before release, document actual results and perform visual review. Update reference files only after deliberate review. Historical Animationslabor V1.26 is unavailable; V1.48.14.5 is a technical comparison baseline, not evidence of historically correct motion.
 
+See `test-report.txt` for current results and `CHANGELOG.md` for history. Explicitly identify missing checks. Do not suppress regression failures by replacing reference values. Verify repeatability before interpreting cross-version SVG comparisons.
 
-Run test_interaction_settings.py to verify the four interaction functions have no direct control reads.
-
-
-V1.48.14.12: Performanceprofil und Dashboard-Schalter werden explizit übergeben. Bitmap-Cache erhält Aktivierung und Fehler-Callback. Diagnostik bleibt an Live-Messwerte gekoppelt; SVG- und Feedback-DOM bleiben bewusst bestehen.
-
-V1.48.14.13: Der neue SVG-Vergleich ist experimentell; fehlgeschlagene Vergleiche nicht durch Aktualisierung der Referenz unterdrücken.
+Targeted settings and browser tests cover angel, wind, lighting, interaction and diagnostics changes. Wind source tests reverse the settings-access refactor before comparing selected function bodies.

@@ -1,8 +1,8 @@
-# Weihnachtsfenster V1.48.14.13
+# Christmas Window V1.48.14.14
 
-Die HTML-Datei ist eigenständig lauffähig. Python, Node.js und Chromium sind nur für die Entwicklung erforderlich.
+The HTML file runs independently and offline. Python, Node.js and Chromium are development-only dependencies.
 
-## Tests unter Windows (PowerShell)
+## Tests on Windows (PowerShell)
 
 ```powershell
 py -m venv .venv
@@ -12,22 +12,15 @@ npm install -g typescript@5.8.3
 .\.venv\Scripts\python.exe run_all_tests.py
 ```
 
-Node.js und Python müssen installiert sein. Unter Linux/macOS entsprechend `python3` und `.venv/bin/python` verwenden. Optional `CHROMIUM_PATH` für einen vorhandenen Chromium setzen. `CW_APP` und `CW_REF` erlauben alternative Dateipfade. `CW_PERF_SECONDS` bestimmt die Messdauer (Standard 10 Sekunden; für Langzeittests z.B. 7200). Keine Ausführung mit Python `-O`, da Assertions verwendet werden.
+On Linux/macOS use `python3` and `.venv/bin/python`. Optionally set `CHROMIUM_PATH` to an existing Chromium executable. `CW_APP` and `CW_REF` override file paths. `CW_PERF_SECONDS` controls measurement duration (default 10 seconds; e.g. 7200 for extended testing). Do not use Python `-O`, because tests use assertions.
 
-## Testumfang
+## Test scope
 
-- TypeScript: Syntax und strenge Compilerdiagnostik, keine Compiler-API-any-Prüfung.
-- Farben: exakter Vergleich der zentralen Palette und Hex-Literale, kein Pixelvergleich.
-- Animationslabor: experimenteller Vergleich gerenderter SVG-Zustände mit festem Seed und virtueller Zeit gegen 14.5 und 14.12. Der Vergleich ist noch nicht reproduzierbar; siehe Testbericht.
-- Interaktionen: Routen, manuelle Ereignisse und Stop-Feedback, Wetterauslöser; keine vollständige semantische Zustandsprüfung.
-- Browser: Initialisierung, eindeutige IDs, Pause, Sprache, Profile, Schalter. HTML wird als Inhalt geladen, da die Testumgebung file:// blockiert. Kein Test lokaler Datei-Navigation oder persistenter Einstellungen.
-- Performance: Chromium-CDP-Messwerte für Heap, DOM-Knoten, Task- und Scriptzeit. Keine Grenzwerte, keine Aussage über Speicherlecks.
+- TypeScript: syntax and strict compiler diagnostics; no compiler API audit for directly any-typed identifiers.
+- Colors: exact central palette and hexadecimal literal comparison, not pixel comparison.
+- Animation: controlled frame timestamps and random seed; repeatability check before comparing rendered SVG attributes against previous and technical reference releases.
+- Interactions: routes, manual events, stop feedback and weather triggers; not exhaustive semantic coverage.
+- Browser: initialization, unique IDs, pause, language, profiles and switches. Content loading does not verify file navigation or persistence.
+- Performance: Chromium CDP heap, DOM nodes, task and script time; no validated thresholds or leak conclusions.
 
-## Ergebnis
-
-Siehe test-report.txt für den aktuellen Lauf. Langzeit- und visuelle Prüfungen bleiben separat erforderlich.
-
-V1.48.14.12: WindSettings ist ein privater, vor jedem Frame und bei UI-Invalidierung sowie Wetterbefehlen aktualisierter Snapshot. Windberechnung und Wind-Rendering lesen diesen Zustand; Wolken- und Meteorupdates erhalten Sichtbarkeitsparameter. Die Windberechnung bleibt vom Simulationszustand abhängig. Die neuen Tests vergleichen die vier Funktionskörper nach Rückübersetzung der Einstellungszugriffe und prüfen Wetterbedienelemente im Browser.
-
-
-V1.48.14.12: Performanceprofil und Dashboard-Schalter werden explizit übergeben. Bitmap-Cache erhält Aktivierung und Fehler-Callback. Diagnostik bleibt an Live-Messwerte gekoppelt; SVG- und Feedback-DOM bleiben bewusst bestehen.
+See `test-report.txt` for actual results. Visual and extended runtime checks remain separate release requirements.

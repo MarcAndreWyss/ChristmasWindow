@@ -1123,7 +1123,8 @@
     /*
      * DEVELOPMENT RULES
      * Keep this application in one standalone HTML file, with no runtime dependencies.
-     * Use English identifiers and developer comments; keep UI messages in the locale catalog.
+     * Use English identifiers, developer comments, documentation, tests and technical diagnostics.
+     * Keep user-facing messages in the locale catalog; preserve historical reference files.
      * Use camelCase for variables/functions, PascalCase for types and UPPER_SNAKE_CASE
      * for shared constants. Prefer descriptive verbs for functions and const by default.
      * Use one declaration per variable, four-space indentation and strict equality.
@@ -1370,7 +1371,7 @@
         }
     }
     svgFormattingWhitespace.forEach(node => node.remove());
-    const APP_VERSION = '1.48.14.13';
+    const APP_VERSION = '1.48.14.14';
     // SUBSECTION: Internationalization — presentation only, never CSV or SVG geometry.
     let uiLocale = {language: 'en', decimalSeparator: '.'};
     const GERMAN_MESSAGES = Object.freeze({

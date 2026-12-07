@@ -1,28 +1,18 @@
-# Architekturübersicht
+# Architecture overview
 
-Die Anwendung besteht aus einem HTML-Dokument mit CSS, statischem SVG und einem JavaScript-Block. initializeChristmasWindow kapselt den Anwendungszustand; initializeApplication bindet Bedienelemente und startet requestAnimationFrame.
+The application is a standalone HTML document containing CSS, static SVG and one JavaScript block. `initializeChristmasWindow` encapsulates application state; `initializeApplication` binds controls and schedules animation frames.
 
-COLORS enthält die zentrale Palette. Figuren werden über spezialisierte create-Funktionen erzeugt (Mary, Joseph, Shepherd, Tiere). Pose-Funktionen aktualisieren die Figuren, etwa updateShepherdLegPose, updateShepherdStaffPose und updateActorSecondaryPose. Der interactionController koordiniert Interaktionen; updateInteractionPose verarbeitet Reaktionen. animationScheduler steuert Subsysteme; bitmapCache verwaltet gerasterte Ebenen. performanceMonitor erfasst Laufzeitmesswerte. Die detailliertere Quellnavigation steht im eingebetteten DEVELOPER GUIDE.
+`COLORS` is the central palette. Specialized create functions construct figures and animals. Pose functions include `updateShepherdLegPose`, `updateShepherdStaffPose` and `updateActorSecondaryPose`. `interactionController` coordinates interactions; `updateInteractionPose` handles reactions. `animationScheduler` schedules subsystems, `bitmapCache` manages rasterized layers, and `performanceMonitor` collects runtime metrics. See the embedded DEVELOPER GUIDE for source navigation.
 
-Tests und Referenz liegen ausserhalb der HTML-Datei und werden im Betrieb nicht benötigt.
+## Decisions and remaining coupling
 
-## Architekturentscheidungen und technische Schulden
+Preserve the offline single-file design, SVG drawing order, random sequence, positional hot-path parameters and selected geometry literals. DOM IDs, event semantics and CSV schema are stable interfaces. Tests and references are external to the runtime.
 
-Bewusste Entscheidungen: Offline-Einzeldatei, SVG-Zeichenreihenfolge, Zufallsreihenfolge, positionsbasierte Hot-Path-Parameter und ausgewählte Geometrieliterale beibehalten. DOM-IDs, Ereignissemantik und CSV-Schema sind stabile Schnittstellen.
+- V1.48.14.8: `updateAngelPoses` receives five typed settings from `updateAngelsAndDust`; interaction state remains an indirect dependency.
+- V1.48.14.9: private `WindSettings` snapshot refreshed before frames, on UI invalidation and weather commands. Cloud and meteor updates receive visibility parameters; wind remains dependent on simulation state.
+- V1.48.14.10: typed local lighting snapshot per `updateActors` call; explicit route, ambient light, halo and illuminated dust inputs. Rendering and simulation coupling remains.
+- V1.48.14.11: explicit automatic-event, reaction and halo inputs for interaction scheduling and family poses. Dispatcher reads controls; manual feedback remains coupled to the DOM.
+- V1.48.14.12: explicit performance profile and dashboard inputs; bitmap cache receives activation and error callback. Diagnostics retain live simulation and DOM resource dependencies. SVG and feedback DOM remain intentional.
+- V1.48.14.13–14.14: no intended runtime architecture changes. Regression harness and documentation work.
 
-Offene technische Schulden: UI-Werte werden weiterhin an Orchestrierungsgrenzen gelesen. collectPerformanceRow liest live Simulationszustand und DOM-Ressourcen, erhält das Profil aber explizit. Eine Entkopplung ist optional und muss auf Verhaltens- und Performancefolgen geprüft werden.
-
-V1.48.14.8: updateAngelPoses erhält fünf typisierte Einstellungen von updateAngelsAndDust. Der Interaktionszustand bleibt eine indirekte Abhängigkeit.
-
-V1.48.14.9: WindSettings ist ein privater, vor jedem Frame und bei UI-Invalidierung sowie Wetterbefehlen aktualisierter Snapshot. Windberechnung und Wind-Rendering lesen diesen Zustand; Wolken- und Meteorupdates erhalten Sichtbarkeitsparameter. Die Windberechnung bleibt vom Simulationszustand abhängig. Die neuen Tests vergleichen die vier Funktionskörper nach Rückübersetzung der Einstellungszugriffe und prüfen Wetterbedienelemente im Browser.
-
-
-V1.48.14.10: Lokale Beleuchtung erhält einen typisierten Snapshot pro updateActors-Aufruf. Route, Umgebungslicht, Heiligenscheine und Lichtstaub werden explizit übergeben. SVG-Rendering und Simulationszustand bleiben unverändert gekoppelt.
-
-
-Interaction scheduling and family pose functions now receive explicit automatic-event, reaction and halo inputs. The dispatcher still reads UI controls; manual feedback remains coupled to the DOM.
-
-
-V1.48.14.12: Performanceprofil und Dashboard-Schalter werden explizit übergeben. Bitmap-Cache erhält Aktivierung und Fehler-Callback. Diagnostik bleibt an Live-Messwerte gekoppelt; SVG- und Feedback-DOM bleiben bewusst bestehen.
-
-V1.48.14.13: Keine Architekturänderung. Experimenteller SVG-Zustandsvergleich noch nicht als Freigabenachweis geeignet.
+UI reads at orchestration boundaries are intentional. Further diagnostics decoupling is optional and requires behavior and performance review.
