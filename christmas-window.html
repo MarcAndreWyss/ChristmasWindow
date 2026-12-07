@@ -686,7 +686,7 @@
         }
     }
     svgFormattingWhitespace.forEach(node => node.remove());
-    const APP_VERSION = '1.46.91';
+    const APP_VERSION = '1.46.92';
     // Dynamic randomness: native by default; opt in with ?seed=123 before loading.
     // Fixed artwork streams retain their independent seeds.
     function createSeededRandom(seed) {
@@ -1750,17 +1750,29 @@
     const STANDARD_PROFILE_FPS = 30;
     const STANDARD_WEATHER_RATE_HZ = 15;
     const FRAME_TOLERANCE_MS = .5;
+    const SUBSYSTEM = Object.freeze({
+        WALK: 'walk',
+        CAMEL: 'camel',
+        METEOR: 'meteor',
+        REST_POSE: 'rest',
+        ANGEL: 'angel',
+        LIGHTING: 'light',
+        WIND: 'wind',
+        CLOUD: 'cloud',
+        STAR: 'star',
+        STATUS: 'status',
+    });
     const subsystemUpdateRates = Object.freeze({
-        walk: 60,
-        camel: 60,
-        meteor: 60,
-        rest: 30,
-        angel: 30,
-        light: 30,
-        wind: 20,
-        cloud: 30,
-        star: 10,
-        status: 2
+        [SUBSYSTEM.WALK]: 60,
+        [SUBSYSTEM.CAMEL]: 60,
+        [SUBSYSTEM.METEOR]: 60,
+        [SUBSYSTEM.REST_POSE]: 30,
+        [SUBSYSTEM.ANGEL]: 30,
+        [SUBSYSTEM.LIGHTING]: 30,
+        [SUBSYSTEM.WIND]: 20,
+        [SUBSYSTEM.CLOUD]: 30,
+        [SUBSYSTEM.STAR]: 10,
+        [SUBSYSTEM.STATUS]: 2
     });
 
     // Bitmap cache and performance diagnostics
@@ -1907,6 +1919,14 @@
     const LOCAL_FLICKER_PRIMARY_RATE = 5.1;
     const LOCAL_FLICKER_SECONDARY_AMPLITUDE = .035;
     const LOCAL_FLICKER_SECONDARY_RATE = 8.7;
+    const SHEPHERD_LAMP_OFFSET_X = 63;
+    const SHEPHERD_LAMP_OFFSET_Y = 76.5;
+    const ACTOR_LIGHT_SAMPLE_OFFSET_Y = 35;
+    const FAMILY_LIGHT_CENTER_X = 535;
+    const RESTING_SHADOW_RADIUS = 105;
+    const SHEEP_SHADOW_RADIUS = 55;
+    const LARGE_ANIMAL_SHADOW_RADIUS = 75;
+    const DEFAULT_SHADOW_RADIUS = 35;
     const LAMP_FULL_INFLUENCE_RADIUS = 70;
     const LAMP_FALLOFF_DISTANCE = 280;
     const FAMILY_LIGHT_BASE = .18;
@@ -2187,7 +2207,7 @@
             transformBodyPart(context, 'foot' + r.legIndex, -(hip + knee) * DEGREES_PER_RADIAN);
         }
     }
-    function buildAnimalFigure(context, actorType) {
+    function createAnimalFigure(context, actorType) {
         const wool = actorType === ACTOR_TYPE.SHEEP;
         const don = actorType === ACTOR_TYPE.DONKEY;
         const c = wool ? COLORS.genericAnimal.sheepCoat : don ? COLORS.genericAnimal.donkeyCoat : COLORS.genericAnimal.oxCoat;
@@ -2273,7 +2293,7 @@
             );
         }
     }
-    function faceLine(parent, pathData, stroke, width) {
+    function createRoundedStrokePath(parent, pathData, stroke, width) {
         return createSvgElement(
             'path',
             { d: pathData, fill: 'none', stroke, 'stroke-width': width, 'stroke-linecap': 'round' },
@@ -2374,7 +2394,7 @@
             'M 513 190 Q 521 219 516 244 Q 519 264 529 278',
             'M 443 247 Q 446 264 436 278'
         ]) {
-            faceLine(scaledHeadGroup, d, COLORS.maryHead.veilHighlight, 1.6);
+            createRoundedStrokePath(scaledHeadGroup, d, COLORS.maryHead.veilHighlight, 1.6);
         }
         // Eye layer, animated independently for blinking.
         const eyeGroup = createBodyPartGroup(context, 'eye', 486, 205, scaledHeadGroup);
@@ -2393,10 +2413,10 @@
             );
             createSvgElement('circle', { cx: x + 2.3, cy: y - .5, r: .7, fill: COLORS.maryHead.eyeGlint, stroke: 'none' }, eyeGroup);
         }
-        faceLine(scaledHeadGroup, 'M 466 197 Q 472 194 479 197 M 490 196 Q 495 193 501 196', COLORS.maryHead.brow, 1.2);
-        faceLine(scaledHeadGroup, 'M 485 205 Q 485 212 489 216 Q 486 218 482 217', COLORS.maryHead.nose, 1.2);
+        createRoundedStrokePath(scaledHeadGroup, 'M 466 197 Q 472 194 479 197 M 490 196 Q 495 193 501 196', COLORS.maryHead.brow, 1.2);
+        createRoundedStrokePath(scaledHeadGroup, 'M 485 205 Q 485 212 489 216 Q 486 218 482 217', COLORS.maryHead.nose, 1.2);
         drawStyledPath(scaledHeadGroup, 'M 478 227 Q 484 225 491 226 Q 486 232 480 230 Z', COLORS.maryHead.lipFill);
-        faceLine(scaledHeadGroup, 'M 478 227 Q 484 229 491 226', COLORS.maryHead.lipLine, .9);
+        createRoundedStrokePath(scaledHeadGroup, 'M 478 227 Q 484 229 491 226', COLORS.maryHead.lipLine, .9);
         createSvgElement(
             'ellipse',
             { cx: 467, cy: 218, rx: 5, ry: 2.5, fill: COLORS.maryHead.cheekTint, opacity: .35, stroke: 'none' },
@@ -2534,7 +2554,7 @@
             COLORS.maryBody.sleeveOutline,
             1.4
         );
-        faceLine(leftArmGroup, 'M 443 274 Q 435 299 446 313 Q 455 321 468 326', COLORS.maryBody.sleeveFoldLine, 1.0);
+        createRoundedStrokePath(leftArmGroup, 'M 443 274 Q 435 299 446 313 Q 455 321 468 326', COLORS.maryBody.sleeveFoldLine, 1.0);
         drawStyledPath(leftArmGroup, 'M 437 289 Q 438 310 451 319 L 466 330 Q 448 325 440 315 Z', COLORS.maryBody.leftSleeveFold);
         drawStyledPath(
             leftArmGroup,
@@ -2543,7 +2563,7 @@
             COLORS.maryBody.leftHandOutline,
             1
         );
-        faceLine(leftArmGroup, 'M 474 328 L 485 333 M 472 331 L 480 336', COLORS.maryBody.leftFingerCreases, .8);
+        createRoundedStrokePath(leftArmGroup, 'M 474 328 L 485 333 M 472 331 L 480 336', COLORS.maryBody.leftFingerCreases, .8);
         createMaryHead(context, drawStyledPath);
         // Upper arm layer; pivot at the shoulder.
         const armGroup = createBodyPartGroup(context, 'arm', 505, 265, bodyGroup);
@@ -2554,7 +2574,7 @@
             COLORS.maryBody.sleeveOutline,
             1.4
         );
-        faceLine(armGroup, 'M 510 266 Q 519 286 512 303', COLORS.maryBody.sleeveFoldLine, 1.3);
+        createRoundedStrokePath(armGroup, 'M 510 266 Q 519 286 512 303', COLORS.maryBody.sleeveFoldLine, 1.3);
         // Forearm layer; pivot at the elbow.
         const forearmGroup = createBodyPartGroup(context, 'maryFore', 510, 306, armGroup);
         drawStyledPath(
@@ -2565,7 +2585,7 @@
             1.4
         );
         drawStyledPath(forearmGroup, 'M 509 306 Q 500 324 487 333 Q 497 331 508 320 Z', COLORS.maryBody.rightSleeveFold);
-        faceLine(forearmGroup, 'M 516 308 Q 503 322 487 330 M 480 325 Q 484 333 492 336', COLORS.maryBody.forearmFoldLine, 1.2);
+        createRoundedStrokePath(forearmGroup, 'M 516 308 Q 503 322 487 330 M 480 325 Q 484 333 492 336', COLORS.maryBody.forearmFoldLine, 1.2);
         const hand = createBodyPartGroup(context, 'maryHand', 485, 332, forearmGroup);
         drawStyledPath(
             hand,
@@ -2583,7 +2603,7 @@
             COLORS.maryBody.rightHandOutline,
             1
         );
-        faceLine(hand, 'M 477 329 L 469 335 M 481 332 L 474 338', COLORS.maryBody.rightFingerCreases, .8);
+        createRoundedStrokePath(hand, 'M 477 329 L 469 335 M 481 332 L 474 338', COLORS.maryBody.rightFingerCreases, .8);
     }
     function createJosephHead(context, drawStyledPath) {
         // Head layer and neck pivot.
@@ -2609,7 +2629,7 @@
             },
             halo
         );
-        faceLine(halo, 'M 437 183 Q 450 151 480 151 Q 506 151 520 175', COLORS.josephHead.haloHighlight, 1.3);
+        createRoundedStrokePath(halo, 'M 437 183 Q 450 151 480 151 Q 506 151 520 175', COLORS.josephHead.haloHighlight, 1.3);
         drawStyledPath(
             scaledHeadGroup,
             'M 446 205 Q 435 179 455 165 Q 477 150 500 163 Q 522 173 518 207 L 510 231 L 450 230 Z',
@@ -2662,10 +2682,10 @@
         for (let i = 0; i < 48; i++) {
             const x = 461 + i * 37 % 43;
             const y = 230 + i * 13 % 15;
-            faceLine(scaledHeadGroup, `M ${x} ${y} q 1.5 3 3 5`, i % 2 ? COLORS.josephHead.beardTextureLight : COLORS.josephHead.beardTextureDark, .6);
+            createRoundedStrokePath(scaledHeadGroup, `M ${x} ${y} q 1.5 3 3 5`, i % 2 ? COLORS.josephHead.beardTextureLight : COLORS.josephHead.beardTextureDark, .6);
         }
         for (const d of ['M 451 184 Q 460 168 478 166', 'M 458 181 Q 474 166 490 173', 'M 486 169 Q 505 174 510 185']) {
-            faceLine(scaledHeadGroup, d, COLORS.josephHead.hairHighlight, 1.1);
+            createRoundedStrokePath(scaledHeadGroup, d, COLORS.josephHead.hairHighlight, 1.1);
         }
         for (const d of [
             'M 449 190 Q 449 175 466 169',
@@ -2677,7 +2697,7 @@
             'M 471 232 Q 475 244 483 250',
             'M 499 229 Q 496 242 488 249'
         ]) {
-            faceLine(scaledHeadGroup, d, COLORS.josephHead.hairAndBeardStrands, .8);
+            createRoundedStrokePath(scaledHeadGroup, d, COLORS.josephHead.hairAndBeardStrands, .8);
         }
         // Eye layer, animated independently for blinking.
         const eyeGroup = createBodyPartGroup(context, 'eye', 486, 205, scaledHeadGroup);
@@ -2696,10 +2716,10 @@
             );
             createSvgElement('circle', { cx: x + 2.3, cy: y - .5, r: .7, fill: COLORS.josephHead.eyeGlint, stroke: 'none' }, eyeGroup);
         }
-        faceLine(scaledHeadGroup, 'M 466 197 Q 472 193 479 197 M 490 196 Q 495 193 501 196', COLORS.josephHead.brow, 1.7);
-        faceLine(scaledHeadGroup, 'M 485 205 Q 485 212 489 216 Q 486 219 482 217', COLORS.josephHead.nose, 1.3);
-        faceLine(scaledHeadGroup, 'M 477 229 Q 484 231 491 228', COLORS.josephHead.lipLine, 1.3);
-        faceLine(scaledHeadGroup, 'M 464 212 q 3 2 6 1 M 496 211 q 3 1 5 -1', COLORS.josephHead.cheekLines, .8);
+        createRoundedStrokePath(scaledHeadGroup, 'M 466 197 Q 472 193 479 197 M 490 196 Q 495 193 501 196', COLORS.josephHead.brow, 1.7);
+        createRoundedStrokePath(scaledHeadGroup, 'M 485 205 Q 485 212 489 216 Q 486 219 482 217', COLORS.josephHead.nose, 1.3);
+        createRoundedStrokePath(scaledHeadGroup, 'M 477 229 Q 484 231 491 228', COLORS.josephHead.lipLine, 1.3);
+        createRoundedStrokePath(scaledHeadGroup, 'M 464 212 q 3 2 6 1 M 496 211 q 3 1 5 -1', COLORS.josephHead.cheekLines, .8);
     }
     function createJosephClothing(context, drawStyledPath, bodyGroup) {
         // Robe hem and fabric layers; preserve paint order.
@@ -2830,7 +2850,7 @@
         const cw = drawStyledPath(bodyGroup, chestWeave, 'none', COLORS.josephClothing.chestWeave, .5);
         cw.setAttribute('opacity', '.24');
         drawStyledPath(bodyGroup, 'M 449 327 Q 480 335 513 325 L 514 334 Q 481 344 448 336 Z', COLORS.josephClothing.beltLeather, COLORS.josephClothing.beltOutline, 1.2);
-        faceLine(bodyGroup, 'M 454 330 Q 480 338 508 329', COLORS.josephClothing.beltSeam, 1.3);
+        createRoundedStrokePath(bodyGroup, 'M 454 330 Q 480 338 508 329', COLORS.josephClothing.beltSeam, 1.3);
     }
 
     function createJosephStaff(context, drawStyledPath) {
@@ -2843,8 +2863,8 @@
             COLORS.josephStaff.sleeveOutline,
             1.4
         );
-        faceLine(staff, 'M 444 267 Q 435 282 431 296 Q 426 307 420 311', COLORS.josephStaff.sleeveOuterFold, 1.1);
-        faceLine(staff, 'M 449 273 Q 445 291 435 306', COLORS.josephStaff.sleeveInnerFold, .9);
+        createRoundedStrokePath(staff, 'M 444 267 Q 435 282 431 296 Q 426 307 420 311', COLORS.josephStaff.sleeveOuterFold, 1.1);
+        createRoundedStrokePath(staff, 'M 449 273 Q 445 291 435 306', COLORS.josephStaff.sleeveInnerFold, .9);
         drawStyledPath(
             staff,
             `M 418 306
@@ -2880,7 +2900,7 @@
             COLORS.josephStaff.shaftOutline,
             1.4
         );
-        faceLine(staff, 'M 419 433 Q 425 359 420 291 Q 416 250 423 209', COLORS.josephStaff.shaftHighlight, 1.4);
+        createRoundedStrokePath(staff, 'M 419 433 Q 425 359 420 291 Q 416 250 423 209', COLORS.josephStaff.shaftHighlight, 1.4);
         for (const d of [
             'M 416 425 Q 422 403 420 382',
             'M 421 370 Q 418 349 423 332',
@@ -2888,7 +2908,7 @@
             'M 421 253 L 424 232',
             'M 420 391 q -4 -6 0 -10 q 4 4 0 10'
         ]) {
-            faceLine(staff, d, COLORS.josephStaff.woodGrain, .85);
+            createRoundedStrokePath(staff, d, COLORS.josephStaff.woodGrain, .85);
         }
         // Fingers wrap across the front of the shaft; the palm remains behind it.
         drawStyledPath(
@@ -2906,7 +2926,7 @@
             COLORS.josephStaff.gripOutline,
             1
         );
-        faceLine(
+        createRoundedStrokePath(
             staff,
             'M 411 316 Q 417 318 424 317 M 411 320 Q 417 322 424 322 M 412 324 Q 417 326 421 325',
             COLORS.josephStaff.fingerCreases,
@@ -2947,8 +2967,8 @@
             COLORS.josephBody.sleeveOutline,
             1.4
         );
-        faceLine(armGroup, 'M 511 266 Q 520 285 515 306', COLORS.josephBody.sleeveOuterFold, 1.3);
-        faceLine(armGroup, 'M 507 262 Q 514 279 510 294', COLORS.josephBody.sleeveFineFold, .85);
+        createRoundedStrokePath(armGroup, 'M 511 266 Q 520 285 515 306', COLORS.josephBody.sleeveOuterFold, 1.3);
+        createRoundedStrokePath(armGroup, 'M 507 262 Q 514 279 510 294', COLORS.josephBody.sleeveFineFold, .85);
         // Forearm layer; pivot at the elbow.
         const forearmGroup = createBodyPartGroup(context, 'joseFore', 515, 309, armGroup);
         drawStyledPath(
@@ -2958,10 +2978,10 @@
             COLORS.josephBody.sleeveOutline,
             1.4
         );
-        faceLine(forearmGroup, 'M 519 309 Q 508 326 495 332', COLORS.josephBody.sleeveOuterFold, 1.2);
-        faceLine(armGroup, 'M 503 265 Q 500 286 508 302', COLORS.josephBody.sleeveInnerFold, 1.2);
-        faceLine(forearmGroup, 'M 510 310 Q 505 322 492 331', COLORS.josephBody.sleeveInnerFold, 1.1);
-        faceLine(forearmGroup, 'M 522 311 Q 516 321 506 327', COLORS.josephBody.sleeveFineFold, .85);
+        createRoundedStrokePath(forearmGroup, 'M 519 309 Q 508 326 495 332', COLORS.josephBody.sleeveOuterFold, 1.2);
+        createRoundedStrokePath(armGroup, 'M 503 265 Q 500 286 508 302', COLORS.josephBody.sleeveInnerFold, 1.2);
+        createRoundedStrokePath(forearmGroup, 'M 510 310 Q 505 322 492 331', COLORS.josephBody.sleeveInnerFold, 1.1);
+        createRoundedStrokePath(forearmGroup, 'M 522 311 Q 516 321 506 327', COLORS.josephBody.sleeveFineFold, .85);
         const hand = createBodyPartGroup(context, 'joseHand', 494, 334, forearmGroup);
         drawStyledPath(
             hand,
@@ -2970,7 +2990,7 @@
             COLORS.josephBody.handOutline,
             1.1
         );
-        faceLine(hand, 'M 484 331 L 477 337 M 488 334 L 482 340', COLORS.josephBody.fingerCreases, .8);
+        createRoundedStrokePath(hand, 'M 484 331 L 477 337 M 488 334 L 482 340', COLORS.josephBody.fingerCreases, .8);
     }
     function createShepherdHead(context, drawStyledPath) {
         // Head layer and neck pivot.
@@ -3002,9 +3022,9 @@
             'url(#shepherdCapeGradient)',
             COLORS.shepherdHead.headclothOutline
         );
-        faceLine(headGroup, 'M 446 177 Q 478 163 513 178', COLORS.shepherdHead.headclothRim, 2);
+        createRoundedStrokePath(headGroup, 'M 446 177 Q 478 163 513 178', COLORS.shepherdHead.headclothRim, 2);
         for (const d of ['M 450 172 Q 465 161 480 162', 'M 476 166 Q 495 161 508 174', 'M 447 181 Q 473 173 490 180']) {
-            faceLine(headGroup, d, COLORS.shepherdHead.headclothFolds, 1.1);
+            createRoundedStrokePath(headGroup, d, COLORS.shepherdHead.headclothFolds, 1.1);
         }
         drawStyledPath(
             headGroup,
@@ -3029,7 +3049,7 @@
         for (let i = 0; i < 40; i++) {
             const x = 461 + i * 13 % 43;
             const y = 230 + i * 7 % 12;
-            faceLine(headGroup, `M ${x} ${y} q 2 4 1 7`, COLORS.shepherdHead.beardTexture, .85);
+            createRoundedStrokePath(headGroup, `M ${x} ${y} q 2 4 1 7`, COLORS.shepherdHead.beardTexture, .85);
         }
         // Eye layer, animated independently for blinking.
         const eyeGroup = createBodyPartGroup(context, 'eye', 486, 205, headGroup);
@@ -3037,10 +3057,10 @@
             createSvgEllipse(eyeGroup, x, y, r, 3.5, COLORS.shepherdHead.eyeWhite).setAttribute('stroke', COLORS.shepherdHead.eyeOutline);
             createSvgEllipse(eyeGroup, x + 2, y, .9 + r * .25, 2.5, COLORS.shepherdHead.pupil).setAttribute('stroke', 'none');
         }
-        faceLine(headGroup, 'M 470 198 Q 477 194 483 198 M 499 196 Q 503 193 507 197', COLORS.shepherdHead.eyebrows, 1.5);
-        faceLine(headGroup, 'M 491 204 Q 496 212 502 215 Q 497 219 491 216', COLORS.shepherdHead.nose, 1.4);
+        createRoundedStrokePath(headGroup, 'M 470 198 Q 477 194 483 198 M 499 196 Q 503 193 507 197', COLORS.shepherdHead.eyebrows, 1.5);
+        createRoundedStrokePath(headGroup, 'M 491 204 Q 496 212 502 215 Q 497 219 491 216', COLORS.shepherdHead.nose, 1.4);
         drawStyledPath(headGroup, 'M 477 224 Q 484 219 490 223 Q 497 219 504 225 Q 498 229 490 227 Q 483 230 477 224 Z', COLORS.shepherdHead.moustache);
-        faceLine(headGroup, 'M 483 231 Q 490 233 497 230', COLORS.shepherdHead.lipLine, 1.1);
+        createRoundedStrokePath(headGroup, 'M 483 231 Q 490 233 497 230', COLORS.shepherdHead.lipLine, 1.1);
     }
     function createShepherdClothing(context, drawStyledPath, bodyGroup) {
         // Robe hem and fabric layers; preserve paint order.
@@ -3069,7 +3089,7 @@
         );
         drawStyledPath(bodyGroup, 'M 443 324 Q 480 335 515 323 L 516 334 Q 480 345 442 335 Z', COLORS.shepherdClothing.beltLeather, COLORS.shepherdClothing.beltOutline);
         drawStyledPath(bodyGroup, 'M 450 338 Q 462 333 475 340 L 474 364 Q 461 371 449 363 Z', COLORS.shepherdClothing.pouchLeather, COLORS.shepherdClothing.pouchOutline);
-        faceLine(bodyGroup, 'M 451 344 Q 463 350 473 343', COLORS.shepherdClothing.pouchSeam, 1.3);
+        createRoundedStrokePath(bodyGroup, 'M 451 344 Q 463 350 473 343', COLORS.shepherdClothing.pouchSeam, 1.3);
         for (const d of ['M 451 260 Q 462 282 454 316', 'M 475 253 Q 467 282 480 321', 'M 495 257 Q 506 287 498 319']) {
             drawStyledPath(bodyGroup, d, 'none', COLORS.shepherdClothing.tunicFoldShadow, 3).setAttribute('opacity', '.22');
             drawStyledPath(bodyGroup, d, 'none', COLORS.shepherdClothing.tunicFoldHighlight, 1).setAttribute('opacity', '.42');
@@ -3134,7 +3154,7 @@
             drawStyledPath(cape, d, 'none', COLORS.shepherdClothing.capeFoldShadow, 3).setAttribute('opacity', '.3');
         }
         createSvgEllipse(bodyGroup, 480, 258, 4, 3, COLORS.shepherdClothing.clasp);
-        faceLine(bodyGroup, 'M 476 259 Q 480 264 484 259', COLORS.shepherdClothing.claspDetail, 1.3);
+        createRoundedStrokePath(bodyGroup, 'M 476 259 Q 480 264 484 259', COLORS.shepherdClothing.claspDetail, 1.3);
     }
 
     function createShepherd(context) {
@@ -3195,7 +3215,7 @@
             'url(#shepherdSkinGradient)',
             COLORS.shepherdBody.handOutline
         );
-        faceLine(farArmGroup, 'M 445 354 Q 449 357 448 362', COLORS.shepherdBody.fingerLines, .85);
+        createRoundedStrokePath(farArmGroup, 'M 445 354 Q 449 357 448 362', COLORS.shepherdBody.fingerLines, .85);
         createShepherdHead(context, drawStyledPath);
         // Upper arm layer; pivot at the shoulder.
         const armGroup = createBodyPartGroup(context, 'arm', 510, 265);
@@ -3254,7 +3274,7 @@
             'url(#shepherdSkinGradient)',
             COLORS.shepherdBody.handOutline
         );
-        faceLine(grip, 'M 548 322 l 5 2 M 548 326 l 5 2', COLORS.shepherdBody.fingerLines, .9);
+        createRoundedStrokePath(grip, 'M 548 322 l 5 2 M 548 326 l 5 2', COLORS.shepherdBody.fingerLines, .9);
     }
     function updateShepherdPose(actor, poseTimeSeconds, isWalking) {
         const phase = (actor.travel ?? 0) / (SHEPHERD_STRIDE_LENGTH / SHEPHERD_STANCE_FRACTION * actor.scale) * 2 * Math.PI;
@@ -3327,8 +3347,8 @@
             drawStyledPath(bodyGroup, 'M 439 323 Q 474 311 507 320 Q 531 325 544 337 Q 500 324 463 339 Z', COLORS.infant.swaddleHighlight, 'none');
             for (let i = 0; i < 5; i++) {
                 const x = 448 + i * 19;
-                faceLine(bodyGroup, `M ${x} ${319 + i * 2} Q ${x + 18} 340 ${x + 8} 370`, COLORS.infant.swaddleFoldShadow, 1.3);
-                faceLine(bodyGroup, `M ${x + 4} ${320 + i * 2} Q ${x + 22} 340 ${x + 12} 366`, COLORS.infant.swaddleFoldHighlight, 1.6);
+                createRoundedStrokePath(bodyGroup, `M ${x} ${319 + i * 2} Q ${x + 18} 340 ${x + 8} 370`, COLORS.infant.swaddleFoldShadow, 1.3);
+                createRoundedStrokePath(bodyGroup, `M ${x + 4} ${320 + i * 2} Q ${x + 22} 340 ${x + 12} 366`, COLORS.infant.swaddleFoldHighlight, 1.6);
             }
             let d = '';
             for (let i = 0; i < 75; i++) {
@@ -3404,12 +3424,12 @@
                 'none'
             );
             for (let i = 0; i < 7; i++) {
-                faceLine(headGroup, `M ${405 + i * 5} ${315 - Math.sin(i / 6 * Math.PI) * 7} q 3 -3 6 -1`, COLORS.infant.hairTexture, .9);
+                createRoundedStrokePath(headGroup, `M ${405 + i * 5} ${315 - Math.sin(i / 6 * Math.PI) * 7} q 3 -3 6 -1`, COLORS.infant.hairTexture, .9);
             }
             drawStyledPath(headGroup, 'M 397 329 Q 388 325 389 335 Q 390 343 399 342', COLORS.infant.earSkin, COLORS.infant.earOutline, 1.1);
-            faceLine(headGroup, 'M 393 331 Q 397 332 395 337', COLORS.infant.earDetail, 1);
+            createRoundedStrokePath(headGroup, 'M 393 331 Q 397 332 395 337', COLORS.infant.earDetail, 1);
             const eyeGroup = createBodyPartGroup(context, 'eye', 427, 330, headGroup);
-            faceLine(eyeGroup, 'M 405 330 Q 411 334 417 330 M 430 329 Q 436 332 441 328', COLORS.infant.closedEyes, 2.1);
+            createRoundedStrokePath(eyeGroup, 'M 405 330 Q 411 334 417 330 M 430 329 Q 436 332 441 328', COLORS.infant.closedEyes, 2.1);
             const open = createBodyPartGroup(context, 'babyOpen', 427, 330, headGroup);
             for (const [x, y] of [[411, 330], [435, 329]]) {
                 const white = createSvgEllipse(open, x, y, 5.5, 3.6, COLORS.infant.eyeWhite);
@@ -3417,10 +3437,10 @@
                 createSvgEllipse(open, x + .5, y, 2.4, 2.8, COLORS.infant.pupil).setAttribute('stroke', 'none');
             }
             open.setAttribute('opacity', '0');
-            faceLine(headGroup, 'M 407 325 Q 412 323 416 325 M 431 324 Q 436 322 440 324', COLORS.infant.eyebrows, .85);
-            faceLine(headGroup, 'M 423 330 Q 420 336 425 338 Q 428 338 429 336', COLORS.infant.nose, 1.7);
+            createRoundedStrokePath(headGroup, 'M 407 325 Q 412 323 416 325 M 431 324 Q 436 322 440 324', COLORS.infant.eyebrows, .85);
+            createRoundedStrokePath(headGroup, 'M 423 330 Q 420 336 425 338 Q 428 338 429 336', COLORS.infant.nose, 1.7);
             const mouth = createBodyPartGroup(context, 'babyMouth', 425, 345, headGroup);
-            faceLine(mouth, 'M 419 345 Q 425 347 431 344', COLORS.infant.mouthLine, 1.8);
+            createRoundedStrokePath(mouth, 'M 419 345 Q 425 347 431 344', COLORS.infant.mouthLine, 1.8);
             const lips = createSvgEllipse(mouth, 425, 345, 3.2, 2.1, COLORS.infant.lips);
             lips.setAttribute('stroke', 'none');
             lips.setAttribute('opacity', '0');
@@ -3435,9 +3455,9 @@
                 1
             );
             const fingers = createBodyPartGroup(context, 'babyFingers', 481, 340, armGroup);
-            faceLine(fingers, 'M 482 339 l 4 3 M 480 342 l 4 3', COLORS.infant.fingerLines, .8);
+            createRoundedStrokePath(fingers, 'M 482 339 l 4 3 M 480 342 l 4 3', COLORS.infant.fingerLines, .8);
     }
-    function buildHumanFigure(context, actorType) {
+    function createHumanFigure(context, actorType) {
         if (actorType === ACTOR_TYPE.SHEPHERD) {
             createShepherd(context);
             return;
@@ -3471,16 +3491,16 @@
         createSvgPath(hem, 'M 437 350 Q 480 361 523 350 L 545 423 Q 480 446 415 423 Z', robe);
         createSvgPath(hem, 'M 455 350 Q 469 383 443 429 L 463 433 Q 484 388 475 354 Z', shade);
         createSvgPath(hem, 'M 500 353 Q 492 395 510 432 L 529 427 Q 509 391 514 353 Z', shade);
-        faceLine(hem, 'M 482 360 Q 470 398 480 435 M 531 390 L 537 419', light, 3);
-        faceLine(hem, 'M 421 420 Q 480 441 539 420', trim, 3);
+        createRoundedStrokePath(hem, 'M 482 360 Q 470 398 480 435 M 531 390 L 537 419', light, 3);
+        createRoundedStrokePath(hem, 'M 421 420 Q 480 441 539 420', trim, 3);
         createSvgPath(bodyGroup, 'M 450 245 Q 465 238 478 247 L 465 353 Q 447 382 429 390 L 440 321 Z', shade);
         createSvgPath(
             bodyGroup,
             'M 478 247 Q 496 235 510 245 L 529 350 Q 514 371 496 379 L 485 300 Z',
             mary ? COLORS.fallbackFigures.maryPanel : jose ? COLORS.fallbackFigures.josephPanel : COLORS.fallbackFigures.defaultPanel
         );
-        faceLine(bodyGroup, 'M 453 251 Q 450 306 435 373 M 500 252 Q 493 302 508 354', light, 3);
-        faceLine(bodyGroup, 'M 478 253 Q 470 294 469 334', trim, 2.5);
+        createRoundedStrokePath(bodyGroup, 'M 453 251 Q 450 306 435 373 M 500 252 Q 493 302 508 354', light, 3);
+        createRoundedStrokePath(bodyGroup, 'M 478 253 Q 470 294 469 334', trim, 2.5);
         if (!mary) {
             createSvgPath(
                 bodyGroup,
@@ -3489,7 +3509,7 @@
             );
             if (!jose) {
                 createSvgPath(bodyGroup, 'M 445 340 Q 459 336 470 343 L 469 370 Q 455 380 443 369 Z', COLORS.fallbackFigures.pouchBase);
-                faceLine(bodyGroup, 'M 445 347 Q 457 355 469 347', COLORS.fallbackFigures.pouchSeam, 2);
+                createRoundedStrokePath(bodyGroup, 'M 445 347 Q 457 355 469 347', COLORS.fallbackFigures.pouchSeam, 2);
             }
         }
         const shine = createSvgElement(
@@ -3515,8 +3535,8 @@
             mary ? COLORS.fallbackFigures.maryVeil : COLORS.fallbackFigures.hair
         );
         if (mary) {
-            faceLine(headGroup, 'M 447 210 Q 436 171 478 162 Q 519 166 518 213', COLORS.fallbackFigures.veilHighlight, 3);
-            faceLine(headGroup, 'M 450 213 Q 442 183 461 171', COLORS.fallbackFigures.veilEdge, 2);
+            createRoundedStrokePath(headGroup, 'M 447 210 Q 436 171 478 162 Q 519 166 518 213', COLORS.fallbackFigures.veilHighlight, 3);
+            createRoundedStrokePath(headGroup, 'M 450 213 Q 442 183 461 171', COLORS.fallbackFigures.veilEdge, 2);
         }
         if (actorType === ACTOR_TYPE.JOSEPH) {
             createSvgPath(headGroup, 'M 450 218 Q 480 260 510 218 Q 510 260 480 265 Q 450 260 450 218 Z', COLORS.fallbackFigures.beard);
@@ -3529,9 +3549,9 @@
             pupil.setAttribute('stroke', 'none');
             createSvgCircle(eyeGroup, x + 2.7, y - .7, .9, COLORS.fallbackFigures.eyeGlint).setAttribute('stroke', 'none');
         }
-        faceLine(headGroup, 'M 466 197 Q 473 193 480 197 M 490 196 Q 496 193 501 196', COLORS.fallbackFigures.brow, 1.8);
-        faceLine(headGroup, 'M 485 205 Q 486 213 490 216 Q 486 219 482 217', COLORS.fallbackFigures.nose, 1.6);
-        faceLine(
+        createRoundedStrokePath(headGroup, 'M 466 197 Q 473 193 480 197 M 490 196 Q 496 193 501 196', COLORS.fallbackFigures.brow, 1.8);
+        createRoundedStrokePath(headGroup, 'M 485 205 Q 486 213 490 216 Q 486 219 482 217', COLORS.fallbackFigures.nose, 1.6);
+        createRoundedStrokePath(
             headGroup,
             actorType === ACTOR_TYPE.JOSEPH ? 'M 479 229 Q 486 232 493 228' : 'M 478 226 Q 485 230 492 225',
             actorType === ACTOR_TYPE.JOSEPH ? COLORS.fallbackFigures.josephLip : COLORS.fallbackFigures.defaultLip,
@@ -3539,8 +3559,8 @@
         );
         const armGroup = createBodyPartGroup(context, 'arm', 505, 265);
         createSvgPath(armGroup, 'M 493 260 Q 516 250 526 272 L 548 319 530 330 505 295 Z', robe);
-        faceLine(armGroup, 'M 503 266 Q 517 282 528 309', light, 3);
-        faceLine(armGroup, 'M 529 320 L 543 313', trim, 3);
+        createRoundedStrokePath(armGroup, 'M 503 266 Q 517 282 528 309', light, 3);
+        createRoundedStrokePath(armGroup, 'M 529 320 L 543 313', trim, 3);
         createSvgEllipse(armGroup, 541, 325, 12, 10, COLORS.fallbackFigures.skin);
         if (actorType === ACTOR_TYPE.SHEPHERD) {
             createSvgPath(armGroup, 'M 553 440 V 240 Q 553 220 570 225 Q 585 230 578 244', 'none');
@@ -3582,7 +3602,7 @@
     function createActor(actorType, x, y, scale, direction, parent) {
         const root = createSvgElement('g', { stroke: COLORS.fallbackFigures.actorOutline, 'stroke-width': 3, 'stroke-linejoin': 'round' }, parent);
         const context = createActorContext(root);
-        ([ACTOR_TYPE.DONKEY, ACTOR_TYPE.OX, ACTOR_TYPE.SHEEP].includes(actorType) ? buildAnimalFigure : buildHumanFigure)(context, actorType);
+        ([ACTOR_TYPE.DONKEY, ACTOR_TYPE.OX, ACTOR_TYPE.SHEEP].includes(actorType) ? createAnimalFigure : createHumanFigure)(context, actorType);
         if (actorType === ACTOR_TYPE.SHEEP) {
             const palettes = [[COLORS.fallbackFigures.sheepLegLightA, COLORS.fallbackFigures.sheepLegDarkA], [COLORS.fallbackFigures.sheepLegLightB, COLORS.fallbackFigures.sheepLegDarkB], [COLORS.fallbackFigures.sheepLegLightC, COLORS.fallbackFigures.sheepLegDarkC]];
             const colors = palettes[Math.floor(nextSceneRandom() * palettes.length)];
@@ -4091,7 +4111,7 @@
             }
         }
     }
-    function cityWindow(parentGroup, x, y, width, height, isLit, isArched) {
+    function createCityWindow(parentGroup, x, y, width, height, isLit, isArched) {
         const d = isArched ? `M${x - width / 2} ${y + height / 2}v-${height * .65}q${width / 2} -${height * .7} ${width} 0v${height * .65}Z` : `M${x - width / 2} ${y - height / 2}h${width}v${height}h-${width}Z`;
         createCityPath(parentGroup, d, COLORS.town.windowRecess, COLORS.town.windowFrame, 1.3);
         if (isLit) {
@@ -4189,7 +4209,7 @@
             }
         }
         for (let [fx, fy, ww, hh, lit, arch] of windows) {
-            cityWindow(g, x + width * fx, t + height * fy, ww, hh, lit, arch);
+            createCityWindow(g, x + width * fx, t + height * fy, ww, hh, lit, arch);
         }
         if (houseIndex % 3 !== 1) {
             const dx = x + width * (houseIndex % 2 ? .7 : .28);
@@ -5201,10 +5221,10 @@
     // ============================================================================
     function recycleHerdActors(parent) {
         for (const a of herdState.wanderingHerd) {
-            if (a.light128) {
-                a.light128.filter.remove();
+            if (a.lightingResources) {
+                a.lightingResources.filter.remove();
                 a.root.removeAttribute('filter');
-                a.light128 = null;
+                a.lightingResources = null;
             }
             a.root.remove();
             herdLifecycle.store(a.actorType === ACTOR_TYPE.SHEPHERD ? 'leader' : getHerdPoolKey(a.herdPoolIndex, a.lamb), a);
@@ -6216,7 +6236,7 @@
         progress = clamp(progress, 0, 1);
         return progress * progress * (3 - 2 * progress);
     }
-    function getLampInfluence(lampX) {
+    function calculateLampInfluence(lampX) {
         const left = ['both', 'behind'].includes($('route').value) ? 188 : 1028;
         return herdState.herdWaitSeconds <= 0 && herdState.wanderingHerd[0]?.root.style.visibility !== 'hidden' ? smoothShadow((lampX - left + 30) / 60) * smoothShadow((1732 + 30 - lampX) / 60) : 0;
     }
@@ -6280,7 +6300,7 @@
         actor.root.parentNode.insertBefore(shadow, actor.root);
         const cast = createSvgElement('ellipse', { fill: COLORS.localLighting.castShadow, stroke: 'none', opacity: 0 }, actor.root.parentNode);
         actor.root.parentNode.insertBefore(cast, actor.root);
-        actor.light128 = { filter, matrix, shadow, cast, id };
+        actor.lightingResources = { filter, matrix, shadow, cast, id };
 
     }
     function updateActorColorMatrix(lighting, enabled, updateMatrix, warm, cool) {
@@ -6293,27 +6313,27 @@
             );
         }
     }
-    function getActorShadowRadius(actor) {
-        if (actor.resting) return 105;
-        if (actor.actorType === ACTOR_TYPE.SHEEP) return 55;
-        if (actor.actorType === ACTOR_TYPE.DONKEY || actor.actorType === ACTOR_TYPE.OX) return 75;
-        return 35;
+    function getActorBaseShadowRadius(actor) {
+        if (actor.resting) return RESTING_SHADOW_RADIUS;
+        if (actor.actorType === ACTOR_TYPE.SHEEP) return SHEEP_SHADOW_RADIUS;
+        if (actor.actorType === ACTOR_TYPE.DONKEY || actor.actorType === ACTOR_TYPE.OX) return LARGE_ANIMAL_SHADOW_RADIUS;
+        return DEFAULT_SHADOW_RADIUS;
     }
     function updateActorLighting(actor, sceneX, refreshColorMatrix = true) {
         const enabled = $('enableLocalLighting').checked;
         const power = $('lightsOn').checked ? +$('lightRate').value : 0;
         const isFamily = stationaryActors.includes(actor);
         const isLeader = actor.actorType === ACTOR_TYPE.SHEPHERD;
-        const lampX = herdState.shepherdPositionX - 63;
-        const lampY = (herdState.wanderingHerd[0]?.y ?? 850) - 76.5;
-        if (!actor.light128) {
+        const lampX = herdState.shepherdPositionX - SHEPHERD_LAMP_OFFSET_X;
+        const lampY = (herdState.wanderingHerd[0]?.y ?? 850) - SHEPHERD_LAMP_OFFSET_Y;
+        if (!actor.lightingResources) {
             initializeActorLighting(actor);
         }
-        const lighting = actor.light128;
-        const lampDistance = Math.hypot(sceneX - lampX, (actor.y - 35) - lampY);
+        const lighting = actor.lightingResources;
+        const lampDistance = Math.hypot(sceneX - lampX, (actor.y - ACTOR_LIGHT_SAMPLE_OFFSET_Y) - lampY);
         const flicker = getLightFlicker();
-        const influence = isFamily ? 0 : getLampInfluence(lampX) * clamp(power, 0, 1) * (1 - smoothShadow((lampDistance - LAMP_FULL_INFLUENCE_RADIUS) / LAMP_FALLOFF_DISTANCE));
-        const warm = isFamily ? power * (FAMILY_LIGHT_BASE + FAMILY_LIGHT_PULSE_AMPLITUDE * Math.sin(simulationClock.timeSeconds * 2 * Math.PI / FAMILY_LIGHT_PULSE_SECONDS)) * Math.exp(-Math.abs(sceneX - 535) / FAMILY_LIGHT_FALLOFF_DISTANCE) : influence * flicker * (isLeader ? SHEPHERD_LIGHT_WARMTH : HERD_LIGHT_WARMTH);
+        const influence = isFamily ? 0 : calculateLampInfluence(lampX) * clamp(power, 0, 1) * (1 - smoothShadow((lampDistance - LAMP_FULL_INFLUENCE_RADIUS) / LAMP_FALLOFF_DISTANCE));
+        const warm = isFamily ? power * (FAMILY_LIGHT_BASE + FAMILY_LIGHT_PULSE_AMPLITUDE * Math.sin(simulationClock.timeSeconds * 2 * Math.PI / FAMILY_LIGHT_PULSE_SECONDS)) * Math.exp(-Math.abs(sceneX - FAMILY_LIGHT_CENTER_X) / FAMILY_LIGHT_FALLOFF_DISTANCE) : influence * flicker * (isLeader ? SHEPHERD_LIGHT_WARMTH : HERD_LIGHT_WARMTH);
         const cool = isFamily ? 0 : OUTDOOR_COOL_TINT;
         updateActorColorMatrix(lighting, enabled, refreshColorMatrix, warm, cool);
         if (enabled) {
@@ -6327,10 +6347,10 @@
             lighting.filterEnabled = false;
         }
         const visible = enabled && actor.root.style.visibility !== 'hidden';
-        const rx = getActorShadowRadius(actor) * actor.scale;
+        const rx = getActorBaseShadowRadius(actor) * actor.scale;
         const ry = Math.max(3, 8 * actor.scale);
         const strength = isFamily ? Math.min(1, warm * 3) : influence * flicker;
-        const offset = Math.max(-22, Math.min(22, (sceneX - (isFamily ? 535 : lampX)) * .065)) * strength;
+        const offset = Math.max(-22, Math.min(22, (sceneX - (isFamily ? FAMILY_LIGHT_CENTER_X : lampX)) * .065)) * strength;
         if (!visible) {
             for (const node of [lighting.shadow, lighting.cast]) {
                 let cachedShadow = shadowAttributeCache.get(node);
@@ -6372,12 +6392,12 @@
             group.insertBefore(glow, group.firstChild);
         }
         lanternGroundGlow = glow;
-        setCachedSvgAttribute(glow, 'cx', herdState.shepherdPositionX - 63);
+        setCachedSvgAttribute(glow, 'cx', herdState.shepherdPositionX - SHEPHERD_LAMP_OFFSET_X);
         setCachedSvgAttribute(glow, 'cy', (herdState.wanderingHerd[0]?.y ?? 850) + 1);
         setCachedSvgAttribute(
             glow,
             'opacity',
-            $('enableLocalLighting').checked && $('lightsOn').checked && herdState.wanderingHerd[0]?.root.style.visibility !== 'hidden' ? getLampInfluence(herdState.shepherdPositionX - 63) * Math.min(GROUND_GLOW_MAX, +$('lightRate').value * (GROUND_GLOW_BASE + GROUND_GLOW_PULSE_AMPLITUDE * Math.sin(simulationClock.timeSeconds * GROUND_GLOW_PULSE_RATE))) : 0
+            $('enableLocalLighting').checked && $('lightsOn').checked && herdState.wanderingHerd[0]?.root.style.visibility !== 'hidden' ? calculateLampInfluence(herdState.shepherdPositionX - SHEPHERD_LAMP_OFFSET_X) * Math.min(GROUND_GLOW_MAX, +$('lightRate').value * (GROUND_GLOW_BASE + GROUND_GLOW_PULSE_AMPLITUDE * Math.sin(simulationClock.timeSeconds * GROUND_GLOW_PULSE_RATE))) : 0
         );
     }
     const lightingSvgDefinitions = $('windowSvg').querySelector('defs');
@@ -7285,7 +7305,7 @@
         startDustDevil();
     };
     // Wind rendering caches are private to this subsystem.
-    const { setCachedWindTransform, getWindMetadata } = (() => {
+    const { setCachedWindTransform, getOrCreateWindMetadata } = (() => {
         const windMetadataCache = new WeakMap();
         const windTransformCache = new WeakMap();
         function setCachedWindTransform(element, transform) {
@@ -7294,7 +7314,7 @@
                 windTransformCache.set(element, transform);
             }
         }
-        function getWindMetadata(node, createMetadata) {
+        function getOrCreateWindMetadata(node, createMetadata) {
             let metadata = windMetadataCache.get(node);
             if (!metadata) {
                 metadata = createMetadata();
@@ -7302,7 +7322,7 @@
             }
             return metadata;
         }
-        return { setCachedWindTransform, getWindMetadata };
+        return { setCachedWindTransform, getOrCreateWindMetadata };
     })();
     function updateWind(deltaSeconds) {
         if ($('enableWind').checked && simulationClock.timeSeconds >= windState.nextWindTimeSeconds) {
@@ -7312,7 +7332,7 @@
         windState.cloudDrift += deltaSeconds * windStrength * CLOUD_WIND_DRIFT_RATE;
         // Animate whole tree crowns; individual foliage and straw remain static.
         for (let treeCrown of treeCrowns) {
-            const metadata = getWindMetadata(treeCrown, () => ({ x: /** @type {SVGGElement} */ (treeCrown.parentNode).transform.baseVal.getItem(0).matrix.e }));
+            const metadata = getOrCreateWindMetadata(treeCrown, () => ({ x: /** @type {SVGGElement} */ (treeCrown.parentNode).transform.baseVal.getItem(0).matrix.e }));
             const local = getWindStrengthAtPosition(metadata.x);
             setCachedWindTransform(treeCrown, `translate(0 -42) skewX(${-local * TREE_WIND_MAX_SKEW_DEGREES}) translate(0 42)`);
         }
@@ -8027,9 +8047,9 @@
         const nextUpdateTimes = {};
         const subsystemUpdateCounts = {};
         let forceRenderUpdate = true;
-        function isUpdateDue(subsystemKey, nowMs, frameRateCap) {
+        function consumeScheduledUpdate(subsystemKey, nowMs, frameRateCap) {
             let updateRateHz = Math.min(frameRateCap || DEFAULT_UPDATE_RATE_HZ, subsystemUpdateRates[subsystemKey]);
-            if (frameRateCap === STANDARD_PROFILE_FPS && (subsystemKey === 'wind' || subsystemKey === 'cloud')) {
+            if (frameRateCap === STANDARD_PROFILE_FPS && (subsystemKey === SUBSYSTEM.WIND || subsystemKey === SUBSYSTEM.CLOUD)) {
                 updateRateHz = STANDARD_WEATHER_RATE_HZ;
             }
             const intervalMs = MILLISECONDS_PER_SECOND / updateRateHz;
@@ -8045,7 +8065,7 @@
             subsystemUpdateCounts[key] = (subsystemUpdateCounts[key] || 0) + 1;
         }
         return Object.freeze({
-            isUpdateDue, countUpdate,
+            consumeScheduledUpdate, countUpdate,
             count(key) { return subsystemUpdateCounts[key] || 0; },
             resetCounts() { for (const key in subsystemUpdateCounts) subsystemUpdateCounts[key] = 0; },
             invalidate() { forceRenderUpdate = true; },
@@ -8120,14 +8140,14 @@
         updateMeteors(meteorDeltaSeconds) {
             if (!document.hidden) {
                 if (meteorState.isMeteorActive || meteorState.meteorClockSeconds + meteorDeltaSeconds >= meteorState.nextMeteorTimeSeconds) {
-                    animationScheduler.countUpdate("meteor");
+                    animationScheduler.countUpdate(SUBSYSTEM.METEOR);
                 }
                 updateMeteors(meteorDeltaSeconds);
             }
         },
         updateWindAndInteraction(deltaSeconds, now, cap) {
             windUpdateBuffer.accumulate(deltaSeconds);
-            if (animationScheduler.isUpdateDue("wind", now, cap)) {
+            if (animationScheduler.consumeScheduledUpdate(SUBSYSTEM.WIND, now, cap)) {
                 windUpdateBuffer.flush();
             }
             interactionController.update(deltaSeconds);
@@ -8178,7 +8198,7 @@
             }
         },
         updateActorPoses(restPoseUpdateDue, both, behind) {
-            for (const k of ["walk", "camel"]) {
+            for (const k of [SUBSYSTEM.WALK, SUBSYSTEM.CAMEL]) {
                 animationScheduler.countUpdate(k);
             }
             if (restPoseUpdateDue) {
@@ -8320,12 +8340,12 @@
         {
             const rate = +$('windowRate').value;
             deltaSeconds = simulationClock.advance(deltaSeconds, rate);
-            const restPoseUpdateDue = animationScheduler.isUpdateDue("rest", now, cap);
-            const lightUpdateDue = animationScheduler.isUpdateDue("light", now, cap);
-            const starUpdateDue = animationScheduler.isUpdateDue("star", now, cap);
-            const cloudUpdateDue = animationScheduler.isUpdateDue("cloud", now, cap);
-            const angelDue = animationScheduler.isUpdateDue("angel", now, cap);
-            const statusDue = animationScheduler.isUpdateDue("status", now, cap);
+            const restPoseUpdateDue = animationScheduler.consumeScheduledUpdate(SUBSYSTEM.REST_POSE, now, cap);
+            const lightUpdateDue = animationScheduler.consumeScheduledUpdate(SUBSYSTEM.LIGHTING, now, cap);
+            const starUpdateDue = animationScheduler.consumeScheduledUpdate(SUBSYSTEM.STAR, now, cap);
+            const cloudUpdateDue = animationScheduler.consumeScheduledUpdate(SUBSYSTEM.CLOUD, now, cap);
+            const angelDue = animationScheduler.consumeScheduledUpdate(SUBSYSTEM.ANGEL, now, cap);
+            const statusDue = animationScheduler.consumeScheduledUpdate(SUBSYSTEM.STATUS, now, cap);
             atmosphereSystem.updateWindAndInteraction(deltaSeconds, now, cap);
             const both = $('route').value === 'both';
             const behind = $('route').value === 'behind';
