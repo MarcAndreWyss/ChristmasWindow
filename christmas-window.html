@@ -636,7 +636,7 @@
         }
     }
     svgFormattingWhitespace.forEach(node => node.remove());
-    const APP_VERSION = '1.46.70';
+    const APP_VERSION = '1.46.71';
     // Central artwork palette, grouped by scene responsibility.
     // Keep independent paint roles separate even when their values match.
     // Gradient stops are ordered from the first SVG stop to the last.
@@ -1723,6 +1723,48 @@
     const ANGEL_HEAD_SWAY_DEGREES = 4;
     const ANGEL_STAR_HEAD_TILT_DEGREES = 9;
     const ANGEL_CHILD_HEAD_TILT_DEGREES = 5;
+    // Lighting and atmospheric brightness parameters.
+    const LAMP_FLICKER_BASE = .78;
+    const LAMP_FLICKER_PRIMARY_AMPLITUDE = .13;
+    const LAMP_FLICKER_PRIMARY_RATE = 7;
+    const LAMP_FLICKER_SECONDARY_AMPLITUDE = .08;
+    const LAMP_FLICKER_SECONDARY_RATE = 13.7;
+    const LAMP_ENVELOPE_BASE = .82;
+    const LAMP_ENVELOPE_AMPLITUDE = .18;
+    const LAMP_ENVELOPE_RATE = .17;
+    const LAMP_IDLE_BRIGHTNESS = .8;
+    const LAMP_HALO_MAX = .4;
+    const TOWN_LAMP_HALO_FACTOR = .30;
+    const STABLE_LAMP_HALO_FACTOR = .19;
+    const STAR_TWINKLE_BASE = .65;
+    const STAR_TWINKLE_AMPLITUDE = .3;
+    const STAR_IDLE_BRIGHTNESS = .85;
+    const LOCAL_FLICKER_BASE = .91;
+    const LOCAL_FLICKER_PRIMARY_AMPLITUDE = .05;
+    const LOCAL_FLICKER_PRIMARY_RATE = 5.1;
+    const LOCAL_FLICKER_SECONDARY_AMPLITUDE = .035;
+    const LOCAL_FLICKER_SECONDARY_RATE = 8.7;
+    const LAMP_FULL_INFLUENCE_RADIUS = 70;
+    const LAMP_FALLOFF_DISTANCE = 280;
+    const FAMILY_LIGHT_BASE = .18;
+    const FAMILY_LIGHT_PULSE_AMPLITUDE = .04;
+    const FAMILY_LIGHT_PULSE_SECONDS = 15;
+    const FAMILY_LIGHT_FALLOFF_DISTANCE = 450;
+    const SHEPHERD_LIGHT_WARMTH = .22;
+    const HERD_LIGHT_WARMTH = .30;
+    const OUTDOOR_COOL_TINT = .055;
+    const ANGEL_HALO_BASE = .22;
+    const ANGEL_HALO_PULSE_AMPLITUDE = .045;
+    const ANGEL_HALO_PULSE_RATE = .5;
+    const BEAM_DUST_LIGHT_BASE = .27;
+    const BEAM_DUST_EDGE_GAIN = .42;
+    const BEAM_DUST_PULSE_BASE = .85;
+    const BEAM_DUST_PULSE_AMPLITUDE = .15;
+    const BEAM_DUST_PULSE_RATE = .43;
+    const GROUND_GLOW_MAX = .88;
+    const GROUND_GLOW_BASE = .78;
+    const GROUND_GLOW_PULSE_AMPLITUDE = .055;
+    const GROUND_GLOW_PULSE_RATE = 5.1;
     const METEOR_DURATION_SECONDS = 2.5;
     const METEOR_BRIGHTNESS_MIN = .8;
     const METEOR_BRIGHTNESS_RANGE = .2;
@@ -4826,9 +4868,9 @@
         if (lightDue) {
             for (let l of sceneLamps) {
                 const q = simulationTimeSeconds + l.seed;
-                const f = active ? (.78 + .13 * Math.sin(q * 7) + .08 * Math.sin(q * 13.7)) * (.82 + .18 * Math.sin(q * .17)) : .8;
+                const f = active ? (LAMP_FLICKER_BASE + LAMP_FLICKER_PRIMARY_AMPLITUDE * Math.sin(q * LAMP_FLICKER_PRIMARY_RATE) + LAMP_FLICKER_SECONDARY_AMPLITUDE * Math.sin(q * LAMP_FLICKER_SECONDARY_RATE)) * (LAMP_ENVELOPE_BASE + LAMP_ENVELOPE_AMPLITUDE * Math.sin(q * LAMP_ENVELOPE_RATE)) : LAMP_IDLE_BRIGHTNESS;
                 setCachedSvgAttribute(l.core, 'opacity', Math.min(1, f * intensity));
-                setCachedSvgAttribute(l.halo, 'opacity', Math.min(.4, f * intensity * (l.town ? .30 : .19)));
+                setCachedSvgAttribute(l.halo, 'opacity', Math.min(LAMP_HALO_MAX, f * intensity * (l.town ? TOWN_LAMP_HALO_FACTOR : STABLE_LAMP_HALO_FACTOR)));
             }
         }
         let i = 0;
@@ -4837,7 +4879,7 @@
                 if (star === meteorElement) {
                     continue;
                 }
-                star.setAttribute('opacity', active ? .65 + .3 * Math.sin(simulationTimeSeconds * (.4 + i % 7 * .1) + i++ * 2) : .85);
+                star.setAttribute('opacity', active ? STAR_TWINKLE_BASE + STAR_TWINKLE_AMPLITUDE * Math.sin(simulationTimeSeconds * (.4 + i % 7 * .1) + i++ * 2) : STAR_IDLE_BRIGHTNESS);
             }
         }
         if (restDue) {
@@ -5762,7 +5804,7 @@
                 a.next = t + ANGEL_BLINK_MIN_SECONDS + Math.random() * ANGEL_BLINK_RANGE_SECONDS;
             }
             a.eyes.setAttribute('transform', `translate(0 -33) scale(1 ${1 - .9 * Math.exp(-Math.pow((t - a.blink - .12) / .08, 2))}) translate(0 33)`);
-            a.halo.setAttribute('opacity', $('enableAngelLighting').checked ? .22 + .045 * Math.sin(q * .5) : 0);
+            a.halo.setAttribute('opacity', $('enableAngelLighting').checked ? ANGEL_HALO_BASE + ANGEL_HALO_PULSE_AMPLITUDE * Math.sin(q * ANGEL_HALO_PULSE_RATE) : 0);
         }
         for (const a of stationaryActors) {
             const n = a.bodyParts.saintNimbus?.element;
@@ -5779,7 +5821,7 @@
         if (visible && (t < lastIlluminatedDustUpdate || t - lastIlluminatedDustUpdate >= 1 / 15)) {
             lastIlluminatedDustUpdate = t;
             for (const p of illuminatedDustParticles) {
-                const u = ((p.phase + t * p.speed) % 1 + 1) % 1, y = 575 + u * 375, spread = 25 + u * 56, x = 535 + p.side * spread + Math.sin(t * p.drift + p.seed) * p.amp + Math.sin(t * .071 + p.seed2) * 5, edge = Math.max(0, 1 - Math.abs(x - 535) / (spread + 15)), fade = Math.min(1, u * 9, (1 - u) * 9), light = (.27 + .42 * edge) * fade * p.brightness * (.85 + .15 * Math.sin(t * .43 + p.seed2));
+                const u = ((p.phase + t * p.speed) % 1 + 1) % 1, y = 575 + u * 375, spread = 25 + u * 56, x = 535 + p.side * spread + Math.sin(t * p.drift + p.seed) * p.amp + Math.sin(t * .071 + p.seed2) * 5, edge = Math.max(0, 1 - Math.abs(x - 535) / (spread + 15)), fade = Math.min(1, u * 9, (1 - u) * 9), light = (BEAM_DUST_LIGHT_BASE + BEAM_DUST_EDGE_GAIN * edge) * fade * p.brightness * (BEAM_DUST_PULSE_BASE + BEAM_DUST_PULSE_AMPLITUDE * Math.sin(t * BEAM_DUST_PULSE_RATE + p.seed2));
                 setCachedSvgAttribute(p.n, 'cx', x.toFixed(1));
                 setCachedSvgAttribute(p.n, 'cy', y.toFixed(1));
                 setCachedSvgAttribute(p.n, 'opacity', light.toFixed(2));
@@ -5801,7 +5843,7 @@
     function getLightFlicker() {
         if (lastFlickerTimeSeconds !== simulationTimeSeconds) {
             lastFlickerTimeSeconds = simulationTimeSeconds;
-            cachedFlickerValue = .91 + .05 * Math.sin(simulationTimeSeconds * 5.1) + .035 * Math.sin(simulationTimeSeconds * 8.7);
+            cachedFlickerValue = LOCAL_FLICKER_BASE + LOCAL_FLICKER_PRIMARY_AMPLITUDE * Math.sin(simulationTimeSeconds * LOCAL_FLICKER_PRIMARY_RATE) + LOCAL_FLICKER_SECONDARY_AMPLITUDE * Math.sin(simulationTimeSeconds * LOCAL_FLICKER_SECONDARY_RATE);
         }
         return cachedFlickerValue;
     }
@@ -5862,9 +5904,9 @@
         const l = a.light128;
         const dist = Math.hypot(x - lampX, (a.y - 35) - lampY);
         const flicker = getLightFlicker();
-        const influence = family ? 0 : getLampInfluence(lampX) * clamp(power, 0, 1) * (1 - smoothShadow((dist - 70) / 280));
-        const warm = family ? power * (.18 + .04 * Math.sin(simulationTimeSeconds * 2 * Math.PI / 15)) * Math.exp(-Math.abs(x - 535) / 450) : influence * flicker * (leader ? .22 : .30);
-        const cool = family ? 0 : .055;
+        const influence = family ? 0 : getLampInfluence(lampX) * clamp(power, 0, 1) * (1 - smoothShadow((dist - LAMP_FULL_INFLUENCE_RADIUS) / LAMP_FALLOFF_DISTANCE));
+        const warm = family ? power * (FAMILY_LIGHT_BASE + FAMILY_LIGHT_PULSE_AMPLITUDE * Math.sin(simulationTimeSeconds * 2 * Math.PI / FAMILY_LIGHT_PULSE_SECONDS)) * Math.exp(-Math.abs(x - 535) / FAMILY_LIGHT_FALLOFF_DISTANCE) : influence * flicker * (leader ? SHEPHERD_LIGHT_WARMTH : HERD_LIGHT_WARMTH);
+        const cool = family ? 0 : OUTDOOR_COOL_TINT;
         if (enabled && (updateMatrix || l.filterEnabled !== true)) {
             const m = v => v.toFixed(3);
             setCachedSvgAttribute(
@@ -5933,7 +5975,7 @@
         setCachedSvgAttribute(
             glow,
             'opacity',
-            $('enableLocalLighting').checked && $('lightsOn').checked && herdState.wanderingHerd[0]?.root.style.visibility !== 'hidden' ? getLampInfluence(herdState.shepherdPositionX - 63) * Math.min(.88, +$('lightRate').value * (.78 + .055 * Math.sin(simulationTimeSeconds * 5.1))) : 0
+            $('enableLocalLighting').checked && $('lightsOn').checked && herdState.wanderingHerd[0]?.root.style.visibility !== 'hidden' ? getLampInfluence(herdState.shepherdPositionX - 63) * Math.min(GROUND_GLOW_MAX, +$('lightRate').value * (GROUND_GLOW_BASE + GROUND_GLOW_PULSE_AMPLITUDE * Math.sin(simulationTimeSeconds * GROUND_GLOW_PULSE_RATE))) : 0
         );
     }
     const lightingSvgDefinitions = $('windowSvg').querySelector('defs');
