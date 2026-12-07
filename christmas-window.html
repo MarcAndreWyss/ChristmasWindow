@@ -295,12 +295,12 @@
         <main id="windowMain">
                 <nav id="workspaceNavigation" class="settings-navigation" aria-label="Einstellungsbereiche">
 
-                    <a href="#settings-0"><span aria-hidden="true" class="nav-icon">☷</span>Simulation</a>
-                    <a href="#settings-1"><span aria-hidden="true" class="nav-icon">☀</span>Beleuchtung</a>
-                    <a href="#settings-2"><span aria-hidden="true" class="nav-icon">♙</span>Figuren</a>
-                    <a href="#settings-3"><span aria-hidden="true" class="nav-icon">☁</span>Himmel und Wetter</a>
-                    <a href="#settings-4"><span aria-hidden="true" class="nav-icon">✦</span>Ereignisse</a>
-                    <a href="#settings-6"><span aria-hidden="true" class="nav-icon">⚙</span>System</a>
+                    <a href="#settings-simulation"><span aria-hidden="true" class="nav-icon">☷</span>Simulation</a>
+                    <a href="#settings-lighting"><span aria-hidden="true" class="nav-icon">☀</span>Beleuchtung</a>
+                    <a href="#settings-actors"><span aria-hidden="true" class="nav-icon">♙</span>Figuren</a>
+                    <a href="#settings-weather"><span aria-hidden="true" class="nav-icon">☁</span>Himmel und Wetter</a>
+                    <a href="#settings-events"><span aria-hidden="true" class="nav-icon">✦</span>Ereignisse</a>
+                    <a href="#settings-system"><span aria-hidden="true" class="nav-icon">⚙</span>System</a>
                 </nav>
             <!-- SECTION: Scene viewport; SVG layer order is significant -->
             <div class="preview-workspace">
@@ -648,8 +648,8 @@
                     <div class="playback-actions">
                         <button type="button" id="windowPause">Pause</button>
                         <div class="playback-speed">
-                    <label for="windowRate">Geschwindigkeit <output id="windowRateText" for="windowRate">1×</output></label>
-                    <input id="windowRate" type="range" min="0.2" max="5" step="0.2" value="1">
+                            <label for="windowRate">Geschwindigkeit <output id="windowRateText" for="windowRate">1×</output></label>
+                            <input id="windowRate" type="range" min="0.2" max="5" step="0.2" value="1">
                         </div>
                         <button type="button" id="windowFull" aria-controls="windowStage">Vollbild</button>
                     </div>
@@ -659,8 +659,8 @@
             <div class="settings-workspace">
             <aside id="workspaceSettings" aria-label="Simulationseinstellungen">
 
-                <section class="settings-section" id="settings-0" aria-labelledby="settings-heading-0">
-                    <h2 tabindex="-1" id="settings-heading-0">Simulation</h2>
+                <section class="settings-section" id="settings-simulation" aria-labelledby="settings-heading-simulation">
+                    <h2 tabindex="-1" id="settings-heading-simulation">Simulation</h2>
                     <label for="route">Wegführung</label>
                     <select id="route">
                         <option value="behind" selected>Zur Krippe</option>
@@ -668,8 +668,8 @@
                         <option value="both">Beide Fenster</option>
                     </select>
                 </section>
-                <section class="settings-section" id="settings-1" aria-labelledby="settings-heading-1">
-                    <h2 tabindex="-1" id="settings-heading-1">Beleuchtung</h2>
+                <section class="settings-section" id="settings-lighting" aria-labelledby="settings-heading-lighting">
+                    <h2 tabindex="-1" id="settings-heading-lighting">Beleuchtung</h2>
                     <label for="lightRate">Lichtintensität <output id="lightText" for="lightRate">100%</output></label>
                     <input id="lightRate" type="range" min="0" max="1.5" step=".05" value="1">
                     <label><input type="checkbox" id="lightsOn" checked> Lichtflackern</label>
@@ -678,8 +678,8 @@
                     <label><input type="checkbox" id="beamOn" checked> Lichtstrahl zur Krippe</label>
                     <label><input type="checkbox" id="enableLocalLighting" checked> Figurenbeleuchtung und Schatten</label>
                 </section>
-                <section class="settings-section" id="settings-2" aria-labelledby="settings-heading-2">
-                    <h2 tabindex="-1" id="settings-heading-2">Figuren</h2>
+                <section class="settings-section" id="settings-actors" aria-labelledby="settings-heading-actors">
+                    <h2 tabindex="-1" id="settings-heading-actors">Figuren</h2>
                     <h3>Engel</h3>
                     <label><input type="checkbox" id="showAngels" checked> Anzeigen</label>
                     <label><input type="checkbox" id="enableAngelFloating" checked> Schweben</label>
@@ -687,16 +687,16 @@
                     <label><input type="checkbox" id="enableAngelClothMovement" checked> Gewandbewegung</label>
                     <label><input type="checkbox" id="enableAngelLighting" checked> Lichtschein</label>
                 </section>
-                <section class="settings-section" id="settings-3" aria-labelledby="settings-heading-3">
-                    <h2 tabindex="-1" id="settings-heading-3">Himmel und Wetter</h2>
+                <section class="settings-section" id="settings-weather" aria-labelledby="settings-heading-weather">
+                    <h2 tabindex="-1" id="settings-heading-weather">Himmel und Wetter</h2>
                     <label><input type="checkbox" id="clouds" checked> Wolken</label>
                     <label><input type="checkbox" id="starsOn" checked> Sterne</label>
                     <label><input type="checkbox" id="enableWind" checked> Wind aktivieren</label>
                     <label><input type="checkbox" id="enableSteadyWind"> Dauerwind</label>
                     <label>Windstärke <input id="windStrength" type="range" min="0" max="1.5" step="0.1" value="1"></label>
                 </section>
-                <section class="settings-section" id="settings-4" aria-labelledby="settings-heading-4">
-                    <h2 tabindex="-1" id="settings-heading-4">Ereignisse</h2>
+                <section class="settings-section" id="settings-events" aria-labelledby="settings-heading-events">
+                    <h2 tabindex="-1" id="settings-heading-events">Ereignisse</h2>
                     <label><input type="checkbox" id="enableAutomaticInteractions" checked> Automatische Interaktionen</label>
                     <button type="button" id="windowReset">Wandergruppe starten</button>
                     <label>Ereignis auswählen <select id="interactionSelection">
@@ -710,73 +710,112 @@
                     <button type="button" id="stopTestEvent">Ereignis beenden</button>
                     <small id="interactionFeedback" role="status" hidden></small>
                     <h3>Himmel</h3>
-                    <button id="startTestMeteor">Sternschnuppe</button>
+                    <button type="button" id="startTestMeteor">Sternschnuppe</button>
                     <h3>Wind und Staub</h3>
-                    <button id="startWindGust">Windstoss</button>
-                    <button id="startDustDevil">Staubwirbel</button>
+                    <button type="button" id="startWindGust">Windstoss</button>
+                    <button type="button" id="startDustDevil">Staubwirbel</button>
                 </section>
-                <section class="settings-section" id="settings-6" aria-labelledby="settings-heading-6">
-                    <h2 tabindex="-1" id="settings-heading-6">System</h2>
+                <section class="settings-section" id="settings-system" aria-labelledby="settings-heading-system">
+                    <h2 tabindex="-1" id="settings-heading-system">System</h2>
                         <label>Leistungsprofil<select id="perfProfile">
                             <option value="60">Hoch · max. 60 FPS</option>
                             <option value="30" selected>Standard · max. 30 FPS</option>
                             <option value="20">Sparsam · max. 20 FPS</option>
                             <option value="0">Unbegrenzt</option>
                         </select></label>
-                    <div class="control-panel"><b>Grafik-Zwischenspeicher</b><label><input type="checkbox" id="enableBitmapCache"> Zwischenspeicher aktivieren</label><small id="bitmapCacheFeedback" role="status" hidden></small></div>
+                    <div class="control-panel">
+                        <b>Grafik-Zwischenspeicher</b>
+                        <label><input type="checkbox" id="enableBitmapCache"> Zwischenspeicher aktivieren</label>
+                        <small id="bitmapCacheFeedback" role="status" hidden></small>
+                    </div>
                 </section>
             </aside>
             <aside id="workspaceDiagnostics" class="diagnostics-panel" aria-label="Leistungsübersicht">
 
-                <section class="settings-section" id="settings-5" aria-labelledby="settings-heading-5">
-                    <h2 tabindex="-1" id="settings-heading-5">Leistung</h2>
+                <section class="settings-section" id="settings-diagnostics" aria-labelledby="settings-heading-diagnostics">
+                    <h2 tabindex="-1" id="settings-heading-diagnostics">Leistung</h2>
                     <div class="control-panel">
                         <label><input type="checkbox" id="perfOn" checked> Leistungsmessung aktivieren</label>
                         <div id="perfStats">
                             <div class="perf-grid">
-                                <div class="perf-card"><small>Szenenaktualisierungen · FPS</small><strong data-perf="UPDATE_FPS">–</strong></div>
-                                <div class="perf-card"><small>JavaScript-Zeit · ms</small><strong data-perf="MEAN_CPU_MS">–</strong></div>
-                                <div class="perf-card"><small>Aktualisierungsintervall P95 · ms</small><strong data-perf="INTERVAL_P95_MS">–</strong></div>
-                                <div class="perf-card"><small>JavaScript-Speicher · MiB</small><strong data-perf="HEAP_MIB">–</strong></div>
+                                <div class="perf-card">
+                                    <small>Szenenaktualisierungen · FPS</small>
+                                    <strong data-perf="UPDATE_FPS">–</strong>
+                                </div>
+                                <div class="perf-card">
+                                    <small>JavaScript-Zeit · ms</small>
+                                    <strong data-perf="MEAN_CPU_MS">–</strong>
+                                </div>
+                                <div class="perf-card">
+                                    <small>Aktualisierungsintervall P95 · ms</small>
+                                    <strong data-perf="INTERVAL_P95_MS">–</strong>
+                                </div>
+                                <div class="perf-card">
+                                    <small>JavaScript-Speicher · MiB</small>
+                                    <strong data-perf="HEAP_MIB">–</strong>
+                                </div>
                             </div>
                             <small>Szenenaktualisierungen · letzte 60 Messpunkte</small>
                             <canvas class="perf-chart" width="320" height="150" aria-label="Verlauf der Szenenaktualisierungen in FPS" role="img">Aktuelle FPS und weitere Messwerte stehen auch als Text zur Verfügung.</canvas>
                             <small>Systemaktualisierungen · Hz (Ist / Obergrenze)</small>
                             <div class="perf-subsystems"></div>
-                            <details class="perf-details"><summary>Weitere Messwerte</summary>
+                            <details class="perf-details">
+                                <summary>Weitere Messwerte</summary>
                                 <h3>Simulationsstatus</h3>
                                 <dl class="perf-detail-list">
-                                    <dt>Wandergruppen</dt><dd data-perf-detail="HERD_COUNT" data-unit="">–</dd>
-                                    <dt class="perf-status-label">Zusammensetzung</dt><dd id="windowInfo"></dd>
-                                    <dt>Interaktionen</dt><dd id="interactionStatus">–</dd>
-                                    <dt>Windzustand</dt><dd id="windStatus">–</dd>
-                                    <dt>Sternschnuppen</dt><dd data-perf-detail="METEOR_COUNT" data-unit="">–</dd>
-                                    <dt>Nächste Sternschnuppe</dt><dd data-perf-detail="METEOR_STATUS" data-unit="">–</dd>
+                                    <dt>Wandergruppen</dt>
+                                    <dd data-perf-detail="HERD_COUNT">–</dd>
+                                    <dt class="perf-status-label">Zusammensetzung</dt>
+                                    <dd id="windowInfo"></dd>
+                                    <dt>Interaktionen</dt>
+                                    <dd id="interactionStatus">–</dd>
+                                    <dt>Windzustand</dt>
+                                    <dd id="windStatus">–</dd>
+                                    <dt>Sternschnuppen</dt>
+                                    <dd data-perf-detail="METEOR_COUNT">–</dd>
+                                    <dt>Nächste Sternschnuppe</dt>
+                                    <dd data-perf-detail="METEOR_STATUS">–</dd>
                                 </dl>
                                 <h3>Leistung</h3>
                                 <dl class="perf-detail-list">
-                                    <dt>Maximale JavaScript-Zeit</dt><dd data-perf-detail="MAX_CPU_MS" data-unit=" ms">–</dd>
-                                    <dt>Browser-Bildfrequenz</dt><dd data-perf-detail="RAF_HZ" data-unit=" Hz">–</dd>
-                                    <dt>Lang laufende Aufgaben</dt><dd data-perf-detail="LONG_TASK_COUNT" data-unit="">–</dd>
-                                    <dt>Lange Unterbrechungen</dt><dd data-perf-detail="LONG_GAP_COUNT" data-unit="">–</dd>
+                                    <dt>Maximale JavaScript-Zeit</dt>
+                                    <dd data-perf-detail="MAX_CPU_MS" data-unit=" ms">–</dd>
+                                    <dt>Browser-Bildfrequenz</dt>
+                                    <dd data-perf-detail="RAF_HZ" data-unit=" Hz">–</dd>
+                                    <dt>Lang laufende Aufgaben</dt>
+                                    <dd data-perf-detail="LONG_TASK_COUNT">–</dd>
+                                    <dt>Lange Unterbrechungen</dt>
+                                    <dd data-perf-detail="LONG_GAP_COUNT">–</dd>
                                 </dl>
                                 <h3>Darstellung und Ressourcen</h3>
                                 <dl class="perf-detail-list">
-                                    <dt>SVG-Elemente</dt><dd data-perf-detail="SVG_NODE_COUNT" data-unit="">–</dd>
-                                    <dt>Auflösung</dt><dd data-perf-detail="RESOLUTION" data-unit="">–</dd>
-                                    <dt>Darstellungsmodus</dt><dd data-perf-detail="MODE" data-unit="">–</dd>
-                                    <dt>Laternen</dt><dd data-perf-detail="LAMP_COUNT" data-unit="">–</dd>
-                                    <dt>Figurenfilter</dt><dd data-perf-detail="ACTOR_FILTER_COUNT" data-unit="">–</dd>
-                                    <dt>Grafik-Zwischenspeicher</dt><dd id="bitmapCacheStatus">–</dd>
-                                    <dt>Fensterbreiten</dt><dd data-perf-detail="WINDOW_WIDTHS" data-unit=" px">–</dd>
-                                    <dt>Bitmap-Ebenen</dt><dd data-perf-detail="BITMAP_LAYER_COUNT" data-unit="">–</dd>
+                                    <dt>SVG-Elemente</dt>
+                                    <dd data-perf-detail="SVG_NODE_COUNT">–</dd>
+                                    <dt>Auflösung</dt>
+                                    <dd data-perf-detail="RESOLUTION">–</dd>
+                                    <dt>Darstellungsmodus</dt>
+                                    <dd data-perf-detail="MODE">–</dd>
+                                    <dt>Laternen</dt>
+                                    <dd data-perf-detail="LAMP_COUNT">–</dd>
+                                    <dt>Figurenfilter</dt>
+                                    <dd data-perf-detail="ACTOR_FILTER_COUNT">–</dd>
+                                    <dt>Grafik-Zwischenspeicher</dt>
+                                    <dd id="bitmapCacheStatus">–</dd>
+                                    <dt>Fensterbreiten</dt>
+                                    <dd data-perf-detail="WINDOW_WIDTHS" data-unit=" px">–</dd>
+                                    <dt>Bitmap-Ebenen</dt>
+                                    <dd data-perf-detail="BITMAP_LAYER_COUNT">–</dd>
                                 </dl>
                                 <h3>Laufzeit</h3>
                                 <dl class="perf-detail-list">
-                                    <dt>Aktive Zeit</dt><dd data-perf-detail="ACTIVE_SECONDS" data-unit=" s">–</dd>
-                                    <dt>Pausenzeit</dt><dd data-perf-detail="PAUSED_SECONDS" data-unit=" s">–</dd>
-                                    <dt>Unterbrechungszeit</dt><dd data-perf-detail="INTERRUPTED_SECONDS" data-unit=" s">–</dd>
-                                    <dt>Messpunkte</dt><dd data-perf-detail="SAMPLE_COUNT" data-unit="">–</dd>
+                                    <dt>Aktive Zeit</dt>
+                                    <dd data-perf-detail="ACTIVE_SECONDS" data-unit=" s">–</dd>
+                                    <dt>Pausenzeit</dt>
+                                    <dd data-perf-detail="PAUSED_SECONDS" data-unit=" s">–</dd>
+                                    <dt>Unterbrechungszeit</dt>
+                                    <dd data-perf-detail="INTERRUPTED_SECONDS" data-unit=" s">–</dd>
+                                    <dt>Messpunkte</dt>
+                                    <dd data-perf-detail="SAMPLE_COUNT">–</dd>
                                 </dl>
                             </details>
                         </div>
@@ -1004,7 +1043,7 @@
         }
     }
     svgFormattingWhitespace.forEach(node => node.remove());
-    const APP_VERSION = '1.47.8.6';
+    const APP_VERSION = '1.47.9.1';
     // Dynamic randomness: native by default; opt in with ?seed=123 before loading.
     // Fixed artwork streams retain their independent seeds.
     function createSeededRandom(seed) {
