@@ -1338,7 +1338,7 @@
         }
     }
     svgFormattingWhitespace.forEach(node => node.remove());
-    const APP_VERSION = '1.48.6';
+    const APP_VERSION = '1.48.6.1';
     // Dynamic randomness: native by default; opt in with ?seed=123 before loading.
     // Fixed artwork streams retain their independent seeds.
     /**
@@ -4978,12 +4978,29 @@
         }
     }
     // Mutable state owned by the meteor subsystem.
-    const meteorState = {
+    /**
+     * Meteor trajectory and scheduling on the independent real-time clock.
+     * @typedef {Object} MeteorState
+     * @property {number} nextMeteorTimeSeconds - Scheduled start in real seconds.
+     * @property {number} meteorPositionX - Origin x in scene units.
+     * @property {number} meteorPositionY - Origin y in scene units.
+     * @property {boolean} isMeteorActive - Whether a trajectory is active.
+     * @property {boolean} isMeteorVisible - Whether the SVG is visible.
+     * @property {number} meteorClockSeconds - Elapsed real seconds.
+     * @property {number} meteorCount - Number of started meteors.
+     * @property {number} meteorStartSeconds - Start on the real-time clock.
+     * @property {number} meteorAngle - Rotation in degrees.
+     * @property {number} meteorLength - Tail length in SVG units.
+     * @property {number} meteorBrightness - Dimensionless intensity.
+     * @property {number} meteorDX - Horizontal travel in scene units.
+     * @property {number} meteorDY - Vertical travel in scene units.
+     */
+    const meteorState = /** @type {MeteorState} */ ({
         nextMeteorTimeSeconds: EVENT_TIMING.meteorInitialMinSeconds + nextSceneRandom() * EVENT_TIMING.meteorInitialRangeSeconds,
         meteorPositionX: 0,
         meteorPositionY: 0,
         isMeteorActive: false
-    };
+    });
     const constellationPatterns = [[[1120, 110], [1200, 120], [1144, 188], [1160, 191], [1176, 194], [1118, 250], [1208, 260]], [[1490, 80], [1501, 89], [1510, 76], [1520, 93], [1506, 103], [1527, 82], [1494, 97]]];
     for (const pattern of constellationPatterns) {
         for (const [x, y] of pattern) {
@@ -5287,6 +5304,12 @@
         makeLeg(near, 23, 0, 0, 0);
     }
     // Four distinct footfall phases, lateral-sequence walk.
+    /**
+     * Cached camel leg geometry and rider elements.
+     * @typedef {{leg: SVGPathElement, j:number, front:number, phase:number}} CamelLeg
+     * @typedef {{body: Element|null, legs:CamelLeg[], king?:Element|null, head?:Element|null}} CamelTransformResources
+     * @type {WeakMap<Element,CamelTransformResources>}
+     */
     const camelTransformCache = new WeakMap();
     const CAMEL_BODY_SELECTOR = '[data-camel-body]';
     const CAMEL_LEG_SELECTOR = '[data-camel-leg]';
@@ -5332,6 +5355,16 @@
             travel: cycleTimeSeconds * CARAVAN_SPEED - spacingOffset
         };
     }
+    /**
+     * Updates camel foot contact, body bob and rider sway; writes SVG paths and transforms.
+     * @param {Element} camelGroup - Caravan member group.
+     * @param {number} camelIndex - Zero-based member index.
+     * @param {number} timeSeconds - Simulation seconds.
+     * @param {number} scale - Dimensionless scene scale.
+     * @param {number} sceneX - Horizontal scene position in SVG units.
+     * @param {number} [travel] - Travel distance in scene units.
+     * @returns {void}
+     */
     function updateCamelGait(camelGroup, camelIndex, timeSeconds, scale, sceneX, travel = timeSeconds * CARAVAN_SPEED) {
         // Interpolate the knee along the hip-to-foot vector, then offset it perpendicular to that vector.
         const gaitPeriodSeconds = CAMEL_GAIT_PERIOD_SECONDS;
@@ -5341,22 +5374,22 @@
         const bodyBob = CAMEL_BOB_AMPLITUDE * Math.cos(4 * Math.PI * phase);
         let cached = camelTransformCache.get(camelGroup);
         if (!cached) {
-            cached = { body: camelGroup.querySelector(CAMEL_BODY_SELECTOR), legs: [...camelGroup.querySelectorAll(CAMEL_LEG_SELECTOR)].map(leg => ({
+            cached = { body: camelGroup.querySelector(CAMEL_BODY_SELECTOR), legs: [.../** @type {NodeListOf<SVGPathElement>} */ (camelGroup.querySelectorAll(CAMEL_LEG_SELECTOR))].map(leg => ({
                 leg,
-                j: +leg.dataset.camelLeg,
-                front: +leg.dataset.front,
+                j: Number(leg.dataset.camelLeg),
+                front: Number(leg.dataset.front),
                 phase: Number(leg.dataset.phase)
             })) };
             camelTransformCache.set(camelGroup, cached);
         }
-        cached.body.setAttribute('transform', `translate(0 ${bodyBob})`);
+        /** @type {Element} */ (cached.body).setAttribute('transform', `translate(0 ${bodyBob})`);
         if (!cached.king) {
             cached.king = camelGroup.querySelector(CAMEL_KING_SELECTOR);
             cached.head = camelGroup.querySelector(CAMEL_KING_HEAD_SELECTOR);
         }
         if (cached.king) {
             cached.king.setAttribute('transform', `rotate(${KING_SWAY_DEGREES * Math.sin(2 * Math.PI * phase)} 0 -24)`);
-            cached.head.setAttribute('transform', `rotate(${KING_HEAD_SWAY_DEGREES * Math.sin(timeSeconds * KING_HEAD_SWAY_RATE + camelIndex)} 0 -44)`);
+            /** @type {Element} */ (cached.head).setAttribute('transform', `rotate(${KING_HEAD_SWAY_DEGREES * Math.sin(timeSeconds * KING_HEAD_SWAY_RATE + camelIndex)} 0 -44)`);
         }
         const baseGround = calculateCaravanGroundY(sceneX);
         for (const { leg, j, front, phase: legPhase } of cached.legs) {
@@ -7774,6 +7807,20 @@
     const illuminatedDustLayer = $(DOM_ID.ILLUMINATED_DUST_LAYER);
     illuminatedDustLayer.setAttribute('pointer-events', 'none');
     // Independent seeded parameters: no correlation between height and lateral position.
+    /**
+     * Beam dust particle with fixed random motion parameters.
+     * @typedef {Object} IlluminatedDustParticle
+     * @property {SVGCircleElement} n - Particle element.
+     * @property {number} phase - Initial normalized travel phase.
+     * @property {number} speed - Travel cycles per simulation second.
+     * @property {number} side - Normalized lateral offset.
+     * @property {number} seed - Initial drift phase in radians.
+     * @property {number} seed2 - Secondary phase in radians.
+     * @property {number} drift - Angular drift rate in radians per second.
+     * @property {number} amp - Drift amplitude in SVG units.
+     * @property {number} brightness - Dimensionless intensity.
+     * @type {IlluminatedDustParticle[]}
+     */
     const illuminatedDustParticles = (() => {
         let state = 0x73a9c251;
         const nextRandom = () => {
@@ -7804,6 +7851,11 @@
     let isIlluminatedDustVisible = false;
 
     // SECTION: Angel animation and illuminated dust
+    /**
+     * Updates angel transforms and visibility.
+     * @param {number} timeSeconds - Simulation seconds.
+     * @returns {void}
+     */
     function updateAngelPoses(timeSeconds) {
         for (let angel of angels) {
             const phaseTimeSeconds = timeSeconds + angel.seed;
@@ -9190,16 +9242,28 @@
             $(DOM_ID.ENABLE_WIND).checked = true;
         }
     }
+    /**
+     * Disables steady wind and starts a gust.
+     * @returns {void}
+     */
     function handleManualWindGust() {
         $(DOM_ID.ENABLE_STEADY_WIND).checked = false;
         $(DOM_ID.ENABLE_WIND).checked = true;
         startWindGust();
     }
+    /**
+     * Enables wind and starts a gust and dust event.
+     * @returns {void}
+     */
     function handleManualDustDevil() {
         $(DOM_ID.ENABLE_WIND).checked = true;
         startWindGust();
         startDustDevil();
     }
+    /**
+     * Registers weather control event handlers.
+     * @returns {void}
+     */
     function bindWeatherControls() {
         $(DOM_ID.ENABLE_STEADY_WIND).onchange = handleSteadyWindChange;
         $(DOM_ID.START_WIND_GUST).onclick = handleManualWindGust;
