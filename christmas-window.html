@@ -3,7 +3,7 @@
     <head>
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width,initial-scale=1">
-        <title>Weihnachtsfenster</title>
+        <title>Christmas Window</title>
         <style>
             /* SECTION: Admin design system — independent of scene artwork. */
             :root {
@@ -579,7 +579,7 @@
                 <button type="button" data-panel="diagnostics" aria-controls="workspaceDiagnostics" aria-pressed="true">Leistung</button>
             </div>
             <div class="application-brand">
-                <h1>Weihnachtsfenster</h1>
+                <h1>Christmas Window</h1>
                 <small id="applicationVersion"></small>
             </div>
         </header>
@@ -1338,7 +1338,7 @@
         }
     }
     svgFormattingWhitespace.forEach(node => node.remove());
-    const APP_VERSION = '1.47.9.8';
+    const APP_VERSION = '1.48.0';
     // Dynamic randomness: native by default; opt in with ?seed=123 before loading.
     // Fixed artwork streams retain their independent seeds.
     function createSeededRandom(seed) {
@@ -9482,7 +9482,7 @@
             const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv' }));
             const downloadLink = document.createElement('a');
             downloadLink.href = url;
-            downloadLink.download = 'weihnachtsfenster_v' + APP_VERSION.replaceAll('.', '_') + '_performance.csv';
+            downloadLink.download = 'christmas-window-v' + APP_VERSION + '-performance.csv';
             try {
                 downloadLink.click();
             }
