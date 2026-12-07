@@ -767,7 +767,7 @@
         }
     }
     svgFormattingWhitespace.forEach(node => node.remove());
-    const APP_VERSION = '1.46.120';
+    const APP_VERSION = '1.46.121';
     // Dynamic randomness: native by default; opt in with ?seed=123 before loading.
     // Fixed artwork streams retain their independent seeds.
     function createSeededRandom(seed) {
@@ -1918,6 +1918,41 @@
     const SHEPHERD_STRIDE_LENGTH = 48;
     const SHEPHERD_STANCE_FRACTION = .65;
     const SHEPHERD_STEP_LIFT = 7;
+    // Shepherd rig geometry in local SVG units; angles in degrees unless noted.
+    const SHEPHERD_LEG_SEGMENT_LENGTH = 55;
+    const SHEPHERD_RESTING_FOOT_Y = 107;
+    const SHEPHERD_REACH_MARGIN = .1;
+    const SHEPHERD_GAIT_CYCLE_LENGTH = SHEPHERD_STRIDE_LENGTH / SHEPHERD_STANCE_FRACTION;
+    const SHEPHERD_HALF_STRIDE = SHEPHERD_STRIDE_LENGTH / 2;
+    // Round phase fractions to preserve the original decimal coefficients exactly.
+    const SHEPHERD_SWING_FRACTION = Math.round((1 - SHEPHERD_STANCE_FRACTION) * 100) / 100;
+    const SHEPHERD_HEEL_PHASE_END = .12;
+    const SHEPHERD_TOE_PHASE_START = .52;
+    const SHEPHERD_TOE_PHASE_DURATION = Math.round((SHEPHERD_STANCE_FRACTION - SHEPHERD_TOE_PHASE_START) * 100) / 100;
+    const SHEPHERD_HEEL_ANGLE_DEGREES = -9;
+    const SHEPHERD_TOE_ANGLE_DEGREES = 12;
+    const SHEPHERD_STAFF_LIFT = 8;
+    const SHEPHERD_ARM_SWING_DEGREES_PER_UNIT = .40;
+    const SHEPHERD_ARM_PIVOT_X = 510;
+    const SHEPHERD_ARM_PIVOT_Y = 265;
+    const SHEPHERD_GRIP_X = 548;
+    const SHEPHERD_GRIP_Y = 326;
+    const SHEPHERD_GRIP_RELATIVE_X = SHEPHERD_GRIP_X - SHEPHERD_ARM_PIVOT_X;
+    const SHEPHERD_GRIP_RELATIVE_Y = SHEPHERD_GRIP_Y - SHEPHERD_ARM_PIVOT_Y;
+    const SHEPHERD_STAFF_LENGTH = 120;
+    const SHEPHERD_STAFF_SINE_LIMIT = .8;
+    const SHEPHERD_LANTERN_SWING_FACTOR = .5;
+    const SHEPHERD_HEAD_SWAY_DEGREES = 2;
+    const SHEPHERD_HEAD_SWAY_RATE = .45;
+    const SHEPHERD_HEAD_DIP_DEGREES = 5;
+    const SHEPHERD_HEAD_DIP_RATE = .19;
+    const SHEPHERD_HEAD_DIP_EXPONENT = 8;
+    const SHEPHERD_HEAD_SCALE = .90;
+    const SHEPHERD_ROBE_SWAY_DEGREES = 2.5;
+    const SHEPHERD_CAPE_SWAY_DEGREES = 3;
+    const SHEPHERD_CAPE_PHASE_RADIANS = .6;
+    const SHEPHERD_CAPE_WIND_DEGREES = 2;
+    const SHEPHERD_FAR_ARM_SWAY_DEGREES = -7;
     const HERD_EXIT_ACTOR_MARGIN = 100;
     const HERD_EXIT_BOUNDARY_MARGIN = 150;
     const HERD_BEHIND_EXIT_X = 760;
@@ -3287,7 +3322,7 @@
         }
         // Legs behind the tunic; use distance-driven inverse kinematics.
         for (let i = 0; i < 2; i++) {
-            createArticulatedLeg(context, i, { x: 474 + i * 12, y: 340, upperLegLength: 55, lowerLegLength: 55, fillColor: i ? COLORS.shepherdBody.nearLeg : COLORS.shepherdBody.farLeg }, { isAnimal: false });
+            createArticulatedLeg(context, i, { x: 474 + i * 12, y: 340, upperLegLength: SHEPHERD_LEG_SEGMENT_LENGTH, lowerLegLength: SHEPHERD_LEG_SEGMENT_LENGTH, fillColor: i ? COLORS.shepherdBody.nearLeg : COLORS.shepherdBody.farLeg }, { isAnimal: false });
             const n = context.bodyParts['leg' + i].element;
             context.rootElement.insertBefore(n, bodyGroup);
             for (const k of ['leg', 'knee', 'foot']) {
@@ -3334,7 +3369,7 @@
         createRoundedStrokePath(farArmGroup, 'M 445 354 Q 449 357 448 362', COLORS.shepherdBody.fingerLines, .85);
         createShepherdHead(context, drawStyledPath);
         // Upper arm layer; pivot at the shoulder.
-        const armGroup = createBodyPartGroup(context, 'arm', 510, 265);
+        const armGroup = createBodyPartGroup(context, 'arm', SHEPHERD_ARM_PIVOT_X, SHEPHERD_ARM_PIVOT_Y);
         // One uninterrupted sleeve contour, ending at the staff grip (548,326).
         drawStyledPath(
             armGroup,
@@ -3361,7 +3396,7 @@
             COLORS.shepherdBody.handOutline
         );
         // Staff and fingers in front of the sleeve; independent planted/swing phase.
-        const staff = createBodyPartGroup(context, 'herdStaff', 548, 326);
+        const staff = createBodyPartGroup(context, 'herdStaff', SHEPHERD_GRIP_X, SHEPHERD_GRIP_Y);
         drawStyledPath(
             staff,
             'M 546 446 Q 550 385 548 326 Q 545 270 551 218 Q 554 205 564 209 Q 576 212 574 224',
@@ -3383,7 +3418,7 @@
             COLORS.shepherdBody.staffHighlight,
             .9
         );
-        const grip = createBodyPartGroup(context, 'herdGrip', 548, 326);
+        const grip = createBodyPartGroup(context, 'herdGrip', SHEPHERD_GRIP_X, SHEPHERD_GRIP_Y);
         drawStyledPath(
             grip,
             'M 541 320 Q 548 317 554 321 L 556 329 Q 551 335 545 331 Z',
@@ -3392,89 +3427,90 @@
         );
         createRoundedStrokePath(grip, 'M 548 322 l 5 2 M 548 326 l 5 2', COLORS.shepherdBody.fingerLines, .9);
     }
+    function calculateShepherdStrideOffset(gaitPhase, swingProgress) {
+        // Linear stance followed by cubic smoothstep during swing.
+        if (gaitPhase < SHEPHERD_STANCE_FRACTION) {
+            return SHEPHERD_HALF_STRIDE - gaitPhase * SHEPHERD_GAIT_CYCLE_LENGTH;
+        }
+        return -SHEPHERD_HALF_STRIDE + SHEPHERD_STRIDE_LENGTH * swingProgress * swingProgress * (3 - 2 * swingProgress);
+    }
     function updateShepherdLegPose(actor, isWalking) {
         for (const legRig of actor.legRigs) {
             // Normalize the gait cycle to [0, 1); opposite legs are half a cycle apart.
-            const stride = SHEPHERD_STRIDE_LENGTH / SHEPHERD_STANCE_FRACTION;
-            const gaitPhase = (((actor.travel ?? 0) / actor.scale / stride + legRig.legIndex * .5) % 1 + 1) % 1;
-            const swingProgress = Math.max(0, (gaitPhase - SHEPHERD_STANCE_FRACTION) / .35);
+            const gaitCycleLength = SHEPHERD_GAIT_CYCLE_LENGTH;
+            const gaitPhase = (((actor.travel ?? 0) / actor.scale / gaitCycleLength + legRig.legIndex * .5) % 1 + 1) % 1;
+            const swingProgress = Math.max(0, (gaitPhase - SHEPHERD_STANCE_FRACTION) / SHEPHERD_SWING_FRACTION);
             let footX = 0;
             let footLift = 0;
             let footAngleDegrees = 0;
             if (isWalking) {
                 // Linear stance travel, followed by a smooth cubic swing.
-                if (gaitPhase < SHEPHERD_STANCE_FRACTION) {
-                    footX = 24 - gaitPhase * stride;
-                } else {
-                    footX = -24 + SHEPHERD_STRIDE_LENGTH * swingProgress * swingProgress * (3 - 2 * swingProgress);
-                }
+                footX = calculateShepherdStrideOffset(gaitPhase, swingProgress);
                 if (gaitPhase > SHEPHERD_STANCE_FRACTION) {
                     footLift = SHEPHERD_STEP_LIFT * Math.sin(Math.PI * swingProgress) ** 2;
                 }
                 // Preserve the distinct foot rotation phases and their exact boundaries.
-                if (gaitPhase < .12) {
-                    footAngleDegrees = -9 * (1 - gaitPhase / .12);
-                } else if (gaitPhase > .52 && gaitPhase < SHEPHERD_STANCE_FRACTION) {
-                    footAngleDegrees = 12 * (gaitPhase - .52) / .13;
+                if (gaitPhase < SHEPHERD_HEEL_PHASE_END) {
+                    footAngleDegrees = SHEPHERD_HEEL_ANGLE_DEGREES * (1 - gaitPhase / SHEPHERD_HEEL_PHASE_END);
+                } else if (gaitPhase > SHEPHERD_TOE_PHASE_START && gaitPhase < SHEPHERD_STANCE_FRACTION) {
+                    footAngleDegrees = SHEPHERD_TOE_ANGLE_DEGREES * (gaitPhase - SHEPHERD_TOE_PHASE_START) / SHEPHERD_TOE_PHASE_DURATION;
                 } else if (gaitPhase > SHEPHERD_STANCE_FRACTION) {
-                    footAngleDegrees = 12 * Math.cos(Math.PI * swingProgress);
+                    footAngleDegrees = SHEPHERD_TOE_ANGLE_DEGREES * Math.cos(Math.PI * swingProgress);
                 }
             }
             // Two-link inverse kinematics; cap reach before solving the joint angles.
-            const footY = 107 - footLift;
-            const reach = Math.min(109.9, Math.hypot(footX, footY));
-            const kneeAngle = Math.acos((reach * reach - 6050) / 6050);
-            const hipAngle = Math.atan2(-footX, footY) - Math.atan2(Math.sin(kneeAngle), 1 + Math.cos(kneeAngle));
-            transformBodyPart(actor, 'leg' + legRig.legIndex, radiansToDegrees(hipAngle));
-            transformBodyPart(actor, 'knee' + legRig.legIndex, radiansToDegrees(kneeAngle));
-            transformBodyPart(actor, 'foot' + legRig.legIndex, footAngleDegrees - radiansToDegrees(hipAngle + kneeAngle));
+            const footY = SHEPHERD_RESTING_FOOT_Y - footLift;
+            const reach = Math.min(2 * SHEPHERD_LEG_SEGMENT_LENGTH - SHEPHERD_REACH_MARGIN, Math.hypot(footX, footY));
+            const squaredSegmentSum = 2 * SHEPHERD_LEG_SEGMENT_LENGTH ** 2;
+            // Law of cosines for two equally long leg segments.
+            const kneeAngleRadians = Math.acos((reach * reach - squaredSegmentSum) / squaredSegmentSum);
+            const hipAngleRadians = Math.atan2(-footX, footY) - Math.atan2(Math.sin(kneeAngleRadians), 1 + Math.cos(kneeAngleRadians));
+            transformBodyPart(actor, 'leg' + legRig.legIndex, radiansToDegrees(hipAngleRadians));
+            transformBodyPart(actor, 'knee' + legRig.legIndex, radiansToDegrees(kneeAngleRadians));
+            transformBodyPart(actor, 'foot' + legRig.legIndex, footAngleDegrees - radiansToDegrees(hipAngleRadians + kneeAngleRadians));
         }
     }
     function updateShepherdStaffPose(actor, isWalking) {
         // Keep the hand, staff and lantern aligned; small staff swing around the grip.
-        const stride = SHEPHERD_STRIDE_LENGTH / SHEPHERD_STANCE_FRACTION;
-        const gaitPhase = ((actor.travel ?? 0) / actor.scale / stride) % 1;
-        const swingProgress = Math.max(0, (gaitPhase - SHEPHERD_STANCE_FRACTION) / .35);
+        const gaitCycleLength = SHEPHERD_GAIT_CYCLE_LENGTH;
+        const gaitPhase = ((actor.travel ?? 0) / actor.scale / gaitCycleLength) % 1;
+        const swingProgress = Math.max(0, (gaitPhase - SHEPHERD_STANCE_FRACTION) / SHEPHERD_SWING_FRACTION);
         let strideOffset = 0;
         if (isWalking) {
-            if (gaitPhase < SHEPHERD_STANCE_FRACTION) {
-                strideOffset = 24 - gaitPhase * stride;
-            } else {
-                strideOffset = -24 + SHEPHERD_STRIDE_LENGTH * swingProgress * swingProgress * (3 - 2 * swingProgress);
-            }
+            strideOffset = calculateShepherdStrideOffset(gaitPhase, swingProgress);
         }
-        const staffLift = isWalking && gaitPhase > SHEPHERD_STANCE_FRACTION ? 8 * Math.sin(Math.PI * swingProgress) : 0;
-        const armAngle = -strideOffset * .40;
-        const armAngleRadians = degreesToRadians(armAngle);
-        const gripX = 510 + 38 * Math.cos(armAngleRadians) - 61 * Math.sin(armAngleRadians);
-        const gripY = 265 + 38 * Math.sin(armAngleRadians) + 61 * Math.cos(armAngleRadians);
-        const gripOffsetX = gripX - 548;
-        const gripOffsetY = gripY - 326;
-        const angle = radiansToDegrees(Math.asin(clamp((gripOffsetX - strideOffset) / 120, -.8, .8)));
-        transformBodyPart(actor, 'arm', armAngle);
+        const staffLift = isWalking && gaitPhase > SHEPHERD_STANCE_FRACTION ? SHEPHERD_STAFF_LIFT * Math.sin(Math.PI * swingProgress) : 0;
+        const armAngleDegrees = -strideOffset * SHEPHERD_ARM_SWING_DEGREES_PER_UNIT;
+        const armAngleRadians = degreesToRadians(armAngleDegrees);
+        const gripX = SHEPHERD_ARM_PIVOT_X + SHEPHERD_GRIP_RELATIVE_X * Math.cos(armAngleRadians) - SHEPHERD_GRIP_RELATIVE_Y * Math.sin(armAngleRadians);
+        const gripY = SHEPHERD_ARM_PIVOT_Y + SHEPHERD_GRIP_RELATIVE_X * Math.sin(armAngleRadians) + SHEPHERD_GRIP_RELATIVE_Y * Math.cos(armAngleRadians);
+        const gripOffsetX = gripX - SHEPHERD_GRIP_X;
+        const gripOffsetY = gripY - SHEPHERD_GRIP_Y;
+        const staffSwingDegrees = radiansToDegrees(Math.asin(clamp((gripOffsetX - strideOffset) / SHEPHERD_STAFF_LENGTH, -SHEPHERD_STAFF_SINE_LIMIT, SHEPHERD_STAFF_SINE_LIMIT)));
+        transformBodyPart(actor, 'arm', armAngleDegrees);
         const tipX = strideOffset - gripOffsetX;
-        const tipY = 120 - gripOffsetY - staffLift;
-        const length = Math.hypot(tipX, tipY);
-        transformBodyPart(actor, 'herdStaff', radiansToDegrees(-Math.atan2(tipX, tipY)), gripOffsetX, gripOffsetY, 1, length / 120);
+        const tipY = SHEPHERD_STAFF_LENGTH - gripOffsetY - staffLift;
+        const staffLength = Math.hypot(tipX, tipY);
+        transformBodyPart(actor, 'herdStaff', radiansToDegrees(-Math.atan2(tipX, tipY)), gripOffsetX, gripOffsetY, 1, staffLength / SHEPHERD_STAFF_LENGTH);
         transformBodyPart(actor, 'herdGrip', 0, gripOffsetX, gripOffsetY);
-        transformBodyPart(actor, 'herdLantern', -angle * .5, gripOffsetX, gripOffsetY);
+        transformBodyPart(actor, 'herdLantern', -staffSwingDegrees * SHEPHERD_LANTERN_SWING_FACTOR, gripOffsetX, gripOffsetY);
     }
     function updateShepherdPose(actor, poseTimeSeconds, isWalking) {
-        const phase = (actor.travel ?? 0) / (SHEPHERD_STRIDE_LENGTH / SHEPHERD_STANCE_FRACTION * actor.scale) * 2 * Math.PI;
-        const s = isWalking ? Math.sin(phase) : 0;
+        const gaitAngleRadians = (actor.travel ?? 0) / (SHEPHERD_GAIT_CYCLE_LENGTH * actor.scale) * 2 * Math.PI;
+        const gaitSine = isWalking ? Math.sin(gaitAngleRadians) : 0;
         updateShepherdLegPose(actor, isWalking);
         transformBodyPart(actor, 'body');
         transformBodyPart(actor, 
             'head',
-            2 * Math.sin(poseTimeSeconds * .45) - 5 * Math.pow(Math.max(0, Math.sin(poseTimeSeconds * .19)), 8),
+            SHEPHERD_HEAD_SWAY_DEGREES * Math.sin(poseTimeSeconds * SHEPHERD_HEAD_SWAY_RATE) - SHEPHERD_HEAD_DIP_DEGREES * Math.pow(Math.max(0, Math.sin(poseTimeSeconds * SHEPHERD_HEAD_DIP_RATE)), SHEPHERD_HEAD_DIP_EXPONENT),
             0,
             0,
-            .90,
-            .90
+            SHEPHERD_HEAD_SCALE,
+            SHEPHERD_HEAD_SCALE
         );
-        transformBodyPart(actor, 'robeHem', 2.5 * s);
-        transformBodyPart(actor, 'herdCape', 3 * Math.sin(phase - .6) + getWindStrengthAtPosition(actor.x || 0) * 2);
-        transformBodyPart(actor, 'herdFarArm', -7 * s);
+        transformBodyPart(actor, 'robeHem', SHEPHERD_ROBE_SWAY_DEGREES * gaitSine);
+        transformBodyPart(actor, 'herdCape', SHEPHERD_CAPE_SWAY_DEGREES * Math.sin(gaitAngleRadians - SHEPHERD_CAPE_PHASE_RADIANS) + getWindStrengthAtPosition(actor.x || 0) * SHEPHERD_CAPE_WIND_DEGREES);
+        transformBodyPart(actor, 'herdFarArm', SHEPHERD_FAR_ARM_SWAY_DEGREES * gaitSine);
         updateShepherdStaffPose(actor, isWalking);
     }
     function createInfantFigure(context) {
