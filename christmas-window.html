@@ -744,7 +744,7 @@
         }
     }
     svgFormattingWhitespace.forEach(node => node.remove());
-    const APP_VERSION = '1.46.115';
+    const APP_VERSION = '1.46.116';
     // Dynamic randomness: native by default; opt in with ?seed=123 before loading.
     // Fixed artwork streams retain their independent seeds.
     function createSeededRandom(seed) {
@@ -4361,23 +4361,23 @@
             createCityPath(g, `M ${dx - 7} ${y} v -15 q 7 -12 14 0 v 15 Z`, COLORS.town.doorRecess, COLORS.town.doorFrame, 1);
         }
     }
-    const W = (x, y, w, h, l = true, a = true) => [x, y, w, h, l, a];
+    const describeCityWindow = (relativeX, relativeY, width, height, isLit = true, isArched = true) => [relativeX, relativeY, width, height, isLit, isArched];
     // Back-to-front painter order, with gaps and overlapping terraces.
     [
-        [1280, 460, 62, 72, 'flat', [W(.3, .35, 8, 12), W(.73, .52, 7, 9, false, false)]],
-        [1340, 445, 83, 91, 'terrace', [W(.25, .31, 10, 15), W(.7, .42, 9, 13)]],
-        [1430, 438, 55, 88, 'dome', [W(.5, .38, 11, 17)]],
-        [1490, 455, 89, 79, 'flat', [W(.22, .3, 8, 12), W(.65, .35, 9, 13), W(.83, .65, 7, 10, false)]],
-        [1580, 482, 64, 78, 'terrace', [W(.32, .38, 10, 14), W(.72, .48, 8, 11)]],
-        [1194, 525, 65, 64, 'flat', [W(.3, .33, 9, 13), W(.7, .45, 8, 10, false)]],
-        [1250, 512, 78, 92, 'dome', [W(.25, .32, 10, 15), W(.72, .42, 11, 15)]],
-        [1320, 522, 65, 61, 'flat', [W(.32, .32, 9, 12), W(.73, .42, 8, 10)]],
-        [1390, 510, 80, 87, 'terrace', [W(.22, .29, 10, 14), W(.62, .38, 9, 12), W(.83, .63, 7, 9, false)]],
-        [1475, 518, 65, 67, 'flat', [W(.32, .34, 9, 13), W(.72, .43, 8, 11)]],
-        [1535, 530, 81, 86, 'dome', [W(.25, .3, 10, 14), W(.65, .43, 9, 12)]],
-        [1620, 548, 57, 58, 'flat', [W(.3, .34, 9, 13), W(.73, .46, 7, 10)]],
-        [1288, 550, 51, 48, 'flat', [W(.5, .35, 8, 11)]],
-        [1500, 548, 49, 43, 'flat', [W(.5, .36, 8, 11)]]
+        [1280, 460, 62, 72, 'flat', [describeCityWindow(.3, .35, 8, 12), describeCityWindow(.73, .52, 7, 9, false, false)]],
+        [1340, 445, 83, 91, 'terrace', [describeCityWindow(.25, .31, 10, 15), describeCityWindow(.7, .42, 9, 13)]],
+        [1430, 438, 55, 88, 'dome', [describeCityWindow(.5, .38, 11, 17)]],
+        [1490, 455, 89, 79, 'flat', [describeCityWindow(.22, .3, 8, 12), describeCityWindow(.65, .35, 9, 13), describeCityWindow(.83, .65, 7, 10, false)]],
+        [1580, 482, 64, 78, 'terrace', [describeCityWindow(.32, .38, 10, 14), describeCityWindow(.72, .48, 8, 11)]],
+        [1194, 525, 65, 64, 'flat', [describeCityWindow(.3, .33, 9, 13), describeCityWindow(.7, .45, 8, 10, false)]],
+        [1250, 512, 78, 92, 'dome', [describeCityWindow(.25, .32, 10, 15), describeCityWindow(.72, .42, 11, 15)]],
+        [1320, 522, 65, 61, 'flat', [describeCityWindow(.32, .32, 9, 12), describeCityWindow(.73, .42, 8, 10)]],
+        [1390, 510, 80, 87, 'terrace', [describeCityWindow(.22, .29, 10, 14), describeCityWindow(.62, .38, 9, 12), describeCityWindow(.83, .63, 7, 9, false)]],
+        [1475, 518, 65, 67, 'flat', [describeCityWindow(.32, .34, 9, 13), describeCityWindow(.72, .43, 8, 11)]],
+        [1535, 530, 81, 86, 'dome', [describeCityWindow(.25, .3, 10, 14), describeCityWindow(.65, .43, 9, 12)]],
+        [1620, 548, 57, 58, 'flat', [describeCityWindow(.3, .34, 9, 13), describeCityWindow(.73, .46, 7, 10)]],
+        [1288, 550, 51, 48, 'flat', [describeCityWindow(.5, .35, 8, 11)]],
+        [1500, 548, 49, 43, 'flat', [describeCityWindow(.5, .36, 8, 11)]]
     ].forEach(([x, y, w, h, r, ws], i) => createCityHouse({ x, y, width: w, height: h, houseIndex: i, roof: r, windows: ws }));
     const townWallGroup = createSvgElement('g', {}, town);
     const townWallOutline = `M 1175 535
@@ -5546,17 +5546,17 @@
         { stroke: COLORS.manger.outline, 'stroke-width': 1.5, 'stroke-linejoin': 'round' },
         $('holyFamilyLayer')
     );
-    /** @param {string} [st] - SVG stroke paint. */
-    const mp = (d, f, st = COLORS.manger.defaultWoodOutline, w = 1.5) => createSvgElement(
+    /** @param {string} [stroke] - SVG stroke paint. */
+    const createMangerPath = (pathData, fill, stroke = COLORS.manger.defaultWoodOutline, strokeWidth = 1.5) => createSvgElement(
         'path',
-        { d, fill: f, stroke: st, 'stroke-width': w, 'stroke-linecap': 'round' },
+        { d: pathData, fill, stroke, 'stroke-width': strokeWidth, 'stroke-linecap': 'round' },
         manger
     );
     manger.setAttribute('transform', 'translate(535 1004) scale(1.24) translate(-535 -1004)');
-    mp('M 503 975 L 515 978 L 499 1004 L 490 1004 Z', COLORS.manger.legWood, COLORS.manger.legOutline, 1.8);
-    mp('M 560 978 L 571 975 L 582 1004 L 573 1004 Z', COLORS.manger.legWood, COLORS.manger.legOutline, 1.8);
-    mp('M 499 993 L 574 993 L 576 997 L 497 997 Z', COLORS.manger.crossBrace);
-    mp('M 480 961 L 490 953 L 580 953 L 590 961 L 576 985 L 494 985 Z', COLORS.manger.troughBase);
+    createMangerPath('M 503 975 L 515 978 L 499 1004 L 490 1004 Z', COLORS.manger.legWood, COLORS.manger.legOutline, 1.8);
+    createMangerPath('M 560 978 L 571 975 L 582 1004 L 573 1004 Z', COLORS.manger.legWood, COLORS.manger.legOutline, 1.8);
+    createMangerPath('M 499 993 L 574 993 L 576 997 L 497 997 Z', COLORS.manger.crossBrace);
+    createMangerPath('M 480 961 L 490 953 L 580 953 L 590 961 L 576 985 L 494 985 Z', COLORS.manger.troughBase);
     const bed = createSvgEllipse(manger, 535, 960, 53, 9, COLORS.manger.strawBed);
     bed.setAttribute('stroke', COLORS.manger.strawBedOutline);
     const straw = ['', '', ''];
@@ -5567,7 +5567,7 @@
         const dy = -(3 + i * 5 % 9);
         straw[i % 3] += `M ${x} ${y} q ${dx * .4} ${dy * .6} ${dx} ${dy}`;
     }
-    straw.forEach((d, i) => mp(d, 'none', [COLORS.manger.strawDark, COLORS.manger.strawMiddle, COLORS.manger.strawLight][i], 1.1));
+    straw.forEach((d, i) => createMangerPath(d, 'none', [COLORS.manger.strawDark, COLORS.manger.strawMiddle, COLORS.manger.strawLight][i], 1.1));
     createSvgEllipse(manger, 535, 965, 43, 5, COLORS.manger.bedShadow).setAttribute('opacity', '.55');
     const mangerFront = createSvgElement(
         'g',
@@ -5580,12 +5580,12 @@
         $('holyFamilyLayer')
     );
     const frontStart = manger.children.length;
-    mp('M 482 964 L 588 964 L 580 975 L 490 975 Z', COLORS.manger.frontUpperBoard, COLORS.manger.frontUpperOutline, 1.5);
-    mp('M 490 976 L 580 976 L 575 988 L 495 988 Z', COLORS.manger.frontLowerBoard, COLORS.manger.frontLowerOutline, 1.5);
+    createMangerPath('M 482 964 L 588 964 L 580 975 L 490 975 Z', COLORS.manger.frontUpperBoard, COLORS.manger.frontUpperOutline, 1.5);
+    createMangerPath('M 490 976 L 580 976 L 575 988 L 495 988 Z', COLORS.manger.frontLowerBoard, COLORS.manger.frontLowerOutline, 1.5);
     for (let i = 0; i < 16; i++) {
         const x = 494 + (i * 17 % 73);
         const y = 967 + (i * 7 % 19);
-        mp(`M ${x} ${y} q 5 -1 10 0`, 'none', i % 2 ? COLORS.manger.woodGrainDark : COLORS.manger.woodGrainLight, .9);
+        createMangerPath(`M ${x} ${y} q 5 -1 10 0`, 'none', i % 2 ? COLORS.manger.woodGrainDark : COLORS.manger.woodGrainLight, .9);
     }
     for (let x of [499, 572]) {
         for (let y of [970, 982]) {
