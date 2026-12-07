@@ -540,7 +540,7 @@ while (svgWhitespaceWalker.nextNode()) {
 }
 svgFormattingWhitespace.forEach(node => node.remove());
 
-const APP_VERSION = '1.46.36';
+const APP_VERSION = '1.46.37';
 // Shared configuration. Scene coordinates are SVG user units; event times are seconds.
 const SCENE_WIDTH = 1920;
 const SCENE_HEIGHT = 1080;
@@ -1982,10 +1982,7 @@ function createShepherdGroup() {
     }
     parent.replaceChildren();
     if (herdGroupCount > 0) {
-        if (activeInteraction?.kind === 'sheep')
-            stopInteraction();
-        else if (activeInteraction)
-            activeInteraction.sheep = null;
+        interactionController.onHerdReplaced();
     }
     herdGroupCount++;
     shepherdPositionX = 1850;
@@ -2041,7 +2038,7 @@ function createShepherdGroup() {
         gap += 120 + Math.random() * 35;
     }
 }
-function updateSheepHerd(dt) { const leader = wanderingHerd[0]; leader.travel += HERD_SPEED * dt * interactionSpeedFactor; for (let i = 1; i < wanderingHerd.length; i++) {
+function updateSheepHerd(dt) { const leader = wanderingHerd[0]; leader.travel += HERD_SPEED * dt * interactionController.speedFactor; for (let i = 1; i < wanderingHerd.length; i++) {
     const a = wanderingHerd[i], prev = wanderingHerd[i - 1], front = i === 1 ? shepherdPositionX : prev.pos;
     const target = Math.max(shepherdPositionX + a.offset + 12 * Math.sin(simulationTime * .35 + a.phase), front + 105);
     a.nextRest -= dt;
@@ -2054,9 +2051,9 @@ function updateSheepHerd(dt) { const leader = wanderingHerd[0]; leader.travel +=
         if (a.pos - target > 65)
             a.rest = 0;
     }
-    let desired = a.rest > 0 ? 0 : Math.max(0, Math.min(a.lamb ? 39 : 33, 20 * interactionSpeedFactor + (a.pos - target) * .65));
+    let desired = a.rest > 0 ? 0 : Math.max(0, Math.min(a.lamb ? 39 : 33, 20 * interactionController.speedFactor + (a.pos - target) * .65));
     if (a.pos - front < 105)
-        desired = Math.min(desired, i === 1 ? 20 * interactionSpeedFactor : prev.speed);
+        desired = Math.min(desired, i === 1 ? 20 * interactionController.speedFactor : prev.speed);
     a.speed += (desired - a.speed) * Math.min(1, dt * 3);
     a.headRest = (a.headRest || 0) + ((a.rest > 0 ? 1 : 0) - (a.headRest || 0)) * (1 - Math.exp(-dt * 3));
     const step = Math.min(a.speed * dt, Math.max(0, a.pos - front - 100));
@@ -2426,7 +2423,7 @@ function updateAngelsAndDust() {
         const sway = $('enableAngelClothMovement').checked ? 7 * Math.sin(q * 1.1) + getWindStrengthAtPosition(a.x) * 5 * a.dir : 0;
         a.robe.setAttribute('d', `M-15 -8Q-20 -5 -20 5Q-15 19 -17 30Q${-23 + sway * .45} 55 ${-35 + sway} 81Q${-17 + sway} 86 ${sway} 80Q${18 + sway} 75 ${34 + sway} 82Q${22 + sway * .45} 52 17 30Q15 19 20 5Q20 -5 15 -8Z`);
         a.folds.setAttribute('transform', `skewX(${-sway * .65})`);
-        a.head.setAttribute('transform', `rotate(${4 + 4 * Math.sin(q * .33) - 9 * getInteractionEnvelope('star', 2, 8) + 5 * getInteractionEnvelope('child', 2, 8)} 0 -10)`);
+        a.head.setAttribute('transform', `rotate(${4 + 4 * Math.sin(q * .33) - 9 * interactionController.envelope('star', 2, 8) + 5 * interactionController.envelope('child', 2, 8)} 0 -10)`);
         if (t >= a.next) {
             a.blink = t;
             a.next = t + 3 + Math.random() * 7;
@@ -2560,32 +2557,41 @@ const groundGlowGradient = createSvgElement('radialGradient', { id: 'lanternGrou
 createSvgElement('stop', { offset: 0, 'stop-color': '#ffe0a0', 'stop-opacity': .88 }, groundGlowGradient);
 createSvgElement('stop', { offset: .42, 'stop-color': '#ffd58a', 'stop-opacity': .42 }, groundGlowGradient);
 createSvgElement('stop', { offset: 1, 'stop-color': '#ffd58a', 'stop-opacity': 0 }, groundGlowGradient);
-let activeInteraction = null, nextInteractionTime = EVENT_TIMING.interactionInitial, interactionSpeedFactor = 1;
-const interactionLabels = { child: 'Jesuskind bewegt sich', family: 'Maria und Josef', lamb: 'Lamm erwacht', sheep: 'Neugieriges Schaf', star: 'Stern von Bethlehem' };
-
-// ============================================================================
-// Random events and character interactions
-// ============================================================================
-function isHerdInteractionVisible() { return herdWaitTime <= 0 && shepherdPositionX > 1080 && shepherdPositionX < 1690; }
-function startInteraction(kind, manual = false) { if (kind === 'sheep' && !isHerdInteractionVisible()) {
-    if (manual)
-        $('interactionStatus').textContent = 'Bitte warten, bis die Wandergruppe im rechten Fenster ist.';
-    return false;
-} activeInteraction = { kind, start: simulationTime, duration: kind === 'sheep' ? 9 : 12, manual, sheep: wanderingHerd[1] }; $('interactionStatus').textContent = interactionLabels[kind]; return true; }
-function stopInteraction() { activeInteraction = null; nextInteractionTime = simulationTime + EVENT_TIMING.interactionRepeatMin + Math.random() * EVENT_TIMING.interactionRepeatRange; $('interactionStatus').textContent = 'Ruhephase'; }
-function getInteractionEnvelope(kind, delay = 0, length = 7) { if (activeInteraction?.kind !== kind)
-    return 0; const u = (simulationTime - activeInteraction.start - delay) / length; return u > 0 && u < 1 ? Math.sin(Math.PI * u) ** 2 : 0; }
-function updateInteractions(dt) { if (activeInteraction && ((!$('enableAutomaticInteractions').checked && !activeInteraction.manual) || simulationTime - activeInteraction.start >= activeInteraction.duration))
-    stopInteraction(); if (!activeInteraction && $('enableAutomaticInteractions').checked && simulationTime >= nextInteractionTime) {
-    const choices = ['child', 'family', 'lamb', 'star'];
-    if (isHerdInteractionVisible())
-        choices.push('sheep');
-    startInteraction(choices[Math.floor(Math.random() * choices.length)]);
-} const target = 1 - .55 * getInteractionEnvelope('sheep', .8, 7); interactionSpeedFactor += (target - interactionSpeedFactor) * Math.min(1, dt * 2); if (activeInteraction?.kind === 'sheep' && activeInteraction.sheep === wanderingHerd[1] && simulationTime - activeInteraction.start < 2.5)
-    activeInteraction.sheep.rest = Math.max(activeInteraction.sheep.rest, .25); }
+// Interaction state is private; rendering consumes envelopes and speed only.
+const interactionController = (() => {
+    let activeInteraction = null, nextInteractionTime = EVENT_TIMING.interactionInitial, interactionSpeedFactor = 1;
+    const interactionLabels = { child: 'Jesuskind bewegt sich', family: 'Maria und Josef', lamb: 'Lamm erwacht', sheep: 'Neugieriges Schaf', star: 'Stern von Bethlehem' };
+    
+    // ============================================================================
+    // Random events and character interactions
+    // ============================================================================
+    function isHerdInteractionVisible() { return herdWaitTime <= 0 && shepherdPositionX > 1080 && shepherdPositionX < 1690; }
+    function startInteraction(kind, manual = false) { if (kind === 'sheep' && !isHerdInteractionVisible()) {
+        if (manual)
+            $('interactionStatus').textContent = 'Bitte warten, bis die Wandergruppe im rechten Fenster ist.';
+        return false;
+    } activeInteraction = { kind, start: simulationTime, duration: kind === 'sheep' ? 9 : 12, manual, sheep: wanderingHerd[1] }; $('interactionStatus').textContent = interactionLabels[kind]; return true; }
+    function stopInteraction() { activeInteraction = null; nextInteractionTime = simulationTime + EVENT_TIMING.interactionRepeatMin + Math.random() * EVENT_TIMING.interactionRepeatRange; $('interactionStatus').textContent = 'Ruhephase'; }
+    function getInteractionEnvelope(kind, delay = 0, length = 7) { if (activeInteraction?.kind !== kind)
+        return 0; const u = (simulationTime - activeInteraction.start - delay) / length; return u > 0 && u < 1 ? Math.sin(Math.PI * u) ** 2 : 0; }
+    function updateInteractions(dt) { if (activeInteraction && ((!$('enableAutomaticInteractions').checked && !activeInteraction.manual) || simulationTime - activeInteraction.start >= activeInteraction.duration))
+        stopInteraction(); if (!activeInteraction && $('enableAutomaticInteractions').checked && simulationTime >= nextInteractionTime) {
+        const choices = ['child', 'family', 'lamb', 'star'];
+        if (isHerdInteractionVisible())
+            choices.push('sheep');
+        startInteraction(choices[Math.floor(Math.random() * choices.length)]);
+    } const target = 1 - .55 * getInteractionEnvelope('sheep', .8, 7); interactionSpeedFactor += (target - interactionSpeedFactor) * Math.min(1, dt * 2); if (activeInteraction?.kind === 'sheep' && activeInteraction.sheep === wanderingHerd[1] && simulationTime - activeInteraction.start < 2.5)
+        activeInteraction.sheep.rest = Math.max(activeInteraction.sheep.rest, .25); }
+    function onHerdReplaced() {
+        if (activeInteraction?.kind === 'sheep') stopInteraction();
+        else if (activeInteraction) activeInteraction.sheep = null;
+    }
+    return Object.freeze({ start: startInteraction, stop: stopInteraction, update: updateInteractions,
+        envelope: getInteractionEnvelope, onHerdReplaced, get speedFactor() { return interactionSpeedFactor; } });
+})();
 // Independent infant sleep rhythm; continuous envelopes avoid sudden jumps.
 function updateBabyPose(t) { const cycle = Math.floor(t / 36), u = t - cycle * 36, hash = Math.sin((cycle + 1) * 127.1) * 43758.5453, r = hash - Math.floor(hash), start = 5 + 12 * r; const env = (delay, len) => { const x = (u - start - delay) / len; return x > 0 && x < 1 ? Math.sin(Math.PI * x) ** 2 : 0; }; const stir = env(0, 7), wake = cycle % 3 === 1 ? env(2, 4) : 0; return { stir, wake, turn: (cycle % 2 ? 1 : -1) * 9 * env(0, 8), mary: env(1, 8), jose: env(2, 8) }; }
-function updateInteractionPose(a, q) { const c = getInteractionEnvelope('child'), m = getInteractionEnvelope('child', 1, 8), j = getInteractionEnvelope('child', 2, 8), f = getInteractionEnvelope('family', 0, 10), l = getInteractionEnvelope('lamb', 0, 10), st = getInteractionEnvelope('star', 1, 9); if (a === stationaryActors[2]) {
+function updateInteractionPose(a, q) { const c = interactionController.envelope('child'), m = interactionController.envelope('child', 1, 8), j = interactionController.envelope('child', 2, 8), f = interactionController.envelope('family', 0, 10), l = interactionController.envelope('lamb', 0, 10), st = interactionController.envelope('star', 1, 9); if (a === stationaryActors[2]) {
     const reaction = $('enableAutomaticInteractions').checked ? updateBabyPose(simulationTime).mary : 0;
     transformBodyPart('head', 3 * Math.sin(q * .45) + 10 * Math.max(m, reaction) - 7 * f);
     const reach = Math.max(m, reaction);
@@ -2629,9 +2635,9 @@ function updateInteractionPose(a, q) { const c = getInteractionEnvelope('child')
     transformBodyPart('ear0', 5 * Math.sin(q * 8) * Math.pow(Math.max(0, Math.sin(q * .31)), 18));
     transformBodyPart('ear1', 3 * Math.sin(q * 7) * Math.pow(Math.max(0, Math.sin(q * .23 + 1)), 20));
 } if (a.f === 'Hirte')
-    transformBodyPart('head', 3 * Math.sin(q * .45) - 12 * st + 7 * getInteractionEnvelope('sheep', 1, 7)); }
-$('startTestEvent').onclick = () => startInteraction($('interactionSelection').value, true);
-$('stopTestEvent').onclick = stopInteraction;
+    transformBodyPart('head', 3 * Math.sin(q * .45) - 12 * st + 7 * interactionController.envelope('sheep', 1, 7)); }
+$('startTestEvent').onclick = () => interactionController.start($('interactionSelection').value, true);
+$('stopTestEvent').onclick = interactionController.stop;
 // V1.31: fixed, seeded landscape details; never reparent moving actors.
 (() => {
     const svg = $('windowSvg'), road = Array.from(svg.children).find(n => n.getAttribute('d')?.startsWith('M1920 830Q1450'));
@@ -3231,63 +3237,84 @@ const bitmapCache = (() => {
     return Object.freeze({ update: updateBitmapCache, get size() { return bitmapCacheEntries.length; } });
 })();
 $('enableBitmapCache').onchange = bitmapCache.update;
-let animationFrameCount = 0, longTaskCount = 0, longTaskDurationMs = 0;
-let isLongTaskObserverAvailable = false;
-try {
-    if (PerformanceObserver.supportedEntryTypes.includes('longtask')) {
-        new PerformanceObserver(list => { if ($('perfOn').checked && !document.hidden)
-            for (const e of list.getEntries()) {
-                longTaskCount++;
-                longTaskDurationMs += e.duration;
-            } }).observe({ entryTypes: ['longtask'] });
-        isLongTaskObserverAvailable = true;
+// Private diagnostics state; frame pacing remains owned by the scheduler.
+const performanceMonitor = (() => {
+    let animationFrameCount = 0, longTaskCount = 0, longTaskDurationMs = 0;
+    let isLongTaskObserverAvailable = false;
+    try {
+        if (PerformanceObserver.supportedEntryTypes.includes('longtask')) {
+            new PerformanceObserver(list => { if ($('perfOn').checked && !document.hidden)
+                for (const e of list.getEntries()) {
+                    longTaskCount++;
+                    longTaskDurationMs += e.duration;
+                } }).observe({ entryTypes: ['longtask'] });
+            isLongTaskObserverAvailable = true;
+        }
     }
-}
-catch (e) { }
-// V1.36: frame pacing and lightweight diagnostics. No visual layer changes.
-let activeSeconds = 0, pausedSeconds = 0, interruptedSeconds = 0, longGapCount = 0, lastClockTick = performance.now(), initialMeteorCount = 0, pauseCount = 0;
-
-// ============================================================================
-// Simulation clock and performance diagnostics
-// ============================================================================
-function updateSimulationClock(now) { const elapsed = Math.max(0, (now - lastClockTick) / MILLISECONDS_PER_SECOND); lastClockTick = now; if (document.hidden || elapsed > 1) {
-    if (elapsed > 1) {
-        perfStart = now;
-        perfLast = perfFrames = perfCPU = perfMax = 0;
-        perfIntervals = [];
-        animationFrameCount = longTaskCount = longTaskDurationMs = 0;
-        for (const k in subsystemUpdateCounts)
-            subsystemUpdateCounts[k] = 0;
-    }
-    if ($('perfOn').checked) {
-        interruptedSeconds += elapsed;
-        if (elapsed > 1)
-            longGapCount++;
-    }
-    return 0;
-} if ($('perfOn').checked) {
-    if (isPlaying)
-        activeSeconds += elapsed;
-    else
-        pausedSeconds += elapsed;
-} return isPlaying ? elapsed : 0; }
-let perfNext = 0, perfStart = performance.now(), perfFrames = 0, perfCPU = 0, perfMax = 0, perfLast = 0, perfIntervals = [], perfRows = [], performanceRingHead = 0;
-function resetPerformanceMetrics() { activeSeconds = pausedSeconds = interruptedSeconds = longGapCount = pauseCount = 0; initialMeteorCount = meteorCount; lastClockTick = performance.now(); animationFrameCount = longTaskCount = longTaskDurationMs = 0; for (const k in subsystemUpdateCounts)
-    subsystemUpdateCounts[k] = 0; forceRenderUpdate = true; perfNext = 0; perfStart = performance.now(); perfFrames = 0; perfCPU = 0; perfMax = 0; perfLast = 0; perfIntervals = []; perfRows = []; performanceRingHead = 0; $('perfStats').textContent = 'Messung läuft …'; }
-$('perfProfile').onchange = resetPerformanceMetrics;
-$('perfReset').onclick = resetPerformanceMetrics;
-$('perfOn').onchange = () => { $('perfStats').style.display = $('perfOn').checked ? '' : 'none'; resetPerformanceMetrics(); };
-function recordPerformanceSample(now, cpu) { if (!$('perfOn').checked)
-    return; perfFrames++; perfCPU += cpu; perfMax = Math.max(perfMax, cpu); if (perfLast)
-    perfIntervals.push(now - perfLast); perfLast = now; const span = now - perfStart; if (span < PERFORMANCE_SAMPLE_INTERVAL_MS)
-    return; const fps = perfFrames * MILLISECONDS_PER_SECOND / span, mean = perfCPU / perfFrames, sorted = perfIntervals.slice().sort((a, b) => a - b), p95 = sorted[Math.max(0, Math.ceil(sorted.length * .95) - 1)] || 0, nodes = $('windowSvg').getElementsByTagName('*').length, mem = performance.memory?.usedJSHeapSize; const row = [new Date().toISOString(), $('perfProfile').value, fps.toFixed(1), mean.toFixed(2), perfMax.toFixed(2), p95.toFixed(1), nodes, mem ? (mem / 1048576).toFixed(1) : '', sceneLamps.length, lightingSvgDefinitions.querySelectorAll('filter[id^=actorLightFilter_]').length, herdGroupCount, APP_VERSION, animationFrameCount * MILLISECONDS_PER_SECOND / span, isLongTaskObserverAvailable ? longTaskCount : "", isLongTaskObserverAvailable ? longTaskDurationMs.toFixed(1) : "", screen.width, screen.height, window.devicePixelRatio, document.fullscreenElement ? 1 : 0, bitmapCache.size, ...Object.keys(subsystemUpdateRates).map(k => ((subsystemUpdateCounts[k] || 0) * MILLISECONDS_PER_SECOND / span).toFixed(1))]; row.push(activeSeconds.toFixed(3), pausedSeconds.toFixed(3), interruptedSeconds.toFixed(3), longGapCount, pauseCount, meteorCount - initialMeteorCount, sceneLamps.filter(l => !l.core.isConnected).length, wanderingHerd.filter(a => !a.root.isConnected).length); if (perfRows.length < PERFORMANCE_SAMPLE_LIMIT)
-    perfRows.push(row);
-else {
-    perfRows[performanceRingHead] = row;
-    performanceRingHead = (performanceRingHead + 1) % PERFORMANCE_SAMPLE_LIMIT;
-} $('perfStats').textContent = `Szenenupdates: ${row[2]} FPS\nJS pro Update: ${row[3]} ms\nJS Maximum: ${row[4]} ms\nUpdateabstand P95: ${row[5]} ms\nSVG-Elemente: ${nodes}\nJS-Heap: ${mem ? row[7] + ' MB' : 'nicht verfügbar'}\nAusgabe: ${SCENE_WIDTH} × ${SCENE_HEIGHT} (SVG)\nLaternen: ${row[8]} · Figurenfilter: ${row[9]}\nWandergruppen: ${row[10]}\nMesspunkte: ${perfRows.length}\nBrowser-rAF: ${row[12].toFixed(1)} Hz · Long Tasks: ${isLongTaskObserverAvailable ? row[13] : "n/a"}\nBitmap-Ebenen: ${row[19]}\nAktiv: ${activeSeconds.toFixed(1)} s · Pause: ${pausedSeconds.toFixed(1)} s · Unterbrechung: ${interruptedSeconds.toFixed(1)} s\nSternschnuppen: ${meteorCount - initialMeteorCount} · ${isMeteorActive ? "aktiv" : !$('starsOn').checked ? "deaktiviert" : "nächste in " + Math.ceil(Math.max(0, nextMeteorTime - meteorClock)) + " s"} · Lange Lücken: ${longGapCount}\nGruppenupdates/s: ${Object.keys(subsystemUpdateRates).map(k => k + ': ' + ((subsystemUpdateCounts[k] || 0) * MILLISECONDS_PER_SECOND / span).toFixed(1)).join(' · ')}`; for (const k in subsystemUpdateCounts)
-    subsystemUpdateCounts[k] = 0; animationFrameCount = longTaskCount = longTaskDurationMs = 0; perfStart = now; perfFrames = 0; perfCPU = 0; perfMax = 0; perfIntervals = []; }
-$('perfExport').onclick = () => { const csv = ['Zeit,Profil_FPS,Updates_FPS,JS_Mittel_ms,JS_Max_ms,Intervall_P95_ms,SVG_Elemente,JS_Heap_MB,Laternen,Figurenfilter,Wandergruppen,Version,RAF_Hz,LongTasks,LongTasks_ms,Screen_W,Screen_H,DPR,Vollbild,Bitmap_Ebenen,' + Object.keys(subsystemUpdateRates).join(',') + ',Aktiv_s,Pause_s,Unterbrechung_s,Lange_Luecken,Pausen,Sternschnuppen,Verwaiste_Laternen,Verwaiste_Gruppenfiguren', ...Array.from({ length: perfRows.length }, (_, i) => perfRows[(performanceRingHead + i) % perfRows.length].join(','))].join('\n'); const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv' })); const a = document.createElement('a'); a.href = url; a.download = 'weihnachtsfenster_v' + APP_VERSION.replaceAll('.', '_') + '_performance.csv'; a.click(); setTimeout(() => URL.revokeObjectURL(url), 1000); };
+    catch (e) { }
+    // V1.36: frame pacing and lightweight diagnostics. No visual layer changes.
+    let activeSeconds = 0, pausedSeconds = 0, interruptedSeconds = 0, longGapCount = 0, lastClockTick = performance.now(), initialMeteorCount = 0, pauseCount = 0;
+    
+    // ============================================================================
+    // Simulation clock and performance diagnostics
+    // ============================================================================
+    function updateSimulationClock(now) { const elapsed = Math.max(0, (now - lastClockTick) / MILLISECONDS_PER_SECOND); lastClockTick = now; if (document.hidden || elapsed > 1) {
+        if (elapsed > 1) {
+            sampleStartTime = now;
+            lastSampleFrameTime = sampleFrameCount = sampleCpuTotalMs = sampleCpuMaxMs = 0;
+            sampleFrameIntervals = [];
+            animationFrameCount = longTaskCount = longTaskDurationMs = 0;
+            for (const k in subsystemUpdateCounts)
+                subsystemUpdateCounts[k] = 0;
+        }
+        if ($('perfOn').checked) {
+            interruptedSeconds += elapsed;
+            if (elapsed > 1)
+                longGapCount++;
+        }
+        return 0;
+    } if ($('perfOn').checked) {
+        if (isPlaying)
+            activeSeconds += elapsed;
+        else
+            pausedSeconds += elapsed;
+    } return isPlaying ? elapsed : 0; }
+    let sampleStartTime = performance.now(), sampleFrameCount = 0, sampleCpuTotalMs = 0, sampleCpuMaxMs = 0, lastSampleFrameTime = 0, sampleFrameIntervals = [], sampleRows = [], performanceRingHead = 0;
+    function resetPerformanceMetrics() { activeSeconds = pausedSeconds = interruptedSeconds = longGapCount = pauseCount = 0; initialMeteorCount = meteorCount; lastClockTick = performance.now(); animationFrameCount = longTaskCount = longTaskDurationMs = 0; for (const k in subsystemUpdateCounts)
+        subsystemUpdateCounts[k] = 0; forceRenderUpdate = true; nextFrameDeadline = 0; sampleStartTime = performance.now(); sampleFrameCount = 0; sampleCpuTotalMs = 0; sampleCpuMaxMs = 0; lastSampleFrameTime = 0; sampleFrameIntervals = []; sampleRows = []; performanceRingHead = 0; $('perfStats').textContent = 'Messung läuft …'; }
+    $('perfProfile').onchange = resetPerformanceMetrics;
+    $('perfReset').onclick = resetPerformanceMetrics;
+    $('perfOn').onchange = () => { $('perfStats').style.display = $('perfOn').checked ? '' : 'none'; resetPerformanceMetrics(); };
+    function recordPerformanceSample(now, cpu) { if (!$('perfOn').checked)
+        return; sampleFrameCount++; sampleCpuTotalMs += cpu; sampleCpuMaxMs = Math.max(sampleCpuMaxMs, cpu); if (lastSampleFrameTime)
+        sampleFrameIntervals.push(now - lastSampleFrameTime); lastSampleFrameTime = now; const span = now - sampleStartTime; if (span < PERFORMANCE_SAMPLE_INTERVAL_MS)
+        return; const fps = sampleFrameCount * MILLISECONDS_PER_SECOND / span, mean = sampleCpuTotalMs / sampleFrameCount, sorted = sampleFrameIntervals.slice().sort((a, b) => a - b), p95 = sorted[Math.max(0, Math.ceil(sorted.length * .95) - 1)] || 0, nodes = $('windowSvg').getElementsByTagName('*').length, mem = performance.memory?.usedJSHeapSize; const row = [new Date().toISOString(), $('perfProfile').value, fps.toFixed(1), mean.toFixed(2), sampleCpuMaxMs.toFixed(2), p95.toFixed(1), nodes, mem ? (mem / 1048576).toFixed(1) : '', sceneLamps.length, lightingSvgDefinitions.querySelectorAll('filter[id^=actorLightFilter_]').length, herdGroupCount, APP_VERSION, animationFrameCount * MILLISECONDS_PER_SECOND / span, isLongTaskObserverAvailable ? longTaskCount : "", isLongTaskObserverAvailable ? longTaskDurationMs.toFixed(1) : "", screen.width, screen.height, window.devicePixelRatio, document.fullscreenElement ? 1 : 0, bitmapCache.size, ...Object.keys(subsystemUpdateRates).map(k => ((subsystemUpdateCounts[k] || 0) * MILLISECONDS_PER_SECOND / span).toFixed(1))]; row.push(activeSeconds.toFixed(3), pausedSeconds.toFixed(3), interruptedSeconds.toFixed(3), longGapCount, pauseCount, meteorCount - initialMeteorCount, sceneLamps.filter(l => !l.core.isConnected).length, wanderingHerd.filter(a => !a.root.isConnected).length); if (sampleRows.length < PERFORMANCE_SAMPLE_LIMIT)
+        sampleRows.push(row);
+    else {
+        sampleRows[performanceRingHead] = row;
+        performanceRingHead = (performanceRingHead + 1) % PERFORMANCE_SAMPLE_LIMIT;
+    } $('perfStats').textContent = `Szenenupdates: ${row[2]} FPS\nJS pro Update: ${row[3]} ms\nJS Maximum: ${row[4]} ms\nUpdateabstand P95: ${row[5]} ms\nSVG-Elemente: ${nodes}\nJS-Heap: ${mem ? row[7] + ' MB' : 'nicht verfügbar'}\nAusgabe: ${SCENE_WIDTH} × ${SCENE_HEIGHT} (SVG)\nLaternen: ${row[8]} · Figurenfilter: ${row[9]}\nWandergruppen: ${row[10]}\nMesspunkte: ${sampleRows.length}\nBrowser-rAF: ${row[12].toFixed(1)} Hz · Long Tasks: ${isLongTaskObserverAvailable ? row[13] : "n/a"}\nBitmap-Ebenen: ${row[19]}\nAktiv: ${activeSeconds.toFixed(1)} s · Pause: ${pausedSeconds.toFixed(1)} s · Unterbrechung: ${interruptedSeconds.toFixed(1)} s\nSternschnuppen: ${meteorCount - initialMeteorCount} · ${isMeteorActive ? "aktiv" : !$('starsOn').checked ? "deaktiviert" : "nächste in " + Math.ceil(Math.max(0, nextMeteorTime - meteorClock)) + " s"} · Lange Lücken: ${longGapCount}\nGruppenupdates/s: ${Object.keys(subsystemUpdateRates).map(k => k + ': ' + ((subsystemUpdateCounts[k] || 0) * MILLISECONDS_PER_SECOND / span).toFixed(1)).join(' · ')}`; for (const k in subsystemUpdateCounts)
+        subsystemUpdateCounts[k] = 0; animationFrameCount = longTaskCount = longTaskDurationMs = 0; sampleStartTime = now; sampleFrameCount = 0; sampleCpuTotalMs = 0; sampleCpuMaxMs = 0; sampleFrameIntervals = []; }
+    $('perfExport').onclick = () => { const csv = ['Zeit,Profil_FPS,Updates_FPS,JS_Mittel_ms,JS_Max_ms,Intervall_P95_ms,SVG_Elemente,JS_Heap_MB,Laternen,Figurenfilter,Wandergruppen,Version,RAF_Hz,LongTasks,LongTasks_ms,Screen_W,Screen_H,DPR,Vollbild,Bitmap_Ebenen,' + Object.keys(subsystemUpdateRates).join(',') + ',Aktiv_s,Pause_s,Unterbrechung_s,Lange_Luecken,Pausen,Sternschnuppen,Verwaiste_Laternen,Verwaiste_Gruppenfiguren', ...Array.from({ length: sampleRows.length }, (_, i) => sampleRows[(performanceRingHead + i) % sampleRows.length].join(','))].join('\n'); const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv' })); const a = document.createElement('a'); a.href = url; a.download = 'weihnachtsfenster_v' + APP_VERSION.replaceAll('.', '_') + '_performance.csv'; a.click(); setTimeout(() => URL.revokeObjectURL(url), 1000); };
+    
+        // The animation loop reports lifecycle events without accessing counters.
+        function countFrame() {
+            if (!document.hidden && $('perfOn').checked) animationFrameCount++;
+        }
+        function suspendSampling(now) {
+            animationFrameCount = longTaskCount = longTaskDurationMs = 0;
+            lastSampleFrameTime = 0;
+            sampleStartTime = now;
+            sampleFrameCount = sampleCpuTotalMs = sampleCpuMaxMs = 0;
+            sampleFrameIntervals = [];
+        }
+        function countPause() {
+            if ($('perfOn').checked) pauseCount++;
+        }
+        return Object.freeze({ updateClock: updateSimulationClock, record: recordPerformanceSample,
+            countFrame, suspendSampling, countPause });
+})();
+let nextFrameDeadline = 0;
 
 // ============================================================================
 // Frame scheduling and visibility culling
@@ -3324,34 +3351,27 @@ function getRoadY(x) { const p = sampledRoadRoute; if (x <= p[0].x)
 // ============================================================================
 // Main animation loop
 // ============================================================================
-function animationFrame(now) { const meteorDt = updateSimulationClock(now); if (!document.hidden) {
+function animationFrame(now) { const meteorDt = performanceMonitor.updateClock(now); if (!document.hidden) {
     if (isMeteorActive || meteorClock + meteorDt >= nextMeteorTime)
         subsystemUpdateCounts.meteor = (subsystemUpdateCounts.meteor || 0) + 1;
     updateMeteors(meteorDt);
-} if (!document.hidden && $('perfOn').checked)
-    animationFrameCount++; if (document.hidden) {
-    animationFrameCount = longTaskCount = longTaskDurationMs = 0;
+ } performanceMonitor.countFrame(); if (document.hidden) {
+    performanceMonitor.suspendSampling(now);
     forceRenderUpdate = true;
     accumulatedWindDelta = 0;
     lastFrameTime = now;
-    perfNext = 0;
-    perfLast = 0;
-    perfStart = now;
-    perfFrames = 0;
-    perfCPU = 0;
-    perfMax = 0;
-    perfIntervals = [];
+    nextFrameDeadline = 0;
     requestAnimationFrame(animationFrame);
     return;
-} const cap = +$('perfProfile').value; if (cap && now + FRAME_TOLERANCE_MS < perfNext) {
+} const cap = +$('perfProfile').value; if (cap && now + FRAME_TOLERANCE_MS < nextFrameDeadline) {
     requestAnimationFrame(animationFrame);
     return;
 } if (cap) {
     const step = MILLISECONDS_PER_SECOND / cap;
-    perfNext = perfNext ? Math.max(perfNext + step, now) : now + step;
+    nextFrameDeadline = nextFrameDeadline ? Math.max(nextFrameDeadline + step, now) : now + step;
 }
 else
-    perfNext = 0; const perfBegin = performance.now(); let dt = Math.min(MAX_FRAME_DELTA_SECONDS, (now - lastFrameTime) / MILLISECONDS_PER_SECOND); lastFrameTime = now; {
+    nextFrameDeadline = 0; const perfBegin = performance.now(); let dt = Math.min(MAX_FRAME_DELTA_SECONDS, (now - lastFrameTime) / MILLISECONDS_PER_SECOND); lastFrameTime = now; {
     const rate = +$('windowRate').value;
     dt = isPlaying ? dt * rate : 0;
     simulationTime += dt;
@@ -3361,7 +3381,7 @@ else
         updateWind(accumulatedWindDelta);
         accumulatedWindDelta = 0;
     }
-    updateInteractions(dt);
+    interactionController.update(dt);
     const both = $('route').value === 'both', behind = $('route').value === 'behind';
     const walk = $('distantWalkingLayer');
     if (behind || both) {
@@ -3379,7 +3399,7 @@ else
             createShepherdGroup();
     }
     else {
-        shepherdPositionX -= HERD_SPEED * dt * interactionSpeedFactor;
+        shepherdPositionX -= HERD_SPEED * dt * interactionController.speedFactor;
         updateSheepHerd(dt);
         if (hasHerdExited(behind ? 760 : both ? WINDOW_MARGIN : RIGHT_WINDOW_START))
             herdWaitTime = EVENT_TIMING.herdRepeatMin + Math.random() * EVENT_TIMING.herdRepeatRange;
@@ -3414,8 +3434,8 @@ else
             setCachedSvgAttribute(p, 'transform', `rotate(${2 * Math.sin(simulationTime * 3 + phase)} 0 -10)`);
     } });
     if (lightDue) {
-        const pulse = .84 + .10 * getInteractionEnvelope('star', 0, 11) + .09 * Math.sin(simulationTime * 2 * Math.PI / 15) + .035 * Math.sin(simulationTime * 2 * Math.PI / 23);
-        const outer = .5 + .20 * getInteractionEnvelope('star', 0, 11) + .18 * Math.sin(simulationTime * 2 * Math.PI / 33);
+        const pulse = .84 + .10 * interactionController.envelope('star', 0, 11) + .09 * Math.sin(simulationTime * 2 * Math.PI / 15) + .035 * Math.sin(simulationTime * 2 * Math.PI / 23);
+        const outer = .5 + .20 * interactionController.envelope('star', 0, 11) + .18 * Math.sin(simulationTime * 2 * Math.PI / 33);
         setCachedSvgAttribute($('outerStarHalo'), 'opacity', outer);
         setCachedSvgAttribute($('outerStarHalo'), 'r', 148 + 9 * Math.sin(simulationTime * 2 * Math.PI / 33));
         setCachedSvgAttribute($('skyBeamVeil'), 'transform', `translate(${3 * Math.sin(simulationTime * .19)} 0)`);
@@ -3449,10 +3469,10 @@ else
         $('windowInfo').textContent = herdWaitTime > 0 ? 'Nächste Gruppe in ' + Math.ceil(herdWaitTime) + ' s' : 'Hirte mit ' + (wanderingHerd.length - 1) + ' Schafen' + (wanderingHerd.some(a => a.lamb) ? ' (mit Lamm)' : '');
     }
     forceRenderUpdate = false;
-} recordPerformanceSample(now, performance.now() - perfBegin); requestAnimationFrame(animationFrame); }
-$('windowPause').onclick = () => { isPlaying = !isPlaying; forceRenderUpdate = true; if (!isPlaying && $('perfOn').checked)
-    pauseCount++; $('windowPause').textContent = isPlaying ? 'Pause' : 'Abspielen'; };
-$('windowReset').onclick = () => { stopInteraction(); createShepherdGroup(); forceRenderUpdate = true; };
+} performanceMonitor.record(now, performance.now() - perfBegin); requestAnimationFrame(animationFrame); }
+$('windowPause').onclick = () => { isPlaying = !isPlaying; forceRenderUpdate = true; if (!isPlaying)
+    performanceMonitor.countPause(); $('windowPause').textContent = isPlaying ? 'Pause' : 'Abspielen'; };
+$('windowReset').onclick = () => { interactionController.stop(); createShepherdGroup(); forceRenderUpdate = true; };
 $('route').onchange = createShepherdGroup;
 $('windowFull').onclick = () => document.fullscreenElement ? document.exitFullscreen() : $('windowStage').requestFullscreen();
 requestAnimationFrame(animationFrame);
