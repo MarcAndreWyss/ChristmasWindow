@@ -25,9 +25,9 @@ On Linux/macOS use `python3` and `.venv/bin/python`. Optionally set `CHROMIUM_PA
 
 See `docs/reports/test-report.txt` for the archived test results and GitHub Actions for fresh CI reports. Visual and extended runtime checks remain separate release requirements.
 
-## Repository migration
+## Version history
 
-Open `christmas-window.html` locally. See docs/VERSION_HISTORY.md, docs/TEST_HISTORY.md and history/COMMIT_MAP.csv for reconstructed provenance.
+Open `christmas-window.html` locally. See [version history](docs/VERSION_HISTORY.md), [version inventory](docs/VERSION_INVENTORY.csv) and [test history](docs/TEST_HISTORY.md).
 
 ## Repository layout
 
