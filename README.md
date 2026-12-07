@@ -1,4 +1,4 @@
-# Christmas Window – V1.48.14.17
+# Christmas Window – V1.48.14.18
 
 The HTML file runs independently and offline. Python, Node.js and Chromium are development-only dependencies.
 
@@ -21,6 +21,7 @@ The runner discovers `tests/test_*.py`, applies a default 120-second timeout per
 - TypeScript: syntax and strict compiler diagnostics; compiler API audit for directly any-typed identifiers (not nested any types).
 - Localization: catalog key and placeholder parity, static markers and selected dynamic controls.
 - Colors: exact central palette and hexadecimal literal comparison, not pixel comparison.
+- Historical motion: isolated generic gait solver comparison and current sheep profile; see [mapping and limitations](docs/HISTORICAL_MOTION.md).
 - Animation: controlled frame timestamps and random seed; repeatability check before comparing rendered SVG attributes against previous and technical reference releases.
 - Interactions: routes, manual events, stop feedback and weather triggers; not exhaustive semantic coverage.
 - Browser: initialization, unique IDs, pause, language, profiles and switches. Separate offline file navigation test; persistence is not exhaustively verified.
