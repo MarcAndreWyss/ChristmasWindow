@@ -744,7 +744,7 @@
         }
     }
     svgFormattingWhitespace.forEach(node => node.remove());
-    const APP_VERSION = '1.46.116.1';
+    const APP_VERSION = '1.46.117';
     // Dynamic randomness: native by default; opt in with ?seed=123 before loading.
     // Fixed artwork streams retain their independent seeds.
     function createSeededRandom(seed) {
@@ -2017,7 +2017,8 @@
     const GROUND_GLOW_PULSE_RATE = 5.1;
     // SECTION: SVG and DOM helpers, geometry and animal artwork
     document.getElementById('applicationVersion').textContent = `V${APP_VERSION} · Animationslabor`;
-    // Attribute cache is private to the SVG writer.
+    // Skip redundant DOM writes. Weak keys allow detached SVG nodes to be collected.
+    // Cached attributes must not be changed by another writer without invalidation.
     const setCachedSvgAttribute = (() => {
         const svgAttributeCache = new WeakMap();
         function setCachedSvgAttribute(element, attributeName, attributeValue) {
@@ -2062,7 +2063,8 @@
         return findElement;
     })();
     const ns = 'http://www.w3.org/2000/svg';
-    // Own queued and applied transforms; callers cannot mutate the caches directly.
+    // Queue only the last transform per joint in a frame; flush before lighting updates.
+    // Weak keys in the applied cache do not keep discarded joints alive.
     const poseBatch = (() => {
         const pendingPoseTransforms = new Map();
         const appliedPoseTransforms = new WeakMap();
@@ -3681,6 +3683,7 @@
             toggle() { playing = !playing; },
             rebase(now) { lastFrameTimeMs = now; },
             consumeFrameDelta(now) {
+                // Cap elapsed time after a stall so movement cannot jump across the scene.
                 const delta = Math.min(MAX_FRAME_DELTA_SECONDS, (now - lastFrameTimeMs) / MILLISECONDS_PER_SECOND);
                 lastFrameTimeMs = now;
                 return delta;
@@ -3700,7 +3703,7 @@
         shepherdPositionX: 1900,
         herdWaitSeconds: 0
     };
-    // Read-only queries for consumers outside the herd subsystem.
+    // Read-only query interface; firstFollowingActor returns a mutable actor, not a snapshot.
     const herdQueries = Object.freeze({
         get shepherdPositionX() { return herdState.shepherdPositionX; },
         get shepherdY() { return herdState.wanderingHerd[0]?.y ?? 850; },
@@ -5371,6 +5374,7 @@
     }
 
     // SECTION: Wandering herd lifecycle and object reuse
+    // Remove actor-specific filter resources before pooling; the reused actor gets fresh lighting.
     function recycleHerdActors(parent) {
         for (const a of herdState.wanderingHerd) {
             if (a.lightingResources) {
@@ -6715,6 +6719,7 @@
             nextInteractionTimeSeconds = simulationClock.timeSeconds + EVENT_TIMING.interactionRepeatMin + nextSceneRandom() * EVENT_TIMING.interactionRepeatRange;
             $('interactionStatus').textContent = 'Ruhephase';
         }
+        // A squared sine starts and ends at zero with zero slope, avoiding abrupt pose changes.
         function getInteractionEnvelope(kind, delaySeconds = 0, durationSeconds = 7) {
             if (activeInteraction?.kind !== kind) {
                 return 0;
@@ -6741,6 +6746,7 @@
                 activeInteraction.sheep.rest = Math.max(activeInteraction.sheep.rest, .25);
             }
         }
+        // Do not let an interaction retain a reference to a recycled sheep.
         function onHerdReplaced() {
             if (activeInteraction?.kind === INTERACTION_TYPE.SHEEP) {
                 stopInteraction();
@@ -8087,6 +8093,7 @@
                 source = URL.createObjectURL(createBitmapSource(original, x, y, width, height, scale));
                 sourceImage.src = source;
                 await sourceImage.decode();
+                // A newer cache request may have superseded this one during image decoding.
                 if (generation !== bitmapCacheGeneration) {
                     return false;
                 }
@@ -8119,8 +8126,10 @@
                 if (generation !== bitmapCacheGeneration) {
                     return false;
                 }
+                // Commit only after decoding succeeds; keep the original visible until then.
                 original.after(image);
                 bitmapCacheEntries.push({ original, image, display: original.style.display, url });
+                // Ownership of the URL passes to the cache entry; finally must not revoke it.
                 url = null;
                 original.style.display = 'none';
                 return true;
@@ -8132,10 +8141,12 @@
                 if (url) {
                     URL.revokeObjectURL(url);
                 }
+                // Release the temporary raster backing store on success, failure or cancellation.
                 canvas.width = canvas.height = 0;
             }
         }
         async function updateBitmapCache() {
+            // Invalidate pending asynchronous work before restoring the original SVG layers.
             const generation = ++bitmapCacheGeneration;
             const enabled = $('enableBitmapCache').checked;
             clearBitmapCache();
@@ -8430,6 +8441,7 @@
             if (frameRateCap && nowMs + FRAME_TOLERANCE_MS < nextFrameDeadlineMs) {
                 return false;
             }
+            // Keep the deadline cadence without replaying missed frames after a stall.
             if (frameRateCap) {
                 const step = MILLISECONDS_PER_SECOND / frameRateCap;
                 nextFrameDeadlineMs = nextFrameDeadlineMs ? Math.max(nextFrameDeadlineMs + step, nowMs) : nowMs + step;
@@ -8515,6 +8527,7 @@
         if (sceneX >= routePoints[routePoints.length - 1].x) {
             return routePoints[routePoints.length - 1].y;
         }
+        // Binary search the X-ordered samples, then interpolate between adjacent road points.
         let lowerIndex = 0;
         let upperIndex = routePoints.length - 1;
         while (upperIndex - lowerIndex > 1) {
@@ -8549,6 +8562,7 @@
             }
         },
         updateWindAndInteraction(deltaSeconds, nowMs, frameRateCap) {
+            // Wind renders less often than the main loop; retain elapsed simulation time.
             windUpdateBuffer.accumulate(deltaSeconds);
             if (animationScheduler.consumeScheduledUpdate(SUBSYSTEM.WIND, nowMs, frameRateCap)) {
                 windUpdateBuffer.flush();
@@ -8715,7 +8729,7 @@
 
     const angelSystem = Object.freeze({ update: updateAngelsAndDust });
 
-    // Coordinate scheduling, simulation and rendering; schedule exactly one successor.
+    // Coordinate scheduling, simulation and rendering; each successful frame path schedules one successor.
     function animationFrame(nowMs) {
         try {
             runAnimationFrame(nowMs);
@@ -8729,6 +8743,7 @@
         const meteorDeltaSeconds = performanceMonitor.updateClock(nowMs);
         atmosphereSystem.updateMeteors(meteorDeltaSeconds);
         performanceMonitor.countFrame();
+        // Hidden time must not become a movement delta or a backlog of scheduled updates.
         if (document.hidden) {
             performanceMonitor.suspendSampling(nowMs);
             animationScheduler.invalidate();
@@ -8759,6 +8774,7 @@
             const useBehindRoute = $('route').value === ROUTE_MODE.BEHIND;
             herdSystem.updateRouteLayers(useBothRoutes, useBehindRoute);
             herdSystem.advanceMovement(deltaSeconds, useBothRoutes, useBehindRoute);
+            // Commit joint transforms before actor lighting; discard pending writes on failure.
             poseBatch.begin();
             try {
                 herdSystem.updateActorPoses(restPoseUpdateDue, useBothRoutes, useBehindRoute);
