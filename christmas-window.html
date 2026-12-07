@@ -1338,7 +1338,7 @@
         }
     }
     svgFormattingWhitespace.forEach(node => node.remove());
-    const APP_VERSION = '1.48.8';
+    const APP_VERSION = '1.48.9';
     // Dynamic randomness: native by default; opt in with ?seed=123 before loading.
     // Fixed artwork streams retain their independent seeds.
     /**
@@ -2467,6 +2467,7 @@
     const STANDARD_PROFILE_FPS = 30;
     const STANDARD_WEATHER_RATE_HZ = 15;
     const FRAME_TOLERANCE_MS = .5;
+    /** @typedef {typeof SUBSYSTEM[keyof typeof SUBSYSTEM]} SubsystemKey */
     const SUBSYSTEM = Object.freeze({
         WALK: 'walk',
         CAMEL: 'camel',
@@ -4846,13 +4847,29 @@
             get playing() { return playing; },
             get timeSeconds() { return timeSeconds; },
             toggle() { playing = !playing; },
+            /**
+             * Resets the wall-clock baseline without advancing simulation time.
+             * @param {number} nowMs - Monotonic wall-clock timestamp in milliseconds.
+             * @returns {void}
+             */
             rebase(nowMs) { lastFrameTimeMs = nowMs; },
+            /**
+             * Consumes elapsed wall time, capped to prevent movement jumps.
+             * @param {number} nowMs - Monotonic wall-clock timestamp in milliseconds.
+             * @returns {number}
+             */
             consumeFrameDelta(nowMs) {
                 // Cap elapsed time after a stall so movement cannot jump across the scene.
                 const deltaSeconds = Math.min(MAX_FRAME_DELTA_SECONDS, (nowMs - lastFrameTimeMs) / MILLISECONDS_PER_SECOND);
                 lastFrameTimeMs = nowMs;
                 return deltaSeconds;
             },
+            /**
+             * Advances simulation time only while playing.
+             * @param {number} deltaSeconds - Elapsed wall-clock seconds.
+             * @param {number} playbackRate - Dimensionless playback multiplier.
+             * @returns {number}
+             */
             advance(deltaSeconds, playbackRate) {
                 const scaledDeltaSeconds = playing ? deltaSeconds * playbackRate : 0;
                 timeSeconds += scaledDeltaSeconds;
@@ -9950,10 +9967,16 @@
     // Optional native-resolution raster cache, preserving layer order.
     // Bitmap cache owns its resources and asynchronous generation counter.
     const bitmapCache = (() => {
+        /** @type {{original: SVGGraphicsElement, image: SVGImageElement, display: string, url: string}[]} */
         const bitmapCacheEntries = [];
         let bitmapCacheGeneration = 0;
         // SUBSECTION: Optional static bitmap cache
         // Cache only static layers, preserving their original paint order.
+        /**
+         * Serializes a static SVG layer and its transitive dependencies.
+         * @param {SVGGraphicsElement} originalLayer - Original static layer.
+         * @returns {Blob}
+         */
         function createBitmapSource(originalLayer, /** @type {BitmapSourceRegion} */ { sceneX, sceneY, width, height, rasterScale }) {
             const sourceSvg = document.createElementNS(ns, 'svg');
             sourceSvg.setAttribute('xmlns', ns);
@@ -9961,10 +9984,15 @@
             sourceSvg.setAttribute('height', String(height * rasterScale));
             sourceSvg.setAttribute('viewBox', `${sceneX} ${sceneY} ${width} ${height}`);
             const svgDefinitions = document.createElementNS(ns, 'defs');
-            const clonedLayer = originalLayer.cloneNode(true);
+            const clonedLayer = /** @type {SVGGraphicsElement} */ (originalLayer.cloneNode(true));
             sourceSvg.append(svgDefinitions, clonedLayer);
             const seenIds = new Set([...clonedLayer.querySelectorAll('[id]')].map(element => element.id));
             // Track visited reference IDs before descending to terminate cyclic SVG references.
+            /**
+             * Copies referenced definitions once, including cyclic references.
+             * @param {Element} node - Element whose references are traversed.
+             * @returns {void}
+             */
             function collectSvgDependencies(node) {
                 for (const element of [node, ...node.querySelectorAll('*')]) {
                     for (const attribute of element.attributes) {
@@ -9990,6 +10018,10 @@
             collectSvgDependencies(clonedLayer);
             return new Blob([new XMLSerializer().serializeToString(sourceSvg)], { type: 'image/svg+xml;charset=utf-8' });
         }
+        /**
+         * Restores originals and revokes owned object URLs.
+         * @returns {void}
+         */
         function clearBitmapCache() {
             for (const entry of bitmapCacheEntries) {
                 entry.image.remove();
@@ -9998,6 +10030,12 @@
             }
             bitmapCacheEntries.length = 0;
         }
+        /**
+         * Rasterizes and commits a layer only if its generation remains current.
+         * @param {SVGGraphicsElement} original - Original layer.
+         * @param {number} requestGeneration - Cache generation token.
+         * @returns {Promise<boolean>}
+         */
         async function cacheBitmapLayer(original, /** @type {BitmapCacheRegion} */ { x, y, width, height, scale }, requestGeneration) {
             const sourceImage = new Image();
             const canvas = document.createElement('canvas');
@@ -10018,7 +10056,7 @@
                     throw new Error('Bitmap cache: 2D canvas context unavailable');
                 }
                 context.drawImage(sourceImage, 0, 0);
-                const blob = await new Promise((resolve, reject) => canvas.toBlob(pngBlob => pngBlob ? resolve(pngBlob) : reject(Error('PNG fehlgeschlagen')), 'image/png'));
+                const blob = await /** @type {Promise<Blob>} */ (new Promise((resolve, reject) => canvas.toBlob(pngBlob => pngBlob ? resolve(pngBlob) : reject(Error('PNG fehlgeschlagen')), 'image/png')));
                 if (requestGeneration !== bitmapCacheGeneration) {
                     return false;
                 }
@@ -10060,6 +10098,10 @@
             }
         }
         let cacheStatus = 'SVG-Original aktiv';
+        /**
+         * Invalidates pending work and rebuilds the cache within the pixel budget.
+         * @returns {Promise<void>}
+         */
         async function updateBitmapCache() {
             // Invalidate pending asynchronous work before restoring the original SVG layers.
             const generation = ++bitmapCacheGeneration;
@@ -10384,7 +10426,7 @@
             return value == null || value === '' ? '–' : String(value).replace(/^(\d+)\.(\d+)$/, '$1,$2') + unit;
         }
         const fixedColumnKeys = Object.keys(PERFORMANCE_FIXED_COLUMNS);
-        const subsystemKeys = Object.keys(subsystemUpdateRatesHz);
+        const subsystemKeys = /** @type {SubsystemKey[]} */ (Object.keys(subsystemUpdateRatesHz));
         const summaryColumnKeys = Object.keys(PERFORMANCE_SUMMARY_COLUMNS);
         const subsystemColumnOffset = fixedColumnKeys.length;
         const summaryColumnOffset = subsystemColumnOffset + subsystemKeys.length;
@@ -10566,6 +10608,12 @@
     const frameDeadline = (() => {
         let nextFrameDeadlineMs = 0;
         // Advance the deadline only when a frame is eligible to render.
+        /**
+         * Admits a frame and advances its deadline without replaying missed frames.
+         * @param {number} nowMs - Monotonic wall-clock timestamp in milliseconds.
+         * @param {number} frameRateCapHz - Frame limit in hertz; zero disables the limit.
+         * @returns {boolean}
+         */
         function advanceFrameDeadline(nowMs, frameRateCapHz) {
             if (frameRateCapHz && nowMs + FRAME_TOLERANCE_MS < nextFrameDeadlineMs) {
                 return false;
@@ -10585,6 +10633,13 @@
 
     // SECTION: Frame scheduling and visibility culling
     // Conservative culling: padded bounds, no stall occlusion assumptions.
+    /**
+     * Tests padded horizontal bounds in scene SVG units.
+     * @param {number} x - Scene horizontal coordinate.
+     * @param {number} padding - Conservative horizontal margin.
+     * @param {number} leftBoundary - Left visible scene boundary.
+     * @returns {boolean}
+     */
     function isWithinVisibleBounds(x, padding, leftBoundary = WINDOW_MARGIN) {
         return x + padding >= leftBoundary && x - padding <= RIGHT_WINDOW_END;
     }
@@ -10592,10 +10647,19 @@
     // Scheduling state is separate from simulation state. Invalidation requests
     // a refresh; completeFrame clears it only after the admitted frame finishes.
     const animationScheduler = (() => {
+        /** @type {Partial<Record<SubsystemKey, number>>} */
         const nextUpdateDeadlinesMs = {};
+        /** @type {Record<string, number>} */
         const subsystemUpdateCounts = {};
         let forceRenderUpdate = true;
         let measurementEnabled = true;
+        /**
+         * Consumes a due subsystem update and records it when measurement is enabled.
+         * @param {SubsystemKey} subsystemKey - Scheduled subsystem.
+         * @param {number} nowMs - Monotonic wall-clock timestamp in milliseconds.
+         * @param {number} frameRateCapHz - Frame limit in hertz; zero disables the limit.
+         * @returns {boolean}
+         */
         function consumeScheduledUpdate(subsystemKey, nowMs, frameRateCapHz) {
             let updateRateHz = Math.min(frameRateCapHz || DEFAULT_UPDATE_RATE_HZ, subsystemUpdateRatesHz[subsystemKey]);
             if (frameRateCapHz === STANDARD_PROFILE_FPS && (subsystemKey === SUBSYSTEM.WIND || subsystemKey === SUBSYSTEM.CLOUD)) {
@@ -10610,13 +10674,28 @@
             countUpdate(subsystemKey);
             return true;
         }
+        /**
+         * Counts an update only while diagnostics are enabled.
+         * @param {SubsystemKey} subsystemKey - Updated subsystem.
+         * @returns {void}
+         */
         function countUpdate(subsystemKey) {
             if (!measurementEnabled) return;
             subsystemUpdateCounts[subsystemKey] = (subsystemUpdateCounts[subsystemKey] || 0) + 1;
         }
         return Object.freeze({
             consumeScheduledUpdate, countUpdate,
+            /**
+             * Enables or disables update counting.
+             * @param {boolean} enabled - Measurement state.
+             * @returns {void}
+             */
             setMeasurementEnabled(enabled) { measurementEnabled = enabled; },
+            /**
+             * Reads the current sample count.
+             * @param {SubsystemKey} subsystemKey - Measured subsystem.
+             * @returns {number}
+             */
             count(subsystemKey) { return subsystemUpdateCounts[subsystemKey] || 0; },
             resetCounts() { for (const subsystemKey in subsystemUpdateCounts) subsystemUpdateCounts[subsystemKey] = 0; },
             invalidate() { forceRenderUpdate = true; },
@@ -10700,12 +10779,22 @@
     const windUpdateBuffer = (() => {
         let accumulatedDeltaSeconds = 0;
         return Object.freeze({
+            /**
+             * Retains simulation time until the next wind update.
+             * @param {number} deltaSeconds - Elapsed simulation seconds.
+             * @returns {void}
+             */
             accumulate(deltaSeconds) { accumulatedDeltaSeconds += deltaSeconds; },
             flush() { updateWind(accumulatedDeltaSeconds); accumulatedDeltaSeconds = 0; },
             reset() { accumulatedDeltaSeconds = 0; }
         });
     })();
     const atmosphereSystem = Object.freeze({
+        /**
+         * Updates meteors using elapsed wall time while visible.
+         * @param {number} meteorDeltaSeconds - Elapsed wall-clock seconds while playing.
+         * @returns {void}
+         */
         updateMeteors(meteorDeltaSeconds) {
             if (!document.hidden) {
                 if (meteorState.isMeteorActive || meteorState.meteorClockSeconds + meteorDeltaSeconds >= meteorState.nextMeteorTimeSeconds) {
@@ -10714,6 +10803,13 @@
                 updateMeteors(meteorDeltaSeconds);
             }
         },
+        /**
+         * Buffers wind time and updates interactions before herd movement.
+         * @param {number} deltaSeconds - Elapsed simulation seconds.
+         * @param {number} nowMs - Monotonic wall-clock timestamp in milliseconds.
+         * @param {number} frameRateCapHz - Frame limit in hertz; zero disables the limit.
+         * @returns {void}
+         */
         updateWindAndInteraction(deltaSeconds, nowMs, frameRateCapHz) {
             // Wind renders less often than the main loop; retain elapsed simulation time.
             windUpdateBuffer.accumulate(deltaSeconds);
@@ -10722,6 +10818,14 @@
             }
             interactionController.update(deltaSeconds);
         },
+        /**
+         * Updates sky and ambient effects according to scheduling flags.
+         * @param {boolean} cloudUpdateDue - Whether the corresponding subsystem is due.
+         * @param {boolean} starUpdateDue - Whether the corresponding subsystem is due.
+         * @param {boolean} lightUpdateDue - Whether the corresponding subsystem is due.
+         * @param {boolean} restPoseUpdateDue - Whether the corresponding subsystem is due.
+         * @returns {void}
+         */
         updateSkyAndAmbientEffects(cloudUpdateDue, starUpdateDue, lightUpdateDue, restPoseUpdateDue) {
             setDisplayIfChanged($(DOM_ID.CLOUD_LAYER), $(DOM_ID.CLOUDS).checked ? '' : 'none');
             updateSky(cloudUpdateDue, starUpdateDue);
@@ -10757,6 +10861,12 @@
     }
 
     const herdSystem = Object.freeze({
+        /**
+         * Maintains route layer order and clipping.
+         * @param {boolean} useBothRoutes - Whether the route mode is active.
+         * @param {boolean} useBehindRoute - Whether the route mode is active.
+         * @returns {void}
+         */
         updateRouteLayers(useBothRoutes, useBehindRoute) {
             const walk = $(DOM_ID.DISTANT_WALKING_LAYER);
             if (useBehindRoute || useBothRoutes) {
@@ -10779,6 +10889,13 @@
             );
             setDisplayIfChanged($(DOM_ID.LEGACY_HILL_SHAPE), 'none');
         },
+        /**
+         * Advances herd movement and lifecycle.
+         * @param {number} deltaSeconds - Elapsed simulation seconds.
+         * @param {boolean} useBothRoutes - Whether the route mode is active.
+         * @param {boolean} useBehindRoute - Whether the route mode is active.
+         * @returns {void}
+         */
         advanceMovement(deltaSeconds, useBothRoutes, useBehindRoute) {
             if (herdState.herdWaitSeconds > 0) {
                 herdState.herdWaitSeconds -= deltaSeconds;
@@ -10794,6 +10911,13 @@
                 }
             }
         },
+        /**
+         * Updates stationary and walking poses before lighting.
+         * @param {boolean} restPoseUpdateDue - Whether the corresponding update or route mode is active.
+         * @param {boolean} useBothRoutes - Whether the corresponding update or route mode is active.
+         * @param {boolean} useBehindRoute - Whether the corresponding update or route mode is active.
+         * @returns {void}
+         */
         updateActorPoses(restPoseUpdateDue, useBothRoutes, useBehindRoute) {
             for (const subsystemKey of [SUBSYSTEM.WALK, SUBSYSTEM.CAMEL]) {
                 animationScheduler.countUpdate(subsystemKey);
@@ -10837,6 +10961,11 @@
     });
 
     const lightingSystem = Object.freeze({
+        /**
+         * Updates the Bethlehem star on the lighting cadence.
+         * @param {boolean} lightUpdateDue - Whether lighting is due.
+         * @returns {void}
+         */
         updateStar(lightUpdateDue) {
             if (lightUpdateDue) {
                 const eventBrightness = BETHLEHEM_INNER_EVENT_GAIN * interactionController.envelope(INTERACTION_TYPE.STAR, 0, BETHLEHEM_EVENT_DURATION_SECONDS);
@@ -10867,6 +10996,11 @@
                 }
             }
         },
+        /**
+         * Updates local actor lighting after pose writes.
+         * @param {boolean} lightUpdateDue - Whether lighting is due.
+         * @returns {void}
+         */
         updateActors(lightUpdateDue) {
             if (lightUpdateDue) {
                 updateLanternGroundGlow();
@@ -10885,6 +11019,12 @@
     });
 
     const frameStatusSystem = Object.freeze({
+        /**
+         * Refreshes playback and diagnostic status when due.
+         * @param {boolean} statusUpdateDue - Whether status is due.
+         * @param {number} rate - Dimensionless playback multiplier.
+         * @returns {void}
+         */
         update(statusUpdateDue, rate) {
             if (statusUpdateDue) {
                 $(DOM_ID.WINDOW_RATE_TEXT).value = rate.toFixed(1) + '×';
@@ -10896,6 +11036,11 @@
     const angelSystem = Object.freeze({ update: updateAngelsAndDust });
 
     // Coordinate scheduling, simulation and rendering; each successful frame path schedules one successor.
+    /**
+     * Handles unexpected frame errors and stops scheduling on failure.
+     * @param {number} nowMs - Monotonic wall-clock timestamp in milliseconds.
+     * @returns {void}
+     */
     function animationFrame(nowMs) {
         try {
             runAnimationFrame(nowMs);
@@ -10910,6 +11055,11 @@
     }
     // Dependency order: interaction speed before herd movement, actor poses before
     // local lighting, and subsystem counters before performance sampling.
+    /**
+     * Coordinates frame admission, simulation, rendering and sampling in dependency order.
+     * @param {number} nowMs - Monotonic wall-clock timestamp in milliseconds.
+     * @returns {void}
+     */
     function runAnimationFrame(nowMs) {
         const meteorDeltaSeconds = performanceMonitor.updateClock(nowMs);
         atmosphereSystem.updateMeteors(meteorDeltaSeconds);
@@ -11052,6 +11202,10 @@
         }));
         selectCategory(categories[0]);
     }
+    /**
+     * Binds controls and schedules the first animation frame.
+     * @returns {void}
+     */
     function initializeApplication() {
         const versionLabel = `V${APP_VERSION}`;
         $(DOM_ID.APPLICATION_VERSION).textContent = versionLabel;
