@@ -686,7 +686,7 @@
         }
     }
     svgFormattingWhitespace.forEach(node => node.remove());
-    const APP_VERSION = '1.46.94';
+    const APP_VERSION = '1.46.95';
     // Dynamic randomness: native by default; opt in with ?seed=123 before loading.
     // Fixed artwork streams retain their independent seeds.
     function createSeededRandom(seed) {
@@ -6639,8 +6639,14 @@
         }
     }
     // Manual interaction controls delegate to the interaction controller.
-    $('startTestEvent').onclick = () => interactionController.startManual($('interactionSelection').value);
-    $('stopTestEvent').onclick = interactionController.stop;
+    function bindInteractionControls() {
+        $('startTestEvent').onclick = startSelectedInteraction;
+        $('stopTestEvent').onclick = interactionController.stop;
+        $('startTestMeteor').onclick = triggerTestMeteor;
+    }
+    function startSelectedInteraction() {
+        interactionController.startManual($('interactionSelection').value);
+    }
     // Fixed, seeded landscape details; never reparent moving actors.
     (() => {
         const svg = $('windowSvg');
@@ -7299,21 +7305,26 @@
         dustState.nextDustTimeSeconds = simulationClock.timeSeconds + EVENT_TIMING.dustRepeatMin + nextSceneRandom() * EVENT_TIMING.dustRepeatRange;
     }
     // Weather controls coordinate checkbox state with weather commands.
-    $('enableSteadyWind').onchange = () => {
+    function handleSteadyWindChange() {
         if ($('enableSteadyWind').checked) {
             $('enableWind').checked = true;
         }
-    };
-    $('startWindGust').onclick = () => {
+    }
+    function handleManualWindGust() {
         $('enableSteadyWind').checked = false;
         $('enableWind').checked = true;
         startWindGust();
-    };
-    $('startDustDevil').onclick = () => {
+    }
+    function handleManualDustDevil() {
         $('enableWind').checked = true;
         startWindGust();
         startDustDevil();
-    };
+    }
+    function bindWeatherControls() {
+        $('enableSteadyWind').onchange = handleSteadyWindChange;
+        $('startWindGust').onclick = handleManualWindGust;
+        $('startDustDevil').onclick = handleManualDustDevil;
+    }
     // Wind rendering caches are private to this subsystem.
     const { setCachedWindTransform, getOrCreateWindMetadata } = (() => {
         const windMetadataCache = new WeakMap();
@@ -7823,7 +7834,9 @@
         });
     })();
     // Cache control delegates resource ownership to the bitmap subsystem.
-    $('enableBitmapCache').onchange = bitmapCache.update;
+    function bindBitmapCacheControls() {
+        $('enableBitmapCache').onchange = bitmapCache.update;
+    }
     // Private diagnostics state; frame pacing remains owned by the scheduler.
     const performanceMonitor = (() => {
         let animationFrameCount = 0;
@@ -7914,12 +7927,16 @@
             $('perfStats').textContent = 'Messung läuft …';
         }
         // Diagnostic controls remain private to the performance monitor.
-        $('perfProfile').onchange = resetPerformanceMetrics;
-        $('perfReset').onclick = resetPerformanceMetrics;
-        $('perfOn').onchange = () => {
+        function handlePerformanceToggle() {
             $('perfStats').style.display = $('perfOn').checked ? '' : 'none';
             resetPerformanceMetrics();
-        };
+        }
+        function bindControls() {
+            $('perfProfile').onchange = resetPerformanceMetrics;
+            $('perfReset').onclick = resetPerformanceMetrics;
+            $('perfOn').onchange = handlePerformanceToggle;
+            $('perfExport').onclick = exportPerformanceCsv;
+        }
         function recordPerformanceSample(nowMs, cpuDurationMs) {
             if (!$('perfOn').checked) {
                 return;
@@ -7991,7 +8008,7 @@
             sampleFrameIntervalsMs = [];
         }
         // The export URL is temporary and revoked after the download is initiated.
-        $('perfExport').onclick = () => {
+        function exportPerformanceCsv() {
             const csv = ['Zeit,Profil_FPS,Updates_FPS,JS_Mittel_ms,JS_Max_ms,Intervall_P95_ms,SVG_Elemente,JS_Heap_MB,Laternen,Figurenfilter,Wandergruppen,Version,RAF_Hz,LongTasks,LongTasks_ms,Screen_W,Screen_H,DPR,Vollbild,Bitmap_Ebenen,' + Object.keys(subsystemUpdateRates).join(',') + ',Aktiv_s,Pause_s,Unterbrechung_s,Lange_Luecken,Pausen,Sternschnuppen,Verwaiste_Laternen,Verwaiste_Gruppenfiguren', ...Array.from({ length: sampleRows.length }, (_, i) => sampleRows[(performanceRingHead + i) % sampleRows.length].join(','))].join('\n');
             const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv' }));
             const a = document.createElement('a');
@@ -8003,7 +8020,7 @@
             finally {
                 setTimeout(() => URL.revokeObjectURL(url), 1000);
             }
-        };
+        }
         // The animation loop reports lifecycle events without accessing counters.
         function countFrame() {
             if (!document.hidden && $('perfOn').checked) {
@@ -8024,7 +8041,7 @@
         }
         return Object.freeze({
             updateClock: updateSimulationClock, record: recordPerformanceSample,
-            countFrame, suspendSampling, countPause
+            countFrame, suspendSampling, countPause, bindControls
         });
     })();
     const frameDeadline = (() => {
@@ -8082,8 +8099,7 @@
             completeFrame() { forceRenderUpdate = false; }
         });
     })();
-    // Delegated control events invalidate the next scene update, including
-    // controls created or moved later during UI initialization.
+    // Delegated events from the static control panel invalidate the next scene update.
     function requestSceneUpdate() {
         animationScheduler.invalidate();
     }
@@ -8418,9 +8434,12 @@
     // Scene resources above are initialized in painter order. Bind controls only
     // after all subsystems exist, then schedule the first animation frame.
     function initializeApplication() {
+        bindInteractionControls();
+        bindWeatherControls();
+        bindBitmapCacheControls();
+        performanceMonitor.bindControls();
         bindSceneInvalidationEvents();
         bindPlaybackControls();
-        $('startTestMeteor').onclick = triggerTestMeteor;
         requestAnimationFrame(animationFrame);
     }
     initializeApplication();
