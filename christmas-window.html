@@ -853,7 +853,7 @@
         }
     }
     svgFormattingWhitespace.forEach(node => node.remove());
-    const APP_VERSION = '1.46.127';
+    const APP_VERSION = '1.46.127.1';
     // Dynamic randomness: native by default; opt in with ?seed=123 before loading.
     // Fixed artwork streams retain their independent seeds.
     function createSeededRandom(seed) {
@@ -1932,7 +1932,7 @@
         STAR: 'star',
         STATUS: 'status',
     });
-    const subsystemUpdateRates = Object.freeze({
+    const subsystemUpdateRatesHz = Object.freeze({
         [SUBSYSTEM.WALK]: 60,
         [SUBSYSTEM.CAMEL]: 60,
         [SUBSYSTEM.METEOR]: 60,
@@ -2082,7 +2082,7 @@
     const SHEPHERD_SWING_FRACTION = Math.round((1 - SHEPHERD_STANCE_FRACTION) * 100) / 100;
     const SHEPHERD_HEEL_PHASE_END = .12;
     const SHEPHERD_TOE_PHASE_START = .52;
-    const SHEPHERD_TOE_PHASE_DURATION = Math.round((SHEPHERD_STANCE_FRACTION - SHEPHERD_TOE_PHASE_START) * 100) / 100;
+    const SHEPHERD_TOE_PHASE_SPAN = Math.round((SHEPHERD_STANCE_FRACTION - SHEPHERD_TOE_PHASE_START) * 100) / 100;
     const SHEPHERD_HEEL_ANGLE_DEGREES = -9;
     const SHEPHERD_TOE_ANGLE_DEGREES = 12;
     const SHEPHERD_STAFF_LIFT = 8;
@@ -2251,8 +2251,8 @@
     const BETHLEHEM_RAY_GAIN = .13;
     const BETHLEHEM_STABLE_GLOW_BASE = .78;
     const BETHLEHEM_STABLE_GLOW_GAIN = .12;
-    const STAR_TWINKLE_BASE_RATE = .4;
-    const STAR_TWINKLE_RATE_STEP = .1;
+    const STAR_TWINKLE_BASE_RATE_RADIANS_PER_SECOND = .4;
+    const STAR_TWINKLE_RATE_STEP_RADIANS_PER_SECOND = .1;
     const STAR_TWINKLE_RATE_VARIANTS = 7;
     const STAR_TWINKLE_PHASE_STEP_RADIANS = 2;
     // Stationary grazing sheep: rates in radians per second, angles in degrees.
@@ -2462,15 +2462,15 @@
     function createSvgCircle(parent, cx, cy, radius, fill) {
         return createSvgElement('circle', { cx, cy, r: radius, fill }, parent);
     }
-    function transformBodyPart(context, partName, rotationAngle = 0, offsetX = 0, offsetY = 0, scaleX = 1, scaleY = 1) {
+    function transformBodyPart(context, partName, rotationAngleDegrees = 0, offsetX = 0, offsetY = 0, scaleX = 1, scaleY = 1) {
         const bodyPart = context.bodyParts[partName];
         if (bodyPart) {
-            if (poseBatch.active && rotationAngle === 0 && offsetX === 0 && offsetY === 0 && scaleX === 1 && scaleY === 1) {
+            if (poseBatch.active && rotationAngleDegrees === 0 && offsetX === 0 && offsetY === 0 && scaleX === 1 && scaleY === 1) {
                 poseBatch.enqueue(bodyPart.element, null);
                 return;
             }
             // SVG applies the rightmost transform first: move to pivot, scale, rotate, restore, then offset.
-            const transform = `translate(${offsetX} ${offsetY}) translate(${bodyPart.pivotX} ${bodyPart.pivotY}) rotate(${rotationAngle}) scale(${scaleX} ${scaleY}) translate(${-bodyPart.pivotX} ${-bodyPart.pivotY})`;
+            const transform = `translate(${offsetX} ${offsetY}) translate(${bodyPart.pivotX} ${bodyPart.pivotY}) rotate(${rotationAngleDegrees}) scale(${scaleX} ${scaleY}) translate(${-bodyPart.pivotX} ${-bodyPart.pivotY})`;
             if (poseBatch.active) {
                 poseBatch.enqueue(bodyPart.element, transform);
             }
@@ -2508,37 +2508,37 @@
             isAnimal: isAnimal
         });
     }
-    function drawSheepLeg(legRig, hipAngle, kneeAngle, footAngle) {
-        const { x, y, upperLegLength: l1, lowerLegLength: l2 } = legRig;
-        const a = hipAngle;
-        const b = hipAngle + kneeAngle;
-        const A = [x, y];
-        const B = [x - l1 * Math.sin(a), y + l1 * Math.cos(a)];
-        const C = [B[0] - l2 * Math.sin(b), B[1] + l2 * Math.cos(b)];
-        const n1 = [Math.cos(a), Math.sin(a)];
-        const n2 = [Math.cos(b), Math.sin(b)];
-        const nx = n1[0] + n2[0];
-        const ny = n1[1] + n2[1];
-        const len = Math.hypot(nx, ny) || 1;
-        const n = [nx / len, ny / len];
+    function drawSheepLeg(legRig, hipAngleRadians, kneeAngleRadians, footAngleRadians) {
+        const { x, y, upperLegLength: upperLegLength, lowerLegLength: lowerLegLength } = legRig;
+        const upperAngleRadians = hipAngleRadians;
+        const lowerAngleRadians = hipAngleRadians + kneeAngleRadians;
+        const hipPoint = [x, y];
+        const kneePoint = [x - upperLegLength * Math.sin(upperAngleRadians), y + upperLegLength * Math.cos(upperAngleRadians)];
+        const hoofPoint = [kneePoint[0] - lowerLegLength * Math.sin(lowerAngleRadians), kneePoint[1] + lowerLegLength * Math.cos(lowerAngleRadians)];
+        const upperNormal = [Math.cos(upperAngleRadians), Math.sin(upperAngleRadians)];
+        const lowerNormal = [Math.cos(lowerAngleRadians), Math.sin(lowerAngleRadians)];
+        const normalX = upperNormal[0] + lowerNormal[0];
+        const normalY = upperNormal[1] + lowerNormal[1];
+        const normalLength = Math.hypot(normalX, normalY) || 1;
+        const jointNormal = [normalX / normalLength, normalY / normalLength];
         const offsetPoint = (p, v, w) => [p[0] + v[0] * w, p[1] + v[1] * w];
         const formatPoint = p => p.map(v => v.toFixed(2)).join(' ');
         const mix = (p, q, t) => [p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t];
-        const top = legRig.legIndex < 2 ? 12 : 15;
-        const mid = legRig.legIndex < 2 ? 6.3 : 7.5;
-        const low = 5.1;
+        const upperHalfWidth = legRig.legIndex < 2 ? 12 : 15;
+        const kneeHalfWidth = legRig.legIndex < 2 ? 6.3 : 7.5;
+        const hoofHalfWidth = 5.1;
         const side = (sign) => [
-            offsetPoint(A, n1, sign * top),
-            offsetPoint(mix(A, B, .45), n1, sign * (top * .72)),
-            offsetPoint(B, n, sign * mid),
-            offsetPoint(mix(B, C, .48), n2, sign * 5.5),
-            offsetPoint(C, n2, sign * low)
+            offsetPoint(hipPoint, upperNormal, sign * upperHalfWidth),
+            offsetPoint(mix(hipPoint, kneePoint, .45), upperNormal, sign * (upperHalfWidth * .72)),
+            offsetPoint(kneePoint, jointNormal, sign * kneeHalfWidth),
+            offsetPoint(mix(kneePoint, hoofPoint, .48), lowerNormal, sign * 5.5),
+            offsetPoint(hoofPoint, lowerNormal, sign * hoofHalfWidth)
         ];
         const L = side(-1);
         const R = side(1);
         legRig.skin.setAttribute('d', `M ${formatPoint(L[0])} Q ${formatPoint(L[1])} ${formatPoint(mix(L[1], L[2], .75))} Q ${formatPoint(L[2])} ${formatPoint(mix(L[2], L[3], .45))} Q ${formatPoint(L[3])} ${formatPoint(L[4])} L ${formatPoint(R[4])} Q ${formatPoint(R[3])} ${formatPoint(mix(R[2], R[3], .45))} Q ${formatPoint(R[2])} ${formatPoint(mix(R[1], R[2], .75))} Q ${formatPoint(R[1])} ${formatPoint(R[0])} Z`);
-        legRig.light.setAttribute('d', `M ${formatPoint(offsetPoint(mix(A, B, .55), n1, -3))} Q ${formatPoint(offsetPoint(B, n, -2))} ${formatPoint(offsetPoint(mix(B, C, .75), n2, -2))}`);
-        const formatHoofPoint = (u, v) => formatPoint([C[0] + u * Math.cos(footAngle) - v * Math.sin(footAngle), C[1] + u * Math.sin(footAngle) + v * Math.cos(footAngle)]);
+        legRig.light.setAttribute('d', `M ${formatPoint(offsetPoint(mix(hipPoint, kneePoint, .55), upperNormal, -3))} Q ${formatPoint(offsetPoint(kneePoint, jointNormal, -2))} ${formatPoint(offsetPoint(mix(kneePoint, hoofPoint, .75), lowerNormal, -2))}`);
+        const formatHoofPoint = (u, v) => formatPoint([hoofPoint[0] + u * Math.cos(footAngleRadians) - v * Math.sin(footAngleRadians), hoofPoint[1] + u * Math.sin(footAngleRadians) + v * Math.cos(footAngleRadians)]);
         legRig.hoof.setAttribute('d', `M ${formatHoofPoint(-5.5, -6)} Q ${formatHoofPoint(0, -8)} ${formatHoofPoint(5.5, -6)} L ${formatHoofPoint(8, 0)} Q ${formatHoofPoint(8, 3)} ${formatHoofPoint(5, 3)} L ${formatHoofPoint(-6, 3)} Q ${formatHoofPoint(-8, 2)} ${formatHoofPoint(-7, 0)} Z`);
         legRig.split.setAttribute('d', `M ${formatHoofPoint(2, 0)} L ${formatHoofPoint(2, 3)}`);
     }
@@ -3701,7 +3701,7 @@
                 if (gaitPhase < SHEPHERD_HEEL_PHASE_END) {
                     footAngleDegrees = SHEPHERD_HEEL_ANGLE_DEGREES * (1 - gaitPhase / SHEPHERD_HEEL_PHASE_END);
                 } else if (gaitPhase > SHEPHERD_TOE_PHASE_START && gaitPhase < SHEPHERD_STANCE_FRACTION) {
-                    footAngleDegrees = SHEPHERD_TOE_ANGLE_DEGREES * (gaitPhase - SHEPHERD_TOE_PHASE_START) / SHEPHERD_TOE_PHASE_DURATION;
+                    footAngleDegrees = SHEPHERD_TOE_ANGLE_DEGREES * (gaitPhase - SHEPHERD_TOE_PHASE_START) / SHEPHERD_TOE_PHASE_SPAN;
                 } else if (gaitPhase > SHEPHERD_STANCE_FRACTION) {
                     footAngleDegrees = SHEPHERD_TOE_ANGLE_DEGREES * Math.cos(Math.PI * swingProgress);
                 }
@@ -5697,7 +5697,7 @@
                 if (star === meteorElement) {
                     continue;
                 }
-                star.setAttribute('opacity', active ? STAR_TWINKLE_BASE + STAR_TWINKLE_AMPLITUDE * Math.sin(simulationClock.timeSeconds * (STAR_TWINKLE_BASE_RATE + starIndex % STAR_TWINKLE_RATE_VARIANTS * STAR_TWINKLE_RATE_STEP) + starIndex++ * STAR_TWINKLE_PHASE_STEP_RADIANS) : STAR_IDLE_BRIGHTNESS);
+                star.setAttribute('opacity', active ? STAR_TWINKLE_BASE + STAR_TWINKLE_AMPLITUDE * Math.sin(simulationClock.timeSeconds * (STAR_TWINKLE_BASE_RATE_RADIANS_PER_SECOND + starIndex % STAR_TWINKLE_RATE_VARIANTS * STAR_TWINKLE_RATE_STEP_RADIANS_PER_SECOND) + starIndex++ * STAR_TWINKLE_PHASE_STEP_RADIANS) : STAR_IDLE_BRIGHTNESS);
             }
         }
         if (restPoseUpdateDue) {
@@ -6388,8 +6388,8 @@
         }
     }
     // Rough rope lashings and uneven wooden pegs at the joints.
-    for (let [x, y, angle] of [[250, 580, -7], [834, 570, 8], [526, 574, -4], [270, 616, -42], [811, 611, 43]]) {
-        const g = createSvgElement('g', { transform: `translate(${x} ${y}) rotate(${angle})` }, stableRoofGroup);
+    for (let [x, y, angleDegrees] of [[250, 580, -7], [834, 570, 8], [526, 574, -4], [270, 616, -42], [811, 611, 43]]) {
+        const g = createSvgElement('g', { transform: `translate(${x} ${y}) rotate(${angleDegrees})` }, stableRoofGroup);
         for (let j = 0; j < 5; j++) {
             const yy = -10 + j * 4;
             drawTimberLine(g, `M -16 ${yy} Q -3 ${yy + 6} 16 ${yy - 2}`, COLORS.stableArchitecture.ropeShadow, 4, .85);
@@ -8719,8 +8719,8 @@
         function collectPerformanceRow(sampleDurationMs) {
             const fps = sampleFrameCount * MILLISECONDS_PER_SECOND / sampleDurationMs;
             const meanCpuMs = sampleCpuTotalMs / sampleFrameCount;
-            const sortedFrameIntervals = sampleFrameIntervalsMs.slice().sort((leftInterval, rightInterval) => leftInterval - rightInterval);
-            const frameIntervalP95Ms = sortedFrameIntervals[Math.max(0, Math.ceil(sortedFrameIntervals.length * PERFORMANCE_INTERVAL_PERCENTILE) - 1)] || 0;
+            const sortedFrameIntervalsMs = sampleFrameIntervalsMs.slice().sort((leftIntervalMs, rightIntervalMs) => leftIntervalMs - rightIntervalMs);
+            const frameIntervalP95Ms = sortedFrameIntervalsMs[Math.max(0, Math.ceil(sortedFrameIntervalsMs.length * PERFORMANCE_INTERVAL_PERCENTILE) - 1)] || 0;
             const svgNodeCount = $(DOM_ID.WINDOW_SVG).getElementsByTagName('*').length;
             const usedHeapBytes = /** @type {Performance & {memory?: {usedJSHeapSize: number}}} */ (performance).memory?.usedJSHeapSize;
             const row = [
@@ -8744,7 +8744,7 @@
                 window.devicePixelRatio,
                 document.fullscreenElement ? 1 : 0,
                 bitmapCache.size,
-                ...Object.keys(subsystemUpdateRates).map(subsystemKey => (animationScheduler.count(subsystemKey) * MILLISECONDS_PER_SECOND / sampleDurationMs).toFixed(1))
+                ...Object.keys(subsystemUpdateRatesHz).map(subsystemKey => (animationScheduler.count(subsystemKey) * MILLISECONDS_PER_SECOND / sampleDurationMs).toFixed(1))
             ];
             row.push(
                 activeSeconds.toFixed(3),
@@ -8795,7 +8795,7 @@
         ));
         const PERFORMANCE_CSV_HEADER = [
             ...Object.values(PERFORMANCE_FIXED_COLUMNS),
-            ...Object.keys(subsystemUpdateRates),
+            ...Object.keys(subsystemUpdateRatesHz),
             'Aktiv_s',
             'Pause_s',
             'Unterbrechung_s',
@@ -8806,7 +8806,7 @@
             'Verwaiste_Gruppenfiguren',
         ].join(',');
         function displayPerformanceRow(row, sampleDurationMs) {
-            $(DOM_ID.PERF_STATS).textContent = `Szenenupdates: ${row[PERFORMANCE_COLUMN.UPDATE_FPS]} FPS\nJS pro Update: ${row[PERFORMANCE_COLUMN.MEAN_CPU_MS]} ms\nJS Maximum: ${row[PERFORMANCE_COLUMN.MAX_CPU_MS]} ms\nUpdateabstand P95: ${row[PERFORMANCE_COLUMN.INTERVAL_P95_MS]} ms\nSVG-Elemente: ${row[PERFORMANCE_COLUMN.SVG_NODE_COUNT]}\nJS-Heap: ${row[PERFORMANCE_COLUMN.HEAP_MIB] !== '' ? row[PERFORMANCE_COLUMN.HEAP_MIB] + ' MB' : 'nicht verfügbar'}\nAusgabe: ${SCENE_WIDTH} × ${SCENE_HEIGHT} (SVG)\nLaternen: ${row[PERFORMANCE_COLUMN.LAMP_COUNT]} · Figurenfilter: ${row[PERFORMANCE_COLUMN.ACTOR_FILTER_COUNT]}\nWandergruppen: ${row[PERFORMANCE_COLUMN.HERD_COUNT]}\nMesspunkte: ${sampleRows.length}\nBrowser-rAF: ${row[PERFORMANCE_COLUMN.RAF_HZ].toFixed(1)} Hz · Long Tasks: ${isLongTaskObserverAvailable ? row[PERFORMANCE_COLUMN.LONG_TASK_COUNT] : "n/a"}\nBitmap-Ebenen: ${row[PERFORMANCE_COLUMN.BITMAP_LAYER_COUNT]}\nAktiv: ${activeSeconds.toFixed(1)} s · Pause: ${pausedSeconds.toFixed(1)} s · Unterbrechung: ${interruptedSeconds.toFixed(1)} s\nSternschnuppen: ${meteorState.meteorCount - initialMeteorCount} · ${meteorState.isMeteorActive ? "aktiv" : !$(DOM_ID.STARS_ON).checked ? "deaktiviert" : "nächste in " + Math.ceil(Math.max(0, meteorState.nextMeteorTimeSeconds - meteorState.meteorClockSeconds)) + " s"} · Lange Lücken: ${longGapCount}\nGruppenupdates/s: ${Object.keys(subsystemUpdateRates).map(subsystemKey => subsystemKey + ': ' + (animationScheduler.count(subsystemKey) * MILLISECONDS_PER_SECOND / sampleDurationMs).toFixed(1)).join(' · ')}`;
+            $(DOM_ID.PERF_STATS).textContent = `Szenenupdates: ${row[PERFORMANCE_COLUMN.UPDATE_FPS]} FPS\nJS pro Update: ${row[PERFORMANCE_COLUMN.MEAN_CPU_MS]} ms\nJS Maximum: ${row[PERFORMANCE_COLUMN.MAX_CPU_MS]} ms\nUpdateabstand P95: ${row[PERFORMANCE_COLUMN.INTERVAL_P95_MS]} ms\nSVG-Elemente: ${row[PERFORMANCE_COLUMN.SVG_NODE_COUNT]}\nJS-Heap: ${row[PERFORMANCE_COLUMN.HEAP_MIB] !== '' ? row[PERFORMANCE_COLUMN.HEAP_MIB] + ' MB' : 'nicht verfügbar'}\nAusgabe: ${SCENE_WIDTH} × ${SCENE_HEIGHT} (SVG)\nLaternen: ${row[PERFORMANCE_COLUMN.LAMP_COUNT]} · Figurenfilter: ${row[PERFORMANCE_COLUMN.ACTOR_FILTER_COUNT]}\nWandergruppen: ${row[PERFORMANCE_COLUMN.HERD_COUNT]}\nMesspunkte: ${sampleRows.length}\nBrowser-rAF: ${row[PERFORMANCE_COLUMN.RAF_HZ].toFixed(1)} Hz · Long Tasks: ${isLongTaskObserverAvailable ? row[PERFORMANCE_COLUMN.LONG_TASK_COUNT] : "n/a"}\nBitmap-Ebenen: ${row[PERFORMANCE_COLUMN.BITMAP_LAYER_COUNT]}\nAktiv: ${activeSeconds.toFixed(1)} s · Pause: ${pausedSeconds.toFixed(1)} s · Unterbrechung: ${interruptedSeconds.toFixed(1)} s\nSternschnuppen: ${meteorState.meteorCount - initialMeteorCount} · ${meteorState.isMeteorActive ? "aktiv" : !$(DOM_ID.STARS_ON).checked ? "deaktiviert" : "nächste in " + Math.ceil(Math.max(0, meteorState.nextMeteorTimeSeconds - meteorState.meteorClockSeconds)) + " s"} · Lange Lücken: ${longGapCount}\nGruppenupdates/s: ${Object.keys(subsystemUpdateRatesHz).map(subsystemKey => subsystemKey + ': ' + (animationScheduler.count(subsystemKey) * MILLISECONDS_PER_SECOND / sampleDurationMs).toFixed(1)).join(' · ')}`;
         }
         // The export URL is temporary and revoked after the download is initiated.
         function exportPerformanceCsv() {
@@ -8848,13 +8848,13 @@
     const frameDeadline = (() => {
         let nextFrameDeadlineMs = 0;
         // Advance the deadline only when a frame is eligible to render.
-        function advanceFrameDeadline(nowMs, frameRateCap) {
-            if (frameRateCap && nowMs + FRAME_TOLERANCE_MS < nextFrameDeadlineMs) {
+        function advanceFrameDeadline(nowMs, frameRateCapHz) {
+            if (frameRateCapHz && nowMs + FRAME_TOLERANCE_MS < nextFrameDeadlineMs) {
                 return false;
             }
             // Keep the deadline cadence without replaying missed frames after a stall.
-            if (frameRateCap) {
-                const frameIntervalMs = MILLISECONDS_PER_SECOND / frameRateCap;
+            if (frameRateCapHz) {
+                const frameIntervalMs = MILLISECONDS_PER_SECOND / frameRateCapHz;
                 nextFrameDeadlineMs = nextFrameDeadlineMs ? Math.max(nextFrameDeadlineMs + frameIntervalMs, nowMs) : nowMs + frameIntervalMs;
             }
             else {
@@ -8877,9 +8877,9 @@
         const nextUpdateDeadlinesMs = {};
         const subsystemUpdateCounts = {};
         let forceRenderUpdate = true;
-        function consumeScheduledUpdate(subsystemKey, nowMs, frameRateCap) {
-            let updateRateHz = Math.min(frameRateCap || DEFAULT_UPDATE_RATE_HZ, subsystemUpdateRates[subsystemKey]);
-            if (frameRateCap === STANDARD_PROFILE_FPS && (subsystemKey === SUBSYSTEM.WIND || subsystemKey === SUBSYSTEM.CLOUD)) {
+        function consumeScheduledUpdate(subsystemKey, nowMs, frameRateCapHz) {
+            let updateRateHz = Math.min(frameRateCapHz || DEFAULT_UPDATE_RATE_HZ, subsystemUpdateRatesHz[subsystemKey]);
+            if (frameRateCapHz === STANDARD_PROFILE_FPS && (subsystemKey === SUBSYSTEM.WIND || subsystemKey === SUBSYSTEM.CLOUD)) {
                 updateRateHz = STANDARD_WEATHER_RATE_HZ;
             }
             const intervalMs = MILLISECONDS_PER_SECOND / updateRateHz;
@@ -8982,10 +8982,10 @@
                 updateMeteors(meteorDeltaSeconds);
             }
         },
-        updateWindAndInteraction(deltaSeconds, nowMs, frameRateCap) {
+        updateWindAndInteraction(deltaSeconds, nowMs, frameRateCapHz) {
             // Wind renders less often than the main loop; retain elapsed simulation time.
             windUpdateBuffer.accumulate(deltaSeconds);
-            if (animationScheduler.consumeScheduledUpdate(SUBSYSTEM.WIND, nowMs, frameRateCap)) {
+            if (animationScheduler.consumeScheduledUpdate(SUBSYSTEM.WIND, nowMs, frameRateCapHz)) {
                 windUpdateBuffer.flush();
             }
             interactionController.update(deltaSeconds);
@@ -9182,8 +9182,8 @@
             requestAnimationFrame(animationFrame);
             return;
         }
-        const frameRateCap = +$(DOM_ID.PERF_PROFILE).value;
-        if (!frameDeadline.advance(nowMs, frameRateCap)) {
+        const frameRateCapHz = +$(DOM_ID.PERF_PROFILE).value;
+        if (!frameDeadline.advance(nowMs, frameRateCapHz)) {
             requestAnimationFrame(animationFrame);
             return;
         }
@@ -9192,13 +9192,13 @@
         {
             const rate = +$(DOM_ID.WINDOW_RATE).value;
             deltaSeconds = simulationClock.advance(deltaSeconds, rate);
-            const restPoseUpdateDue = animationScheduler.consumeScheduledUpdate(SUBSYSTEM.REST_POSE, nowMs, frameRateCap);
-            const lightUpdateDue = animationScheduler.consumeScheduledUpdate(SUBSYSTEM.LIGHTING, nowMs, frameRateCap);
-            const starUpdateDue = animationScheduler.consumeScheduledUpdate(SUBSYSTEM.STAR, nowMs, frameRateCap);
-            const cloudUpdateDue = animationScheduler.consumeScheduledUpdate(SUBSYSTEM.CLOUD, nowMs, frameRateCap);
-            const angelUpdateDue = animationScheduler.consumeScheduledUpdate(SUBSYSTEM.ANGEL, nowMs, frameRateCap);
-            const statusUpdateDue = animationScheduler.consumeScheduledUpdate(SUBSYSTEM.STATUS, nowMs, frameRateCap);
-            atmosphereSystem.updateWindAndInteraction(deltaSeconds, nowMs, frameRateCap);
+            const restPoseUpdateDue = animationScheduler.consumeScheduledUpdate(SUBSYSTEM.REST_POSE, nowMs, frameRateCapHz);
+            const lightUpdateDue = animationScheduler.consumeScheduledUpdate(SUBSYSTEM.LIGHTING, nowMs, frameRateCapHz);
+            const starUpdateDue = animationScheduler.consumeScheduledUpdate(SUBSYSTEM.STAR, nowMs, frameRateCapHz);
+            const cloudUpdateDue = animationScheduler.consumeScheduledUpdate(SUBSYSTEM.CLOUD, nowMs, frameRateCapHz);
+            const angelUpdateDue = animationScheduler.consumeScheduledUpdate(SUBSYSTEM.ANGEL, nowMs, frameRateCapHz);
+            const statusUpdateDue = animationScheduler.consumeScheduledUpdate(SUBSYSTEM.STATUS, nowMs, frameRateCapHz);
+            atmosphereSystem.updateWindAndInteraction(deltaSeconds, nowMs, frameRateCapHz);
             const useBothRoutes = $(DOM_ID.ROUTE).value === ROUTE_MODE.BOTH;
             const useBehindRoute = $(DOM_ID.ROUTE).value === ROUTE_MODE.BEHIND;
             herdSystem.updateRouteLayers(useBothRoutes, useBehindRoute);
