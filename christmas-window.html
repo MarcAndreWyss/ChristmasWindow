@@ -523,12 +523,9 @@
 /**
  * Christmas window animation laboratory — standalone SVG application.
  * The scene is constructed in painter order; initialization order is significant.
- * This revision uses descriptive names for internal functions and shared state.
- * SVG IDs and external identifiers remain stable for compatibility.
  * Simulation time, wall-clock scheduling and render cadence are distinct.
  */
-// Formatting whitespace is not part of the SVG scene. Keep the runtime
-// element tree identical to the compact source used in earlier revisions.
+// Remove formatting-only text nodes so scene traversal sees only meaningful content.
 const svgWhitespaceWalker = document.createTreeWalker(
     document.getElementById('windowSvg'), NodeFilter.SHOW_TEXT
 );
@@ -540,7 +537,7 @@ while (svgWhitespaceWalker.nextNode()) {
 }
 svgFormattingWhitespace.forEach(node => node.remove());
 
-const APP_VERSION = '1.46.37';
+const APP_VERSION = '1.46.38';
 // Shared configuration. Scene coordinates are SVG user units; event times are seconds.
 const SCENE_WIDTH = 1920;
 const SCENE_HEIGHT = 1080;
@@ -922,7 +919,7 @@ function createShepherd() {
     for (const [id, cs] of [['shepherdClothGradient', ['#55583f', '#858363', '#69694e']], ['shepherdCapeGradient', ['#64503b', '#9a805b', '#766346']], ['shepherdSkinGradient', ['#b98561', '#e6ba91', '#c89670']]]) {
         createFigureGradient(defs, id, cs, '10%', '70%');
     }
-    // Legs behind the tunic; retain the existing distance-driven IK rig.
+    // Legs behind the tunic; use distance-driven inverse kinematics.
     for (let i = 0; i < 2; i++) {
         leg(i, 474 + i * 12, 340, 55, 55, i ? '#76654c' : '#514b3b', false);
         const n = parts['leg' + i].n;
@@ -1245,7 +1242,7 @@ function updateSky(cloudDue, starDue) {
 }
 const meteorElement = $('meteorLayer');
 let isMeteorVisible = false, meteorClock = 0, meteorCount = 0;
-// V1.46: active wall-clock scheduler, one meteor at a time.
+// Active wall-clock scheduler, one meteor at a time.
 let meteorStart = 0, meteorAngle = 0, meteorLength = 150, meteorBrightness = 1, meteorDX = 320, meteorDY = 0;
 const meteorTail = meteorElement.querySelector('path');
 function updateMeteors(realDt) {
@@ -1294,7 +1291,7 @@ function updateMeteors(realDt) {
 }
 function triggerTestMeteor() { if (isMeteorActive || !$('starsOn').checked || !isPlaying)
     return; nextMeteorTime = meteorClock; updateMeteors(0); }
-// V1.41: illustrated distant caravan, restrained night palette.
+// Illustrated distant caravan, restrained night palette.
 for (let i = 0; i < 3; i++) {
     const g = createSvgElement('g', { transform: `translate(${i * 100} 0)`, fill: '#39494a', stroke: 'none' }, $('caravanLayer'));
     const P = createStyledPathDrawer('none', .65, true);
@@ -1334,7 +1331,7 @@ for (let i = 0; i < 3; i++) {
     P(pack, 'M-8 -17 Q-9 -6 -8 4 M9 -17 Q10 -6 9 4', 'none', '#b09a76', .85);
     createSvgEllipse(pack, 0, -19, 12, 6, '#716452');
     P(pack, 'M-10 -19 Q0 -22 10 -19 M-6 -24 L-6 -15 M6 -24 L6 -15', 'none', '#a08a67', .65);
-    // Individually dressed riders, anchored to the existing saddle.
+    // Individually dressed riders, anchored to the saddle.
     const king = createSvgElement('g', { 'data-king': i }, body), cloth = ['#80534e', '#4d627b', '#586b50'][i], trim = ['#b39a68', '#c0a775', '#a99b70'][i], skin = ['#b99b78', '#c1a17e', '#85634e'][i];
     P(king, 'M-4 -24 Q-9 -15 -4 -7 L5 -7 L4 -12 L0 -15 L6 -24Z', cloth, '#394344', .8);
     P(king, 'M-4 -8 L5 -8 L7 -5 L-3 -5Z', '#41433d');
@@ -1359,7 +1356,7 @@ for (let i = 0; i < 3; i++) {
     makeLeg(near, -20, 0, 1, .18);
     makeLeg(near, 23, 0, 0, 0);
 }
-// V1.36.2: four distinct footfall phases, lateral-sequence walk.
+// Four distinct footfall phases, lateral-sequence walk.
 const camelTransformCache = new WeakMap();
 
 // ============================================================================
@@ -1424,7 +1421,7 @@ const town = $('bethlehemLayer');
 // Bethlehem architecture and window lights
 // ============================================================================
 function townPath(d, fill, stroke = '#46534e', sw = 3) { return createSvgElement('path', { d, fill, stroke, 'stroke-width': sw, 'stroke-linejoin': 'round' }, town); }
-// Continuous terrain, stepped retaining walls and a road down to the existing path.
+// Continuous terrain, stepped retaining walls and a road connecting to the main path.
 townPath('M0 710 C350 690 680 730 900 690 S1090 590 1175 560 C1250 520 1320 485 1400 465 S1600 470 1732 530 L1920 610 V1080 H0Z', '#7b8270');
 townPath('M0 750 C450 730 760 790 1040 700 S1280 610 1400 580 S1650 610 1920 670 V1080 H0Z', '#6d7968');
 townPath('M1090 605 Q1140 567 1180 522 Q1210 507 1240 500 L1270 455 Q1300 438 1340 438 L1390 427 Q1440 420 1485 437 Q1530 443 1570 467 Q1615 488 1650 515 Q1690 540 1735 551 Q1780 566 1820 580 L1820 650 Q1690 610 1570 594 Q1440 578 1320 598 Q1190 624 1090 650Z', '#7b8270', 'none', 0);
@@ -1432,7 +1429,7 @@ for (let i = 0; i < 3; i++)
     $('terrainLayer').appendChild(town.firstElementChild);
 const road = 'M1437 548 L1453 548 C1453 580 1482 590 1528 608 C1600 636 1620 660 1575 695 C1535 727 1405 745 1450 778 Q1470 794 1510 800 L1500 829 Q1445 815 1421 792 C1360 741 1508 709 1552 676 C1583 652 1559 640 1518 622 C1465 600 1437 585 1437 548 Z';
 townPath(road, '#a99b78', 'none', 0);
-// V1.46.8: irregular hillside settlement; existing lamp registry and animation retained.
+// Irregular hillside settlement with registered, animated window lights.
 let cityRandomSeed = 13291;
 function nextCityRandom() { cityRandomSeed = advanceRandomSeed(cityRandomSeed); return randomSeedToUnitInterval(cityRandomSeed); }
 const cityDefs = createSvgElement('defs', {}, town);
@@ -1505,7 +1502,6 @@ for (let i = 0; i < 130; i++) {
 // ============================================================================
 // Foreground animal construction and poses
 // ============================================================================
-// Legacy foreground animal builder removed; dedicated animal builders are used.
 function createOx(a) {
     const save = parts, sr = rigs, sp = groupParent;
     parts = {};
@@ -1557,7 +1553,7 @@ function createOx(a) {
     P(r, near, limb, 'none');
     P(r, 'M515 400Q525 414 513 424Q492 432 477 439', 'none', '#79543d', 1.35).setAttribute('opacity', .7);
     P(r, 'M485 418Q499 423 510 417 M466 430Q475 427 484 425', 'none', '#79543d', 1.1).setAttribute('opacity', .45);
-    // Independent texture seed preserves the existing head texture exactly.
+    // Independent texture seed keeps head texture deterministic.
     const limbSeed = seed;
     fur(r, 'oxHindFurGradient', hind, 328, 379, 117, 69, 85);
     fur(r, 'oxFarFurGradient', far, 515, 390, 53, 50, 40);
@@ -1641,7 +1637,7 @@ function createDonkey(a) {
     let seed = 138;
     const rnd = () => { seed = advanceRandomSeed(seed); return randomSeedToUnitInterval(seed); };
     P(tex, 'M386 318Q420 290 451 297Q476 304 488 279', 'none', '#817a6e', 1.5);
-    // Soft belly coat shading, clipped to the existing body; hair paths remain above it.
+    // Soft belly coat shading, clipped to the body; hair paths remain above it.
     const bellyGrad = createSvgElement('radialGradient', { id: 'donkeyBellyGradient', gradientUnits: 'userSpaceOnUse', cx: 0, cy: 0, r: 1, gradientTransform: 'translate(474 389) rotate(-4) scale(77 29)' }, defs);
     for (let [offset, opacity] of [[0, .55], [.45, .40], [.75, .16], [1, 0]])
         createSvgElement('stop', { offset, 'stop-color': '#b4aa98', 'stop-opacity': opacity }, bellyGrad);
@@ -2152,7 +2148,7 @@ else
     }
 } if (a.f === 'Hirte')
     updateShepherdPose(a, q, walk); updateInteractionPose(a, q); setCachedSvgAttribute(a.root, 'transform', `translate(${x} ${a.y}) scale(${a.scale * a.dir} ${a.scale}) translate(-480 -450)`); parts = save; rigs = sr; }
-// V1.13: decorative architecture and independently animated angels.
+// Decorative architecture and independently animated angels.
 const stableStoneGroup = $('stableStoneLayer'), stableRoofGroup = $('stableRoofLayer');
 // Local deterministic random stream: does not change the actors' random behaviour.
 let timberRandomSeed = 130;
@@ -2163,13 +2159,13 @@ for (let x = 270; x < 830; x += 34 + nextTimberRandom() * 24) {
     drawTimberLine($('stableWallBoards'), `M${x} ${y}q${-8 - nextTimberRandom() * 9} 110 ${-6 + nextTimberRandom() * 12} 235t${-10 + nextTimberRandom() * 20} ${990 - y - 235}`, '#322c25', 2, .65);
     drawTimberLine($('stableWallBoards'), `M${x + 5} ${y + 12}q-8 150 0 300`, '#9a8060', 1, .22);
 }
-// Preserve the original random stream for all subsequent timber geometry.
+// Advance the seeded stream to keep subsequent timber geometry deterministic.
 for (let side of [0, 1])
     for (let r = 0; r < 6; r++)
         for (let j = 0; j < 2; j++)
             for (let k = 0; k < 4; k++)
                 nextTimberRandom();
-// V1.46.14: continuous low masonry plinth on three connected wall planes.
+// Continuous low masonry plinth on three connected wall planes.
 {
     let seed = 4613;
     const r = () => ((seed = advanceRandomSeed(seed)) / 4294967296);
@@ -2211,7 +2207,7 @@ for (let side of [0, 1])
         drawTimberLine(g, `M${x} ${y + h - 2}L${x + w} ${y + h - 2}`, '#352c23', 3, .5);
     });
 }
-// V1.36: curved, tapered, individually weathered trunks.
+// Curved, tapered, individually weathered trunks.
 function drawTimber(x1, y1, x2, y2, w) {
     const dx = x2 - x1, dy = y2 - y1, L = Math.hypot(dx, dy), nx = -dy / L, ny = dx / L, g = createSvgElement('g', {}, stableRoofGroup);
     const bend = (nextTimberRandom() - .5) * Math.min(42, L * .19), phase = nextTimberRandom() * 6.28, taper = .12 + nextTimberRandom() * .24;
@@ -2247,7 +2243,7 @@ drawTimber(838, 588, 763, 650, 19);
 drawTimber(539, 350, 524, 581, 21);
 drawTimber(530, 469, 429, 581, 15);
 drawTimber(531, 482, 644, 572, 18);
-// V1.36: thick layered thatch, static texture batched into paths.
+// Thick layered thatch, static texture batched into paths.
 for (let side of [-1, 1]) {
     const end = 535 + side * (side === 1 ? 330 : 320);
     drawTimber(535, 331, end, 579, 28);
@@ -2281,7 +2277,7 @@ for (let side of [-1, 1]) {
         drawTimberLine(g, `M${x.toFixed(1)} ${y.toFixed(1)}q${(dx * .45).toFixed(1)} -4 ${dx.toFixed(1)} ${(3 + r() * 9).toFixed(1)}`, ['#c3a064', '#a08048', '#d6b77a', '#94703d'][i % 4], 1.2, .82);
     }
 }
-// V1.46.12: local architectural depth and weathering; no animation changes.
+// Static architectural depth and weathering.
 {
     const wall = $('stableWallBoards'), depth = $('stableDepthLayer');
     let seed = 4611;
@@ -2638,7 +2634,7 @@ function updateInteractionPose(a, q) { const c = interactionController.envelope(
     transformBodyPart('head', 3 * Math.sin(q * .45) - 12 * st + 7 * interactionController.envelope('sheep', 1, 7)); }
 $('startTestEvent').onclick = () => interactionController.start($('interactionSelection').value, true);
 $('stopTestEvent').onclick = interactionController.stop;
-// V1.31: fixed, seeded landscape details; never reparent moving actors.
+// Fixed, seeded landscape details; never reparent moving actors.
 (() => {
     const svg = $('windowSvg'), road = Array.from(svg.children).find(n => n.getAttribute('d')?.startsWith('M1920 830Q1450'));
     const ground = createSvgElement('g', { id: 'landscapeDetailsLayer', 'pointer-events': 'none' }, svg);
@@ -2711,7 +2707,7 @@ $('stopTestEvent').onclick = interactionController.stop;
         else
             tuft(distant, x, y, .45);
     }
-    // Road surface details sit immediately after the existing road, before all actors.
+    // Road surface details are painted above the road and behind all actors.
     const grit = createSvgElement('g', { id: 'roadDetailsLayer', 'pointer-events': 'none' }, svg);
     svg.insertBefore(grit, road.nextSibling);
     for (let i = 0; i < 100; i++) {
@@ -2719,7 +2715,7 @@ $('stopTestEvent').onclick = interactionController.stop;
         line(grit, `M${x} ${y}l${2 + r() * 5} ${(r() - .5) * 2}`, '#776e58', .7, .35);
     }
 })();
-// V1.43.5: coherent static terrain and irregular painted road margins.
+// Coherent static terrain and irregular painted road margins.
 (() => {
     const svg = $('windowSvg'), main = [...svg.children].find(n => n.getAttribute('d')?.startsWith('M1920 830Q1450')), far = [...town.children].find(n => n.getAttribute('d') === road);
     let seed = 413;
@@ -2877,7 +2873,7 @@ $('stopTestEvent').onclick = interactionController.stop;
         blades.forEach((d, i) => createSvgElement('path', { d, fill: 'none', stroke: ['#777e58', '#a39b72'][i], 'stroke-width': near ? 1.2 : .7, opacity: .7, 'stroke-linecap': 'round' }, g));
     }
 })();
-// V1.43.5: terrain depth, olive foliage and sparse roadside stones.
+// Terrain depth, olive foliage and sparse roadside stones.
 (() => {
     const svg = $('windowSvg'), defs = createSvgElement('defs', {}, svg);
     let seed = 417;
@@ -2904,7 +2900,7 @@ $('stopTestEvent').onclick = interactionController.stop;
     createSvgElement('path', { d: rocks[1], fill: 'none', stroke: '#b5ad90', 'stroke-width': .8, opacity: .7 }, layer);
     grass.forEach((d, i) => createSvgElement('path', { d, fill: 'none', stroke: ['#53674d', '#92946c'][i], 'stroke-width': 1.1, opacity: .7, 'stroke-linecap': 'round' }, layer));
 })();
-// V1.33.1: shared travelling gust; existing actor and mask order untouched.
+// Roof fibre details and shared travelling wind gust state.
 for (let side of [-1, 1]) {
     const end = 535 + side * (side === 1 ? 330 : 320);
     for (let i = 0; i < 24; i++) {
@@ -2959,7 +2955,8 @@ function updateWind(dt) {
     if ($('enableWind').checked && simulationTime >= nextWindTime)
         startWindGust();
     const w = getWindStrengthAtPosition(960);
-    cloudDrift += dt * w * 4; // V1.46.14: only whole tree crowns respond to wind; foliage and straw remain static.
+    cloudDrift += dt * w * 4;
+    // Animate whole tree crowns; individual foliage and straw remain static.
     for (let n of treeCrowns) {
         const m = getWindMetadata(n, () => ({ x: n.parentNode.transform.baseVal.getItem(0).matrix.e }));
         const local = getWindStrengthAtPosition(m.x);
@@ -2988,7 +2985,7 @@ function updateWind(dt) {
     }
     $('windStatus').textContent = w > .08 ? ($('enableSteadyWind').checked ? 'Dauerwind · ' : 'Windstoss · ') + Math.round(w * 100) + ' %' : 'Windstill';
 }
-// V1.34.1: floor details below the existing light and all family actors.
+// Floor details are painted below the light and family actors.
 const stableFloorGroup = createSvgElement('g', { id: 'stableFloorLayer', 'pointer-events': 'none' }, $('windowSvg'));
 $('windowSvg').insertBefore(stableFloorGroup, $('stableStrawLayer'));
 let floorRandomSeed = 34127;
@@ -3017,10 +3014,10 @@ for (let i = 0; i < 220; i++) {
     if (i % 12 === 0)
         looseHayStrands.push({ n, x, y });
 }
-// V1.36: vessels staggered beside the left post, clear of the resting lamb.
+// Vessels staggered beside the left post, clear of the resting lamb.
 const stablePropsGroup = createSvgElement('g', { id: 'stablePropsLayer' }, $('windowSvg'));
 $('windowSvg').insertBefore(stablePropsGroup, $('illuminatedDustLayer'));
-// V1.39.8: hand-drawn earthenware and woven basket, static batched textures.
+// Hand-drawn earthenware and woven basket, static batched textures.
 let propRandomSeed = 397;
 function nextPropRandom() { propRandomSeed = advanceRandomSeed(propRandomSeed); return randomSeedToUnitInterval(propRandomSeed); }
 function createJar(x, y, k) {
@@ -3069,7 +3066,7 @@ for (let row = 0; row < 7; row++) {
 basketWeavePaths.forEach((d, i) => drawFloorPath(d, 'none', ['#695333', '#d2b77d', '#b49a65'][i], 1.3, basketTextureGroup).setAttribute('opacity', .85));
 createSvgElement('ellipse', { cx: 0, cy: -24, rx: 24, ry: 7, fill: '#51432e', stroke: '#927344', 'stroke-width': 2.1 }, basketGroup);
 drawFloorPath('M-23 -23Q-11 -15 1 -17Q14 -17 23 -24', 'none', '#d4b77e', 2.3, basketGroup);
-// V1.34.1: foreground straw and worn earth, behind actors.
+// Foreground straw and worn earth, behind actors.
 for (let i = 0; i < 95; i++) {
     const x = 246 + nextFloorRandom() * 585, y = 982 + nextFloorRandom() * 55, l = 12 + nextFloorRandom() * 32, dy = (nextFloorRandom() - .5) * 22;
     drawFloorPath(`M${x} ${y}q${l * .4} ${dy - 5} ${l} ${dy}`, 'none', ['#e3c58a', '#c4a064', '#927343', '#f0d39a'][i % 4], 1.3 + nextFloorRandom() * 1.5, stableHayGroup);
@@ -3102,7 +3099,7 @@ for (const [cx, cy, rx, ry, count] of [[315, 988, 105, 36, 240], [510, 980, 100,
     }
 }
 beddingPaths.forEach((d, i) => drawFloorPath(d, 'none', ['#9e814c', '#c4a568', '#dfc18a', '#e8cc95'][i], [1.5, 1.6, 1.3, 1][i], beddingGroup).setAttribute('opacity', [.72, .82, .86, .75][i]));
-// V1.40: bedding aligned with the actual ground anchors of the animals.
+// Bedding aligned with the actual ground anchors of the animals.
 let animalBeddingRandomSeed = 399;
 const nextAnimalBeddingRandom = () => { animalBeddingRandomSeed = advanceRandomSeed(animalBeddingRandomSeed); return randomSeedToUnitInterval(animalBeddingRandomSeed); };
 const animalBeddingGroup = createSvgElement('g', { 'pointer-events': 'none' }, stableHayGroup), animalBeddingPaths = ['', '', '', ''];
@@ -3115,7 +3112,7 @@ for (const [cx, cy, rx, ry, count] of [[355, 1035, 98, 25, 520], [714, 1003, 116
     }
 }
 animalBeddingPaths.forEach((d, i) => drawFloorPath(d, 'none', ['#927343', '#c4a064', '#dfc18a', '#e8cc95'][i], [1.6, 1.6, 1.4, 1.1][i], animalBeddingGroup).setAttribute('opacity', [.7, .83, .88, .76][i]));
-// V1.37.14: optional native-resolution raster cache, preserving layer order.
+// Optional native-resolution raster cache, preserving layer order.
 const bitmapCacheControl = document.createElement('div');
 bitmapCacheControl.className = 'control-panel';
 bitmapCacheControl.innerHTML = '<b>Statische Grafikebenen (Bitmap-Cache)</b><label><input type="checkbox" id="enableBitmapCache"> Bitmap-Cache aktivieren</label><small id="bitmapCacheStatus">SVG-Original aktiv</small>';
@@ -3128,7 +3125,7 @@ const bitmapCache = (() => {
     // ============================================================================
     // Optional static bitmap cache
     // ============================================================================
-    // V1.46.27: cache only static layers, preserving their original paint order.
+    // Cache only static layers, preserving their original paint order.
     function createBitmapSource(original, x, y, w, h, scale) {
         const svg = document.createElementNS(ns, 'svg');
         svg.setAttribute('xmlns', ns);
@@ -3252,7 +3249,7 @@ const performanceMonitor = (() => {
         }
     }
     catch (e) { }
-    // V1.36: frame pacing and lightweight diagnostics. No visual layer changes.
+    // Track active, paused and interrupted wall-clock time.
     let activeSeconds = 0, pausedSeconds = 0, interruptedSeconds = 0, longGapCount = 0, lastClockTick = performance.now(), initialMeteorCount = 0, pauseCount = 0;
     
     // ============================================================================
@@ -3333,7 +3330,7 @@ document.querySelector('aside').addEventListener('click', () => { forceRenderUpd
 function hasHerdExited(edge) { for (let i = 1; i < wanderingHerd.length; i++)
     if (!(wanderingHerd[i].pos + 100 < edge - 150))
         return false; return true; }
-// V1.40.1: ground anchors follow the actual painted road, sampled once.
+// Ground anchors follow the actual painted road, sampled once.
 const sampledRoadRoute = (() => { const path = Array.from($('windowSvg').children).find(n => n.getAttribute('d')?.startsWith('M1920 830Q1450')); const len = path.getTotalLength(), points = []; for (let i = 0; i <= Math.ceil(len / 3); i++) {
     const p = path.getPointAtLength(len * i / Math.ceil(len / 3));
     points.push({ x: p.x, y: p.y });
@@ -3476,7 +3473,7 @@ $('windowReset').onclick = () => { interactionController.stop(); createShepherdG
 $('route').onchange = createShepherdGroup;
 $('windowFull').onclick = () => document.fullscreenElement ? document.exitFullscreen() : $('windowStage').requestFullscreen();
 requestAnimationFrame(animationFrame);
-// V1.43.6.1: UI grouping only; move existing nodes, preserving listeners and state.
+// Group controls by moving DOM nodes to preserve listeners and state.
 (function groupDeveloperControls() {
     const aside = document.querySelector('aside');
     const group = (title, open) => { const d = document.createElement('details'); d.className = 'control-group'; d.open = open; const h = document.createElement('summary'); h.textContent = title; d.append(h); aside.append(d); return d; };
