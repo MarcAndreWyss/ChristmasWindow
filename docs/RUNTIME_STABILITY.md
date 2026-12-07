@@ -5,3 +5,20 @@ The regular quality suite exercises the live application for at least 60 seconds
 The test cycles routes, scene resets, wind strength, language, bitmap cache and lighting controls. It attempts tab visibility transitions and records the observed visibility states; headless Chromium may not actually hide the page. It records post-GC JavaScript heap, CDP DOM counters, document element count, task/script time and requestAnimationFrame intervals. Browser errors are checked by the shared browser helper. Reports are saved incrementally and uploaded even on failure where available.
 
 A completed run is evidence of exercised behavior, not proof of absence of leaks. GC perturbs timing; rAF cadence is not actual rendered FPS. Cache completion is not asserted. Visibility coverage requires observed hidden/visible states or a separate headed test. The test uses the shared set_content harness; the separate offline test covers file navigation. No numeric performance or memory thresholds are enforced until representative measurements have been reviewed and approved. Compare equivalent cycle phases and environments before interpreting growth. Do not mark the extended quality gate satisfied solely from a green workflow.
+
+## Isolated memory diagnostics (V1.48.14.20.1)
+
+Dispatch **Memory and runtime diagnostics** on `main`. Six independent jobs run for 3600 seconds each, with a target 50-second sampling/operation interval, separate browser instances and headed Chromium under Xvfb. The existing mixed runtime workflow and regular quality suite are unchanged. Expect at least 360 runner minutes; wall-clock duration depends on concurrency. Each job uploads its own JSON report, endpoint V8 heap snapshots and a summary of node counts/self-size changes. Download all six artifacts for comparison.
+
+| Scenario | Exercise |
+| --- | --- |
+| idle | Application with default settings, no control changes |
+| reset | Scene reset only |
+| cache | English cache status, enable and wait for ready, disable and wait for original SVG status |
+| settings | Route, wind, language and lighting changes, without explicit reset |
+| tabs | Open and close a second page in the same browser context; record actual visibility states |
+| control | Blank page with the same external sampling and rAF probe |
+
+Local example: `python tests/runtime_diagnostics.py idle --seconds 60 --interval 10`. Add `--headed` for a graphical browser, or `--no-snapshots` for a quick probe. Run `python tests/heap_snapshot_summary.py runtime-diagnostics-output/idle` to summarize endpoint snapshots. Snapshots can contain page strings and should be treated as diagnostic artifacts, not committed. A cache status timeout fails the scenario. Cache completion is based on the application's dashboard status, not direct GPU memory measurement. The cache scenario uses English and ensures performance measurement is enabled; these are potential confounders. The control does not reproduce application-specific instrumentation or rendering. Headed mode does not guarantee visibility transitions: `visibility_validated: false` explicitly means coverage is missing, even if the job succeeds. The tabs scenario differs from the previous mixed test (same context rather than separate contexts).
+
+Endpoint snapshots perturb execution; the timed interval starts after the initial snapshot and ends before the final snapshot. Self-size changes are not retained sizes or proof of a leak; inspect retaining paths in Chromium DevTools if needed. Detachedness counts use V8's snapshot metadata when available. Compare post-warm-up trends, equivalent operation phases and environment; repeat with snapshots disabled if needed. No numeric thresholds or application fixes are introduced.

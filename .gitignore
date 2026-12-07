@@ -6,3 +6,4 @@ ci-test-report.json
 ci-test-report.txt
 visual-test-output/
 runtime-test-output/
+runtime-diagnostics-output/

@@ -24,6 +24,14 @@ Repository layout and documentation consolidation.
 
 - Record pre-push security review and independent Gitleaks scan.
 
+## [V1.48.14.20.1](../../tree/v1.48.14.20.1)
+
+### Memory and runtime diagnostics
+
+- Add six isolated opt-in runtime scenarios and endpoint heap snapshots.
+- Record cache completion and observed tab visibility; retain the existing mixed runtime test.
+- No validated memory or performance thresholds yet.
+
 ## [V1.48.14.20](../../tree/v1.48.14.20)
 
 ### Runtime stability

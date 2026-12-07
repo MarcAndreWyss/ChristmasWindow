@@ -1,0 +1,152 @@
+"""Opt-in isolated runtime diagnostics; no unvalidated leak thresholds."""
+import argparse
+import json
+import math
+import os
+import time
+from pathlib import Path
+from playwright.sync_api import sync_playwright
+from common import APP, ROOT, change, click
+
+SCENARIOS = ('idle', 'reset', 'cache', 'settings', 'tabs', 'control')
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('scenario', choices=SCENARIOS)
+    parser.add_argument('--seconds', type=float, default=3600)
+    parser.add_argument('--interval', type=float, default=50)
+    parser.add_argument('--headed', action='store_true')
+    parser.add_argument('--no-snapshots', action='store_true')
+    args = parser.parse_args()
+    if not all(math.isfinite(x) and x >= 1 for x in (args.seconds, args.interval)):
+        parser.error('Duration and interval must be finite and at least one second')
+    out = ROOT / 'runtime-diagnostics-output' / args.scenario
+    out.mkdir(parents=True, exist_ok=True)
+    report = dict(scenario=args.scenario, requested_seconds=args.seconds,
+                  interval_seconds=args.interval, headed=args.headed, samples=[],
+                  operations=[], errors=[], status='running', snapshots=[])
+
+    def save():
+        (out / 'diagnostics.json').write_text(json.dumps(report, indent=2)+'\n', encoding='utf-8')
+
+    save()
+    try:
+        with sync_playwright() as p:
+            browser = p.chromium.launch(executable_path=os.environ.get('CHROMIUM_PATH') or None,
+                                        headless=not args.headed, args=['--no-sandbox'])
+            try:
+                page = browser.new_context(viewport={'width': 1440, 'height': 900}).new_page()
+                page.on('pageerror', lambda e: report['errors'].append(str(e)))
+                page.on('console', lambda m: report['errors'].append(m.text) if m.type == 'error' else None)
+                page.set_content('<!doctype html><title>Control</title>' if args.scenario == 'control' else APP.read_text(encoding='utf-8'))
+                page.wait_for_timeout(700)
+                report['browser'] = browser.version
+                if args.scenario == 'cache':
+                    change(page, 'uiLanguage', 'en')
+                    if not page.locator('#perfOn').is_checked():
+                        click(page, 'perfOn')
+                page.evaluate('''() => {
+                    const s = window.__diagnosticProbe = {count:0,sum:0,max:0,last:null};
+                    function frame(t) { if(s.last !== null) { const d=t-s.last; s.count++; s.sum+=d; s.max=Math.max(s.max,d); } s.last=t; requestAnimationFrame(frame); }
+                    requestAnimationFrame(frame);
+                }''')
+                cdp = page.context.new_cdp_session(page)
+                cdp.send('Performance.enable')
+                cdp.send('HeapProfiler.enable')
+
+                def snapshot(name):
+                    if args.no_snapshots:
+                        return
+                    cdp.send('HeapProfiler.collectGarbage')
+                    path = out / (name + '.heapsnapshot')
+                    with path.open('w', encoding='utf-8') as f:
+                        def chunk(event):
+                            f.write(event['chunk'])
+                        cdp.on('HeapProfiler.addHeapSnapshotChunk', chunk)
+                        try:
+                            cdp.send('HeapProfiler.takeHeapSnapshot', {'reportProgress': False})
+                        finally:
+                            cdp.remove_listener('HeapProfiler.addHeapSnapshotChunk', chunk)
+                    report['snapshots'].append(path.name)
+                    save()
+
+                snapshot('start')
+                start = time.monotonic()
+
+                def sample():
+                    cdp.send('HeapProfiler.collectGarbage')
+                    heap = cdp.send('Runtime.getHeapUsage')
+                    dom = cdp.send('Memory.getDOMCounters')
+                    metrics = {m['name']: m['value'] for m in cdp.send('Performance.getMetrics')['metrics']}
+                    frames = page.evaluate('''() => {const s=window.__diagnosticProbe; const r={...s}; s.count=s.sum=s.max=0;s.last=null;return r;}''')
+                    report['samples'].append(dict(elapsed_seconds=time.monotonic()-start,
+                        heap_used_bytes_after_gc=heap['usedSize'], dom=dom,
+                        document_elements=page.locator('*').count(),
+                        task_seconds=metrics.get('TaskDuration'), script_seconds=metrics.get('ScriptDuration'),
+                        raf_intervals=frames['count'], mean_raf_interval_ms=frames['sum']/frames['count'] if frames['count'] else None,
+                        max_raf_interval_ms=frames['max']))
+                    save()
+                    if report['errors']:
+                        raise RuntimeError(str(report['errors']))
+
+                sample()
+                cycle = 0
+                while time.monotonic()-start < args.seconds:
+                    tick = time.monotonic()
+                    op = dict(cycle=cycle, elapsed_seconds=tick-start)
+                    if args.scenario == 'reset':
+                        click(page, 'windowReset')
+                    elif args.scenario == 'cache':
+                        control = page.locator('#enableBitmapCache')
+                        if control.is_checked():
+                            click(page, 'enableBitmapCache')
+                        click(page, 'enableBitmapCache')
+                        page.wait_for_function("document.querySelector('#bitmapCacheStatus').textContent.startsWith('Bitmap cache active:')", timeout=30000)
+                        op['cache_ready'] = page.locator('#bitmapCacheStatus').text_content()
+                        click(page, 'enableBitmapCache')
+                        page.wait_for_function("document.querySelector('#bitmapCacheStatus').textContent === 'Original SVG active'", timeout=30000)
+                        op['cache_cleared'] = not control.is_checked()
+                        assert op['cache_cleared']
+                    elif args.scenario == 'settings':
+                        change(page, 'route', ['right', 'both', 'behind'][cycle % 3])
+                        change(page, 'windStrength', ['0.5', '1', '1.5'][cycle % 3])
+                        change(page, 'uiLanguage', ['de-CH', 'en'][cycle % 2])
+                        click(page, 'lightsOn')
+                    elif args.scenario == 'tabs':
+                        other = page.context.new_page()
+                        try:
+                            other.bring_to_front()
+                            other.wait_for_timeout(500)
+                            op['background'] = page.evaluate('document.visibilityState')
+                            page.bring_to_front()
+                            page.wait_for_timeout(500)
+                            op['foreground'] = page.evaluate('document.visibilityState')
+                        finally:
+                            other.close()
+                    report['operations'].append(op)
+                    cycle += 1
+                    if args.scenario != 'control':
+                        assert page.locator('#windowSvg').count() == 1
+                    remaining = min(args.interval-(time.monotonic()-tick), args.seconds-(time.monotonic()-start))
+                    if remaining > 0:
+                        page.wait_for_timeout(int(remaining*1000))
+                    sample()
+                report['elapsed_seconds'] = time.monotonic()-start
+                report['visibility_validated'] = any(o.get('background') == 'hidden' and o.get('foreground') == 'visible' for o in report['operations']) if args.scenario == 'tabs' else None
+                snapshot('end')
+                assert sum(s['raf_intervals'] for s in report['samples']) > 0
+                assert not report['errors'], report['errors']
+                report['status'] = 'completed'
+            finally:
+                browser.close()
+    except BaseException as exc:
+        report['status'] = 'failed'
+        report['error'] = repr(exc)
+        raise
+    finally:
+        save()
+
+
+if __name__ == '__main__':
+    main()
