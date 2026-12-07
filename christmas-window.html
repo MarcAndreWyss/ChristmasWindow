@@ -1,5 +1,508 @@
-<!doctype html><html lang="de"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Adventsfenster – Animationslabor</title><style>*{box-sizing:border-box}body{margin:0;background:#101722;color:#e9e4d8;font:16px system-ui}header{padding:22px 30px;border-bottom:1px solid #344052}h1{margin:0;font-size:25px}small{color:#a9b5c4}main{display:grid;grid-template-columns:300px 1fr;min-height:80vh;align-items:start}aside{padding:24px;background:#192332} .layer{border:1px solid #40536b;border-radius:7px;padding:9px;margin:8px 0}.layer label{margin:3px 0;font-size:13px}.layer input[type=range]{display:block}.layer output{float:right;color:#e9c879}label{display:block;margin:20px 0 8px}select,button{background:#29384b;color:#fff;border:1px solid #53647a;border-radius:6px;padding:10px;width:100%;font:inherit}button{margin-top:10px;cursor:pointer}input[type=range]{width:100%}section{display:grid;place-items:center;position:sticky;top:0;min-width:0;min-height:75vh}svg{width:100%;max-height:80vh} @media(max-width:700px){main{grid-template-columns:1fr}}#windowStage:fullscreen{background:#000;position:fixed;inset:0;width:100%;height:100%;min-height:0;overflow:hidden;display:grid;place-items:center}#windowStage::backdrop{background:#000}#windowSvg{display:block;width:min(100%,142.222222vh);height:auto;aspect-ratio:16/9;max-height:none;overflow:hidden}#windowStage:fullscreen #windowSvg{width:min(100vw, calc(100vh * 16 / 9));height:min(100vh, calc(100vw * 9 / 16));max-width:100%;max-height:100%;aspect-ratio:16/9;background:#000;overflow:hidden;clip-path:inset(0)}#windowStage{overflow:hidden}aside .control-group{border:1px solid #40536b;border-radius:8px;margin:12px 0;padding:12px}aside .control-group>summary{cursor:pointer;font-weight:650;color:#e9e4d8}aside .control-group[open]>summary{margin-bottom:12px}aside .control-group label{margin:10px 0 5px}aside .control-group label:has(input[type=checkbox]){font-size:14px}aside .control-group h3{font-size:14px;color:#a9b5c4;margin:18px 0 6px}aside .primary-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}aside .primary-actions button{margin:0}aside #windowInfo{font-size:13px;color:#a9b5c4}aside #perfStats{overflow-wrap:anywhere}</style><header><h1>Animationslabor · Weihnachtskrippe</h1><small>V1.46.28 · Quellcode-Struktur</small></header><main id="windowMain"><aside><h2>Doppelfenster</h2><label>Wanderweg</label><select id="route"><option value="behind" selected>Zur Krippe – hinter den Stall</option><option value="right">Nur rechtes Fenster (Vergleich)</option><option value="both">Beide Fenster (Vergleich)</option></select><label>Tempo <output id="windowRateText">1×</output></label><input id="windowRate" type="range" min="0.2" max="5" step="0.2" value="1"><label><input type="checkbox" id="clouds" checked> Wolken</label><label><input type="checkbox" id="lightsOn" checked> Flackernde Lichter</label><label><input type="checkbox" id="starsOn" checked> Sterne</label><label><input type="checkbox" id="angels113" checked> Engel</label><label><input type="checkbox" id="float113" checked> Engel: Schweben</label><label><input type="checkbox" id="wing113" checked> Engel: Flügel</label><label><input type="checkbox" id="cloth113" checked> Engel: Gewänder</label><label><input type="checkbox" id="angelLight113" checked> Engel: Lichtschein</label><label><input type="checkbox" id="saints113" checked> Heiligenscheine</label><label><input type="checkbox" id="dust113" checked> Staub im Lichtstrahl</label><label><input type="checkbox" id="beamOn" checked> Lichtstrahl zur Krippe</label><label><input type="checkbox" id="localLight128" checked> Dynamisches Figurenlicht und Schatten</label><label><input type="checkbox" id="interact129" checked> Automatische Interaktionen</label><label>Ereignis testen <select id="choose129"><option value="child">Jesuskind bewegt sich</option><option value="family">Maria und Josef</option><option value="lamb">Lamm erwacht</option><option value="sheep">Neugieriges Schaf</option><option value="star">Stern von Bethlehem</option></select></label><button id="test129">Ereignis starten</button><button id="stop129">Ereignis beenden</button><small id="status129" aria-live="polite">Ruhephase</small><label>Lichtintensität <output id="lightText">100%</output></label><input id="lightRate" type="range" min="0" max="1.5" step=".05" value="1"><div class="layer"><strong>Performance</strong><label>Leistungsprofil<select id="perfProfile"><option value="60">Hoch · max. 60 FPS</option><option value="30" selected>Standard · max. 30 FPS</option><option value="20">Sparsam · max. 20 FPS</option><option value="0">Unbegrenzt (Referenz)</option></select></label><label><input type="checkbox" id="perfOn" checked> Diagnose anzeigen</label><div id="perfStats" style="font:13px/1.6 monospace;white-space:pre-line">Messung läuft …</div><button id="perfReset">Messung zurücksetzen</button><button id="perfExport">Messwerte exportieren (CSV)</button><small>FPS = Szenenupdates, nicht garantierte Monitorbilder. CPU-Zeit ohne GPU/Rendering.</small></div><button id="windowPause">Pause</button><button id="windowReset">Neue Wandergruppe</button><button id="windowFull">Vollbild</button><p id="windowInfo"></p><small>188 / 704 / 136 / 704 / 188 Pixel · 1920 × 1080</small></aside><section id="windowStage"><svg id="windowSvg" viewBox="0 0 1920 1080" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="sky16" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="1080"><stop stop-color="#10162e"/><stop offset=".16" stop-color="#202a48"/><stop offset=".34" stop-color="#394961"/><stop offset=".52" stop-color="#596579"/><stop offset="1" stop-color="#686274"/></linearGradient><radialGradient id="glow16"><stop stop-color="#ffe4a0" stop-opacity=".65"/><stop offset="1" stop-color="#ffe4a0" stop-opacity="0"/></radialGradient><radialGradient id="starHalo110"><stop stop-color="#fff9df" stop-opacity=".95"/><stop offset=".30" stop-color="#ffe4a0" stop-opacity=".55"/><stop offset="1" stop-color="#ffe4a0" stop-opacity="0"/></radialGradient><radialGradient id="outer122"><stop stop-color="#ffdf9a" stop-opacity=".21"/><stop offset="1" stop-color="#ffdf9a" stop-opacity="0"/></radialGradient><filter id="soft122" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="2.4"/></filter><filter id="beamSoft122" x="-60%" y="-20%" width="220%" height="140%"><feGaussianBlur stdDeviation="8"/></filter><linearGradient id="beam110" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#fff2ba" stop-opacity=".42"/><stop offset="1" stop-color="#ffe4a0" stop-opacity=".04"/></linearGradient><clipPath id="walkClip16"><rect id="walkRect16" x="1028" y="0" width="704" height="1080"/></clipPath></defs><rect width="1920" height="1080" fill="url(#sky16)"/><defs><radialGradient id="skyWash147"><stop stop-color="#777b9c" stop-opacity=".19"/><stop offset="1" stop-color="#777b9c" stop-opacity="0"/></radialGradient><radialGradient id="skyGold147"><stop stop-color="#f4d9a2" stop-opacity=".14"/><stop offset=".38" stop-color="#d5b78f" stop-opacity=".07"/><stop offset="1" stop-color="#d5b78f" stop-opacity="0"/></radialGradient><filter id="skyGrain147" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".34" numOctaves="3" seed="17"/><feColorMatrix type="saturate" values="0"/></filter><filter id="cloudSoft147" x="-15%" y="-70%" width="130%" height="240%"><feGaussianBlur stdDeviation="3.8"/></filter><filter id="cloudHaze147" x="-20%" y="-100%" width="140%" height="300%"><feGaussianBlur stdDeviation="11"/></filter></defs><g pointer-events="none"><ellipse cx="1330" cy="245" rx="740" ry="310" fill="url(#skyWash147)"/><ellipse cx="535" cy="154" rx="310" ry="245" fill="url(#skyGold147)"/><rect width="1920" height="560" filter="url(#skyGrain147)" opacity=".055" style="mix-blend-mode:soft-light"/></g><defs><radialGradient id="nebula120"><stop stop-color="#a49dc8" stop-opacity=".13"/><stop offset="1" stop-color="#a49dc8" stop-opacity="0"/></radialGradient><radialGradient id="cityGlow120"><stop stop-color="#ffcb75" stop-opacity=".25"/><stop offset="1" stop-color="#ffcb75" stop-opacity="0"/></radialGradient><linearGradient id="meteor120" gradientUnits="userSpaceOnUse" x1="-150" y1="0" x2="0" y2="0"><stop stop-color="#fff3c9" stop-opacity="0"/><stop offset="1" stop-color="#fff3c9"/></linearGradient></defs><g id="stars16"><g id="milky120"><ellipse cx="1320" cy="180" rx="560" ry="95" transform="rotate(-25 1320 180)" fill="url(#nebula120)"/></g><g id="twinkle120"/><g id="constellation121"/></g><g id="shoot120" opacity="0"><path d="M-150 0L0 0" stroke="url(#meteor120)" stroke-width="4" stroke-linecap="round"/><circle r="5" fill="#fff3c9" opacity=".22"/><circle r="3.3" fill="#fff3c9"/></g><g id="cloud16" fill="#aeb8d0" opacity=".24"><g id="high120"><g><ellipse cx="259.8" cy="115.25" rx="216.0" ry="17.6" opacity=".24" filter="url(#cloudHaze147)"/><path d="M15 120.75 C53.4 119.1 72.6 97.65 125.4 104.25 C168.6 108.1 168.6 78.4 231.0 89.4 C269.4 97.1 283.8 86.1 331.8 98.75 C379.8 110.85 437.4 100.95 495 111.4 C423.0 116.9 375.0 130.1 298.2 126.25 C226.2 136.7 163.8 119.65 106.2 127.9 Q53.4 126.8 15 120.75Z" opacity=".64" filter="url(#cloudSoft147)"/><path d="M72.6 117.44999999999999 Q154.2 108.1 216.6 111.4 T394.20000000000005 111.4 Q312.6 122.4 235.8 117.44999999999999 T72.6 117.44999999999999Z" opacity=".30" filter="url(#cloudSoft147)"/></g><g><ellipse cx="1235.4" cy="140.75" rx="243.0" ry="20.8" opacity=".24" filter="url(#cloudHaze147)"/><path d="M960 147.25 C1003.2 145.3 1024.8 119.95 1084.2 127.75 C1132.8 132.3 1132.8 97.2 1203.0 110.2 C1246.2 119.3 1262.4 106.3 1316.4 121.25 C1370.4 135.55 1435.2 123.85 1500 136.2 C1419.0 142.7 1365.0 158.3 1278.6 153.75 C1197.6 166.1 1127.4 145.95 1062.6 155.7 Q1003.2 154.4 960 147.25Z" opacity=".64" filter="url(#cloudSoft147)"/><path d="M1024.8 143.35 Q1116.6 132.3 1186.8 136.2 T1386.6 136.2 Q1294.8 149.2 1208.4 143.35 T1024.8 143.35Z" opacity=".30" filter="url(#cloudSoft147)"/></g></g><g id="low120" opacity=".78"><g><ellipse cx="685.8" cy="297.9" rx="261.0" ry="24.96" opacity=".24" filter="url(#cloudHaze147)"/><path d="M390 305.7 C436.4 303.36 459.6 272.94 523.4 282.3 C575.6 287.76 575.6 245.64 651.0 261.24 C697.4000000000001 272.16 714.8 256.56 772.8 274.5 C830.8 291.65999999999997 900.4 277.62 970 292.44 C883.0 300.24 825.0 318.96 732.2 313.5 C645.2 328.32 569.8 304.14 500.2 315.84000000000003 Q436.4 314.28 390 305.7Z" opacity=".64" filter="url(#cloudSoft147)"/><path d="M459.6 301.02 Q558.2 287.76 633.6 292.44 T848.2 292.44 Q749.6 308.04 656.8 301.02 T459.6 301.02Z" opacity=".30" filter="url(#cloudSoft147)"/></g><g><ellipse cx="1690.1" cy="313.5" rx="229.5" ry="22.400000000000002" opacity=".24" filter="url(#cloudHaze147)"/><path d="M1430 320.5 C1470.8 318.4 1491.2 291.1 1547.3 299.5 C1593.2 304.4 1593.2 266.6 1659.5 280.6 C1700.3 290.4 1715.6 276.4 1766.6 292.5 C1817.6 307.9 1878.8 295.3 1940 308.6 C1863.5 315.6 1812.5 332.4 1730.9 327.5 C1654.4 340.8 1588.1 319.1 1526.9 329.6 Q1470.8 328.2 1430 320.5Z" opacity=".64" filter="url(#cloudSoft147)"/><path d="M1491.2 316.3 Q1577.9 304.4 1644.2 308.6 T1832.9 308.6 Q1746.2 322.6 1664.6 316.3 T1491.2 316.3Z" opacity=".30" filter="url(#cloudSoft147)"/></g></g></g><defs><radialGradient id="mist121"><stop stop-color="#a6b6ca" stop-opacity=".19"/><stop offset="1" stop-color="#a6b6ca" stop-opacity="0"/></radialGradient></defs><g id="ridges119"><path d="M0 535 C110 520 170 437 280 423 C375 410 420 461 505 480 C600 502 665 425 750 414 Q805 401 850 423 C960 466 1020 482 1120 430 C1220 378 1300 347 1390 366 Q1435 371 1470 390 C1570 446 1740 395 1920 480 V1080 H0Z" fill="#405467"/><path d="M0 610 C130 566 205 515 310 528 Q385 535 430 560 C550 615 650 526 770 500 Q830 486 885 509 L920 526 Q1010 570 1100 531 C1210 476 1290 452 1370 475 C1500 515 1600 469 1700 486 Q1810 502 1920 560 V1080 H0Z" fill="#53676b"/><path d="M0 680 C145 635 225 588 340 603 Q420 611 490 644 C620 693 720 605 825 590 Q890 578 950 605 C1060 652 1140 570 1250 552 Q1320 537 1380 555 C1550 595 1740 548 1920 620 V1080 H0Z" fill="#69776b"/><g fill="none" stroke="#8b9382" stroke-width="2" opacity=".24" stroke-linecap="round"><path d="M175 563 Q230 532 278 537 L306 545 337 544"/><path d="M748 521 L778 511 810 515 838 508 866 521"/><path d="M1080 544 Q1140 512 1180 501 L1210 503"/><path d="M1650 506 L1690 498 1720 506 1750 505"/></g><g id="fog121"><ellipse cx="620" cy="570" rx="360" ry="38" fill="url(#mist121)"/><ellipse cx="1330" cy="490" rx="310" ry="28" fill="url(#mist121)"/></g></g><g id="terrain19"></g><ellipse cx="1445" cy="455" rx="320" ry="190" fill="url(#cityGlow120)"/><g id="town17"/><g id="camel16"/><path d="M0 880Q450 720 960 840T1920 760V1080H0Z" fill="#727b58"/><path d="M1920 830Q1450 760 1028 865C960 880 900 865 850 820Q810 780 760 780" stroke="#a99b78" stroke-width="65" fill="none"/><g id="walk16" clip-path="url(#walkClip16)"/><path id="stallBackdrop130" d="M243 568Q370 469 532 345Q683 451 841 567L835 784 843 1000Q550 1011 244 1000L250 788Z" fill="url(#stallWall4611)" stroke="#594533" stroke-width="5"/><defs><radialGradient id="stallWall4611" cx="51%" cy="80%" r="78%"><stop stop-color="#79644a"/><stop offset=".58" stop-color="#51483b"/><stop offset="1" stop-color="#302d29"/></radialGradient><linearGradient id="stallFloor4611" x2="0" y2="1"><stop stop-color="#4e4132"/><stop offset=".65" stop-color="#8c7350"/><stop offset="1" stop-color="#746348"/></linearGradient><linearGradient id="stallSide4611"><stop stop-color="#39332b"/><stop offset="1" stop-color="#71604b"/></linearGradient></defs><g id="wallBoards130"/><g id="stallDepth4611"><path d="M250 565L316 606 315 884 245 1000Z" fill="url(#stallSide4611)"/><path d="M839 565L766 607 766 884 843 1000Z" fill="url(#stallSide4611)"/><path d="M250 565L316 606 766 607 839 565 535 350Z" fill="#302a24" opacity=".23"/><path d="M316 606Q535 621 766 607" fill="none" stroke="#302820" stroke-width="8" opacity=".45"/></g><g id="stone113"/><path d="M315 884L350 883 385 886 430 884 478 887 530 884 580 886 630 883 680 886 725 884 766 884L843 1000Q530 1035 245 1000Z" fill="url(#stallFloor4611)"/><g id="straw110" stroke="#c5a66a" stroke-width="3" opacity=".55"/><ellipse id="warm110" cx="535" cy="900" rx="275" ry="210" fill="url(#glow16)"/><g id="beamInterior110" pointer-events="none"><defs><radialGradient id="beamRoom4616"><stop stop-color="#fff0bc" stop-opacity=".23"/><stop offset=".48" stop-color="#ffe2a0" stop-opacity=".13"/><stop offset="1" stop-color="#ffe2a0" stop-opacity="0"/></radialGradient><radialGradient id="beamCore4616"><stop stop-color="#fff5cf" stop-opacity=".29"/><stop offset=".42" stop-color="#ffe9b3" stop-opacity=".15"/><stop offset="1" stop-color="#ffe9b3" stop-opacity="0"/></radialGradient><radialGradient id="mote4616"><stop stop-color="#fff8db" stop-opacity="1"/><stop offset=".38" stop-color="#ffe8ac" stop-opacity=".85"/><stop offset="1" stop-color="#ffe8ac" stop-opacity="0"/></radialGradient></defs><ellipse cx="535" cy="765" rx="113" ry="238" fill="url(#beamRoom4616)"/><ellipse cx="535" cy="770" rx="52" ry="226" fill="url(#beamCore4616)"/><ellipse cx="535" cy="950" rx="105" ry="68" fill="url(#beamCore4616)"/></g><g id="roof113"/><g id="beamSky110"><path d="M535 154 Q524 225 495 278 L575 278 Q546 225 535 154Z" fill="url(#beam110)" opacity=".85" filter="url(#beamSoft122)"/><path id="veil122" d="M535 154L520 278H550Z" fill="url(#beam110)" opacity=".58" filter="url(#beamSoft122)"/></g><g id="angelsLayer113"/><g id="mainStar110" pointer-events="none"><defs><radialGradient id="starAura147"><stop stop-color="#fff8d5" stop-opacity=".65"/><stop offset=".18" stop-color="#ffe6a6" stop-opacity=".24"/><stop offset=".55" stop-color="#eac58a" stop-opacity=".07"/><stop offset="1" stop-color="#eac58a" stop-opacity="0"/></radialGradient><radialGradient id="starRay147"><stop stop-color="#fffef1"/><stop offset=".22" stop-color="#fff4c9" stop-opacity=".94"/><stop offset=".62" stop-color="#ffe3a1" stop-opacity=".48"/><stop offset="1" stop-color="#ffe3a1" stop-opacity="0"/></radialGradient><radialGradient id="starCore147"><stop stop-color="#ffffff"/><stop offset=".38" stop-color="#fffef0"/><stop offset=".72" stop-color="#fff1c1" stop-opacity=".8"/><stop offset="1" stop-color="#ffe6a0" stop-opacity="0"/></radialGradient></defs><circle id="outerHalo122" cx="535" cy="154" r="148" fill="url(#starAura147)"/><circle id="halo110" cx="535" cy="154" r="48" fill="url(#starAura147)"/><g id="rays122" fill="url(#starRay147)"><ellipse cx="535" cy="154" rx="8" ry="76"/><ellipse cx="535" cy="154" rx="51" ry="6"/><ellipse cx="535" cy="154" rx="3.5" ry="32" transform="rotate(43 535 154)" opacity=".65"/><ellipse cx="535" cy="154" rx="3" ry="29" transform="rotate(-48 535 154)" opacity=".55"/><path d="M535 88 Q537 145 542 151 Q555 153 579 154 Q553 156 541 159 Q537 172 535 226 Q533 174 529 159 Q515 156 491 154 Q516 152 529 150 Q533 137 535 88Z" opacity=".8"/></g><circle cx="535" cy="154" r="17" fill="url(#starCore147)"/><circle cx="535" cy="154" r="4" fill="#fffef6"/></g><g id="walkFront116"/><g id="grazers17"/><g id="shadows110" fill="#392e22" opacity=".32"/><g id="saintLayer113"/><g id="family16"/><g id="dustLayer113"/><path d="M0 0Z" fill="#53644f" id="hill16"/><g fill="#000"><rect x="-4" y="-4" width="192" height="1088"/><rect x="892" width="136" height="1080"/><rect x="1732" y="-4" width="192" height="1088"/></g></svg></section></main>
-<script>
+<!DOCTYPE html>
+<html lang="de">
+    <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width,initial-scale=1">
+        <title>Adventsfenster – Animationslabor</title>
+        <style>
+            /* Global styles and typography */
+            * {
+                box-sizing:border-box;
+            }
+
+            body {
+                margin:0;
+                background:#101722;
+                color:#e9e4d8;
+                font:16px system-ui;
+            }
+
+            header {
+                padding:22px 30px;
+                border-bottom:1px solid #344052;
+            }
+
+            h1 {
+                margin:0;
+                font-size:25px;
+            }
+
+            small {
+                color:#a9b5c4;
+            }
+
+            /* Application layout and controls */
+            main {
+                display:grid;
+                grid-template-columns:300px 1fr;
+                min-height:80vh;
+                align-items:start;
+            }
+
+            aside {
+                padding:24px;
+                background:#192332;
+            }
+
+            .layer {
+                border:1px solid #40536b;
+                border-radius:7px;
+                padding:9px;
+                margin:8px 0;
+            }
+
+            .layer label {
+                margin:3px 0;
+                font-size:13px;
+            }
+
+            .layer input[type=range] {
+                display:block;
+            }
+
+            .layer output {
+                float:right;
+                color:#e9c879;
+            }
+
+            label {
+                display:block;
+                margin:20px 0 8px;
+            }
+
+            select,button {
+                background:#29384b;
+                color:#fff;
+                border:1px solid #53647a;
+                border-radius:6px;
+                padding:10px;
+                width:100%;
+                font:inherit;
+            }
+
+            button {
+                margin-top:10px;
+                cursor:pointer;
+            }
+
+            input[type=range] {
+                width:100%;
+            }
+
+            section {
+                display:grid;
+                place-items:center;
+                position:sticky;
+                top:0;
+                min-width:0;
+                min-height:75vh;
+            }
+
+            svg {
+                width:100%;
+                max-height:80vh;
+            }
+
+            /* Responsive layout */
+            @media(max-width:700px) {
+                main {
+                    grid-template-columns:1fr;
+                }
+            }
+
+            /* Fullscreen and SVG stage */
+            #windowStage:fullscreen {
+                background:#000;
+                position:fixed;
+                inset:0;
+                width:100%;
+                height:100%;
+                min-height:0;
+                overflow:hidden;
+                display:grid;
+                place-items:center;
+            }
+
+            #windowStage::backdrop {
+                background:#000;
+            }
+
+            #windowSvg {
+                display:block;
+                width:min(100%,142.222222vh);
+                height:auto;
+                aspect-ratio:16/9;
+                max-height:none;
+                overflow:hidden;
+            }
+
+            #windowStage:fullscreen #windowSvg {
+                width:min(100vw, calc(100vh * 16 / 9));
+                height:min(100vh, calc(100vw * 9 / 16));
+                max-width:100%;
+                max-height:100%;
+                aspect-ratio:16/9;
+                background:#000;
+                overflow:hidden;
+                clip-path:inset(0);
+            }
+
+            #windowStage {
+                overflow:hidden;
+            }
+
+            /* Developer control groups and diagnostics */
+            aside .control-group {
+                border:1px solid #40536b;
+                border-radius:8px;
+                margin:12px 0;
+                padding:12px;
+            }
+
+            aside .control-group>summary {
+                cursor:pointer;
+                font-weight:650;
+                color:#e9e4d8;
+            }
+
+            aside .control-group[open]>summary {
+                margin-bottom:12px;
+            }
+
+            aside .control-group label {
+                margin:10px 0 5px;
+            }
+
+            aside .control-group label:has(input[type=checkbox]) {
+                font-size:14px;
+            }
+
+            aside .control-group h3 {
+                font-size:14px;
+                color:#a9b5c4;
+                margin:18px 0 6px;
+            }
+
+            aside .primary-actions {
+                display:grid;
+                grid-template-columns:1fr 1fr;
+                gap:8px;
+            }
+
+            aside .primary-actions button {
+                margin:0;
+            }
+
+            aside #windowInfo {
+                font-size:13px;
+                color:#a9b5c4;
+            }
+
+            aside #perfStats {
+                overflow-wrap:anywhere;
+            }
+        </style>
+    </head>
+    <body>
+        <header>
+            <h1>Animationslabor · Weihnachtskrippe</h1>
+            <small id="applicationVersion">Animationslabor</small>
+        </header>
+        <main id="windowMain">
+            <aside>
+                <h2>Doppelfenster</h2>
+                <label for="route">Wanderweg</label>
+                <select id="route">
+                    <option value="behind" selected>Zur Krippe – hinter den Stall</option>
+                    <option value="right">Nur rechtes Fenster (Vergleich)</option>
+                    <option value="both">Beide Fenster (Vergleich)</option>
+                </select>
+                <label for="windowRate">Tempo <output id="windowRateText">1×</output></label>
+                <input id="windowRate" type="range" min="0.2" max="5" step="0.2" value="1">
+                <label><input type="checkbox" id="clouds" checked> Wolken</label>
+                <label><input type="checkbox" id="lightsOn" checked> Flackernde Lichter</label>
+                <label><input type="checkbox" id="starsOn" checked> Sterne</label>
+                <label><input type="checkbox" id="angels113" checked> Engel</label>
+                <label><input type="checkbox" id="float113" checked> Engel: Schweben</label>
+                <label><input type="checkbox" id="wing113" checked> Engel: Flügel</label>
+                <label><input type="checkbox" id="cloth113" checked> Engel: Gewänder</label>
+                <label><input type="checkbox" id="angelLight113" checked> Engel: Lichtschein</label>
+                <label><input type="checkbox" id="saints113" checked> Heiligenscheine</label>
+                <label><input type="checkbox" id="dust113" checked> Staub im Lichtstrahl</label>
+                <label><input type="checkbox" id="beamOn" checked> Lichtstrahl zur Krippe</label>
+                <label><input type="checkbox" id="localLight128" checked> Dynamisches Figurenlicht und Schatten</label>
+                <label><input type="checkbox" id="interact129" checked> Automatische Interaktionen</label>
+                <label>Ereignis testen <select id="choose129"><option value="child">Jesuskind bewegt sich</option><option value="family">Maria und Josef</option><option value="lamb">Lamm erwacht</option><option value="sheep">Neugieriges Schaf</option><option value="star">Stern von Bethlehem</option></select></label>
+                <button id="test129">Ereignis starten</button>
+                <button id="stop129">Ereignis beenden</button>
+                <small id="status129" aria-live="polite">Ruhephase</small>
+                <label for="lightRate">Lichtintensität <output id="lightText">100%</output></label>
+                <input id="lightRate" type="range" min="0" max="1.5" step=".05" value="1">
+                <div class="layer">
+                    <strong>Performance</strong>
+                    <label>Leistungsprofil<select id="perfProfile"><option value="60">Hoch · max. 60 FPS</option><option value="30" selected>Standard · max. 30 FPS</option><option value="20">Sparsam · max. 20 FPS</option><option value="0">Unbegrenzt (Referenz)</option></select></label>
+                    <label><input type="checkbox" id="perfOn" checked> Diagnose anzeigen</label>
+                    <div id="perfStats" style="font:13px/1.6 monospace;white-space:pre-line">Messung läuft …</div>
+                    <button id="perfReset">Messung zurücksetzen</button>
+                    <button id="perfExport">Messwerte exportieren (CSV)</button>
+                    <small>FPS = Szenenupdates, nicht garantierte Monitorbilder. CPU-Zeit ohne GPU/Rendering.</small>
+                </div>
+                <button id="windowPause">Pause</button>
+                <button id="windowReset">Neue Wandergruppe</button>
+                <button id="windowFull">Vollbild</button>
+                <p id="windowInfo"></p>
+                <small>188 / 704 / 136 / 704 / 188 Pixel · 1920 × 1080</small>
+            </aside>
+            <section id="windowStage">
+                <svg id="windowSvg" viewBox="0 0 1920 1080" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg">
+                    <defs>
+                        <linearGradient id="sky16" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="1080">
+                            <stop stop-color="#10162e"/>
+                            <stop offset=".16" stop-color="#202a48"/>
+                            <stop offset=".34" stop-color="#394961"/>
+                            <stop offset=".52" stop-color="#596579"/>
+                            <stop offset="1" stop-color="#686274"/>
+                        </lineargradient>
+                        <radialGradient id="glow16">
+                            <stop stop-color="#ffe4a0" stop-opacity=".65"/>
+                            <stop offset="1" stop-color="#ffe4a0" stop-opacity="0"/>
+                        </radialgradient>
+                        <radialGradient id="starHalo110">
+                            <stop stop-color="#fff9df" stop-opacity=".95"/>
+                            <stop offset=".30" stop-color="#ffe4a0" stop-opacity=".55"/>
+                            <stop offset="1" stop-color="#ffe4a0" stop-opacity="0"/>
+                        </radialgradient>
+                        <radialGradient id="outer122">
+                            <stop stop-color="#ffdf9a" stop-opacity=".21"/>
+                            <stop offset="1" stop-color="#ffdf9a" stop-opacity="0"/>
+                        </radialgradient>
+                        <filter id="soft122" x="-100%" y="-100%" width="300%" height="300%">
+                            <feGaussianBlur stdDeviation="2.4"/>
+                        </filter>
+                        <filter id="beamSoft122" x="-60%" y="-20%" width="220%" height="140%">
+                            <feGaussianBlur stdDeviation="8"/>
+                        </filter>
+                        <linearGradient id="beam110" x1="0" y1="0" x2="0" y2="1">
+                            <stop stop-color="#fff2ba" stop-opacity=".42"/>
+                            <stop offset="1" stop-color="#ffe4a0" stop-opacity=".04"/>
+                        </lineargradient>
+                        <clipPath id="walkClip16">
+                            <rect id="walkRect16" x="1028" y="0" width="704" height="1080"/>
+                        </clippath>
+                    </defs>
+                    <rect width="1920" height="1080" fill="url(#sky16)"/>
+                    <defs>
+                        <radialGradient id="skyWash147">
+                            <stop stop-color="#777b9c" stop-opacity=".19"/>
+                            <stop offset="1" stop-color="#777b9c" stop-opacity="0"/>
+                        </radialgradient>
+                        <radialGradient id="skyGold147">
+                            <stop stop-color="#f4d9a2" stop-opacity=".14"/>
+                            <stop offset=".38" stop-color="#d5b78f" stop-opacity=".07"/>
+                            <stop offset="1" stop-color="#d5b78f" stop-opacity="0"/>
+                        </radialgradient>
+                        <filter id="skyGrain147" x="0" y="0" width="100%" height="100%">
+                            <feTurbulence type="fractalNoise" baseFrequency=".34" numOctaves="3" seed="17"/>
+                            <feColorMatrix type="saturate" values="0"/>
+                        </filter>
+                        <filter id="cloudSoft147" x="-15%" y="-70%" width="130%" height="240%">
+                            <feGaussianBlur stdDeviation="3.8"/>
+                        </filter>
+                        <filter id="cloudHaze147" x="-20%" y="-100%" width="140%" height="300%">
+                            <feGaussianBlur stdDeviation="11"/>
+                        </filter>
+                    </defs>
+                    <g pointer-events="none">
+                        <ellipse cx="1330" cy="245" rx="740" ry="310" fill="url(#skyWash147)"/>
+                        <ellipse cx="535" cy="154" rx="310" ry="245" fill="url(#skyGold147)"/>
+                        <rect width="1920" height="560" filter="url(#skyGrain147)" opacity=".055" style="mix-blend-mode:soft-light"/>
+                    </g>
+                    <defs>
+                        <radialGradient id="nebula120">
+                            <stop stop-color="#a49dc8" stop-opacity=".13"/>
+                            <stop offset="1" stop-color="#a49dc8" stop-opacity="0"/>
+                        </radialgradient>
+                        <radialGradient id="cityGlow120">
+                            <stop stop-color="#ffcb75" stop-opacity=".25"/>
+                            <stop offset="1" stop-color="#ffcb75" stop-opacity="0"/>
+                        </radialgradient>
+                        <linearGradient id="meteor120" gradientUnits="userSpaceOnUse" x1="-150" y1="0" x2="0" y2="0">
+                            <stop stop-color="#fff3c9" stop-opacity="0"/>
+                            <stop offset="1" stop-color="#fff3c9"/>
+                        </lineargradient>
+                    </defs>
+                    <g id="stars16">
+                        <g id="milky120">
+                            <ellipse cx="1320" cy="180" rx="560" ry="95" transform="rotate(-25 1320 180)" fill="url(#nebula120)"/>
+                        </g>
+                        <g id="twinkle120"/>
+                        <g id="constellation121"/>
+                    </g>
+                    <g id="shoot120" opacity="0">
+                        <path d="M-150 0L0 0" stroke="url(#meteor120)" stroke-width="4" stroke-linecap="round"/>
+                        <circle r="5" fill="#fff3c9" opacity=".22"/>
+                        <circle r="3.3" fill="#fff3c9"/>
+                    </g>
+                    <g id="cloud16" fill="#aeb8d0" opacity=".24">
+                        <g id="high120">
+                            <g>
+                                <ellipse cx="259.8" cy="115.25" rx="216.0" ry="17.6" opacity=".24" filter="url(#cloudHaze147)"/>
+                                <path d="M15 120.75 C53.4 119.1 72.6 97.65 125.4 104.25 C168.6 108.1 168.6 78.4 231.0 89.4 C269.4 97.1 283.8 86.1 331.8 98.75 C379.8 110.85 437.4 100.95 495 111.4 C423.0 116.9 375.0 130.1 298.2 126.25 C226.2 136.7 163.8 119.65 106.2 127.9 Q53.4 126.8 15 120.75Z" opacity=".64" filter="url(#cloudSoft147)"/>
+                                <path d="M72.6 117.44999999999999 Q154.2 108.1 216.6 111.4 T394.20000000000005 111.4 Q312.6 122.4 235.8 117.44999999999999 T72.6 117.44999999999999Z" opacity=".30" filter="url(#cloudSoft147)"/>
+                            </g>
+                            <g>
+                                <ellipse cx="1235.4" cy="140.75" rx="243.0" ry="20.8" opacity=".24" filter="url(#cloudHaze147)"/>
+                                <path d="M960 147.25 C1003.2 145.3 1024.8 119.95 1084.2 127.75 C1132.8 132.3 1132.8 97.2 1203.0 110.2 C1246.2 119.3 1262.4 106.3 1316.4 121.25 C1370.4 135.55 1435.2 123.85 1500 136.2 C1419.0 142.7 1365.0 158.3 1278.6 153.75 C1197.6 166.1 1127.4 145.95 1062.6 155.7 Q1003.2 154.4 960 147.25Z" opacity=".64" filter="url(#cloudSoft147)"/>
+                                <path d="M1024.8 143.35 Q1116.6 132.3 1186.8 136.2 T1386.6 136.2 Q1294.8 149.2 1208.4 143.35 T1024.8 143.35Z" opacity=".30" filter="url(#cloudSoft147)"/>
+                            </g>
+                        </g>
+                        <g id="low120" opacity=".78">
+                            <g>
+                                <ellipse cx="685.8" cy="297.9" rx="261.0" ry="24.96" opacity=".24" filter="url(#cloudHaze147)"/>
+                                <path d="M390 305.7 C436.4 303.36 459.6 272.94 523.4 282.3 C575.6 287.76 575.6 245.64 651.0 261.24 C697.4000000000001 272.16 714.8 256.56 772.8 274.5 C830.8 291.65999999999997 900.4 277.62 970 292.44 C883.0 300.24 825.0 318.96 732.2 313.5 C645.2 328.32 569.8 304.14 500.2 315.84000000000003 Q436.4 314.28 390 305.7Z" opacity=".64" filter="url(#cloudSoft147)"/>
+                                <path d="M459.6 301.02 Q558.2 287.76 633.6 292.44 T848.2 292.44 Q749.6 308.04 656.8 301.02 T459.6 301.02Z" opacity=".30" filter="url(#cloudSoft147)"/>
+                            </g>
+                            <g>
+                                <ellipse cx="1690.1" cy="313.5" rx="229.5" ry="22.400000000000002" opacity=".24" filter="url(#cloudHaze147)"/>
+                                <path d="M1430 320.5 C1470.8 318.4 1491.2 291.1 1547.3 299.5 C1593.2 304.4 1593.2 266.6 1659.5 280.6 C1700.3 290.4 1715.6 276.4 1766.6 292.5 C1817.6 307.9 1878.8 295.3 1940 308.6 C1863.5 315.6 1812.5 332.4 1730.9 327.5 C1654.4 340.8 1588.1 319.1 1526.9 329.6 Q1470.8 328.2 1430 320.5Z" opacity=".64" filter="url(#cloudSoft147)"/>
+                                <path d="M1491.2 316.3 Q1577.9 304.4 1644.2 308.6 T1832.9 308.6 Q1746.2 322.6 1664.6 316.3 T1491.2 316.3Z" opacity=".30" filter="url(#cloudSoft147)"/>
+                            </g>
+                        </g>
+                    </g>
+                    <defs>
+                        <radialGradient id="mist121">
+                            <stop stop-color="#a6b6ca" stop-opacity=".19"/>
+                            <stop offset="1" stop-color="#a6b6ca" stop-opacity="0"/>
+                        </radialgradient>
+                    </defs>
+                    <g id="ridges119">
+                        <path d="M0 535 C110 520 170 437 280 423 C375 410 420 461 505 480 C600 502 665 425 750 414 Q805 401 850 423 C960 466 1020 482 1120 430 C1220 378 1300 347 1390 366 Q1435 371 1470 390 C1570 446 1740 395 1920 480 V1080 H0Z" fill="#405467"/>
+                        <path d="M0 610 C130 566 205 515 310 528 Q385 535 430 560 C550 615 650 526 770 500 Q830 486 885 509 L920 526 Q1010 570 1100 531 C1210 476 1290 452 1370 475 C1500 515 1600 469 1700 486 Q1810 502 1920 560 V1080 H0Z" fill="#53676b"/>
+                        <path d="M0 680 C145 635 225 588 340 603 Q420 611 490 644 C620 693 720 605 825 590 Q890 578 950 605 C1060 652 1140 570 1250 552 Q1320 537 1380 555 C1550 595 1740 548 1920 620 V1080 H0Z" fill="#69776b"/>
+                        <g fill="none" stroke="#8b9382" stroke-width="2" opacity=".24" stroke-linecap="round">
+                            <path d="M175 563 Q230 532 278 537 L306 545 337 544"/>
+                            <path d="M748 521 L778 511 810 515 838 508 866 521"/>
+                            <path d="M1080 544 Q1140 512 1180 501 L1210 503"/>
+                            <path d="M1650 506 L1690 498 1720 506 1750 505"/>
+                        </g>
+                        <g id="fog121">
+                            <ellipse cx="620" cy="570" rx="360" ry="38" fill="url(#mist121)"/>
+                            <ellipse cx="1330" cy="490" rx="310" ry="28" fill="url(#mist121)"/>
+                        </g>
+                    </g>
+                    <g id="terrain19">
+                    </g>
+                    <ellipse cx="1445" cy="455" rx="320" ry="190" fill="url(#cityGlow120)"/>
+                    <g id="town17"/>
+                    <g id="camel16"/>
+                    <path d="M0 880Q450 720 960 840T1920 760V1080H0Z" fill="#727b58"/>
+                    <path d="M1920 830Q1450 760 1028 865C960 880 900 865 850 820Q810 780 760 780" stroke="#a99b78" stroke-width="65" fill="none"/>
+                    <g id="walk16" clip-path="url(#walkClip16)"/>
+                    <path id="stallBackdrop130" d="M243 568Q370 469 532 345Q683 451 841 567L835 784 843 1000Q550 1011 244 1000L250 788Z" fill="url(#stallWall4611)" stroke="#594533" stroke-width="5"/>
+                    <defs>
+                        <radialGradient id="stallWall4611" cx="51%" cy="80%" r="78%">
+                            <stop stop-color="#79644a"/>
+                            <stop offset=".58" stop-color="#51483b"/>
+                            <stop offset="1" stop-color="#302d29"/>
+                        </radialgradient>
+                        <linearGradient id="stallFloor4611" x2="0" y2="1">
+                            <stop stop-color="#4e4132"/>
+                            <stop offset=".65" stop-color="#8c7350"/>
+                            <stop offset="1" stop-color="#746348"/>
+                        </lineargradient>
+                        <linearGradient id="stallSide4611">
+                            <stop stop-color="#39332b"/>
+                            <stop offset="1" stop-color="#71604b"/>
+                        </lineargradient>
+                    </defs>
+                    <g id="wallBoards130"/>
+                    <g id="stallDepth4611">
+                        <path d="M250 565L316 606 315 884 245 1000Z" fill="url(#stallSide4611)"/>
+                        <path d="M839 565L766 607 766 884 843 1000Z" fill="url(#stallSide4611)"/>
+                        <path d="M250 565L316 606 766 607 839 565 535 350Z" fill="#302a24" opacity=".23"/>
+                        <path d="M316 606Q535 621 766 607" fill="none" stroke="#302820" stroke-width="8" opacity=".45"/>
+                    </g>
+                    <g id="stone113"/>
+                    <path d="M315 884L350 883 385 886 430 884 478 887 530 884 580 886 630 883 680 886 725 884 766 884L843 1000Q530 1035 245 1000Z" fill="url(#stallFloor4611)"/>
+                    <g id="straw110" stroke="#c5a66a" stroke-width="3" opacity=".55"/>
+                    <ellipse id="warm110" cx="535" cy="900" rx="275" ry="210" fill="url(#glow16)"/>
+                    <g id="beamInterior110" pointer-events="none">
+                        <defs>
+                            <radialGradient id="beamRoom4616">
+                                <stop stop-color="#fff0bc" stop-opacity=".23"/>
+                                <stop offset=".48" stop-color="#ffe2a0" stop-opacity=".13"/>
+                                <stop offset="1" stop-color="#ffe2a0" stop-opacity="0"/>
+                            </radialgradient>
+                            <radialGradient id="beamCore4616">
+                                <stop stop-color="#fff5cf" stop-opacity=".29"/>
+                                <stop offset=".42" stop-color="#ffe9b3" stop-opacity=".15"/>
+                                <stop offset="1" stop-color="#ffe9b3" stop-opacity="0"/>
+                            </radialgradient>
+                            <radialGradient id="mote4616">
+                                <stop stop-color="#fff8db" stop-opacity="1"/>
+                                <stop offset=".38" stop-color="#ffe8ac" stop-opacity=".85"/>
+                                <stop offset="1" stop-color="#ffe8ac" stop-opacity="0"/>
+                            </radialgradient>
+                        </defs>
+                        <ellipse cx="535" cy="765" rx="113" ry="238" fill="url(#beamRoom4616)"/>
+                        <ellipse cx="535" cy="770" rx="52" ry="226" fill="url(#beamCore4616)"/>
+                        <ellipse cx="535" cy="950" rx="105" ry="68" fill="url(#beamCore4616)"/>
+                    </g>
+                    <g id="roof113"/>
+                    <g id="beamSky110">
+                        <path d="M535 154 Q524 225 495 278 L575 278 Q546 225 535 154Z" fill="url(#beam110)" opacity=".85" filter="url(#beamSoft122)"/>
+                        <path id="veil122" d="M535 154L520 278H550Z" fill="url(#beam110)" opacity=".58" filter="url(#beamSoft122)"/>
+                    </g>
+                    <g id="angelsLayer113"/>
+                    <g id="mainStar110" pointer-events="none">
+                        <defs>
+                            <radialGradient id="starAura147">
+                                <stop stop-color="#fff8d5" stop-opacity=".65"/>
+                                <stop offset=".18" stop-color="#ffe6a6" stop-opacity=".24"/>
+                                <stop offset=".55" stop-color="#eac58a" stop-opacity=".07"/>
+                                <stop offset="1" stop-color="#eac58a" stop-opacity="0"/>
+                            </radialgradient>
+                            <radialGradient id="starRay147">
+                                <stop stop-color="#fffef1"/>
+                                <stop offset=".22" stop-color="#fff4c9" stop-opacity=".94"/>
+                                <stop offset=".62" stop-color="#ffe3a1" stop-opacity=".48"/>
+                                <stop offset="1" stop-color="#ffe3a1" stop-opacity="0"/>
+                            </radialgradient>
+                            <radialGradient id="starCore147">
+                                <stop stop-color="#ffffff"/>
+                                <stop offset=".38" stop-color="#fffef0"/>
+                                <stop offset=".72" stop-color="#fff1c1" stop-opacity=".8"/>
+                                <stop offset="1" stop-color="#ffe6a0" stop-opacity="0"/>
+                            </radialgradient>
+                        </defs>
+                        <circle id="outerHalo122" cx="535" cy="154" r="148" fill="url(#starAura147)"/>
+                        <circle id="halo110" cx="535" cy="154" r="48" fill="url(#starAura147)"/>
+                        <g id="rays122" fill="url(#starRay147)">
+                            <ellipse cx="535" cy="154" rx="8" ry="76"/>
+                            <ellipse cx="535" cy="154" rx="51" ry="6"/>
+                            <ellipse cx="535" cy="154" rx="3.5" ry="32" transform="rotate(43 535 154)" opacity=".65"/>
+                            <ellipse cx="535" cy="154" rx="3" ry="29" transform="rotate(-48 535 154)" opacity=".55"/>
+                            <path d="M535 88 Q537 145 542 151 Q555 153 579 154 Q553 156 541 159 Q537 172 535 226 Q533 174 529 159 Q515 156 491 154 Q516 152 529 150 Q533 137 535 88Z" opacity=".8"/>
+                        </g>
+                        <circle cx="535" cy="154" r="17" fill="url(#starCore147)"/>
+                        <circle cx="535" cy="154" r="4" fill="#fffef6"/>
+                    </g>
+                    <g id="walkFront116"/>
+                    <g id="grazers17"/>
+                    <g id="shadows110" fill="#392e22" opacity=".32"/>
+                    <g id="saintLayer113"/>
+                    <g id="family16"/>
+                    <g id="dustLayer113"/>
+                    <path d="M0 0Z" fill="#53644f" id="hill16"/>
+                    <g fill="#000">
+                        <rect x="-4" y="-4" width="192" height="1088"/>
+                        <rect x="892" width="136" height="1080"/>
+                        <rect x="1732" y="-4" width="192" height="1088"/>
+                    </g>
+                </svg>
+            </section>
+        </main>
+        <script>
 (function initializeChristmasWindow() {
 
 /**
@@ -9,7 +512,21 @@
  * SVG IDs and external identifiers remain stable for compatibility.
  * Simulation time, wall-clock scheduling and render cadence are distinct.
  */
-const APP_VERSION = '1.46.32';
+// Formatting whitespace is not part of the SVG scene. Keep the runtime
+// element tree identical to the compact source used in earlier revisions.
+const svgWhitespaceWalker = document.createTreeWalker(
+    document.getElementById('windowSvg'), NodeFilter.SHOW_TEXT
+);
+const svgFormattingWhitespace = [];
+while (svgWhitespaceWalker.nextNode()) {
+    if (!svgWhitespaceWalker.currentNode.data.trim()) {
+        svgFormattingWhitespace.push(svgWhitespaceWalker.currentNode);
+    }
+}
+svgFormattingWhitespace.forEach(node => node.remove());
+
+const APP_VERSION = '1.46.33';
+document.getElementById('applicationVersion').textContent = `V${APP_VERSION} · Animationslabor`;
 // Attribute cache is private to the SVG writer.
 const setCachedSvgAttribute = (() => {
     const svgAttributeCache = new WeakMap();
@@ -865,7 +1382,7 @@ townPath('M0 710 C350 690 680 730 900 690 S1090 590 1175 560 C1250 520 1320 485 
 townPath('M0 750 C450 730 760 790 1040 700 S1280 610 1400 580 S1650 610 1920 670 V1080 H0Z', '#6d7968');
 townPath('M1090 605 Q1140 567 1180 522 Q1210 507 1240 500 L1270 455 Q1300 438 1340 438 L1390 427 Q1440 420 1485 437 Q1530 443 1570 467 Q1615 488 1650 515 Q1690 540 1735 551 Q1780 566 1820 580 L1820 650 Q1690 610 1570 594 Q1440 578 1320 598 Q1190 624 1090 650Z', '#7b8270', 'none', 0);
 for (let i = 0; i < 3; i++)
-    $('terrain19').appendChild(town.firstChild);
+    $('terrain19').appendChild(town.firstElementChild);
 let road = 'M1437 548 L1453 548 C1453 580 1482 590 1528 608 C1600 636 1620 660 1575 695 C1535 727 1405 745 1450 778 Q1470 794 1510 800 L1500 829 Q1445 815 1421 792 C1360 741 1508 709 1552 676 C1583 652 1559 640 1518 622 C1465 600 1437 585 1437 548 Z';
 townPath(road, '#a99b78', 'none', 0);
 // V1.46.8: irregular hillside settlement; existing lamp registry and animation retained.
@@ -2389,7 +2906,7 @@ $('stop129').onclick = stopInteraction;
     const hills = [...svg.children].filter(n => n.tagName.toLowerCase() === 'path' && ['#405467', '#53676b', '#69776b', '#727b58'].includes(n.getAttribute('fill')));
     hills.forEach((p, i) => { const base = p.getAttribute('fill'), id = 'hill417_' + i, gr = createSvgElement('linearGradient', { id, x1: '0%', y1: '0%', x2: '30%', y2: '100%' }, defs); const shades = { '#405467': ['#4b5e70', '#344657'], '#53676b': ['#607477', '#46595e'], '#69776b': ['#788477', '#59685d'], '#727b58': ['#808765', '#626d51'] }[base]; [[0, shades[0]], [.48, base], [1, shades[1]]].forEach(([offset, c]) => createSvgElement('stop', { offset, 'stop-color': c }, gr)); p.setAttribute('fill', `url(#${id})`); });
     const main = [...svg.children].find(n => n.getAttribute('d')?.startsWith('M1920 830Q1450'));
-    const layer = main.nextSibling;
+    const layer = main.nextElementSibling;
     const len = main.getTotalLength();
     let rocks = ['', '', ''], grass = ['', ''];
     for (let i = 0; i < 34; i++) {
@@ -3012,4 +3529,6 @@ requestAnimationFrame(animationFrame);
 })();
 
 })();
-</script></html>
+</script>
+    </body>
+</html>
