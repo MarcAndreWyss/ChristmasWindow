@@ -183,19 +183,6 @@
             .playback-speed { flex: 0 1 var(--playback-control-width); min-width: 0; }
             .playback-speed label { margin: 0; }
             .playback-speed input { display: block; }
-            .perf-details #windowInfo {
-                margin: 8px 0 0;
-                min-height: 1.5em;
-                font-size: 13px;
-                color: var(--text-secondary);
-            }
-
-            aside #perfStats {
-                font: 13px/1.6 monospace;
-                white-space: pre-line;
-                overflow-wrap: anywhere;
-            }
-
             /* Layout thresholds combine usable width and aspect ratio. */
             .settings-workspace { grid-area: settings; min-width: 0; display: grid; gap: var(--layout-gap); }
             .diagnostics-panel .settings-section { border-top: 0; padding: 0; }
@@ -259,7 +246,11 @@
             .perf-details { margin:10px 0; }
             .perf-details summary { cursor:pointer; color:var(--text-secondary); }
             aside #perfStats { font:inherit; white-space:normal; }
-            #perfStats pre { white-space:pre-wrap; font:12px/1.5 monospace; overflow-wrap:anywhere; }
+            .perf-details h3 { color:var(--accent-color); margin:12px 0 5px; }
+            .perf-detail-list { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:4px 10px; margin:0; font-size:12px; }
+            .perf-detail-list dt { color:var(--text-secondary); overflow-wrap:anywhere; }
+            .perf-detail-list dd { margin:0; text-align:right; font-variant-numeric:tabular-nums; }
+            .perf-detail-list #windowInfo { text-align:right; overflow-wrap:anywhere; color:var(--text-secondary); }
 
             /* Workspace controls: layout only, no animation-loop work. */
             [hidden] { display: none !important; }
@@ -293,7 +284,7 @@
             <div class="workspace-tools" role="group" aria-label="Bedienbereiche">
                 <button type="button" data-panel="navigation" aria-controls="workspaceNavigation" aria-pressed="true">Navigation</button>
                 <button type="button" data-panel="settings" aria-controls="workspaceSettings" aria-pressed="true">Einstellungen</button>
-                <button type="button" data-panel="diagnostics" aria-controls="workspaceDiagnostics" aria-pressed="true">Performance</button>
+                <button type="button" data-panel="diagnostics" aria-controls="workspaceDiagnostics" aria-pressed="true">Leistung</button>
             </div>
             <h1>Weihnachtsfenster</h1>
             <small id="applicationVersion">1.47.8</small>
@@ -724,14 +715,14 @@
                 </section>
                 <section class="settings-section" id="settings-6" aria-labelledby="settings-heading-6">
                     <h2 tabindex="-1" id="settings-heading-6">System</h2>
-                    <div class="control-panel"><b>Grafik-Cache</b><label><input type="checkbox" id="enableBitmapCache"> Cache aktivieren</label><small id="bitmapCacheStatus">SVG-Original aktiv</small></div>
+                    <div class="control-panel"><b>Grafik-Zwischenspeicher</b><label><input type="checkbox" id="enableBitmapCache"> Zwischenspeicher aktivieren</label><small id="bitmapCacheStatus">SVG-Original aktiv</small></div>
                     <small>1920 × 1080 · Fensterbreiten: 188 / 704 / 136 / 704 / 188 Pixel</small>
                 </section>
             </aside>
-            <aside id="workspaceDiagnostics" class="diagnostics-panel" aria-label="Performancediagnose">
-                <label class="panel-width">Breite <input type="range" data-width="diagnostics" aria-label="Breite der Performance-Anzeige" min="280" max="600" value="460"></label>
+            <aside id="workspaceDiagnostics" class="diagnostics-panel" aria-label="Leistungsübersicht">
+                <label class="panel-width">Breite <input type="range" data-width="diagnostics" aria-label="Breite der Leistungsübersicht" min="280" max="600" value="460"></label>
                 <section class="settings-section" id="settings-5" aria-labelledby="settings-heading-5">
-                    <h2 tabindex="-1" id="settings-heading-5">Performance</h2>
+                    <h2 tabindex="-1" id="settings-heading-5">Leistung</h2>
                     <div class="control-panel">
                         <label>Leistungsprofil<select id="perfProfile">
                             <option value="60">Hoch · max. 60 FPS</option>
@@ -739,23 +730,58 @@
                             <option value="20">Sparsam · max. 20 FPS</option>
                             <option value="0">Unbegrenzt</option>
                         </select></label>
-                        <label><input type="checkbox" id="perfOn" checked> Performancemessung aktivieren</label>
+                        <label><input type="checkbox" id="perfOn" checked> Leistungsmessung aktivieren</label>
                         <div id="perfStats">
                             <div class="perf-grid">
-                                <div class="perf-card"><small>Szenenupdates · FPS</small><strong data-perf="UPDATE_FPS">–</strong></div>
-                                <div class="perf-card"><small>JS pro Update · ms</small><strong data-perf="MEAN_CPU_MS">–</strong></div>
-                                <div class="perf-card"><small>Intervall P95 · ms</small><strong data-perf="INTERVAL_P95_MS">–</strong></div>
-                                <div class="perf-card"><small>JS-Heap · MiB</small><strong data-perf="HEAP_MIB">–</strong></div>
+                                <div class="perf-card"><small>Szenenaktualisierungen · FPS</small><strong data-perf="UPDATE_FPS">–</strong></div>
+                                <div class="perf-card"><small>JavaScript-Zeit · ms</small><strong data-perf="MEAN_CPU_MS">–</strong></div>
+                                <div class="perf-card"><small>Aktualisierungsintervall P95 · ms</small><strong data-perf="INTERVAL_P95_MS">–</strong></div>
+                                <div class="perf-card"><small>JavaScript-Speicher · MiB</small><strong data-perf="HEAP_MIB">–</strong></div>
                             </div>
-                            <small>Szenenupdates · letzte 60 Messpunkte</small>
-                            <canvas class="perf-chart" width="320" height="150" aria-label="Verlauf der Szenenupdates in FPS" role="img">Aktuelle FPS und weitere Messwerte stehen auch als Text zur Verfügung.</canvas>
-                            <small>Animationssubsysteme · Hz (Ist / konfigurierte Obergrenze)</small>
+                            <small>Szenenaktualisierungen · letzte 60 Messpunkte</small>
+                            <canvas class="perf-chart" width="320" height="150" aria-label="Verlauf der Szenenaktualisierungen in FPS" role="img">Aktuelle FPS und weitere Messwerte stehen auch als Text zur Verfügung.</canvas>
+                            <small>Systemaktualisierungen · Hz (Ist / Obergrenze)</small>
                             <div class="perf-subsystems"></div>
-                            <details class="perf-details"><summary>Weitere Messwerte</summary><h3>Simulationsstatus</h3><p id="windowInfo"></p><pre>Messung läuft …</pre></details>
+                            <details class="perf-details"><summary>Weitere Messwerte</summary>
+                                <h3>Simulationsstatus</h3>
+                                <dl class="perf-detail-list">
+                                    <dt>Wandergruppen</dt><dd data-perf-detail="HERD_COUNT" data-unit="">–</dd>
+                                    <dt class="perf-status-label">Zusammensetzung</dt><dd id="windowInfo"></dd>
+                                    <dt>Sternschnuppen</dt><dd data-perf-detail="METEOR_COUNT" data-unit="">–</dd>
+                                    <dt>Nächste Sternschnuppe</dt><dd data-perf-detail="METEOR_STATUS" data-unit="">–</dd>
+                                </dl>
+                                <h3>Leistung</h3>
+                                <dl class="perf-detail-list">
+                                    <dt>Szenenaktualisierungen</dt><dd data-perf-detail="UPDATE_FPS" data-unit=" FPS">–</dd>
+                                    <dt>JavaScript-Zeit pro Aktualisierung</dt><dd data-perf-detail="MEAN_CPU_MS" data-unit=" ms">–</dd>
+                                    <dt>Maximale JavaScript-Zeit</dt><dd data-perf-detail="MAX_CPU_MS" data-unit=" ms">–</dd>
+                                    <dt>Aktualisierungsintervall (P95)</dt><dd data-perf-detail="INTERVAL_P95_MS" data-unit=" ms">–</dd>
+                                    <dt>Browser-Bildfrequenz</dt><dd data-perf-detail="RAF_HZ" data-unit=" Hz">–</dd>
+                                    <dt>Lang laufende Aufgaben</dt><dd data-perf-detail="LONG_TASK_COUNT" data-unit="">–</dd>
+                                    <dt>Lange Unterbrechungen</dt><dd data-perf-detail="LONG_GAP_COUNT" data-unit="">–</dd>
+                                </dl>
+                                <h3>Darstellung und Ressourcen</h3>
+                                <dl class="perf-detail-list">
+                                    <dt>SVG-Elemente</dt><dd data-perf-detail="SVG_NODE_COUNT" data-unit="">–</dd>
+                                    <dt>JavaScript-Speicher</dt><dd data-perf-detail="HEAP_MIB" data-unit=" MiB">–</dd>
+                                    <dt>Auflösung</dt><dd data-perf-detail="RESOLUTION" data-unit="">–</dd>
+                                    <dt>Darstellungsmodus</dt><dd data-perf-detail="MODE" data-unit="">–</dd>
+                                    <dt>Laternen</dt><dd data-perf-detail="LAMP_COUNT" data-unit="">–</dd>
+                                    <dt>Figurenfilter</dt><dd data-perf-detail="ACTOR_FILTER_COUNT" data-unit="">–</dd>
+                                    <dt>Bitmap-Ebenen</dt><dd data-perf-detail="BITMAP_LAYER_COUNT" data-unit="">–</dd>
+                                </dl>
+                                <h3>Laufzeit</h3>
+                                <dl class="perf-detail-list">
+                                    <dt>Aktive Zeit</dt><dd data-perf-detail="ACTIVE_SECONDS" data-unit=" s">–</dd>
+                                    <dt>Pausenzeit</dt><dd data-perf-detail="PAUSED_SECONDS" data-unit=" s">–</dd>
+                                    <dt>Unterbrechungszeit</dt><dd data-perf-detail="INTERRUPTED_SECONDS" data-unit=" s">–</dd>
+                                    <dt>Messpunkte</dt><dd data-perf-detail="SAMPLE_COUNT" data-unit="">–</dd>
+                                </dl>
+                            </details>
                         </div>
                         <button type="button" id="perfReset">Messung zurücksetzen</button>
                         <button type="button" id="perfExport">CSV exportieren</button>
-                        <small>FPS = Szenenupdates, nicht garantierte Monitorbilder. CPU-Zeit ohne GPU/Rendering.</small>
+                        <small>FPS = Szenenaktualisierungen, nicht garantierte Monitorbilder. CPU-Zeit ohne GPU und Bilddarstellung.</small>
                     </div>
                 </section>
             </aside>
@@ -975,7 +1001,7 @@
         }
     }
     svgFormattingWhitespace.forEach(node => node.remove());
-    const APP_VERSION = '1.47.8.2';
+    const APP_VERSION = '1.47.8.3';
     // Dynamic randomness: native by default; opt in with ?seed=123 before loading.
     // Fixed artwork streams retain their independent seeds.
     function createSeededRandom(seed) {
@@ -8648,7 +8674,7 @@
                 status.textContent = 'SVG-Original aktiv';
                 return;
             }
-            status.textContent = 'Cache wird erstellt …';
+            status.textContent = 'Zwischenspeicher wird erstellt …';
             let cachedPixels = 0;
             const scale = BITMAP_SCALE;
             const budget = BITMAP_PIXEL_BUDGET;
@@ -8687,7 +8713,7 @@
                     cachedPixels += pixelCount;
                 }
                 if (generation === bitmapCacheGeneration) {
-                    status.textContent = `Bitmap-Cache aktiv: ${bitmapCacheEntries.length} Ebenen (2×, ca. ${Math.round(cachedPixels * RGBA_BYTES_PER_PIXEL / BYTES_PER_MIB)} MiB RGBA)`;
+                    status.textContent = `Bitmap-Zwischenspeicher aktiv: ${bitmapCacheEntries.length} Ebenen (2×, ca. ${Math.round(cachedPixels * RGBA_BYTES_PER_PIXEL / BYTES_PER_MIB)} MiB RGBA)`;
                 }
             }
             catch (error) {
@@ -8696,7 +8722,7 @@
                 }
                 clearBitmapCache();
                 $(DOM_ID.ENABLE_BITMAP_CACHE).checked = false;
-                status.textContent = 'Cache nicht verfügbar – SVG aktiv';
+                status.textContent = 'Zwischenspeicher nicht verfügbar – SVG aktiv';
                 console.warn('Bitmap-Cache', error);
             }
         }
@@ -8953,19 +8979,45 @@
             ...Object.keys(subsystemUpdateRatesHz),
             ...Object.values(PERFORMANCE_SUMMARY_COLUMNS),
         ].join(',');
+        // Display formatting is independent of the exported CSV representation.
+        function formatMeasurement(value, unit = '') {
+            return value == null || value === '' ? '–' : String(value).replace(/^(\d+)\.(\d+)$/, '$1,$2') + unit;
+        }
         function formatPerformanceRow(row) {
-            return `Szenenupdates: ${row[PERFORMANCE_COLUMN.UPDATE_FPS]} FPS\nJS pro Update: ${row[PERFORMANCE_COLUMN.MEAN_CPU_MS]} ms\nJS Maximum: ${row[PERFORMANCE_COLUMN.MAX_CPU_MS]} ms\nUpdateabstand P95: ${row[PERFORMANCE_COLUMN.INTERVAL_P95_MS]} ms\nSVG-Elemente: ${row[PERFORMANCE_COLUMN.SVG_NODE_COUNT]}\nJS-Heap: ${row[PERFORMANCE_COLUMN.HEAP_MIB] !== '' ? row[PERFORMANCE_COLUMN.HEAP_MIB] + ' MB' : 'nicht verfügbar'}\nAusgabe: ${SCENE_WIDTH} × ${SCENE_HEIGHT} (SVG)\nLaternen: ${row[PERFORMANCE_COLUMN.LAMP_COUNT]} · Figurenfilter: ${row[PERFORMANCE_COLUMN.ACTOR_FILTER_COUNT]}\nWandergruppen: ${row[PERFORMANCE_COLUMN.HERD_COUNT]}\nMesspunkte: ${sampleRows.length}\nBrowser-rAF: ${row[PERFORMANCE_COLUMN.RAF_HZ].toFixed(1)} Hz · Long Tasks: ${isLongTaskObserverAvailable ? row[PERFORMANCE_COLUMN.LONG_TASK_COUNT] : "n/a"}\nBitmap-Ebenen: ${row[PERFORMANCE_COLUMN.BITMAP_LAYER_COUNT]}\nAktiv: ${activeSeconds.toFixed(1)} s · Pause: ${pausedSeconds.toFixed(1)} s · Unterbrechung: ${interruptedSeconds.toFixed(1)} s\nSternschnuppen: ${meteorState.meteorCount - initialMeteorCount} · ${meteorState.isMeteorActive ? "aktiv" : !$(DOM_ID.STARS_ON).checked ? "deaktiviert" : "nächste in " + Math.ceil(Math.max(0, meteorState.nextMeteorTimeSeconds - meteorState.meteorClockSeconds)) + " s"} · Lange Lücken: ${longGapCount}\nGruppenupdates/s: ${Object.keys(subsystemUpdateRatesHz).map(subsystemKey => subsystemKey + ': ' + row[Object.keys(PERFORMANCE_FIXED_COLUMNS).length + Object.keys(subsystemUpdateRatesHz).indexOf(subsystemKey)]).join(' · ')}`;
+            const values = Object.fromEntries(Object.keys(PERFORMANCE_FIXED_COLUMNS).map(key => [key, row[PERFORMANCE_COLUMN[key]]]));
+            const summaryOffset = Object.keys(PERFORMANCE_FIXED_COLUMNS).length + Object.keys(subsystemUpdateRatesHz).length;
+            Object.keys(PERFORMANCE_SUMMARY_COLUMNS).forEach((key, index) => { values[key] = row[summaryOffset + index]; });
+            return {
+                ...values,
+                RAF_HZ: Number(values.RAF_HZ).toFixed(1),
+                ACTIVE_SECONDS: Number(values.ACTIVE_SECONDS).toFixed(1),
+                PAUSED_SECONDS: Number(values.PAUSED_SECONDS).toFixed(1),
+                INTERRUPTED_SECONDS: Number(values.INTERRUPTED_SECONDS).toFixed(1),
+                RESOLUTION: `${SCENE_WIDTH} × ${SCENE_HEIGHT}`,
+                MODE: 'SVG',
+                SAMPLE_COUNT: sampleRows.length,
+                METEOR_STATUS: meteorState.isMeteorActive ? 'aktiv' : !$(DOM_ID.STARS_ON).checked ? 'deaktiviert' : `in ${Math.ceil(Math.max(0, meteorState.nextMeteorTimeSeconds - meteorState.meteorClockSeconds))} s`,
+            };
         }
         // Reuse the CSV ring; no additional history, timer or animation loop.
         const DASHBOARD_HISTORY_LIMIT = 60;
-        const DASHBOARD_SUBSYSTEM_LABELS = Object.freeze({walk:'Wandergruppe',camel:'Karawane',meteor:'Sternschnuppen',rest:'Ruheposen',angel:'Engel',light:'Beleuchtung',wind:'Wind',cloud:'Wolken',star:'Sterne',status:'Status'});
+        const DASHBOARD_SUBSYSTEM_LABELS = Object.freeze({
+            [SUBSYSTEM.WALK]: 'Wandergruppen', [SUBSYSTEM.CAMEL]: 'Karawane',
+            [SUBSYSTEM.METEOR]: 'Sternschnuppen', [SUBSYSTEM.REST_POSE]: 'Ruhende Figuren',
+            [SUBSYSTEM.ANGEL]: 'Engel', [SUBSYSTEM.LIGHTING]: 'Beleuchtung',
+            [SUBSYSTEM.WIND]: 'Wind', [SUBSYSTEM.CLOUD]: 'Wolken',
+            [SUBSYSTEM.STAR]: 'Sterne', [SUBSYSTEM.STATUS]: 'Status',
+        });
         function renderPerformanceDashboard(row) {
             const dashboard = $(DOM_ID.PERF_STATS);
             for (const element of dashboard.querySelectorAll('[data-perf]')) {
                 const value = row?.[PERFORMANCE_COLUMN[element.getAttribute('data-perf')]];
-                element.textContent = value == null || value === '' ? '–' : String(value);
+                element.textContent = formatMeasurement(value);
             }
-            dashboard.querySelector('pre').textContent = row ? formatPerformanceRow(row) : 'Messung läuft …';
+            const details = row ? formatPerformanceRow(row) : {};
+            for (const element of dashboard.querySelectorAll('[data-perf-detail]')) {
+                element.textContent = formatMeasurement(details[element.getAttribute('data-perf-detail')], element.getAttribute('data-unit') || '');
+            }
             const subsystems = dashboard.querySelector('.perf-subsystems');
             if (!subsystems.children.length) {
                 for (const key of Object.keys(subsystemUpdateRatesHz)) {
@@ -8988,7 +9040,7 @@
                 const meter = item.querySelector('meter');
                 meter.max = Math.max(target, measured);
                 meter.value = measured;
-                item.lastElementChild.textContent = row ? `${measured.toFixed(1)} / ${target}` : `– / ${target}`;
+                item.lastElementChild.textContent = row ? `${formatMeasurement(measured.toFixed(1))} / ${target}` : `– / ${target}`;
             });
             const canvas = dashboard.querySelector('canvas');
             const context = canvas.getContext('2d');
