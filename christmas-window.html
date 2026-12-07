@@ -1338,7 +1338,7 @@
         }
     }
     svgFormattingWhitespace.forEach(node => node.remove());
-    const APP_VERSION = '1.48.10';
+    const APP_VERSION = '1.48.11';
     // Dynamic randomness: native by default; opt in with ?seed=123 before loading.
     // Fixed artwork streams retain their independent seeds.
     /**
@@ -3063,6 +3063,13 @@
         return seed / 4294967296;
     }
     // Three-stop gradients used by the human figure artwork.
+    /** Creates a three-stop figure gradient.
+     * @param {Element} parent
+     * @param {string} id
+     * @param {string[]} colors
+     * @param {string} y1
+     * @param {string} y2
+     */
     function createFigureGradient(parent, id, colors, y1, y2) {
         const gradient = createSvgElement('linearGradient', { id, x1: '0%', y1, x2: '100%', y2 }, parent);
         colors.forEach((color, index) => createSvgElement('stop', { offset: (index * 50) + '%', 'stop-color': color }, gradient));
@@ -3213,12 +3220,28 @@
         const normalY = upperNormal[1] + lowerNormal[1];
         const normalLength = Math.hypot(normalX, normalY) || 1;
         const jointNormal = [normalX / normalLength, normalY / normalLength];
+        /** Offsets a point along a normal in local figure units.
+         * @param {number[]} p
+         * @param {number[]} v
+         * @param {number} w
+         */
         const offsetPoint = (p, v, w) => [p[0] + v[0] * w, p[1] + v[1] * w];
+        /** Formats local path coordinates.
+         * @param {number[]} p
+         */
         const formatPoint = p => p.map(v => v.toFixed(2)).join(' ');
+        /** Interpolates local points.
+         * @param {number[]} p
+         * @param {number[]} q
+         * @param {number} t
+         */
         const mix = (p, q, t) => [p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t];
         const upperHalfWidth = legRig.legIndex < 2 ? 12 : 15;
         const kneeHalfWidth = legRig.legIndex < 2 ? 6.3 : 7.5;
         const hoofHalfWidth = 5.1;
+        /** Builds one side of the leg contour.
+         * @param {number} sign
+         */
         const side = (sign) => [
             offsetPoint(hipPoint, upperNormal, sign * upperHalfWidth),
             offsetPoint(mix(hipPoint, kneePoint, .45), upperNormal, sign * (upperHalfWidth * .72)),
@@ -3230,6 +3253,10 @@
         const R = side(1);
         legRig.skin.setAttribute('d', `M ${formatPoint(L[0])} Q ${formatPoint(L[1])} ${formatPoint(mix(L[1], L[2], .75))} Q ${formatPoint(L[2])} ${formatPoint(mix(L[2], L[3], .45))} Q ${formatPoint(L[3])} ${formatPoint(L[4])} L ${formatPoint(R[4])} Q ${formatPoint(R[3])} ${formatPoint(mix(R[2], R[3], .45))} Q ${formatPoint(R[2])} ${formatPoint(mix(R[1], R[2], .75))} Q ${formatPoint(R[1])} ${formatPoint(R[0])} Z`);
         legRig.light.setAttribute('d', `M ${formatPoint(offsetPoint(mix(hipPoint, kneePoint, .55), upperNormal, -3))} Q ${formatPoint(offsetPoint(kneePoint, jointNormal, -2))} ${formatPoint(offsetPoint(mix(kneePoint, hoofPoint, .75), lowerNormal, -2))}`);
+        /** Rotates local hoof coordinates.
+         * @param {number} u
+         * @param {number} v
+         */
         const formatHoofPoint = (u, v) => formatPoint([hoofPoint[0] + u * Math.cos(footAngleRadians) - v * Math.sin(footAngleRadians), hoofPoint[1] + u * Math.sin(footAngleRadians) + v * Math.cos(footAngleRadians)]);
         legRig.hoof.setAttribute('d', `M ${formatHoofPoint(-5.5, -6)} Q ${formatHoofPoint(0, -8)} ${formatHoofPoint(5.5, -6)} L ${formatHoofPoint(8, 0)} Q ${formatHoofPoint(8, 3)} ${formatHoofPoint(5, 3)} L ${formatHoofPoint(-6, 3)} Q ${formatHoofPoint(-8, 2)} ${formatHoofPoint(-7, 0)} Z`);
         legRig.split.setAttribute('d', `M ${formatHoofPoint(2, 0)} L ${formatHoofPoint(2, 3)}`);
@@ -3402,6 +3429,12 @@
         createGenericAnimalBody(context, wool, c);
         createGenericAnimalHead(context, actorType, wool, don, c);
     }
+    /** Creates a rounded SVG stroke.
+     * @param {Element} parent
+     * @param {string} pathData
+     * @param {string} stroke
+     * @param {number} width
+     */
     function createRoundedStrokePath(parent, pathData, stroke, width) {
         return createSvgElement(
             'path',
@@ -3657,11 +3690,11 @@
         // Figure-local gradient palette and body layer.
         const bodyGroup = createBodyPartGroup(context, 'body', 480, 330);
         const defs = createSvgElement('defs', {}, bodyGroup);
-        for (const [id, colors] of [
+        for (const [id, colors] of /** @type {[string, string[]][]} */ ([
             ['maryRobeGradient', [COLORS.maryBody.robeGradientStart, COLORS.maryBody.robeGradientMiddle, COLORS.maryBody.robeGradientEnd]],
             ['maryFaceGradient', [COLORS.maryBody.faceGradientStart, COLORS.maryBody.faceGradientMiddle, COLORS.maryBody.faceGradientEnd]],
             ['maryVeilGradient', [COLORS.maryBody.veilGradientStart, COLORS.maryBody.veilGradientMiddle, COLORS.maryBody.veilGradientEnd]]
-        ]) {
+        ])) {
             createFigureGradient(defs, id, colors, '15%', '65%');
         }
         drawStyledPath(
@@ -4101,14 +4134,14 @@
         // Figure-local gradient palette and body layer.
         const bodyGroup = createBodyPartGroup(context, 'body', 480, 330);
         const defs = createSvgElement('defs', {}, bodyGroup);
-        for (const [id, colors] of [
+        for (const [id, colors] of /** @type {[string, string[]][]} */ ([
             ['josephRobeGradient', [COLORS.josephBody.robeGradientStart, COLORS.josephBody.robeGradientMiddle, COLORS.josephBody.robeGradientEnd]],
             ['josephFaceGradient', [COLORS.josephBody.faceGradientStart, COLORS.josephBody.faceGradientMiddle, COLORS.josephBody.faceGradientEnd]],
             ['josephUnusedGradient', [COLORS.josephBody.unusedGradientStart, COLORS.josephBody.unusedGradientMiddle, COLORS.josephBody.unusedGradientEnd]]
-        ]) {
+        ])) {
             createFigureGradient(defs, id, colors, '15%', '65%');
         }
-        for (const [id, colors] of [['josephPanelGradient', [COLORS.josephBody.panelGradientStart, COLORS.josephBody.panelGradientMiddle, COLORS.josephBody.panelEndAndFoldStart]], ['josephFoldGradient', [COLORS.josephBody.panelEndAndFoldStart, COLORS.josephBody.foldGradientMiddle, COLORS.josephBody.panelGradientStart]]]) {
+        for (const [id, colors] of /** @type {[string, string[]][]} */ ([['josephPanelGradient', [COLORS.josephBody.panelGradientStart, COLORS.josephBody.panelGradientMiddle, COLORS.josephBody.panelEndAndFoldStart]], ['josephFoldGradient', [COLORS.josephBody.panelEndAndFoldStart, COLORS.josephBody.foldGradientMiddle, COLORS.josephBody.panelGradientStart]]])) {
             createFigureGradient(defs, id, colors, '0%', '15%');
         }
         drawStyledPath(
@@ -4342,11 +4375,11 @@
         // Figure-local gradient palette and body layer.
         const bodyGroup = createBodyPartGroup(context, 'body', 480, 330);
         const defs = createSvgElement('defs', {}, bodyGroup);
-        for (const [id, cs] of [
+        for (const [id, cs] of /** @type {[string, string[]][]} */ ([
             ['shepherdClothGradient', [COLORS.shepherdBody.tunicGradientStart, COLORS.shepherdBody.tunicGradientMiddle, COLORS.shepherdBody.tunicGradientEnd]],
             ['shepherdCapeGradient', [COLORS.shepherdBody.capeGradientStart, COLORS.shepherdBody.capeGradientMiddle, COLORS.shepherdBody.capeGradientEnd]],
             ['shepherdSkinGradient', [COLORS.shepherdBody.skinGradientStart, COLORS.shepherdBody.skinGradientMiddle, COLORS.shepherdBody.skinGradientEnd]]
-        ]) {
+        ])) {
             createFigureGradient(defs, id, cs, '10%', '70%');
         }
         // Legs behind the tunic; use distance-driven inverse kinematics.
@@ -6424,7 +6457,12 @@
         const wool = sheepIndex ? COLORS.grazingSheep.woolVariantOne : COLORS.grazingSheep.woolVariantZero;
         const shade = sheepIndex ? COLORS.grazingSheep.shadeVariantOne : COLORS.grazingSheep.shadeVariantZero;
         const face = sheepIndex ? COLORS.grazingSheep.faceVariantOne : COLORS.grazingSheep.faceVariantZero;
-        /** @param {string} [stroke] - SVG stroke paint. */
+        /** Draws a sheep path.
+         * @param {Element} parent
+         * @param {string} d
+         * @param {string} fill
+         * @param {string} [stroke] - SVG stroke paint.
+         */
         function drawSheepPath(parent, d, fill, stroke = COLORS.grazingSheep.defaultOutline, width = 1.6) {
             return createSvgElement(
                 'path',
@@ -6554,6 +6592,10 @@
             const y = 300 + 98 * t;
             const ang = -8 + 70 * t;
             const rad = degreesToRadians(ang);
+            /** Transforms local head coordinates.
+             * @param {number} u
+             * @param {number} v
+             */
             const formatRotatedHeadPoint = (u, v) => [x + 1.25 * (u * Math.cos(rad) - v * Math.sin(rad)), y + 1.25 * (u * Math.sin(rad) + v * Math.cos(rad))].join(' ');
             const top = formatRotatedHeadPoint(-8, -15);
             const bottom = formatRotatedHeadPoint(-10, 15);
@@ -6589,7 +6631,12 @@
         const wool = isLamb ? COLORS.walkingSheep.lambWool : sheepIndex % 2 ? COLORS.walkingSheep.adultWoolOdd : COLORS.walkingSheep.adultWoolEven;
         const shade = isLamb ? COLORS.walkingSheep.lambShade : sheepIndex % 2 ? COLORS.walkingSheep.adultShadeOdd : COLORS.walkingSheep.adultShadeEven;
         const face = isLamb ? COLORS.walkingSheep.lambFace : sheepIndex % 2 ? COLORS.walkingSheep.adultFaceOdd : COLORS.walkingSheep.adultFaceEven;
-        /** @param {string} [stroke] - SVG stroke paint. */
+        /** Draws a sheep path.
+         * @param {Element} parent
+         * @param {string} d
+         * @param {string} fill
+         * @param {string} [stroke] - SVG stroke paint.
+         */
         function drawSheepPath(parent, d, fill, stroke = COLORS.walkingSheep.defaultOutline, width = 1.6) {
             return createSvgElement(
                 'path',
@@ -6740,6 +6787,10 @@
         const headAngleRadians = degreesToRadians(headAngleDegrees);
         const headScale = 1.25;
         // Rotate local head coordinates, then scale and translate into figure coordinates.
+        /** Transforms local head coordinates.
+         * @param {number} localX
+         * @param {number} localY
+         */
         const formatRotatedHeadPoint = (localX, localY) => [
             headPivotX + headScale * (localX * Math.cos(headAngleRadians) - localY * Math.sin(headAngleRadians)),
             headPivotY + headScale * (localX * Math.sin(headAngleRadians) + localY * Math.cos(headAngleRadians))
@@ -7055,7 +7106,11 @@
         { stroke: COLORS.manger.outline, 'stroke-width': 1.5, 'stroke-linejoin': 'round' },
         $(DOM_ID.HOLY_FAMILY_LAYER)
     );
-    /** @param {string} [stroke] - SVG stroke paint. */
+    /** Draws a manger path.
+     * @param {string} pathData
+     * @param {string} fill
+     * @param {string} [stroke] - SVG stroke paint.
+     */
     const createMangerPath = (pathData, fill, stroke = COLORS.manger.defaultWoodOutline, strokeWidth = 1.5) => createSvgElement(
         'path',
         { d: pathData, fill, stroke, 'stroke-width': strokeWidth, 'stroke-linecap': 'round' },
@@ -7434,6 +7489,9 @@
         const half = t => width * .5 * (1 + taper * (.5 - t) + .12 * Math.sin(t * 13 + phase));
         /** @param {number} t @param {number} o */
         const formatTimberPoint = (t, o) => [x1 + dx * t + nx * (center(t) + o), y1 + dy * t + ny * (center(t) + o)].map(v => v.toFixed(1)).join(' ');
+        /** Formats a timber contour.
+         * @param {number} side
+         */
         const edge = (side, rev = false) => Array.from({ length: 25 }, (_, i) => {
             const t = (rev ? 24 - i : i) / 24;
             return formatTimberPoint(t, side * half(t) * (1 + .09 * Math.sin(i * 2.7 + phase)));
@@ -7505,6 +7563,9 @@
             const span = side === 1 ? 349 : 339;
             /** @param {number} t @param {number} v */
             const calculateRoofPoint = (t, v) => [535 + side * span * t - side * 7 * (1 - t), 265 + 278 * t + 10 * Math.sin(t * 3.1) + v];
+            /** Formats a roof contour.
+             * @param {number} v
+             */
             const edge = (v, reverse = false) => Array.from({ length: 35 }, (_, i) => {
                 const t = (reverse ? 34 - i : i) / 34;
                 let [x, y] = calculateRoofPoint(t, v + Math.sin(i * 2.3) * 4 + Math.sin(i * .7) * 5);
@@ -7619,7 +7680,14 @@
             g
         );
     }
+    /** @typedef {{root: SVGGElement, halo: SVGCircleElement, wings: SVGGElement[], feathers: SVGGElement[], robe: SVGPathElement, folds: SVGGElement, head: SVGGElement, eyes: SVGGElement, arms: SVGGElement, x: number, y: number, direction: number, period: number, seed: number, next: number, blink: number}} AngelState */
+    /** @type {AngelState[]} */
     const angels = [];
+    /** Creates mirrored wings and registers their pose groups.
+     * @param {Element} root
+     * @param {SVGGElement[]} wings
+     * @param {SVGGElement[]} feathers
+     */
     function createAngelWings(root, wings, feathers) {
         for (let d of [-1, 1]) {
             const wingGroup = createSvgElement('g', { transform: '' }, root);
@@ -7703,6 +7771,10 @@
         }
     }
 
+    /** Creates the angel head and eye resources.
+     * @param {Element} root
+     * @param {boolean} isGoldenAngel
+     */
     function createAngelHead(root, isGoldenAngel) {
         const head = createSvgElement('g', {}, root);
         createSvgElement(
@@ -7773,6 +7845,11 @@
         return { head, eyes };
     }
 
+    /** Creates the angel arms using the selected robe palette.
+     * @param {Element} root
+     * @param {boolean} isGoldenAngel
+     * @param {{robeColor:string, angelOutlineColor:string, robeShadowColor:string, robeTrimColor:string}} palette
+     */
     function createAngelArms(root, isGoldenAngel, { robeColor, angelOutlineColor, robeShadowColor, robeTrimColor }) {
         const arms = createSvgElement('g', {}, root);
         for (let d of [-1, 1]) {
@@ -7823,6 +7900,10 @@
         return arms;
     }
 
+    /** Creates the angel robe and folds.
+     * @param {Element} root
+     * @param {{robeColor:string, angelOutlineColor:string, robeShadowColor:string, robeHighlightColor:string, robeTrimColor:string}} palette
+     */
     function createAngelClothing(root, { robeColor, angelOutlineColor, robeShadowColor, robeHighlightColor, robeTrimColor }) {
         const robe = createSvgElement('path', {
             fill: robeColor,
@@ -7874,6 +7955,13 @@
         return { robe, folds };
     }
 
+    /** Creates an angel at scene coordinates with a cycle in seconds.
+     * @param {number} x
+     * @param {number} y
+     * @param {number} direction
+     * @param {string} robeColor
+     * @param {number} periodSeconds
+     */
     function createAngel(x, y, direction, robeColor, periodSeconds) {
         const root = createSvgElement('g', {}, $(DOM_ID.ANGEL_LAYER));
         const isGoldenAngel = direction === 1;
@@ -7886,7 +7974,9 @@
             { cx: 0, cy: -25, r: 88, fill: 'url(#angelHaloGradient)', opacity: .25 },
             root
         );
+        /** @type {SVGGElement[]} */
         const wings = [];
+        /** @type {SVGGElement[]} */
         const feathers = [];
         createAngelWings(root, wings, feathers);
         const { robe, folds } = createAngelClothing(root, { robeColor, angelOutlineColor, robeShadowColor, robeHighlightColor, robeTrimColor });
@@ -7996,7 +8086,7 @@
                 angel.next = timeSeconds + ANGEL_BLINK_MIN_SECONDS + nextSceneRandom() * ANGEL_BLINK_RANGE_SECONDS;
             }
             angel.eyes.setAttribute('transform', `translate(0 -33) scale(1 ${1 - .9 * Math.exp(-Math.pow((timeSeconds - angel.blink - ANGEL_BLINK_CENTER_SECONDS) / ANGEL_BLINK_WIDTH_SECONDS, 2))}) translate(0 33)`);
-            angel.halo.setAttribute('opacity', $(DOM_ID.ENABLE_ANGEL_LIGHTING).checked ? ANGEL_HALO_BASE + ANGEL_HALO_PULSE_AMPLITUDE * Math.sin(phaseTimeSeconds * ANGEL_HALO_PULSE_RATE) : 0);
+            angel.halo.setAttribute('opacity', String($(DOM_ID.ENABLE_ANGEL_LIGHTING).checked ? ANGEL_HALO_BASE + ANGEL_HALO_PULSE_AMPLITUDE * Math.sin(phaseTimeSeconds * ANGEL_HALO_PULSE_RATE) : 0));
         }
     }
     /**
@@ -8465,6 +8555,9 @@
             }
         }
         return Object.freeze({
+            /** Starts a manually selected interaction.
+             * @param {InteractionType} kind
+             */
             startManual(kind) { return startInteraction(kind, true); },
             stop: stopInteraction, update: updateInteractions,
             envelope: getInteractionEnvelope, onHerdReplaced,
@@ -8687,6 +8780,12 @@
         }
         let seed = 131;
         const nextRandom = () => ((seed = advanceRandomSeed(seed)) / 4294967296);
+        /** Draws a terrain detail stroke.
+         * @param {Element} g
+         * @param {string} d
+         * @param {string} c
+         * @param {number} w
+         */
         const line = (g, d, c, w, o = 1) => createSvgElement(
             'path',
             {
@@ -8748,6 +8847,9 @@
                 .62
             );
             const crown = createSvgElement('g', { 'data-tree-crown': '' }, treeGroup);
+            /** Formats a local coordinate.
+             * @param {number} n
+             */
             const formatCoordinate = n => n.toFixed(1);
             const pal = [COLORS.vegetation.crownDeepGreen, COLORS.vegetation.crownGreen, COLORS.vegetation.crownSage, COLORS.vegetation.crownLightSage, COLORS.vegetation.crownPale];
             const masses = ['', '', '', '', ''];
@@ -9328,12 +9430,12 @@
             const base = p.getAttribute('fill');
             const id = 'hillGradient_' + i;
             const gr = createSvgElement('linearGradient', { id, x1: '0%', y1: '0%', x2: '30%', y2: '100%' }, defs);
-            const shades = {
+            const shades = /** @type {Record<string, string[]>} */ ({
                 [COLORS.hillGradients.distantRidgeBase]: [COLORS.hillGradients.distantRidgeLight, COLORS.hillGradients.distantRidgeShadow],
                 [COLORS.hillGradients.middleRidgeBase]: [COLORS.hillGradients.middleRidgeLight, COLORS.hillGradients.middleRidgeShadow],
                 [COLORS.hillGradients.nearRidgeBase]: [COLORS.hillGradients.nearRidgeLight, COLORS.hillGradients.nearRidgeShadow],
                 [COLORS.hillGradients.foregroundBase]: [COLORS.hillGradients.foregroundLight, COLORS.hillGradients.foregroundShadow]
-            }[base];
+            })[base];
             [[0, shades[0]], [.48, base], [1, shades[1]]].forEach(([offset, c]) => createSvgElement('stop', { offset, 'stop-color': c }, gr));
             p.setAttribute('fill', `url(#${id})`);
         });
@@ -9613,7 +9715,13 @@
             const height = DUST_DEVIL_MAX_HEIGHT * Math.min(1, growthFactor, shrinkFactor);
             const x = dustState.dustDevilPositionX + dustProgress * DUST_DEVIL_TRAVEL_DISTANCE;
             const y = calculateRoadYAtSceneX(x) + Math.sin(dustProgress * DUST_DEVIL_GROUND_SWAY_RATE) * DUST_DEVIL_GROUND_SWAY_DISTANCE;
+            /** Calculates lateral dust displacement from normalized height.
+             * @param {number} h
+             */
             const bend = h => h * (DUST_DEVIL_BEND_BASE + DUST_DEVIL_BEND_AMPLITUDE * Math.sin(ageSeconds * DUST_DEVIL_BEND_RATE + h * DUST_DEVIL_BEND_HEIGHT_PHASE));
+            /** Calculates dust radius from normalized height.
+             * @param {number} h
+             */
             const radius = h => DUST_DEVIL_RADIUS_BASE + DUST_DEVIL_RADIUS_GAIN * h;
             dustDevilBase.setAttribute('cx', String(x));
             dustDevilBase.setAttribute('cy', String(y));
