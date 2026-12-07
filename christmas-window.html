@@ -1341,7 +1341,7 @@
         }
     }
     svgFormattingWhitespace.forEach(node => node.remove());
-    const APP_VERSION = '1.48.11.3.2';
+    const APP_VERSION = '1.48.11.3.3';
     // Dynamic randomness: native by default; opt in with ?seed=123 before loading.
     // Fixed artwork streams retain their independent seeds.
     /**
@@ -5479,7 +5479,7 @@
     /**
      * Cached camel leg geometry and rider elements.
      * @typedef {{leg: SVGPathElement, j:number, front:number, phase:number}} CamelLeg
-     * @typedef {{body: Element|null, legs:CamelLeg[], king?:Element|null, head?:Element|null}} CamelTransformResources
+     * @typedef {{body: Element, legs:CamelLeg[]} & ({king: Element, head: Element} | {king: null, head: null})} CamelTransformResources
      * @type {WeakMap<Element,CamelTransformResources>}
      */
     const camelTransformCache = new WeakMap();
@@ -5546,23 +5546,26 @@
         const bodyBob = CAMEL_BOB_AMPLITUDE * Math.cos(4 * Math.PI * phase);
         let cached = camelTransformCache.get(camelGroup);
         if (!cached) {
-            cached = { body: camelGroup.querySelector(CAMEL_BODY_SELECTOR), legs: [.../** @type {NodeListOf<SVGPathElement>} */ (camelGroup.querySelectorAll(CAMEL_LEG_SELECTOR))].map(leg => ({
+            const body = camelGroup.querySelector(CAMEL_BODY_SELECTOR);
+            if (!body) throw new Error('Missing camel body.');
+            const king = camelGroup.querySelector(CAMEL_KING_SELECTOR);
+            const head = camelGroup.querySelector(CAMEL_KING_HEAD_SELECTOR);
+            if (king && !head) throw new Error('Missing king head.');
+            const legs = [...camelGroup.querySelectorAll(CAMEL_LEG_SELECTOR)].map(leg => {
+                if (!(leg instanceof SVGPathElement)) throw new Error('Invalid camel leg.');
+                return {
                 leg,
                 j: Number(leg.dataset.camelLeg),
                 front: Number(leg.dataset.front),
                 phase: Number(leg.dataset.phase)
-            })) };
+                };
+            });
+            cached = king && head ? { body, legs, king, head } : { body, legs, king: null, head: null };
             camelTransformCache.set(camelGroup, cached);
         }
-        if (!cached.body) throw new Error('Missing camel body.');
         cached.body.setAttribute('transform', `translate(0 ${bodyBob})`);
-        if (!cached.king) {
-            cached.king = camelGroup.querySelector(CAMEL_KING_SELECTOR);
-            cached.head = camelGroup.querySelector(CAMEL_KING_HEAD_SELECTOR);
-        }
         if (cached.king) {
             cached.king.setAttribute('transform', `rotate(${KING_SWAY_DEGREES * Math.sin(2 * Math.PI * phase)} 0 -24)`);
-            if (!cached.head) throw new Error('Missing king head.');
             cached.head.setAttribute('transform', `rotate(${KING_HEAD_SWAY_DEGREES * Math.sin(timeSeconds * KING_HEAD_SWAY_RATE + camelIndex)} 0 -44)`);
         }
         const baseGround = calculateCaravanGroundY(sceneX);
