@@ -1338,7 +1338,7 @@
         }
     }
     svgFormattingWhitespace.forEach(node => node.remove());
-    const APP_VERSION = '1.48.9';
+    const APP_VERSION = '1.48.10';
     // Dynamic randomness: native by default; opt in with ?seed=123 before loading.
     // Fixed artwork streams retain their independent seeds.
     /**
@@ -10181,6 +10181,8 @@
     // Private diagnostics state; frame pacing remains owned by the scheduler.
     // Diagnostics own sampling counters, not simulation time. The wall-clock
     // delta returned by updateClock also drives meteors, even outside admitted frames.
+    /** @typedef {string | number} PerformanceCell */
+    /** @typedef {PerformanceCell[]} PerformanceRow */
     const performanceMonitor = (() => {
         let animationFrameCount = 0;
         let longTaskCount = 0;
@@ -10223,6 +10225,11 @@
         let initialMeteorCount = 0;
         let pauseCount = 0;
         // SUBSECTION: Simulation clock and performance diagnostics
+        /**
+         * Accounts for wall-clock time independently of playback speed.
+         * @param {number} nowMs - Monotonic timestamp in milliseconds.
+         * @returns {number}
+         */
         function updateSimulationClock(nowMs) {
             const elapsedWallSeconds = Math.max(0, (nowMs - lastClockTickMs) / MILLISECONDS_PER_SECOND);
             lastClockTickMs = nowMs;
@@ -10257,9 +10264,14 @@
         let sampleCpuTotalMs = 0;
         let sampleCpuMaxMs = 0;
         let lastSampleFrameTimeMs = 0;
+        /** @type {number[]} */
         let sampleFrameIntervalsMs = [];
+        /** @type {PerformanceRow[]} */
         let sampleRows = [];
         let performanceRingHead = 0;
+        /**
+         * Clears measurement history and resets interval counters.
+         */
         function resetPerformanceMetrics() {
             activeSeconds = pausedSeconds = interruptedSeconds = longGapCount = pauseCount = 0;
             initialMeteorCount = meteorState.meteorCount;
@@ -10276,6 +10288,9 @@
             if (measurementEnabled) renderPerformanceDashboard(null);
         }
         // Diagnostic controls remain private to the performance monitor.
+        /**
+         * Synchronizes measurement controls and observer lifecycle.
+         */
         function handlePerformanceToggle() {
             measurementEnabled = $(DOM_ID.PERF_ON).checked;
             stopLongTaskObservation();
@@ -10286,6 +10301,9 @@
             resetPerformanceMetrics();
             if (measurementEnabled) startLongTaskObservation();
         }
+        /**
+         * Caches dashboard references and binds diagnostic controls.
+         */
         function bindControls() {
             dashboardView = createDashboardView();
             $(DOM_ID.PERF_PROFILE).onchange = () => {
@@ -10298,6 +10316,12 @@
             $(DOM_ID.PERF_EXPORT).onclick = exportPerformanceCsv;
             handlePerformanceToggle();
         }
+        /**
+         * Accumulates CPU time and publishes a completed sampling interval.
+         * @param {number} nowMs - Monotonic timestamp in milliseconds.
+         * @param {number} cpuDurationMs - JavaScript execution duration in milliseconds.
+         * @returns {void}
+         */
         function recordPerformanceSample(nowMs, cpuDurationMs) {
             if (!measurementEnabled) {
                 return;
@@ -10325,6 +10349,11 @@
             sampleFrameIntervalsMs = [];
         }
         // Collect diagnostics only when a sampling interval completes.
+        /**
+         * Collects CSV cells in schema order; missing measurements use empty strings.
+         * @param {number} sampleDurationMs - Sampling interval in milliseconds.
+         * @returns {PerformanceRow}
+         */
         function collectPerformanceRow(sampleDurationMs) {
             const fps = sampleFrameCount * MILLISECONDS_PER_SECOND / sampleDurationMs;
             const meanCpuMs = sampleCpuTotalMs / sampleFrameCount;
@@ -10371,6 +10400,11 @@
             ];
             return row;
         }
+        /**
+         * Stores a sample in the bounded circular history.
+         * @param {PerformanceRow} row - Completed sample.
+         * @returns {void}
+         */
         function storePerformanceRow(row) {
             if (sampleRows.length < PERFORMANCE_SAMPLE_LIMIT) {
                 sampleRows.push(row);
@@ -10422,15 +10456,28 @@
             ...Object.values(PERFORMANCE_SUMMARY_COLUMNS),
         ].join(',');
         // Display formatting is independent of the exported CSV representation.
+        /**
+         * Formats a measurement for German display without changing CSV values.
+         * @param {PerformanceCell | null | undefined} value - Raw measurement.
+         * @param {string} [unit] - Display suffix.
+         * @returns {string}
+         */
         function formatMeasurement(value, unit = '') {
             return value == null || value === '' ? '–' : String(value).replace(/^(\d+)\.(\d+)$/, '$1,$2') + unit;
         }
-        const fixedColumnKeys = Object.keys(PERFORMANCE_FIXED_COLUMNS);
+        const fixedColumnKeys = /** @type {(keyof typeof PERFORMANCE_FIXED_COLUMNS)[]} */ (Object.keys(PERFORMANCE_FIXED_COLUMNS));
         const subsystemKeys = /** @type {SubsystemKey[]} */ (Object.keys(subsystemUpdateRatesHz));
-        const summaryColumnKeys = Object.keys(PERFORMANCE_SUMMARY_COLUMNS);
+        const summaryColumnKeys = /** @type {(keyof typeof PERFORMANCE_SUMMARY_COLUMNS)[]} */ (Object.keys(PERFORMANCE_SUMMARY_COLUMNS));
         const subsystemColumnOffset = fixedColumnKeys.length;
         const summaryColumnOffset = subsystemColumnOffset + subsystemKeys.length;
+        /**
+         * Combines formatted sample cells with current scene status.
+         * @param {PerformanceRow} row
+         * @param {DashboardStatus} sceneStatus
+         * @returns {Record<string, PerformanceCell>}
+         */
         function formatPerformanceRow(row, sceneStatus) {
+            /** @type {Record<string, PerformanceCell>} */
             const values = Object.fromEntries(fixedColumnKeys.map(key => [key, row[PERFORMANCE_COLUMN[key]]]));
             summaryColumnKeys.forEach((key, index) => { values[key] = row[summaryColumnOffset + index]; });
             return {
@@ -10458,6 +10505,9 @@
             gridFractions: [0, 0.5, 1],
         });
         // Read live scene state at the presentation boundary, not in the renderer.
+        /**
+         * Reads current scene status at the presentation boundary.
+         */
         function collectDashboardStatus() {
             const windStrength = getWindStrengthAtPosition(SCENE_WIDTH / 2);
             return {
@@ -10471,6 +10521,9 @@
                 bitmap: bitmapCache.status,
             };
         }
+        /**
+         * Caches DOM references and canvas resources for dashboard rendering.
+         */
         function createDashboardView() {
             const dashboard = $(DOM_ID.PERF_STATS);
             dashboard.querySelector('[data-chart-history-label]').textContent = `Szenenaktualisierungen · letzte ${DASHBOARD_HISTORY_LIMIT} Messpunkte`;
@@ -10497,7 +10550,18 @@
                 interaction: $(DOM_ID.INTERACTION_STATUS), wind: $(DOM_ID.WIND_STATUS), bitmap: $(DOM_ID.BITMAP_CACHE_STATUS),
                 colors: {text: theme.getPropertyValue('--text-secondary').trim(), grid: theme.getPropertyValue('--panel-border').trim(), accent: theme.getPropertyValue('--accent-color').trim()}};
         }
+        /** @typedef {ReturnType<typeof collectDashboardStatus>} DashboardStatus */
+        /** @typedef {ReturnType<typeof createDashboardView>} DashboardView */
+        /** @type {DashboardView | undefined} */
         let dashboardView;
+        /**
+         * Updates cached metric and status elements.
+         * @param {DashboardView} view
+         * @param {PerformanceRow | null} row
+         * @param {Record<string, PerformanceCell>} details
+         * @param {DashboardStatus} status
+         * @returns {void}
+         */
         function renderDashboardMetrics(view, row, details, status) {
             for (const metric of view.metrics) metric.element.textContent = formatMeasurement(row?.[metric.index]);
             for (const detail of view.details) detail.element.textContent = formatMeasurement(details[detail.key], detail.unit);
@@ -10505,6 +10569,12 @@
             view.wind.textContent = status.wind;
             view.bitmap.textContent = status.bitmap;
         }
+        /**
+         * Displays measured and configured subsystem rates in hertz.
+         * @param {DashboardView} view
+         * @param {PerformanceRow | null} row
+         * @returns {void}
+         */
         function renderDashboardSubsystems(view, row) {
             for (const entry of view.meters) {
                 const measured = row ? Number(row[entry.index]) : 0;
@@ -10515,11 +10585,20 @@
             }
         }
         // Read the newest samples in chronological order, including after ring wrap.
+        /**
+         * Returns recent update rates in chronological order.
+         */
         function getDashboardFpsHistory() {
             const count = Math.min(sampleRows.length, DASHBOARD_HISTORY_LIMIT);
             return Array.from({length: count}, (_, index) => Number(sampleRows[(performanceRingHead + sampleRows.length - count + index) % sampleRows.length][PERFORMANCE_COLUMN.UPDATE_FPS]));
         }
         // Anchor the newest sample at the right edge; empty history draws only the grid.
+        /**
+         * Draws the recent scene update rates using canvas pixel coordinates.
+         * @param {DashboardView} view
+         * @param {number[]} fpsHistory - Chronological update rates in hertz.
+         * @returns {void}
+         */
         function renderDashboardChart(view, fpsHistory) {
             const {canvas, context, colors} = view;
             if (!context) return;
@@ -10554,6 +10633,11 @@
             });
             context.stroke();
         }
+        /**
+         * Refreshes the dashboard only while its panel is visible.
+         * @param {PerformanceRow | null} row
+         * @returns {void}
+         */
         function renderPerformanceDashboard(row) {
             if (!dashboardView || dashboardView.panel.hidden) return;
             const status = collectDashboardStatus();
@@ -10561,12 +10645,18 @@
             renderDashboardSubsystems(dashboardView, row);
             renderDashboardChart(dashboardView, getDashboardFpsHistory());
         }
+        /**
+         * Refreshes the visible dashboard using the latest stored sample.
+         */
         function refreshDashboard() {
             if (!measurementEnabled) return;
             const latestRow = sampleRows.length ? sampleRows[(performanceRingHead + sampleRows.length - 1) % sampleRows.length] : null;
             renderPerformanceDashboard(latestRow);
         }
         // The export URL is temporary and revoked after the download is initiated.
+        /**
+         * Exports the circular history in chronological order and releases its temporary URL.
+         */
         function exportPerformanceCsv() {
             const csv = [PERFORMANCE_CSV_HEADER, ...Array.from({ length: sampleRows.length }, (_, sampleIndex) => sampleRows[(performanceRingHead + sampleIndex) % sampleRows.length].join(','))].join('\n');
             const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv' }));
@@ -10586,6 +10676,11 @@
                 animationFrameCount++;
             }
         }
+        /**
+         * Discards the incomplete interval when rendering is suspended.
+         * @param {number} now - Monotonic timestamp in milliseconds.
+         * @returns {void}
+         */
         function suspendSampling(now) {
             if (!measurementEnabled) return;
             animationFrameCount = longTaskCount = longTaskDurationMs = 0;
@@ -11119,6 +11214,9 @@
     }
     // SECTION: Playback controls and application startup
     // Playback commands coordinate simulation state and UI feedback.
+    /**
+     * Toggles simulation playback and updates its control.
+     */
     function togglePlayback() {
         simulationClock.toggle();
         requestSceneUpdate();
@@ -11134,6 +11232,9 @@
         createShepherdGroup();
         requestSceneUpdate();
     }
+    /**
+     * Requests or exits fullscreen and handles rejected requests.
+     */
     async function toggleFullscreen() {
         try {
             if (document.fullscreenElement) {
@@ -11147,6 +11248,9 @@
             console.warn('Fullscreen unavailable; normal view retained.', error);
         }
     }
+    /**
+     * Registers playback and fullscreen controls.
+     */
     function bindPlaybackControls() {
         $(DOM_ID.WINDOW_PAUSE).onclick = togglePlayback;
         $(DOM_ID.WINDOW_RESET).onclick = resetScene;
@@ -11159,6 +11263,9 @@
     // Scene resources above are initialized in painter order. Bind controls only
     // after all subsystems exist, then schedule the first animation frame.
     // Workspace preferences are session-local by design; reload restores defaults.
+    /**
+     * Caches workspace relationships and registers navigation handlers.
+     */
     function bindWorkspaceControls() {
         const workspace = $(DOM_ID.WORKSPACE_MAIN);
         const navigation = $(DOM_ID.WORKSPACE_NAVIGATION);
@@ -11178,12 +11285,24 @@
             return {link, section, heading: section?.querySelector('h2')};
         });
         // The hidden attribute is the visibility state; CSS and ARIA mirror it.
+        /**
+         * Synchronizes panel visibility, layout and accessibility state.
+         * @param {{button: Element, panel: HTMLElement, hiddenClass: string}} control
+         * @param {boolean} visible
+         * @returns {void}
+         */
         function setPanelVisibility(control, visible) {
             control.panel.toggleAttribute('hidden', !visible);
             workspace.classList.toggle(control.hiddenClass, !visible);
             control.button.setAttribute('aria-pressed', String(visible));
             if (visible && control.panel === diagnostics) performanceMonitor.refreshDashboard();
         }
+        /**
+         * Selects a settings section and optionally moves keyboard focus.
+         * @param {{link: Element, section: Element | undefined, heading: Element | null | undefined}} category
+         * @param {boolean} [moveFocus]
+         * @returns {void}
+         */
         function selectCategory(category, moveFocus = false) {
             categories.forEach(item => item.link.setAttribute('aria-current', String(item === category)));
             setPanelVisibility(settingsControl, true);
@@ -11193,7 +11312,7 @@
                 category.heading.focus({preventScroll: true});
             }
         }
-        categories.forEach(category => category.link.addEventListener('click', event => {
+        categories.forEach(category => category.link.addEventListener('click', (/** @type {MouseEvent} */ event) => {
             event.preventDefault();
             selectCategory(category, true);
         }));
