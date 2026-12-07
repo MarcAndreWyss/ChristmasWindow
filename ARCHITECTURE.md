@@ -1,0 +1,7 @@
+# Architekturübersicht
+
+Die Anwendung besteht aus einem HTML-Dokument mit CSS, statischem SVG und einem JavaScript-Block. initializeChristmasWindow kapselt den Anwendungszustand; initializeApplication bindet Bedienelemente und startet requestAnimationFrame.
+
+COLORS enthält die zentrale Palette. Figuren werden über spezialisierte create-Funktionen erzeugt (Mary, Joseph, Shepherd, Tiere). Pose-Funktionen aktualisieren die Figuren, etwa updateShepherdLegPose, updateShepherdStaffPose und updateActorSecondaryPose. Der interactionController koordiniert Interaktionen; updateInteractionPose verarbeitet Reaktionen. animationScheduler steuert Subsysteme; bitmapCache verwaltet gerasterte Ebenen. performanceMonitor erfasst Laufzeitmesswerte. Die detailliertere Quellnavigation steht im eingebetteten DEVELOPER GUIDE.
+
+Tests und Referenz liegen ausserhalb der HTML-Datei und werden im Betrieb nicht benötigt.
