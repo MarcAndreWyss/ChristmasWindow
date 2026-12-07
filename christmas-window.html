@@ -23,6 +23,11 @@
                 --layout-gap: 20px;
                 --playback-control-width: 220px;
                 --performance-chart-height: 150px;
+                --navigation-column: clamp(170px, 10vw, 210px);
+                --settings-column: clamp(300px, 24vw, 360px);
+                --wide-navigation-column: clamp(180px, 10vw, 230px);
+                --wide-settings-column: clamp(360px, 20vw, 480px);
+                --wide-diagnostics-column: clamp(340px, 19vw, 460px);
             }
             * { box-sizing: border-box; }
             body {
@@ -194,11 +199,11 @@
                 #windowSvg { width: 100%; }
             }
             @media (min-width: 1500px) and (min-aspect-ratio: 2/1) {
-                main { grid-template-columns: minmax(170px, 210px) minmax(0, 1fr) minmax(300px, 360px); grid-template-areas: "navigation preview settings"; grid-template-rows: auto; }
+                main { grid-template-columns: var(--navigation-column) minmax(0, 1fr) var(--settings-column); grid-template-areas: "navigation preview settings"; grid-template-rows: auto; }
                 .settings-navigation { grid-template-columns: minmax(0, 1fr); position: sticky; top: var(--layout-gap); }
             }
             @media (min-width: 2400px) and (min-aspect-ratio: 3/1) {
-                main { grid-template-columns: minmax(180px, 230px) minmax(0, 1fr) minmax(320px, 400px) minmax(300px, 380px); grid-template-areas: "navigation preview settings diagnostics"; }
+                main { grid-template-columns: var(--wide-navigation-column) minmax(0, 1fr) var(--wide-settings-column) var(--wide-diagnostics-column); grid-template-areas: "navigation preview settings diagnostics"; }
                 .settings-workspace { display: contents; }
                 .settings-workspace > aside:first-child { grid-area: settings; }
                 .diagnostics-panel { grid-area: diagnostics; position: sticky; top: var(--layout-gap); max-height: calc(100vh - 2 * var(--layout-gap)); overflow: auto; }
@@ -230,7 +235,6 @@
                 main { grid-template-rows: minmax(0, 1fr); }
             }
             @media (min-width: 2400px) and (min-aspect-ratio: 3/1) and (min-height: 601px) {
-                main { grid-template-columns: minmax(180px, 230px) minmax(0, 1fr) minmax(360px, 480px) minmax(340px, 460px); }
                 .settings-workspace > aside, .diagnostics-panel { position: static; min-height: 0; max-height: none; overflow: auto; }
             }
 
@@ -261,17 +265,14 @@
             .settings-navigation a[aria-current="true"] { color:var(--accent-color); border-color:var(--accent-color); font-weight:600; }
             .nav-icon { display:inline-block; width:1.6em; }
 
-            .panel-width { display:none; }
+            /* Hidden panels release their column; widths are CSS-owned. */
             @media (min-width:1500px) and (min-aspect-ratio:2/1) {
-                main { grid-template-columns:var(--nav-width,210px) minmax(0,1fr) var(--settings-width,360px); }
-                .panel-width { display:block; }
-                main.hide-navigation { --nav-width:0px !important; }
-                main.hide-settings.hide-diagnostics { --settings-width:0px !important; }
+                main.hide-navigation { --navigation-column: 0px; --wide-navigation-column: 0px; }
+                main.hide-settings.hide-diagnostics { --settings-column: 0px; }
             }
             @media (min-width:2400px) and (min-aspect-ratio:3/1) {
-                main { grid-template-columns:var(--nav-width,230px) minmax(0,1fr) var(--settings-width,480px) var(--diagnostics-width,460px); }
-                main.hide-settings { --settings-width:0px !important; }
-                main.hide-diagnostics { --diagnostics-width:0px !important; }
+                main.hide-settings { --wide-settings-column: 0px; }
+                main.hide-diagnostics { --wide-diagnostics-column: 0px; }
             }
             @media (max-width:1499px), (max-aspect-ratio:199/100) {
                 main.hide-settings.hide-diagnostics { grid-template-columns:minmax(0,1fr); grid-template-areas:"preview" "navigation"; }
@@ -291,7 +292,7 @@
         </header>
         <main id="windowMain">
                 <nav id="workspaceNavigation" class="settings-navigation" aria-label="Einstellungsbereiche">
-                    <label class="panel-width">Breite <input type="range" data-width="nav" aria-label="Breite der Navigation" min="160" max="300" value="230"></label>
+
                     <a href="#settings-0"><span aria-hidden="true" class="nav-icon">☷</span>Simulation</a>
                     <a href="#settings-1"><span aria-hidden="true" class="nav-icon">☀</span>Beleuchtung</a>
                     <a href="#settings-2"><span aria-hidden="true" class="nav-icon">♙</span>Figuren</a>
@@ -655,7 +656,7 @@
             <!-- SECTION: Control panel -->
             <div class="settings-workspace">
             <aside id="workspaceSettings" aria-label="Simulationseinstellungen">
-                <label class="panel-width">Breite <input type="range" data-width="settings" aria-label="Breite der Einstellungen" min="280" max="600" value="480"></label>
+
                 <section class="settings-section" id="settings-0" aria-labelledby="settings-heading-0">
                     <h2 tabindex="-1" id="settings-heading-0">Simulation</h2>
                     <label for="route">Wegführung</label>
@@ -720,7 +721,7 @@
                 </section>
             </aside>
             <aside id="workspaceDiagnostics" class="diagnostics-panel" aria-label="Leistungsübersicht">
-                <label class="panel-width">Breite <input type="range" data-width="diagnostics" aria-label="Breite der Leistungsübersicht" min="280" max="600" value="460"></label>
+
                 <section class="settings-section" id="settings-5" aria-labelledby="settings-heading-5">
                     <h2 tabindex="-1" id="settings-heading-5">Leistung</h2>
                     <div class="control-panel">
@@ -1001,7 +1002,7 @@
         }
     }
     svgFormattingWhitespace.forEach(node => node.remove());
-    const APP_VERSION = '1.47.8.3';
+    const APP_VERSION = '1.47.8.4';
     // Dynamic randomness: native by default; opt in with ?seed=123 before loading.
     // Fixed artwork streams retain their independent seeds.
     function createSeededRandom(seed) {
@@ -9568,11 +9569,6 @@
             button.addEventListener('click', () => {
                 const name = button.getAttribute('data-panel');
                 setPanelVisibility(name, panels[name].hasAttribute('hidden'));
-            });
-        });
-        document.querySelectorAll('input[data-width]').forEach(input => {
-            input.addEventListener('input', () => {
-                workspace.style.setProperty('--' + input.getAttribute('data-width') + '-width', String(/** @type {HTMLInputElement} */ (input).value) + 'px');
             });
         });
         selectCategory(links[0]);
