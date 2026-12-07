@@ -1350,7 +1350,7 @@
         }
     }
     svgFormattingWhitespace.forEach(node => node.remove());
-    const APP_VERSION = '1.48.14.1';
+    const APP_VERSION = '1.48.14.2';
     // SUBSECTION: Internationalization — presentation only, never CSV or SVG geometry.
     let uiLocale = {language: 'en', decimalSeparator: '.'};
     const GERMAN_MESSAGES = Object.freeze({
@@ -1603,6 +1603,14 @@
     });
     /** @typedef {keyof typeof GERMAN_MESSAGES} MessageKey */
     /**
+     * Checks whether a markup key belongs to the immutable message catalog.
+     * @param {string} key
+     * @returns {key is MessageKey}
+     */
+    function isMessageKey(key) {
+        return Object.hasOwn(GERMAN_MESSAGES, key);
+    }
+    /**
      * Resolves a UI message and substitutes named presentation parameters.
      * @param {MessageKey} key
      * @param {Record<string, string | number>} [parameters]
@@ -1620,16 +1628,16 @@
             if (!marker.nodeValue?.startsWith('i18n:')) continue;
             const key = marker.nodeValue.slice(5);
             const textNode = marker.nextSibling;
-            if (textNode && textNode.nodeType === Node.TEXT_NODE && Object.hasOwn(GERMAN_MESSAGES, key)) {
+            if (textNode && textNode.nodeType === Node.TEXT_NODE && isMessageKey(key)) {
                 // The marker key was checked against the immutable catalog.
-                textNode.nodeValue = textNode.nodeValue?.replace(textNode.nodeValue.trim(), translate(/** @type {MessageKey} */ (key))) ?? '';
+                textNode.nodeValue = textNode.nodeValue?.replace(textNode.nodeValue.trim(), translate(key)) ?? '';
             }
         }
         for (const attribute of ['aria-label', 'title']) {
             for (const element of document.querySelectorAll(`[data-i18n-${attribute}]`)) {
                 const key = element.getAttribute(`data-i18n-${attribute}`);
-                if (key && Object.hasOwn(GERMAN_MESSAGES, key)) {
-                    element.setAttribute(attribute, translate(/** @type {MessageKey} */ (key)));
+                if (key && isMessageKey(key)) {
+                    element.setAttribute(attribute, translate(key));
                 }
             }
         }
@@ -8916,12 +8924,13 @@
         let activeInteraction = null;
         let nextInteractionTimeSeconds = EVENT_TIMING.interactionInitialSeconds;
         let interactionSpeedFactor = 1;
+        /** @type {Record<InteractionType, MessageKey>} */
         const interactionLabels = {
-            [INTERACTION_TYPE.CHILD]: /** @type {MessageKey} */ ("ui_infant_jesus_moves"),
-            [INTERACTION_TYPE.FAMILY]: /** @type {MessageKey} */ ("ui_mary_and_joseph"),
-            [INTERACTION_TYPE.LAMB]: /** @type {MessageKey} */ ("ui_lamb_wakes_up"),
-            [INTERACTION_TYPE.SHEEP]: /** @type {MessageKey} */ ("ui_curious_sheep"),
-            [INTERACTION_TYPE.STAR]: /** @type {MessageKey} */ ("ui_star_of_bethlehem")
+            [INTERACTION_TYPE.CHILD]: "ui_infant_jesus_moves",
+            [INTERACTION_TYPE.FAMILY]: "ui_mary_and_joseph",
+            [INTERACTION_TYPE.LAMB]: "ui_lamb_wakes_up",
+            [INTERACTION_TYPE.SHEEP]: "ui_curious_sheep",
+            [INTERACTION_TYPE.STAR]: "ui_star_of_bethlehem"
         };
         // SUBSECTION: Random events and character interactions
         function isHerdInteractionVisible() {
