@@ -617,6 +617,8 @@
      * Handle expected errors explicitly; do not silently ignore unexpected failures.
      * Avoid allocations and unnecessary DOM writes in animation hot paths.
      * Keep tests outside the runtime; verify syntax, references, behavior and performance.
+     * Run test_animationslabor.py with the previous stable HTML before releasing.
+     * Color validation must pass; intentional color changes require a reviewed baseline.
      */
 
 (function initializeChristmasWindow() {
@@ -634,7 +636,7 @@
         }
     }
     svgFormattingWhitespace.forEach(node => node.remove());
-    const APP_VERSION = '1.46.66';
+    const APP_VERSION = '1.46.67';
     // Central artwork palette, grouped by scene responsibility.
     // Keep independent paint roles separate even when their values match.
     // Gradient stops are ordered from the first SVG stop to the last.
