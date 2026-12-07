@@ -616,7 +616,7 @@
         }
     }
     svgFormattingWhitespace.forEach(node => node.remove());
-    const APP_VERSION = '1.46.48';
+    const APP_VERSION = '1.46.49';
     // Shared configuration. Scene coordinates are SVG user units; event times are seconds.
     const SCENE_WIDTH = 1920;
     const SCENE_HEIGHT = 1080;
@@ -6218,14 +6218,176 @@
     // ============================================================================
     // Main animation loop
     // ============================================================================
-    function animationFrame(now) {
-        const meteorDeltaSeconds = performanceMonitor.updateClock(now);
+    // Frame stages retain their original order and update cadence.
+    function updateFrameMeteors(meteorDeltaSeconds) {
         if (!document.hidden) {
             if (isMeteorActive || meteorClockSeconds + meteorDeltaSeconds >= nextMeteorTimeSeconds) {
                 subsystemUpdateCounts.meteor = (subsystemUpdateCounts.meteor || 0) + 1;
             }
             updateMeteors(meteorDeltaSeconds);
         }
+    }
+
+    function updateFrameWindAndInteraction(deltaSeconds, now, cap) {
+        accumulatedWindDeltaSeconds += deltaSeconds;
+        if (isUpdateDue("wind", now, cap)) {
+            updateWind(accumulatedWindDeltaSeconds);
+            accumulatedWindDeltaSeconds = 0;
+        }
+        interactionController.update(deltaSeconds);
+    }
+
+    function updateWalkingRouteLayers(both, behind) {
+        const walk = $('distantWalkingLayer');
+        if (behind || both) {
+            if (walk.parentNode !== $('windowSvg') || walk.nextElementSibling !== $('stableBackdrop')) {
+                $('windowSvg').insertBefore(walk, $('stableBackdrop'));
+            }
+        }
+        else if (walk.parentNode !== $('foregroundWalkingLayer')) {
+            $('foregroundWalkingLayer').appendChild(walk);
+        }
+        setCachedSvgAttribute(
+            $('walkingAreaRect'),
+            'x',
+            (both || behind) ? WINDOW_MARGIN : RIGHT_WINDOW_START
+        );
+        setCachedSvgAttribute(
+            $('walkingAreaRect'),
+            'width',
+            (both || behind) ? VISIBLE_SCENE_WIDTH : WINDOW_WIDTH
+        );
+        setDisplayIfChanged($('legacyHillShape'), 'none');
+    }
+
+    function advanceHerdMovement(deltaSeconds, both, behind) {
+        if (herdWaitSeconds > 0) {
+            herdWaitSeconds -= deltaSeconds;
+            if (herdWaitSeconds <= 0) {
+                createShepherdGroup();
+            }
+        }
+        else {
+            shepherdPositionX -= HERD_SPEED * deltaSeconds * interactionController.speedFactor;
+            updateSheepHerd(deltaSeconds);
+            if (hasHerdExited(behind ? 760 : both ? WINDOW_MARGIN : RIGHT_WINDOW_START)) {
+                herdWaitSeconds = EVENT_TIMING.herdRepeatMin + Math.random() * EVENT_TIMING.herdRepeatRange;
+            }
+        }
+    }
+
+    function updateFrameActorPoses(restDue, both, behind) {
+        for (const k of ["walk", "camel"]) {
+            subsystemUpdateCounts[k] = (subsystemUpdateCounts[k] || 0) + 1;
+        }
+        if (restDue) {
+            for (let a of stationaryActors) {
+                renderActor(a, a.x, false);
+            }
+        }
+        for (let a of wanderingHerd) {
+            const x = a.actorType === 'Hirte' ? shepherdPositionX : a.positionX;
+            a.y = getRoadY(x) + (a.actorType === 'Schaf' ? Math.max(-15, Math.min(15, a.routeBaseY - 865)) : 0);
+            const visibility = behind && x < 600 ? 'hidden' : '';
+            if (a.root.style.visibility !== visibility) {
+                a.root.style.visibility = visibility;
+            }
+            if (a.root.style.visibility !== 'hidden' && isWithinVisibleBounds(x, 220 * a.scale + 70, (both || behind) ? WINDOW_MARGIN : RIGHT_WINDOW_START)) {
+                renderActor(a, x, true);
+            }
+            else {
+                setCachedSvgAttribute(
+                    a.root,
+                    'transform',
+                    `translate(${x} ${a.y}) scale(${a.scale * a.direction} ${a.scale}) translate(-480 -450)`
+                );
+            }
+        }
+    }
+
+    function updateFrameCaravanPoses() {
+        Array.prototype.forEach.call($('caravanLayer').children, (g, i) => {
+            const pose = updateCaravanPose(simulationTimeSeconds, i);
+            const x = pose.x;
+            const ground = 735 + 23 * Math.sin(x / 320) - 30 * Math.exp(-Math.pow((x - 1450) / 350, 2)) + pose.lateral;
+            const scale = .68 + .04 * Math.sin(x / 400);
+            setCachedSvgAttribute(g, 'transform', `translate(${x} ${ground - 37 * scale}) scale(${scale})`);
+            if (isWithinVisibleBounds(x, 100)) {
+                updateCamelGait(g, i, simulationTimeSeconds, scale, x, pose.speed, pose.travel, pose.lateral);
+                let packs = actorTransformCache.get(g);
+                if (!packs) {
+                    packs = Array.from(g.querySelectorAll('[data-pack]'), p => ({ p, phase: Number(p.dataset.pack) }));
+                    actorTransformCache.set(g, packs);
+                }
+                for (const { p, phase } of packs) {
+                    setCachedSvgAttribute(
+                        p,
+                        'transform',
+                        `rotate(${2 * Math.sin(simulationTimeSeconds * 3 + phase)} 0 -10)`
+                    );
+                }
+            }
+        });
+    }
+
+    function updateFrameStarLighting(lightDue) {
+        if (lightDue) {
+            const pulse = .84 + .10 * interactionController.envelope('star', 0, 11) + .09 * Math.sin(simulationTimeSeconds * 2 * Math.PI / 15) + .035 * Math.sin(simulationTimeSeconds * 2 * Math.PI / 23);
+            const outer = .5 + .20 * interactionController.envelope('star', 0, 11) + .18 * Math.sin(simulationTimeSeconds * 2 * Math.PI / 33);
+            setCachedSvgAttribute($('outerStarHalo'), 'opacity', outer);
+            setCachedSvgAttribute(
+                $('outerStarHalo'),
+                'r',
+                148 + 9 * Math.sin(simulationTimeSeconds * 2 * Math.PI / 33)
+            );
+            setCachedSvgAttribute(
+                $('skyBeamVeil'),
+                'transform',
+                `translate(${3 * Math.sin(simulationTimeSeconds * .19)} 0)`
+            );
+            setCachedSvgAttribute($('innerStarHalo'), 'opacity', pulse);
+            setCachedSvgAttribute($('starRayLayer'), 'opacity', .83 + .13 * pulse);
+            setCachedSvgAttribute($('stableWarmGlow'), 'opacity', .78 + .12 * pulse);
+            for (let id of ['skyBeamLayer', 'interiorBeamLayer']) {
+                setDisplayIfChanged($(id), $('beamOn').checked ? '' : 'none');
+                setCachedSvgAttribute($(id), 'opacity', pulse);
+            }
+        }
+    }
+
+    function updateFrameAtmosphere(cloudDue, starDue, lightDue, restDue) {
+        setDisplayIfChanged($('cloudLayer'), $('clouds').checked ? '' : 'none');
+        updateSky(cloudDue, starDue);
+        updateAmbientEffects(lightDue, starDue, restDue);
+    }
+
+    function updateFrameActorLighting(lightDue) {
+        if (lightDue) {
+            updateLanternGroundGlow();
+            for (const a of stationaryActors) {
+                updateActorLighting(a, a.x, false);
+            }
+            for (const a of grazingAnimals) {
+                updateActorLighting(a, a.x, false);
+            }
+            setDisplayIfChanged($('shadowLayer'), !$('enableLocalLighting').checked ? '' : 'none');
+        }
+        for (const a of wanderingHerd) {
+            updateActorLighting(a, a.actorType === 'Hirte' ? shepherdPositionX : a.positionX, true, lightDue);
+        }
+    }
+
+    function updateFrameStatus(statusDue, rate) {
+        if (statusDue) {
+            $('windowRateText').value = rate.toFixed(1) + '×';
+            $('windowInfo').textContent = herdWaitSeconds > 0 ? 'Nächste Gruppe in ' + Math.ceil(herdWaitSeconds) + ' s' : 'Hirte mit ' + (wanderingHerd.length - 1) + ' Schafen' + (wanderingHerd.some(a => a.lamb) ? ' (mit Lamm)' : '');
+        }
+    }
+
+    // Coordinate scheduling, simulation and rendering; schedule exactly one successor.
+    function animationFrame(now) {
+        const meteorDeltaSeconds = performanceMonitor.updateClock(now);
+        updateFrameMeteors(meteorDeltaSeconds);
         performanceMonitor.countFrame();
         if (document.hidden) {
             performanceMonitor.suspendSampling(now);
@@ -6255,143 +6417,28 @@
             const rate = +$('windowRate').value;
             deltaSeconds = isPlaying ? deltaSeconds * rate : 0;
             simulationTimeSeconds += deltaSeconds;
-            const restDue = isUpdateDue("rest", now, cap), lightDue = isUpdateDue("light", now, cap), starDue = isUpdateDue("star", now, cap), cloudDue = isUpdateDue("cloud", now, cap), angelDue = isUpdateDue("angel", now, cap), statusDue = isUpdateDue("status", now, cap);
-            accumulatedWindDeltaSeconds += deltaSeconds;
-            if (isUpdateDue("wind", now, cap)) {
-                updateWind(accumulatedWindDeltaSeconds);
-                accumulatedWindDeltaSeconds = 0;
-            }
-            interactionController.update(deltaSeconds);
+            const restDue = isUpdateDue("rest", now, cap);
+            const lightDue = isUpdateDue("light", now, cap);
+            const starDue = isUpdateDue("star", now, cap);
+            const cloudDue = isUpdateDue("cloud", now, cap);
+            const angelDue = isUpdateDue("angel", now, cap);
+            const statusDue = isUpdateDue("status", now, cap);
+            updateFrameWindAndInteraction(deltaSeconds, now, cap);
             const both = $('route').value === 'both', behind = $('route').value === 'behind';
-            const walk = $('distantWalkingLayer');
-            if (behind || both) {
-                if (walk.parentNode !== $('windowSvg') || walk.nextElementSibling !== $('stableBackdrop')) {
-                    $('windowSvg').insertBefore(walk, $('stableBackdrop'));
-                }
-            }
-            else if (walk.parentNode !== $('foregroundWalkingLayer')) {
-                $('foregroundWalkingLayer').appendChild(walk);
-            }
-            setCachedSvgAttribute(
-                $('walkingAreaRect'),
-                'x',
-                (both || behind) ? WINDOW_MARGIN : RIGHT_WINDOW_START
-            );
-            setCachedSvgAttribute(
-                $('walkingAreaRect'),
-                'width',
-                (both || behind) ? VISIBLE_SCENE_WIDTH : WINDOW_WIDTH
-            );
-            setDisplayIfChanged($('legacyHillShape'), 'none');
-            if (herdWaitSeconds > 0) {
-                herdWaitSeconds -= deltaSeconds;
-                if (herdWaitSeconds <= 0) {
-                    createShepherdGroup();
-                }
-            }
-            else {
-                shepherdPositionX -= HERD_SPEED * deltaSeconds * interactionController.speedFactor;
-                updateSheepHerd(deltaSeconds);
-                if (hasHerdExited(behind ? 760 : both ? WINDOW_MARGIN : RIGHT_WINDOW_START)) {
-                    herdWaitSeconds = EVENT_TIMING.herdRepeatMin + Math.random() * EVENT_TIMING.herdRepeatRange;
-                }
-            }
+            updateWalkingRouteLayers(both, behind);
+            advanceHerdMovement(deltaSeconds, both, behind);
             isPoseBatching = true;
-            for (const k of ["walk", "camel"]) {
-                subsystemUpdateCounts[k] = (subsystemUpdateCounts[k] || 0) + 1;
-            }
-            if (restDue) {
-                for (let a of stationaryActors) {
-                    renderActor(a, a.x, false);
-                }
-            }
-            for (let a of wanderingHerd) {
-                const x = a.actorType === 'Hirte' ? shepherdPositionX : a.positionX;
-                a.y = getRoadY(x) + (a.actorType === 'Schaf' ? Math.max(-15, Math.min(15, a.routeBaseY - 865)) : 0);
-                const visibility = behind && x < 600 ? 'hidden' : '';
-                if (a.root.style.visibility !== visibility) {
-                    a.root.style.visibility = visibility;
-                }
-                if (a.root.style.visibility !== 'hidden' && isWithinVisibleBounds(x, 220 * a.scale + 70, (both || behind) ? WINDOW_MARGIN : RIGHT_WINDOW_START)) {
-                    renderActor(a, x, true);
-                }
-                else {
-                    setCachedSvgAttribute(
-                        a.root,
-                        'transform',
-                        `translate(${x} ${a.y}) scale(${a.scale * a.direction} ${a.scale}) translate(-480 -450)`
-                    );
-                }
-            }
-            Array.prototype.forEach.call($('caravanLayer').children, (g, i) => {
-                const pose = updateCaravanPose(simulationTimeSeconds, i);
-                const x = pose.x;
-                const ground = 735 + 23 * Math.sin(x / 320) - 30 * Math.exp(-Math.pow((x - 1450) / 350, 2)) + pose.lateral;
-                const scale = .68 + .04 * Math.sin(x / 400);
-                setCachedSvgAttribute(g, 'transform', `translate(${x} ${ground - 37 * scale}) scale(${scale})`);
-                if (isWithinVisibleBounds(x, 100)) {
-                    updateCamelGait(g, i, simulationTimeSeconds, scale, x, pose.speed, pose.travel, pose.lateral);
-                    let packs = actorTransformCache.get(g);
-                    if (!packs) {
-                        packs = Array.from(g.querySelectorAll('[data-pack]'), p => ({ p, phase: Number(p.dataset.pack) }));
-                        actorTransformCache.set(g, packs);
-                    }
-                    for (const { p, phase } of packs) {
-                        setCachedSvgAttribute(
-                            p,
-                            'transform',
-                            `rotate(${2 * Math.sin(simulationTimeSeconds * 3 + phase)} 0 -10)`
-                        );
-                    }
-                }
-            });
-            if (lightDue) {
-                const pulse = .84 + .10 * interactionController.envelope('star', 0, 11) + .09 * Math.sin(simulationTimeSeconds * 2 * Math.PI / 15) + .035 * Math.sin(simulationTimeSeconds * 2 * Math.PI / 23);
-                const outer = .5 + .20 * interactionController.envelope('star', 0, 11) + .18 * Math.sin(simulationTimeSeconds * 2 * Math.PI / 33);
-                setCachedSvgAttribute($('outerStarHalo'), 'opacity', outer);
-                setCachedSvgAttribute(
-                    $('outerStarHalo'),
-                    'r',
-                    148 + 9 * Math.sin(simulationTimeSeconds * 2 * Math.PI / 33)
-                );
-                setCachedSvgAttribute(
-                    $('skyBeamVeil'),
-                    'transform',
-                    `translate(${3 * Math.sin(simulationTimeSeconds * .19)} 0)`
-                );
-                setCachedSvgAttribute($('innerStarHalo'), 'opacity', pulse);
-                setCachedSvgAttribute($('starRayLayer'), 'opacity', .83 + .13 * pulse);
-                setCachedSvgAttribute($('stableWarmGlow'), 'opacity', .78 + .12 * pulse);
-                for (let id of ['skyBeamLayer', 'interiorBeamLayer']) {
-                    setDisplayIfChanged($(id), $('beamOn').checked ? '' : 'none');
-                    setCachedSvgAttribute($(id), 'opacity', pulse);
-                }
-            }
-            setDisplayIfChanged($('cloudLayer'), $('clouds').checked ? '' : 'none');
-            updateSky(cloudDue, starDue);
-            updateAmbientEffects(lightDue, starDue, restDue);
+            updateFrameActorPoses(restDue, both, behind);
+            updateFrameCaravanPoses();
+            updateFrameStarLighting(lightDue);
+            updateFrameAtmosphere(cloudDue, starDue, lightDue, restDue);
             flushPoseTransforms();
             isPoseBatching = false;
-            if (lightDue) {
-                updateLanternGroundGlow();
-                for (const a of stationaryActors) {
-                    updateActorLighting(a, a.x, false);
-                }
-                for (const a of grazingAnimals) {
-                    updateActorLighting(a, a.x, false);
-                }
-                setDisplayIfChanged($('shadowLayer'), !$('enableLocalLighting').checked ? '' : 'none');
-            }
-            for (const a of wanderingHerd) {
-                updateActorLighting(a, a.actorType === 'Hirte' ? shepherdPositionX : a.positionX, true, lightDue);
-            }
+            updateFrameActorLighting(lightDue);
             if (angelDue) {
                 updateAngelsAndDust();
             }
-            if (statusDue) {
-                $('windowRateText').value = rate.toFixed(1) + '×';
-                $('windowInfo').textContent = herdWaitSeconds > 0 ? 'Nächste Gruppe in ' + Math.ceil(herdWaitSeconds) + ' s' : 'Hirte mit ' + (wanderingHerd.length - 1) + ' Schafen' + (wanderingHerd.some(a => a.lamb) ? ' (mit Lamm)' : '');
-            }
+            updateFrameStatus(statusDue, rate);
             forceRenderUpdate = false;
         }
         performanceMonitor.record(now, performance.now() - frameCpuStartMs);
