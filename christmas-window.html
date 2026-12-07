@@ -537,7 +537,7 @@ while (svgWhitespaceWalker.nextNode()) {
 }
 svgFormattingWhitespace.forEach(node => node.remove());
 
-const APP_VERSION = '1.46.39';
+const APP_VERSION = '1.46.40';
 // Shared configuration. Scene coordinates are SVG user units; event times are seconds.
 const SCENE_WIDTH = 1920;
 const SCENE_HEIGHT = 1080;
@@ -574,19 +574,19 @@ document.getElementById('applicationVersion').textContent = `V${APP_VERSION} · 
 // Attribute cache is private to the SVG writer.
 const setCachedSvgAttribute = (() => {
     const svgAttributeCache = new WeakMap();
-    function setCachedSvgAttribute(n, k, v) { v = String(v); let c = svgAttributeCache.get(n); if (!c) {
-        c = Object.create(null);
-        svgAttributeCache.set(n, c);
-    } if (c[k] !== v) {
-        n.setAttribute(k, v);
-        c[k] = v;
+    function setCachedSvgAttribute(element, attributeName, attributeValue) { attributeValue = String(attributeValue); let cachedAttributes = svgAttributeCache.get(element); if (!cachedAttributes) {
+        cachedAttributes = Object.create(null);
+        svgAttributeCache.set(element, cachedAttributes);
+    } if (cachedAttributes[attributeName] !== attributeValue) {
+        element.setAttribute(attributeName, attributeValue);
+        cachedAttributes[attributeName] = attributeValue;
     } }
     return setCachedSvgAttribute;
 })();
-function setDisplayIfChanged(n, v) { if (n.style.display !== v)
-    n.style.display = v; }
-function setInputValueIfChanged(n, v) { if (n.value !== v)
-    n.value = v; }
+function setDisplayIfChanged(element, displayValue) { if (element.style.display !== displayValue)
+    element.style.display = displayValue; }
+function setInputValueIfChanged(element, inputValue) { if (element.value !== inputValue)
+    element.value = inputValue; }
 const actorTransformCache = new WeakMap();
 // UI lookup owns its cache; dynamic scene nodes are not retained.
 const $ = (() => {
@@ -726,7 +726,7 @@ function animal(f) { const wool = f === 'Schaf', don = f === 'Esel', c = wool ? 
 }
 else
     createSvgElement('path', { d: 'M611 287 Q634 300 652 284', fill: 'none', stroke: '#59483d', 'stroke-width': 2 }, jaw); }
-function faceLine(p, d, stroke, width) { return createSvgElement('path', { d, fill: 'none', stroke, 'stroke-width': width, 'stroke-linecap': 'round' }, p); }
+function faceLine(parent, pathData, stroke, width) { return createSvgElement('path', { d: pathData, fill: 'none', stroke, 'stroke-width': width, 'stroke-linecap': 'round' }, parent); }
 
 // ============================================================================
 // Human figures: Mary, Joseph, shepherd and infant
@@ -2034,25 +2034,25 @@ function createShepherdGroup() {
         gap += 120 + Math.random() * 35;
     }
 }
-function updateSheepHerd(dt) { const leader = wanderingHerd[0]; leader.travel += HERD_SPEED * dt * interactionController.speedFactor; for (let i = 1; i < wanderingHerd.length; i++) {
-    const a = wanderingHerd[i], prev = wanderingHerd[i - 1], front = i === 1 ? shepherdPositionX : prev.positionX;
+function updateSheepHerd(deltaSeconds) { const leader = wanderingHerd[0]; leader.travel += HERD_SPEED * deltaSeconds * interactionController.speedFactor; for (let i = 1; i < wanderingHerd.length; i++) {
+    const a = wanderingHerd[i], previousActor = wanderingHerd[i - 1], front = i === 1 ? shepherdPositionX : previousActor.positionX;
     const target = Math.max(shepherdPositionX + a.offset + 12 * Math.sin(simulationTimeSeconds * .35 + a.phase), front + 105);
-    a.nextRest -= dt;
+    a.nextRest -= deltaSeconds;
     if (a.nextRest <= 0 && a.rest <= 0 && a.positionX - target < 35) {
         a.rest = (a.lamb ? 1.5 : 0.7) + Math.random() * 1.6;
         a.nextRest = 15 + Math.random() * 25;
     }
     if (a.rest > 0) {
-        a.rest = Math.max(0, a.rest - dt);
+        a.rest = Math.max(0, a.rest - deltaSeconds);
         if (a.positionX - target > 65)
             a.rest = 0;
     }
-    let desired = a.rest > 0 ? 0 : Math.max(0, Math.min(a.lamb ? 39 : 33, 20 * interactionController.speedFactor + (a.positionX - target) * .65));
+    let desiredSpeed = a.rest > 0 ? 0 : Math.max(0, Math.min(a.lamb ? 39 : 33, 20 * interactionController.speedFactor + (a.positionX - target) * .65));
     if (a.positionX - front < 105)
-        desired = Math.min(desired, i === 1 ? 20 * interactionController.speedFactor : prev.speed);
-    a.speed += (desired - a.speed) * Math.min(1, dt * 3);
-    a.headRest = (a.headRest || 0) + ((a.rest > 0 ? 1 : 0) - (a.headRest || 0)) * (1 - Math.exp(-dt * 3));
-    const step = Math.min(a.speed * dt, Math.max(0, a.positionX - front - 100));
+        desiredSpeed = Math.min(desiredSpeed, i === 1 ? 20 * interactionController.speedFactor : previousActor.speed);
+    a.speed += (desiredSpeed - a.speed) * Math.min(1, deltaSeconds * 3);
+    a.headRest = (a.headRest || 0) + ((a.rest > 0 ? 1 : 0) - (a.headRest || 0)) * (1 - Math.exp(-deltaSeconds * 3));
+    const step = Math.min(a.speed * deltaSeconds, Math.max(0, a.positionX - front - 100));
     a.positionX -= step;
     a.travel += step;
 } }
@@ -2562,21 +2562,21 @@ const interactionController = (() => {
     // Random events and character interactions
     // ============================================================================
     function isHerdInteractionVisible() { return herdWaitSeconds <= 0 && shepherdPositionX > 1080 && shepherdPositionX < 1690; }
-    function startInteraction(kind, manual = false) { if (kind === 'sheep' && !isHerdInteractionVisible()) {
-        if (manual)
+    function startInteraction(kind, isManual = false) { if (kind === 'sheep' && !isHerdInteractionVisible()) {
+        if (isManual)
             $('interactionStatus').textContent = 'Bitte warten, bis die Wandergruppe im rechten Fenster ist.';
         return false;
-    } activeInteraction = { kind, startTimeSeconds: simulationTimeSeconds, durationSeconds: kind === 'sheep' ? 9 : 12, manual, sheep: wanderingHerd[1] }; $('interactionStatus').textContent = interactionLabels[kind]; return true; }
+    } activeInteraction = { kind, startTimeSeconds: simulationTimeSeconds, durationSeconds: kind === 'sheep' ? 9 : 12, manual: isManual, sheep: wanderingHerd[1] }; $('interactionStatus').textContent = interactionLabels[kind]; return true; }
     function stopInteraction() { activeInteraction = null; nextInteractionTimeSeconds = simulationTimeSeconds + EVENT_TIMING.interactionRepeatMin + Math.random() * EVENT_TIMING.interactionRepeatRange; $('interactionStatus').textContent = 'Ruhephase'; }
-    function getInteractionEnvelope(kind, delay = 0, length = 7) { if (activeInteraction?.kind !== kind)
-        return 0; const u = (simulationTimeSeconds - activeInteraction.startTimeSeconds - delay) / length; return u > 0 && u < 1 ? Math.sin(Math.PI * u) ** 2 : 0; }
-    function updateInteractions(dt) { if (activeInteraction && ((!$('enableAutomaticInteractions').checked && !activeInteraction.manual) || simulationTimeSeconds - activeInteraction.startTimeSeconds >= activeInteraction.durationSeconds))
+    function getInteractionEnvelope(kind, delaySeconds = 0, durationSeconds = 7) { if (activeInteraction?.kind !== kind)
+        return 0; const u = (simulationTimeSeconds - activeInteraction.startTimeSeconds - delaySeconds) / durationSeconds; return u > 0 && u < 1 ? Math.sin(Math.PI * u) ** 2 : 0; }
+    function updateInteractions(deltaSeconds) { if (activeInteraction && ((!$('enableAutomaticInteractions').checked && !activeInteraction.manual) || simulationTimeSeconds - activeInteraction.startTimeSeconds >= activeInteraction.durationSeconds))
         stopInteraction(); if (!activeInteraction && $('enableAutomaticInteractions').checked && simulationTimeSeconds >= nextInteractionTimeSeconds) {
         const choices = ['child', 'family', 'lamb', 'star'];
         if (isHerdInteractionVisible())
             choices.push('sheep');
         startInteraction(choices[Math.floor(Math.random() * choices.length)]);
-    } const target = 1 - .55 * getInteractionEnvelope('sheep', .8, 7); interactionSpeedFactor += (target - interactionSpeedFactor) * Math.min(1, dt * 2); if (activeInteraction?.kind === 'sheep' && activeInteraction.sheep === wanderingHerd[1] && simulationTimeSeconds - activeInteraction.startTimeSeconds < 2.5)
+    } const target = 1 - .55 * getInteractionEnvelope('sheep', .8, 7); interactionSpeedFactor += (target - interactionSpeedFactor) * Math.min(1, deltaSeconds * 2); if (activeInteraction?.kind === 'sheep' && activeInteraction.sheep === wanderingHerd[1] && simulationTimeSeconds - activeInteraction.startTimeSeconds < 2.5)
         activeInteraction.sheep.rest = Math.max(activeInteraction.sheep.rest, .25); }
     function onHerdReplaced() {
         if (activeInteraction?.kind === 'sheep') stopInteraction();
@@ -2951,11 +2951,11 @@ const { setCachedWindTransform, getWindMetadata } = (() => {
     } return m; }
     return { setCachedWindTransform, getWindMetadata };
 })();
-function updateWind(dt) {
+function updateWind(deltaSeconds) {
     if ($('enableWind').checked && simulationTimeSeconds >= nextWindTimeSeconds)
         startWindGust();
     const w = getWindStrengthAtPosition(960);
-    cloudDrift += dt * w * 4;
+    cloudDrift += deltaSeconds * w * 4;
     // Animate whole tree crowns; individual foliage and straw remain static.
     for (let n of treeCrowns) {
         const m = getWindMetadata(n, () => ({ x: n.parentNode.transform.baseVal.getItem(0).matrix.e }));
@@ -3317,18 +3317,18 @@ let nextFrameDeadlineMs = 0;
 // Frame scheduling and visibility culling
 // ============================================================================
 // Conservative culling: padded bounds, no stall occlusion assumptions.
-function isWithinVisibleBounds(x, pad, left = WINDOW_MARGIN) { return x + pad >= left && x - pad <= RIGHT_WINDOW_END; }
+function isWithinVisibleBounds(x, padding, leftBoundary = WINDOW_MARGIN) { return x + padding >= leftBoundary && x - padding <= RIGHT_WINDOW_END; }
 // Wall-clock scheduling; simulation time remains independent of render frequency.
 const nextUpdateTimes = {}, subsystemUpdateCounts = {}, subsystemUpdateRates = Object.freeze({ walk: 60, camel: 60, meteor: 60, rest: 30, angel: 30, light: 30, wind: 20, cloud: 30, star: 10, status: 2 });
 let forceRenderUpdate = true, accumulatedWindDeltaSeconds = 0;
-function isUpdateDue(key, now, cap) { let hz = Math.min(cap || DEFAULT_UPDATE_RATE_HZ, subsystemUpdateRates[key]); if (cap === STANDARD_PROFILE_FPS && (key === 'wind' || key === 'cloud'))
-    hz = STANDARD_WEATHER_RATE_HZ; const step = MILLISECONDS_PER_SECOND / hz, prev = nextUpdateTimes[key]; if (!forceRenderUpdate && prev !== undefined && now + FRAME_TOLERANCE_MS < prev)
-    return false; nextUpdateTimes[key] = forceRenderUpdate || prev === undefined ? now + step : Math.max(prev + step, now); subsystemUpdateCounts[key] = (subsystemUpdateCounts[key] || 0) + 1; return true; }
+function isUpdateDue(subsystemKey, nowMs, frameRateCap) { let updateRateHz = Math.min(frameRateCap || DEFAULT_UPDATE_RATE_HZ, subsystemUpdateRates[subsystemKey]); if (frameRateCap === STANDARD_PROFILE_FPS && (subsystemKey === 'wind' || subsystemKey === 'cloud'))
+    updateRateHz = STANDARD_WEATHER_RATE_HZ; const intervalMs = MILLISECONDS_PER_SECOND / updateRateHz, previousDeadlineMs = nextUpdateTimes[subsystemKey]; if (!forceRenderUpdate && previousDeadlineMs !== undefined && nowMs + FRAME_TOLERANCE_MS < previousDeadlineMs)
+    return false; nextUpdateTimes[subsystemKey] = forceRenderUpdate || previousDeadlineMs === undefined ? nowMs + intervalMs : Math.max(previousDeadlineMs + intervalMs, nowMs); subsystemUpdateCounts[subsystemKey] = (subsystemUpdateCounts[subsystemKey] || 0) + 1; return true; }
 document.querySelector('aside').addEventListener('input', () => { forceRenderUpdate = true; });
 document.querySelector('aside').addEventListener('change', () => { forceRenderUpdate = true; });
 document.querySelector('aside').addEventListener('click', () => { forceRenderUpdate = true; });
-function hasHerdExited(edge) { for (let i = 1; i < wanderingHerd.length; i++)
-    if (!(wanderingHerd[i].positionX + 100 < edge - 150))
+function hasHerdExited(boundaryX) { for (let i = 1; i < wanderingHerd.length; i++)
+    if (!(wanderingHerd[i].positionX + 100 < boundaryX - 150))
         return false; return true; }
 // Ground anchors follow the actual painted road, sampled once.
 const sampledRoadRoute = (() => { const path = Array.from($('windowSvg').children).find(n => n.getAttribute('d')?.startsWith('M1920 830Q1450')); const len = path.getTotalLength(), points = []; for (let i = 0; i <= Math.ceil(len / 3); i++) {
