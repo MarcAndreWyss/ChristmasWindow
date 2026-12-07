@@ -1,4 +1,4 @@
-# Weihnachtsfenster V1.48.14.11
+# Weihnachtsfenster V1.48.14.12
 
 Die HTML-Datei ist eigenständig lauffähig. Python, Node.js und Chromium sind nur für die Entwicklung erforderlich.
 
@@ -27,4 +27,7 @@ Node.js und Python müssen installiert sein. Unter Linux/macOS entsprechend `pyt
 
 Siehe test-report.txt für den aktuellen Lauf. Langzeit- und visuelle Prüfungen bleiben separat erforderlich.
 
-V1.48.14.11: WindSettings ist ein privater, vor jedem Frame und bei UI-Invalidierung sowie Wetterbefehlen aktualisierter Snapshot. Windberechnung und Wind-Rendering lesen diesen Zustand; Wolken- und Meteorupdates erhalten Sichtbarkeitsparameter. Die Windberechnung bleibt vom Simulationszustand abhängig. Die neuen Tests vergleichen die vier Funktionskörper nach Rückübersetzung der Einstellungszugriffe und prüfen Wetterbedienelemente im Browser.
+V1.48.14.12: WindSettings ist ein privater, vor jedem Frame und bei UI-Invalidierung sowie Wetterbefehlen aktualisierter Snapshot. Windberechnung und Wind-Rendering lesen diesen Zustand; Wolken- und Meteorupdates erhalten Sichtbarkeitsparameter. Die Windberechnung bleibt vom Simulationszustand abhängig. Die neuen Tests vergleichen die vier Funktionskörper nach Rückübersetzung der Einstellungszugriffe und prüfen Wetterbedienelemente im Browser.
+
+
+V1.48.14.12: Performanceprofil und Dashboard-Schalter werden explizit übergeben. Bitmap-Cache erhält Aktivierung und Fehler-Callback. Diagnostik bleibt an Live-Messwerte gekoppelt; SVG- und Feedback-DOM bleiben bewusst bestehen.

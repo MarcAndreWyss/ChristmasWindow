@@ -1231,7 +1231,9 @@
  * directly at orchestration boundaries. Interaction scheduling and individual
  * family poses receive explicit inputs. Wind uses a shared frame input; sky,
  * meteor, ambient and local lighting updates receive explicit settings.
- * collectPerformanceRow reads live simulation state and DOM resources directly.
+ * Diagnostics receive UI settings explicitly but still sample live simulation
+ * state and DOM resources. Bitmap cache receives enablement and failure callback;
+ * SVG resources and feedback rendering remain at the cache boundary.
  * Consider explicit input and diagnostic snapshots only after behavior and
  * performance impact can be measured; neither dependency is a proven defect.
  *
@@ -1368,7 +1370,7 @@
         }
     }
     svgFormattingWhitespace.forEach(node => node.remove());
-    const APP_VERSION = '1.48.14.11';
+    const APP_VERSION = '1.48.14.12';
     // SUBSECTION: Internationalization — presentation only, never CSV or SVG geometry.
     let uiLocale = {language: 'en', decimalSeparator: '.'};
     const GERMAN_MESSAGES = Object.freeze({
@@ -10786,12 +10788,13 @@
         let cacheParameters = {count: 0, memory: 0};
         /**
          * Invalidates pending work and rebuilds the cache within the pixel budget.
+         * @param {boolean} enabled
+         * @param {() => void} onFailure
          * @returns {Promise<void>}
          */
-        async function updateBitmapCache() {
+        async function updateBitmapCache(enabled, onFailure) {
             // Invalidate pending asynchronous work before restoring the original SVG layers.
             const generation = ++bitmapCacheGeneration;
-            const enabled = $(DOM_ID.ENABLE_BITMAP_CACHE).checked;
             clearBitmapCache();
             const feedback = $(DOM_ID.BITMAP_CACHE_FEEDBACK);
             feedback.hidden = true;
@@ -10847,7 +10850,7 @@
                     return;
                 }
                 clearBitmapCache();
-                $(DOM_ID.ENABLE_BITMAP_CACHE).checked = false;
+                onFailure();
                 cacheStatus = "bitmap_failed";
                 feedback.textContent = translate(cacheStatus, cacheParameters);
                 feedback.hidden = false;
@@ -10862,7 +10865,8 @@
     })();
     // Cache control delegates resource ownership to the bitmap subsystem.
     function bindBitmapCacheControls() {
-        $(DOM_ID.ENABLE_BITMAP_CACHE).onchange = bitmapCache.update;
+        const control = $(DOM_ID.ENABLE_BITMAP_CACHE);
+        control.onchange = () => bitmapCache.update(control.checked, () => { control.checked = false; });
     }
     // SECTION: Performance monitoring
     // Private diagnostics state; frame pacing remains owned by the scheduler.
@@ -11024,7 +11028,7 @@
             if (sampleDurationMs < PERFORMANCE_SAMPLE_INTERVAL_MS) {
                 return;
             }
-            const row = collectPerformanceRow(sampleDurationMs);
+            const row = collectPerformanceRow(sampleDurationMs, $(DOM_ID.PERF_PROFILE).value);
             storePerformanceRow(row);
             renderPerformanceDashboard(row);
             animationScheduler.resetCounts();
@@ -11039,9 +11043,10 @@
         /**
          * Collects CSV cells in schema order; missing measurements use empty strings.
          * @param {number} sampleDurationMs - Sampling interval in milliseconds.
+         * @param {string} profile
          * @returns {PerformanceRow}
          */
-        function collectPerformanceRow(sampleDurationMs) {
+        function collectPerformanceRow(sampleDurationMs, profile) {
             const fps = sampleFrameCount * MILLISECONDS_PER_SECOND / sampleDurationMs;
             const meanCpuMs = sampleCpuTotalMs / sampleFrameCount;
             const sortedFrameIntervalsMs = sampleFrameIntervalsMs.slice().sort((leftIntervalMs, rightIntervalMs) => leftIntervalMs - rightIntervalMs);
@@ -11051,7 +11056,7 @@
             const usedHeapBytes = /** @type {Performance & {memory?: {usedJSHeapSize: number}}} */ (performance).memory?.usedJSHeapSize;
             const fixedValues = {
                 TIMESTAMP: new Date().toISOString(),
-                PROFILE: $(DOM_ID.PERF_PROFILE).value,
+                PROFILE: profile,
                 UPDATE_FPS: fps.toFixed(1),
                 MEAN_CPU_MS: meanCpuMs.toFixed(2),
                 MAX_CPU_MS: sampleCpuMaxMs.toFixed(2),
@@ -11199,17 +11204,19 @@
         // Read live scene state at the presentation boundary, not in the renderer.
         /**
          * Reads current scene status at the presentation boundary.
+         * @param {boolean} starsEnabled
+         * @param {boolean} steadyWindEnabled
          */
-        function collectDashboardStatus() {
+        function collectDashboardStatus(starsEnabled, steadyWindEnabled) {
             const windStrength = getWindStrengthAtPosition(SCENE_WIDTH / 2);
             return {
                 RESOLUTION: `${SCENE_WIDTH} × ${SCENE_HEIGHT}`,
                 MODE: 'SVG',
                 WINDOW_WIDTHS: [WINDOW_MARGIN, WINDOW_WIDTH, WINDOW_GAP, WINDOW_WIDTH, WINDOW_MARGIN].join(' / '),
                 SAMPLE_COUNT: sampleRows.length,
-                METEOR_STATUS: meteorState.isMeteorActive ? translate("meteor_active") : !$(DOM_ID.STARS_ON).checked ? translate("meteor_disabled") : translate("meteor_next", {seconds: Math.ceil(Math.max(0, meteorState.nextMeteorTimeSeconds - meteorState.meteorClockSeconds))}),
+                METEOR_STATUS: meteorState.isMeteorActive ? translate("meteor_active") : !starsEnabled ? translate("meteor_disabled") : translate("meteor_next", {seconds: Math.ceil(Math.max(0, meteorState.nextMeteorTimeSeconds - meteorState.meteorClockSeconds))}),
                 interaction: interactionController.status,
-                wind: windStrength > WIND_STATUS_THRESHOLD ? ($(DOM_ID.ENABLE_STEADY_WIND).checked ? translate("wind_steady") : translate("wind_gust")) + Math.round(windStrength * 100) + ' %' : translate("wind_idle"),
+                wind: windStrength > WIND_STATUS_THRESHOLD ? (steadyWindEnabled ? translate("wind_steady") : translate("wind_gust")) + Math.round(windStrength * 100) + ' %' : translate("wind_idle"),
                 bitmap: bitmapCache.status,
             };
         }
@@ -11337,7 +11344,7 @@
          */
         function renderPerformanceDashboard(row) {
             if (!dashboardView || dashboardView.panel.hidden) return;
-            const status = collectDashboardStatus();
+            const status = collectDashboardStatus($(DOM_ID.STARS_ON).checked, $(DOM_ID.ENABLE_STEADY_WIND).checked);
             renderDashboardMetrics(dashboardView, row, row ? formatPerformanceRow(row, status) : {}, status);
             renderDashboardSubsystems(dashboardView, row);
             renderDashboardChart(dashboardView, getDashboardFpsHistory());

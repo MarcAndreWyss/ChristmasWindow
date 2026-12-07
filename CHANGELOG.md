@@ -28,3 +28,6 @@ V1.48.14.10: Lokale Beleuchtung erhält einen typisierten Snapshot pro updateAct
 
 
 V1.48.14.11: Decouple interaction scheduling and Mary, Joseph and infant pose functions from direct control reads. Preserve reaction formulas and manual feedback.
+
+
+V1.48.14.12: Performanceprofil und Dashboard-Schalter werden explizit übergeben. Bitmap-Cache erhält Aktivierung und Fehler-Callback. Diagnostik bleibt an Live-Messwerte gekoppelt; SVG- und Feedback-DOM bleiben bewusst bestehen.

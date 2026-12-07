@@ -10,7 +10,7 @@ Tests und Referenz liegen ausserhalb der HTML-Datei und werden im Betrieb nicht 
 
 Bewusste Entscheidungen: Offline-Einzeldatei, SVG-Zeichenreihenfolge, Zufallsreihenfolge, positionsbasierte Hot-Path-Parameter und ausgewählte Geometrieliterale beibehalten. DOM-IDs, Ereignissemantik und CSV-Schema sind stabile Schnittstellen.
 
-Offene technische Schulden: Interaktionsfunktionen und weitere noch nicht entkoppelte Funktionen lesen UI-Werte direkt. collectPerformanceRow liest live Simulationszustand und DOM-Ressourcen. Eine Entkopplung ist optional und muss auf Verhaltens- und Performancefolgen geprüft werden.
+Offene technische Schulden: UI-Werte werden weiterhin an Orchestrierungsgrenzen gelesen. collectPerformanceRow liest live Simulationszustand und DOM-Ressourcen, erhält das Profil aber explizit. Eine Entkopplung ist optional und muss auf Verhaltens- und Performancefolgen geprüft werden.
 
 V1.48.14.8: updateAngelPoses erhält fünf typisierte Einstellungen von updateAngelsAndDust. Der Interaktionszustand bleibt eine indirekte Abhängigkeit.
 
@@ -21,3 +21,6 @@ V1.48.14.10: Lokale Beleuchtung erhält einen typisierten Snapshot pro updateAct
 
 
 Interaction scheduling and family pose functions now receive explicit automatic-event, reaction and halo inputs. The dispatcher still reads UI controls; manual feedback remains coupled to the DOM.
+
+
+V1.48.14.12: Performanceprofil und Dashboard-Schalter werden explizit übergeben. Bitmap-Cache erhält Aktivierung und Fehler-Callback. Diagnostik bleibt an Live-Messwerte gekoppelt; SVG- und Feedback-DOM bleiben bewusst bestehen.

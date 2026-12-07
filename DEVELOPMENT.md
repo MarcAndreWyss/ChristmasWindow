@@ -14,3 +14,6 @@ V1.48.14.10: Neue Tests test_lighting_settings.py und test_lighting_browser.py; 
 
 
 Run test_interaction_settings.py to verify the four interaction functions have no direct control reads.
+
+
+V1.48.14.12: Performanceprofil und Dashboard-Schalter werden explizit übergeben. Bitmap-Cache erhält Aktivierung und Fehler-Callback. Diagnostik bleibt an Live-Messwerte gekoppelt; SVG- und Feedback-DOM bleiben bewusst bestehen.

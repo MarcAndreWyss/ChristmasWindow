@@ -1,6 +1,6 @@
-V1.48.14.11
-PASS JavaScript syntax and strict TypeScript 5.8.3 including unused checks
-PASS Four interaction functions have no direct control reads
-PASS Palette and literal hex colors match reference
-PASS Chromium route and manual event controls smoke test; no captured browser errors
-NOT RUN full suite, visual comparison, automatic scheduling behavior test, halo behavior test, long-term performance
+V1.48.14.12 — executed checks
+PASS JavaScript syntax, TypeScript 5.8.3 strict/noUnusedLocals/noUnusedParameters
+PASS central palette and literal hex colors against V1.48.14.5
+PASS diagnostics/cache control-boundary source test
+PASS Chromium browser controls and duplicate DOM IDs (including cache toggle and profile selection)
+Not run: full regression suite, visual comparison, cache failure injection, CSV export verification, long-duration performance. Existing exact-source animation test is unsuitable for intentional refactoring and remains unresolved.
