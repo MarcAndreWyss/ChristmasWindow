@@ -1338,7 +1338,7 @@
         }
     }
     svgFormattingWhitespace.forEach(node => node.remove());
-    const APP_VERSION = '1.47.9.7';
+    const APP_VERSION = '1.47.9.8';
     // Dynamic randomness: native by default; opt in with ?seed=123 before loading.
     // Fixed artwork streams retain their independent seeds.
     function createSeededRandom(seed) {
@@ -5093,16 +5093,14 @@
             }
         }
     }
-    function createCityWindow(parentGroup, { x, y, width, height, isLit, isArched }) {
+    function createCityWindow(parentGroup, { x, y, width, height, isArched }) {
         const d = isArched ? `M${x - width / 2} ${y + height / 2}v-${height * .65}q${width / 2} -${height * .7} ${width} 0v${height * .65}Z` : `M${x - width / 2} ${y - height / 2}h${width}v${height}h-${width}Z`;
         createCityPath(parentGroup, d, COLORS.town.windowRecess, COLORS.town.windowFrame, 1.3);
-        if (isLit) {
-            createLamp(parentGroup, x, y + 1, Math.min(width * .43, height * .34));
-            const l = sceneLamps[sceneLamps.length - 1];
-            l.core.setAttribute('fill', COLORS.town.windowLightCore);
-            l.halo.setAttribute('fill', COLORS.town.windowLightHalo);
-            l.town = true;
-        }
+        createLamp(parentGroup, x, y + 1, Math.min(width * .43, height * .34));
+        const windowLamp = sceneLamps[sceneLamps.length - 1];
+        windowLamp.core.setAttribute('fill', COLORS.town.windowLightCore);
+        windowLamp.halo.setAttribute('fill', COLORS.town.windowLightHalo);
+        windowLamp.town = true;
         createCityPath(parentGroup, `M ${x - width / 2 - 1} ${y + height / 2 + 1} h ${width + 2}`, 'none', COLORS.town.windowSill, 1.5);
     }
     function createCityHouse({ x, y, width, height, houseIndex, roof, windows }) {
@@ -5190,26 +5188,32 @@
                 );
             }
         }
-        for (let [fx, fy, ww, hh, lit, arch] of windows) {
-            createCityWindow(g, { x: x + width * fx, y: t + height * fy, width: ww, height: hh, isLit: lit, isArched: arch });
+        for (const [relativeX, relativeY, windowWidth, windowHeight, isArched] of windows) {
+            createCityWindow(g, {
+                x: x + width * relativeX,
+                y: t + height * relativeY,
+                width: windowWidth,
+                height: windowHeight,
+                isArched
+            });
         }
         if (houseIndex % 3 !== 1) {
             const dx = x + width * (houseIndex % 2 ? .7 : .28);
             createCityPath(g, `M ${dx - 7} ${y} v -15 q 7 -12 14 0 v 15 Z`, COLORS.town.doorRecess, COLORS.town.doorFrame, 1);
         }
     }
-    const describeCityWindow = (relativeX, relativeY, width, height, isLit = true, isArched = true) => [relativeX, relativeY, width, height, isLit, isArched];
+    const describeCityWindow = (relativeX, relativeY, width, height, isArched = true) => [relativeX, relativeY, width, height, isArched];
     // Back-to-front painter order, with gaps and overlapping terraces.
     [
-        [1280, 460, 62, 72, 'flat', [describeCityWindow(.3, .35, 8, 12), describeCityWindow(.73, .52, 7, 9, true, false)]],
+        [1280, 460, 62, 72, 'flat', [describeCityWindow(.3, .35, 8, 12), describeCityWindow(.73, .52, 7, 9, false)]],
         [1340, 445, 83, 91, 'terrace', [describeCityWindow(.25, .31, 10, 15), describeCityWindow(.7, .42, 9, 13)]],
         [1430, 438, 55, 88, 'dome', [describeCityWindow(.5, .38, 11, 17)]],
-        [1490, 455, 89, 79, 'flat', [describeCityWindow(.22, .3, 8, 12), describeCityWindow(.65, .35, 9, 13), describeCityWindow(.83, .65, 7, 10, true)]],
+        [1490, 455, 89, 79, 'flat', [describeCityWindow(.22, .3, 8, 12), describeCityWindow(.65, .35, 9, 13), describeCityWindow(.83, .65, 7, 10)]],
         [1580, 482, 64, 78, 'terrace', [describeCityWindow(.32, .38, 10, 14), describeCityWindow(.72, .48, 8, 11)]],
-        [1194, 525, 65, 64, 'flat', [describeCityWindow(.3, .33, 9, 13), describeCityWindow(.7, .45, 8, 10, true)]],
+        [1194, 525, 65, 64, 'flat', [describeCityWindow(.3, .33, 9, 13), describeCityWindow(.7, .45, 8, 10)]],
         [1250, 512, 78, 92, 'dome', [describeCityWindow(.25, .32, 10, 15), describeCityWindow(.72, .42, 11, 15)]],
         [1320, 522, 65, 61, 'flat', [describeCityWindow(.32, .32, 9, 12), describeCityWindow(.73, .42, 8, 10)]],
-        [1390, 510, 80, 87, 'terrace', [describeCityWindow(.22, .29, 10, 14), describeCityWindow(.62, .38, 9, 12), describeCityWindow(.83, .63, 7, 9, true)]],
+        [1390, 510, 80, 87, 'terrace', [describeCityWindow(.22, .29, 10, 14), describeCityWindow(.62, .38, 9, 12), describeCityWindow(.83, .63, 7, 9)]],
         [1475, 518, 65, 67, 'flat', [describeCityWindow(.32, .34, 9, 13), describeCityWindow(.72, .43, 8, 11)]],
         [1535, 530, 81, 86, 'dome', [describeCityWindow(.25, .3, 10, 14), describeCityWindow(.65, .43, 9, 12)]],
         [1620, 548, 57, 58, 'flat', [describeCityWindow(.3, .34, 9, 13), describeCityWindow(.73, .46, 7, 10)]],
