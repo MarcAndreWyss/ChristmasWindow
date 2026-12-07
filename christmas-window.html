@@ -537,7 +537,7 @@ while (svgWhitespaceWalker.nextNode()) {
 }
 svgFormattingWhitespace.forEach(node => node.remove());
 
-const APP_VERSION = '1.46.38';
+const APP_VERSION = '1.46.39';
 // Shared configuration. Scene coordinates are SVG user units; event times are seconds.
 const SCENE_WIDTH = 1920;
 const SCENE_HEIGHT = 1080;
@@ -1178,7 +1178,7 @@ function human(f) {
     if (f === 'Hirte')
         createSvgPath(a, 'M553 440V240 Q553 220 570 225 Q585 230 578 244', 'none');
 }
-let isPlaying = true, simulationTime = 0, lastFrameTime = performance.now(), stationaryActors = [], wanderingHerd = [], shepherdPositionX = 1900, herdWaitTime = 0;
+let isPlaying = true, simulationTimeSeconds = 0, lastFrameTimeMs = performance.now(), stationaryActors = [], wanderingHerd = [], shepherdPositionX = 1900, herdWaitSeconds = 0;
 
 // ============================================================================
 // Actor construction and scene state
@@ -1189,7 +1189,7 @@ function createActor(f, x, y, scale, dir, parent) { const save = parts, sr = rig
     for (let i = 0; i < 4; i++)
         for (let n of ['leg', 'knee'])
             parts[n + i]?.n?.querySelector('path')?.setAttribute('fill', colors[i % 2 ? 0 : 1]);
-} const a = { f, x, y, scale, dir, root, parts, rigs, seed: Math.random() * 20 }; parts = save; rigs = sr; groupParent = sp; return a; }
+} const a = { actorType: f, x, y, scale, dir, root, parts, rigs, seed: Math.random() * 20 }; parts = save; rigs = sr; groupParent = sp; return a; }
 const skyStars = [];
 for (let i = 0; i < 205; i++) {
     const x = 188 + Math.random() * 1544, y = 25 + Math.random() * 365, r = .42 + Math.pow(Math.random(), 2.5) * 2.15;
@@ -1201,7 +1201,7 @@ for (let i = 0; i < 95; i++) {
     if (y > 15 && y < 390)
         createSvgElement('circle', { cx: x, cy: y, r: .45 + Math.random() * .65, fill: '#e0d9ff', opacity: .18 + Math.random() * .28 }, $('milkyWayLayer'));
 }
-let nextMeteorTime = EVENT_TIMING.meteorInitialMin + Math.random() * EVENT_TIMING.meteorInitialRange, meteorPositionX = 0, meteorPositionY = 0, isMeteorActive = false;
+let nextMeteorTimeSeconds = EVENT_TIMING.meteorInitialMin + Math.random() * EVENT_TIMING.meteorInitialRange, meteorPositionX = 0, meteorPositionY = 0, isMeteorActive = false;
 const constellationPatterns = [[[1120, 110], [1200, 120], [1144, 188], [1160, 191], [1176, 194], [1118, 250], [1208, 260]], [[1490, 80], [1501, 89], [1510, 76], [1520, 93], [1506, 103], [1527, 82], [1494, 97]]];
 for (const pattern of constellationPatterns)
     for (const [x, y] of pattern) {
@@ -1217,7 +1217,7 @@ let cloudBoundingBoxes = [];
 // ============================================================================
 function updateSky(cloudDue, starDue) {
     if (cloudDue) {
-        const offsets = [(simulationTime * .32 + cloudDrift * .30) % 2400 - 250, (simulationTime * .72 + cloudDrift * .65) % 2400 - 250];
+        const offsets = [(simulationTimeSeconds * .32 + cloudDrift * .30) % 2400 - 250, (simulationTimeSeconds * .72 + cloudDrift * .65) % 2400 - 250];
         $('highCloudLayer').setAttribute('transform', `translate(${offsets[0]} 0)`);
         $('lowCloudLayer').setAttribute('transform', `translate(${offsets[1]} 0)`);
         cloudBoundingBoxes = cloudShapes.map((p, i) => { let b = cloudBoundsCache.get(p); if (!b) {
@@ -1226,7 +1226,7 @@ function updateSky(cloudDue, starDue) {
                 cloudBoundsCache.set(p, b);
         } const x = b.x + offsets[i < 2 ? 0 : 1]; const warmth = Math.max(0, 1 - Math.hypot(x + b.width / 2 - 535, b.y + b.height / 2 - 154) / 300); if ($('clouds').checked && isWithinVisibleBounds(x + b.width / 2, b.width / 2 + 20))
             p.setAttribute('fill', `rgb(${Math.round(182 + 65 * warmth)},${Math.round(183 + 29 * warmth)},${Math.round(207 - 65 * warmth)})`); return { x, y: b.y, w: b.width, h: b.height }; });
-        $('fogLayer').setAttribute('transform', `translate(${65 * Math.sin(simulationTime * 6.283 / 620)} 0)`);
+        $('fogLayer').setAttribute('transform', `translate(${65 * Math.sin(simulationTimeSeconds * 6.283 / 620)} 0)`);
         $('fogLayer').style.display = $('clouds').checked ? '' : 'none';
     }
     if (starDue)
@@ -1237,33 +1237,33 @@ function updateSky(cloudDue, starDue) {
                     const d = ((x - b.x - b.w / 2) / (b.w / 2)) ** 2 + ((y - b.y - b.h / 2) / (b.h / 2)) ** 2;
                     cover = Math.max(cover, Math.max(0, 1 - d));
                 }
-            a.node.setAttribute('opacity', Math.max(.08, (a.base + .10 * Math.sin(simulationTime * 6.283 / a.period + a.phase)) * (1 - .55 * cover)));
+            a.node.setAttribute('opacity', Math.max(.08, (a.base + .10 * Math.sin(simulationTimeSeconds * 6.283 / a.period + a.phase)) * (1 - .55 * cover)));
         }
 }
 const meteorElement = $('meteorLayer');
-let isMeteorVisible = false, meteorClock = 0, meteorCount = 0;
+let isMeteorVisible = false, meteorClockSeconds = 0, meteorCount = 0;
 // Active wall-clock scheduler, one meteor at a time.
-let meteorStart = 0, meteorAngle = 0, meteorLength = 150, meteorBrightness = 1, meteorDX = 320, meteorDY = 0;
+let meteorStartSeconds = 0, meteorAngle = 0, meteorLength = 150, meteorBrightness = 1, meteorDX = 320, meteorDY = 0;
 const meteorTail = meteorElement.querySelector('path');
-function updateMeteors(realDt) {
-    meteorClock += realDt;
+function updateMeteors(realDeltaSeconds) {
+    meteorClockSeconds += realDeltaSeconds;
     if (!$('starsOn').checked) {
         if (isMeteorVisible) {
             meteorElement.setAttribute('opacity', 0);
             isMeteorVisible = false;
         }
-        if (isMeteorActive || meteorClock >= nextMeteorTime) {
+        if (isMeteorActive || meteorClockSeconds >= nextMeteorTimeSeconds) {
             isMeteorActive = false;
-            nextMeteorTime = meteorClock + EVENT_TIMING.meteorRepeatMin + Math.random() * EVENT_TIMING.meteorRepeatRange;
+            nextMeteorTimeSeconds = meteorClockSeconds + EVENT_TIMING.meteorRepeatMin + Math.random() * EVENT_TIMING.meteorRepeatRange;
         }
         return;
     }
-    if (!isMeteorActive && meteorClock < nextMeteorTime)
+    if (!isMeteorActive && meteorClockSeconds < nextMeteorTimeSeconds)
         return;
     if (!isMeteorActive) {
         isMeteorActive = true;
         meteorCount++;
-        meteorStart = meteorClock;
+        meteorStartSeconds = meteorClockSeconds;
         const left = Math.random() < .5, dir = Math.random() < .5 ? 1 : -1;
         // Left pane: use a lateral sky corridor, avoiding the central star.
         meteorDX = dir * (left ? 135 : 320);
@@ -1276,12 +1276,12 @@ function updateMeteors(realDt) {
         meteorTail.setAttribute('d', `M-${meteorLength} 0L0 0`);
         $('meteorTailGradient').setAttribute('x1', -meteorLength);
     }
-    const age = meteorClock - meteorStart;
+    const age = meteorClockSeconds - meteorStartSeconds;
     if (age >= 2.5) {
         meteorElement.setAttribute('opacity', 0);
         isMeteorVisible = false;
         isMeteorActive = false;
-        nextMeteorTime = meteorClock + EVENT_TIMING.meteorRepeatMin + Math.random() * EVENT_TIMING.meteorRepeatRange;
+        nextMeteorTimeSeconds = meteorClockSeconds + EVENT_TIMING.meteorRepeatMin + Math.random() * EVENT_TIMING.meteorRepeatRange;
         return;
     }
     const u = age / 2.5;
@@ -1290,7 +1290,7 @@ function updateMeteors(realDt) {
     isMeteorVisible = true;
 }
 function triggerTestMeteor() { if (isMeteorActive || !$('starsOn').checked || !isPlaying)
-    return; nextMeteorTime = meteorClock; updateMeteors(0); }
+    return; nextMeteorTimeSeconds = meteorClockSeconds; updateMeteors(0); }
 // Illustrated distant caravan, restrained night palette.
 for (let i = 0; i < 3; i++) {
     const g = createSvgElement('g', { transform: `translate(${i * 100} 0)`, fill: '#39494a', stroke: 'none' }, $('caravanLayer'));
@@ -1935,7 +1935,7 @@ grazingAnimals.forEach(createGrazingSheep);
 // ============================================================================
 function updateAmbientEffects(lightDue, starDue, restDue) { const intensity = +$('lightRate').value, active = $('lightsOn').checked; setInputValueIfChanged($('lightText'), Math.round(intensity * 100) + '%'); setDisplayIfChanged($('starLayer'), $('starsOn').checked ? '' : 'none'); if (lightDue)
     for (let l of sceneLamps) {
-        const q = simulationTime + l.seed;
+        const q = simulationTimeSeconds + l.seed;
         const f = active ? (.78 + .13 * Math.sin(q * 7) + .08 * Math.sin(q * 13.7)) * (.82 + .18 * Math.sin(q * .17)) : .8;
         setCachedSvgAttribute(l.core, 'opacity', Math.min(1, f * intensity));
         setCachedSvgAttribute(l.halo, 'opacity', Math.min(.4, f * intensity * (l.town ? .30 : .19)));
@@ -1943,13 +1943,13 @@ function updateAmbientEffects(lightDue, starDue, restDue) { const intensity = +$
     for (let star of $('starLayer').children) {
         if (star === meteorElement)
             continue;
-        star.setAttribute('opacity', active ? .65 + .3 * Math.sin(simulationTime * (.4 + i % 7 * .1) + i++ * 2) : .85);
+        star.setAttribute('opacity', active ? .65 + .3 * Math.sin(simulationTimeSeconds * (.4 + i % 7 * .1) + i++ * 2) : .85);
     } if (restDue)
     for (let a of grazingAnimals) {
         renderActor(a, a.x, false);
         const save = parts;
         parts = a.parts;
-        const q = simulationTime + a.seed;
+        const q = simulationTimeSeconds + a.seed;
         const graze = Math.max(0, Math.min(1, (Math.sin(q * .22) + .55) * 1.5));
         transformBodyPart('body');
         a.poseGraze(graze * graze * (3 - 2 * graze));
@@ -1974,7 +1974,7 @@ function createShepherdGroup() {
             a.light128 = null;
         }
         a.root.remove();
-        herdActorPool.set(a.f === 'Hirte' ? 'leader' : getHerdPoolKey(a.poolIndex4627, a.lamb), a);
+        herdActorPool.set(a.actorType === 'Hirte' ? 'leader' : getHerdPoolKey(a.herdPoolIndex, a.lamb), a);
     }
     parent.replaceChildren();
     if (herdGroupCount > 0) {
@@ -1982,7 +1982,7 @@ function createShepherdGroup() {
     }
     herdGroupCount++;
     shepherdPositionX = 1850;
-    herdWaitTime = 0;
+    herdWaitSeconds = 0;
     wanderingHerd = [];
     const r = Math.random(), n = r < .25 ? 2 : r < .75 ? 3 : 4;
     let leader = herdActorPool.get('leader');
@@ -2026,8 +2026,8 @@ function createShepherdGroup() {
         }
         else
             a = createActor('Schaf', gap, y, scale, -1, parent);
-        a.poolIndex4627 = i;
-        Object.assign(a, { routeBaseY: a.y, offset: gap, pos: 1850 + gap, travel: Math.random() * 30, speed: HERD_SPEED, rest: 0, nextRest: 8 + Math.random() * 20, lamb, phase: Math.random() * 6.28 });
+        a.herdPoolIndex = i;
+        Object.assign(a, { routeBaseY: a.y, offset: gap, positionX: 1850 + gap, travel: Math.random() * 30, speed: HERD_SPEED, rest: 0, nextRest: 8 + Math.random() * 20, lamb, phase: Math.random() * 6.28 });
         if (!reuse)
             createWalkingSheep(a, i, lamb);
         wanderingHerd.push(a);
@@ -2035,25 +2035,25 @@ function createShepherdGroup() {
     }
 }
 function updateSheepHerd(dt) { const leader = wanderingHerd[0]; leader.travel += HERD_SPEED * dt * interactionController.speedFactor; for (let i = 1; i < wanderingHerd.length; i++) {
-    const a = wanderingHerd[i], prev = wanderingHerd[i - 1], front = i === 1 ? shepherdPositionX : prev.pos;
-    const target = Math.max(shepherdPositionX + a.offset + 12 * Math.sin(simulationTime * .35 + a.phase), front + 105);
+    const a = wanderingHerd[i], prev = wanderingHerd[i - 1], front = i === 1 ? shepherdPositionX : prev.positionX;
+    const target = Math.max(shepherdPositionX + a.offset + 12 * Math.sin(simulationTimeSeconds * .35 + a.phase), front + 105);
     a.nextRest -= dt;
-    if (a.nextRest <= 0 && a.rest <= 0 && a.pos - target < 35) {
+    if (a.nextRest <= 0 && a.rest <= 0 && a.positionX - target < 35) {
         a.rest = (a.lamb ? 1.5 : 0.7) + Math.random() * 1.6;
         a.nextRest = 15 + Math.random() * 25;
     }
     if (a.rest > 0) {
         a.rest = Math.max(0, a.rest - dt);
-        if (a.pos - target > 65)
+        if (a.positionX - target > 65)
             a.rest = 0;
     }
-    let desired = a.rest > 0 ? 0 : Math.max(0, Math.min(a.lamb ? 39 : 33, 20 * interactionController.speedFactor + (a.pos - target) * .65));
-    if (a.pos - front < 105)
+    let desired = a.rest > 0 ? 0 : Math.max(0, Math.min(a.lamb ? 39 : 33, 20 * interactionController.speedFactor + (a.positionX - target) * .65));
+    if (a.positionX - front < 105)
         desired = Math.min(desired, i === 1 ? 20 * interactionController.speedFactor : prev.speed);
     a.speed += (desired - a.speed) * Math.min(1, dt * 3);
     a.headRest = (a.headRest || 0) + ((a.rest > 0 ? 1 : 0) - (a.headRest || 0)) * (1 - Math.exp(-dt * 3));
-    const step = Math.min(a.speed * dt, Math.max(0, a.pos - front - 100));
-    a.pos -= step;
+    const step = Math.min(a.speed * dt, Math.max(0, a.positionX - front - 100));
+    a.positionX -= step;
     a.travel += step;
 } }
 for (let a of [['Esel', 327, 965, .80, 1], ['Ochse', 714, 1005, .82, -1], ['Maria', 437, 994, .98, 1], ['Josef', 635, 978, 1.02, -1], ['Jesuskind', 535, 1025, .67, 1], ['Schaf', 355, 1040, .72, 1]])
@@ -2106,17 +2106,17 @@ for (let a of stationaryActors.slice(0, 2))
     createSvgEllipse($('shadowLayer'), a.x, a.y, 75 * a.scale, 9, '#392e22');
 createShepherdGroup();
 function renderActor(a, x, walk) { const save = parts, sr = rigs; parts = a.parts; rigs = a.rigs; for (let n in parts)
-    transformBodyPart(n); const q = simulationTime + a.seed; transformBodyPart('body', 0, 0, 0, 1 + .008 * Math.sin(q * 1.5), 1 + .012 * Math.sin(q * 1.5)); transformBodyPart('head', 3 * Math.sin(q * .45)); transformBodyPart('eye', 0, 0, 0, 1, a.f === 'Jesuskind' ? 1 : 1 - .9 * Math.exp(-Math.pow(((q % 7) - .2) / .09, 2))); if (a.f === 'Esel' || a.f === 'Schaf') {
+    transformBodyPart(n); const q = simulationTimeSeconds + a.seed; transformBodyPart('body', 0, 0, 0, 1 + .008 * Math.sin(q * 1.5), 1 + .012 * Math.sin(q * 1.5)); transformBodyPart('head', 3 * Math.sin(q * .45)); transformBodyPart('eye', 0, 0, 0, 1, a.actorType === 'Jesuskind' ? 1 : 1 - .9 * Math.exp(-Math.pow(((q % 7) - .2) / .09, 2))); if (a.actorType === 'Esel' || a.actorType === 'Schaf') {
     transformBodyPart('ear0', 12 * Math.sin(q * 1.4));
     transformBodyPart('ear1', 8 * Math.sin(q * 1.4 + 1));
-} if (a.f === 'Schaf')
-    transformBodyPart('jaw', 0, 0, 1.2 * Math.sin(q * 4) * Math.max(0, Math.sin(q * .23))); if (a.f === 'Ochse') {
+} if (a.actorType === 'Schaf')
+    transformBodyPart('jaw', 0, 0, 1.2 * Math.sin(q * 4) * Math.max(0, Math.sin(q * .23))); if (a.actorType === 'Ochse') {
     const phase = q % 26, env = Math.min(1, Math.max(0, (phase - 2) / 2), Math.max(0, (16 - phase) / 2)), chew = q * 4.4, swallow = Math.exp(-((phase - 17) ** 2) / .18);
     transformBodyPart('jaw', .8 * env * Math.sin(chew), 2.1 * env * Math.sin(chew), .9 * env * (1 - Math.cos(chew)));
     transformBodyPart('head', 1.8 * Math.sin(q * .32), 0, -1.5 * swallow);
     transformBodyPart('nostrils', 0, 0, 0, 1 + .018 * Math.sin(q * 1.5), 1);
     transformBodyPart('body', 0, 0, 0, 1 + .005 * Math.sin(q * 1.5), 1 + .012 * Math.sin(q * 1.5));
-} if (a.f === 'Esel') {
+} if (a.actorType === 'Esel') {
     const cycle = Math.floor(q / 18), hash = Math.sin(cycle * 127.1 + a.seed * 31.7) * 43758.5453, u = hash - Math.floor(hash), local = q - cycle * 18, start = 3 + u * 7, duration = 1.4 + u * .8;
     const swing = (lag) => { const p = (local - start - lag) / duration; if (p <= 0 || p >= 1)
         return 0; return Math.sin(Math.PI * p) ** 2 * Math.sin(p * Math.PI * (u > .55 ? 4 : 2)); };
@@ -2125,7 +2125,7 @@ function renderActor(a, x, walk) { const save = parts, sr = rigs; parts = a.part
     transformBodyPart('tailTuft', 3 * Math.sin(q * .65 - .8) + 19 * swing(.19));
 }
 else
-    transformBodyPart('tail', 9 * Math.sin(q * 2) * Math.max(0, Math.sin(q * .31))); if (a.f === 'Ochse') {
+    transformBodyPart('tail', 9 * Math.sin(q * 2) * Math.max(0, Math.sin(q * .31))); if (a.actorType === 'Ochse') {
     transformBodyPart('ear0', 7 * Math.sin(q * 1.7) * Math.max(0, Math.sin(q * .31)));
     transformBodyPart('ear1', 5 * Math.sin(q * 1.3) * Math.max(0, Math.sin(q * .27 + 2)));
     const p = q % 23;
@@ -2136,17 +2136,17 @@ else
 } if (a.resting) {
     transformBodyPart('head', -9 * Math.max(0, Math.sin(q * .17)));
     transformBodyPart('eye', 0, 0, 0, 1, .12 + .88 * Math.max(0, Math.sin(q * .12)));
-} if (a.f === 'Esel')
-    transformBodyPart('body', .6 * Math.sin(q * .4), 0, 0, 1, 1 + .012 * Math.sin(q * 1.5)); if (a.f === 'Jesuskind')
+} if (a.actorType === 'Esel')
+    transformBodyPart('body', .6 * Math.sin(q * .4), 0, 0, 1, 1 + .012 * Math.sin(q * 1.5)); if (a.actorType === 'Jesuskind')
     transformBodyPart('arm', 8 * Math.sin(q)); if (parts.robeLight)
-    parts.robeLight.n.setAttribute('opacity', .10 + .045 * Math.sin(simulationTime * .4)); transformBodyPart('robeHem', (a.f === 'Hirte' && walk ? 2.8 * Math.sin((a.travel ?? 0) / (48 / .65 * a.scale) * 2 * Math.PI) : .5 * Math.sin(q * .8)) + getWindStrengthAtPosition(x) * (a.f === 'Hirte' ? 5 : .9) * a.dir); if (walk) {
+    parts.robeLight.n.setAttribute('opacity', .10 + .045 * Math.sin(simulationTimeSeconds * .4)); transformBodyPart('robeHem', (a.actorType === 'Hirte' && walk ? 2.8 * Math.sin((a.travel ?? 0) / (48 / .65 * a.scale) * 2 * Math.PI) : .5 * Math.sin(q * .8)) + getWindStrengthAtPosition(x) * (a.actorType === 'Hirte' ? 5 : .9) * a.dir); if (walk) {
     const distance = a.travel ?? (1850 - shepherdPositionX);
     gait(distance / (48 / .65 * a.scale) * 1.3, 1, false, 0);
-    if (a.f === 'Schaf') {
+    if (a.actorType === 'Schaf') {
         const rest = a.headRest || 0;
         transformBodyPart('head', 2.2 * Math.sin(q * .45) + rest * (8 + 2 * Math.sin(q * 1.3)));
     }
-} if (a.f === 'Hirte')
+} if (a.actorType === 'Hirte')
     updateShepherdPose(a, q, walk); updateInteractionPose(a, q); setCachedSvgAttribute(a.root, 'transform', `translate(${x} ${a.y}) scale(${a.scale * a.dir} ${a.scale}) translate(-480 -450)`); parts = save; rigs = sr; }
 // Decorative architecture and independently animated angels.
 const stableStoneGroup = $('stableStoneLayer'), stableRoofGroup = $('stableRoofLayer');
@@ -2406,7 +2406,7 @@ let lastIlluminatedDustUpdate = -Infinity, isIlluminatedDustVisible = false;
 // Angel animation and illuminated dust
 // ============================================================================
 function updateAngelsAndDust() {
-    const t = simulationTime;
+    const t = simulationTimeSeconds;
     for (let a of angels) {
         const q = t + a.seed, bob = $('enableAngelFloating').checked ? 8 * Math.sin(q * 2 * Math.PI / a.period) : 0;
         setDisplayIfChanged(a.root, $('showAngels').checked ? '' : 'none');
@@ -2455,12 +2455,12 @@ function updateAngelsAndDust() {
 function smoothShadow(u) { u = Math.max(0, Math.min(1, u)); return u * u * (3 - 2 * u); }
 function getLampInfluence(lampX) {
     const left = ['both', 'behind'].includes($('route').value) ? 188 : 1028;
-    return herdWaitTime <= 0 && wanderingHerd[0]?.root.style.visibility !== 'hidden' ? smoothShadow((lampX - left + 30) / 60) * smoothShadow((1732 + 30 - lampX) / 60) : 0;
+    return herdWaitSeconds <= 0 && wanderingHerd[0]?.root.style.visibility !== 'hidden' ? smoothShadow((lampX - left + 30) / 60) * smoothShadow((1732 + 30 - lampX) / 60) : 0;
 }
-let lastFlickerTime, cachedFlickerValue;
-function getLightFlicker() { if (lastFlickerTime !== simulationTime) {
-    lastFlickerTime = simulationTime;
-    cachedFlickerValue = .91 + .05 * Math.sin(simulationTime * 5.1) + .035 * Math.sin(simulationTime * 8.7);
+let lastFlickerTimeSeconds, cachedFlickerValue;
+function getLightFlicker() { if (lastFlickerTimeSeconds !== simulationTimeSeconds) {
+    lastFlickerTimeSeconds = simulationTimeSeconds;
+    cachedFlickerValue = .91 + .05 * Math.sin(simulationTimeSeconds * 5.1) + .035 * Math.sin(simulationTimeSeconds * 8.7);
 } return cachedFlickerValue; }
 const shadowAttributeCache = new WeakMap();
 function setCachedShadowAttributes(node, cx, cy, rx, ry, opacity) { let c = shadowAttributeCache.get(node); if (!c) {
@@ -2484,7 +2484,7 @@ function setCachedShadowAttributes(node, cx, cy, rx, ry, opacity) { let c = shad
 } }
 function updateActorLighting(a, x, walk, updateMatrix = true) {
     const enabled = $('enableLocalLighting').checked, power = $('lightsOn').checked ? +$('lightRate').value : 0;
-    const family = stationaryActors.includes(a), leader = a.f === 'Hirte', lampX = shepherdPositionX - 63, lampY = (wanderingHerd[0]?.y ?? 850) - 76.5;
+    const family = stationaryActors.includes(a), leader = a.actorType === 'Hirte', lampX = shepherdPositionX - 63, lampY = (wanderingHerd[0]?.y ?? 850) - 76.5;
     if (!a.light128) {
         const defs = $('windowSvg').querySelector('defs');
         const id = 'actorLightFilter_' + (++updateActorLighting.serial);
@@ -2500,7 +2500,7 @@ function updateActorLighting(a, x, walk, updateMatrix = true) {
     const dist = Math.hypot(x - lampX, (a.y - 35) - lampY);
     const flicker = getLightFlicker();
     const influence = family ? 0 : getLampInfluence(lampX) * Math.max(0, Math.min(1, power)) * (1 - smoothShadow((dist - 70) / 280));
-    const warm = family ? power * (.18 + .04 * Math.sin(simulationTime * 2 * Math.PI / 15)) * Math.exp(-Math.abs(x - 535) / 450) : influence * flicker * (leader ? .22 : .30);
+    const warm = family ? power * (.18 + .04 * Math.sin(simulationTimeSeconds * 2 * Math.PI / 15)) * Math.exp(-Math.abs(x - 535) / 450) : influence * flicker * (leader ? .22 : .30);
     const cool = family ? 0 : .055;
     if (enabled && (updateMatrix || l.filterEnabled !== true)) {
         const m = v => v.toFixed(3);
@@ -2517,7 +2517,7 @@ function updateActorLighting(a, x, walk, updateMatrix = true) {
         l.filterEnabled = false;
     }
     const visible = enabled && a.root.style.visibility !== 'hidden';
-    const rx = (a.resting ? 105 : a.f === 'Schaf' ? 55 : a.f === 'Esel' || a.f === 'Ochse' ? 75 : 35) * a.scale, ry = Math.max(3, 8 * a.scale);
+    const rx = (a.resting ? 105 : a.actorType === 'Schaf' ? 55 : a.actorType === 'Esel' || a.actorType === 'Ochse' ? 75 : 35) * a.scale, ry = Math.max(3, 8 * a.scale);
     const strength = family ? Math.min(1, warm * 3) : influence * flicker;
     const offset = Math.max(-22, Math.min(22, (x - (family ? 535 : lampX)) * .065)) * strength;
     if (!visible) {
@@ -2543,7 +2543,7 @@ function updateLanternGroundGlow() { const group = $('distantWalkingLayer'); let
     glow = group.querySelector('[data-lantern-ground]'); if (!glow) {
     glow = createSvgElement('ellipse', { 'data-lantern-ground': '1', rx: 112, ry: 36, fill: 'url(#lanternGroundGradient)', stroke: 'none' }, group);
     group.insertBefore(glow, group.firstChild);
-} lanternGroundGlow = glow; setCachedSvgAttribute(glow, 'cx', shepherdPositionX - 63); setCachedSvgAttribute(glow, 'cy', (wanderingHerd[0]?.y ?? 850) + 1); setCachedSvgAttribute(glow, 'opacity', $('enableLocalLighting').checked && $('lightsOn').checked && wanderingHerd[0]?.root.style.visibility !== 'hidden' ? getLampInfluence(shepherdPositionX - 63) * Math.min(.88, +$('lightRate').value * (.78 + .055 * Math.sin(simulationTime * 5.1))) : 0); }
+} lanternGroundGlow = glow; setCachedSvgAttribute(glow, 'cx', shepherdPositionX - 63); setCachedSvgAttribute(glow, 'cy', (wanderingHerd[0]?.y ?? 850) + 1); setCachedSvgAttribute(glow, 'opacity', $('enableLocalLighting').checked && $('lightsOn').checked && wanderingHerd[0]?.root.style.visibility !== 'hidden' ? getLampInfluence(shepherdPositionX - 63) * Math.min(.88, +$('lightRate').value * (.78 + .055 * Math.sin(simulationTimeSeconds * 5.1))) : 0); }
 const lightingSvgDefinitions = $('windowSvg').querySelector('defs');
 const contactShadowGradient = createSvgElement('radialGradient', { id: 'contactShadowGradient' }, lightingSvgDefinitions);
 createSvgElement('stop', { offset: 0, 'stop-color': '#302d26', 'stop-opacity': .8 }, contactShadowGradient);
@@ -2555,28 +2555,28 @@ createSvgElement('stop', { offset: .42, 'stop-color': '#ffd58a', 'stop-opacity':
 createSvgElement('stop', { offset: 1, 'stop-color': '#ffd58a', 'stop-opacity': 0 }, groundGlowGradient);
 // Interaction state is private; rendering consumes envelopes and speed only.
 const interactionController = (() => {
-    let activeInteraction = null, nextInteractionTime = EVENT_TIMING.interactionInitial, interactionSpeedFactor = 1;
+    let activeInteraction = null, nextInteractionTimeSeconds = EVENT_TIMING.interactionInitial, interactionSpeedFactor = 1;
     const interactionLabels = { child: 'Jesuskind bewegt sich', family: 'Maria und Josef', lamb: 'Lamm erwacht', sheep: 'Neugieriges Schaf', star: 'Stern von Bethlehem' };
     
     // ============================================================================
     // Random events and character interactions
     // ============================================================================
-    function isHerdInteractionVisible() { return herdWaitTime <= 0 && shepherdPositionX > 1080 && shepherdPositionX < 1690; }
+    function isHerdInteractionVisible() { return herdWaitSeconds <= 0 && shepherdPositionX > 1080 && shepherdPositionX < 1690; }
     function startInteraction(kind, manual = false) { if (kind === 'sheep' && !isHerdInteractionVisible()) {
         if (manual)
             $('interactionStatus').textContent = 'Bitte warten, bis die Wandergruppe im rechten Fenster ist.';
         return false;
-    } activeInteraction = { kind, start: simulationTime, duration: kind === 'sheep' ? 9 : 12, manual, sheep: wanderingHerd[1] }; $('interactionStatus').textContent = interactionLabels[kind]; return true; }
-    function stopInteraction() { activeInteraction = null; nextInteractionTime = simulationTime + EVENT_TIMING.interactionRepeatMin + Math.random() * EVENT_TIMING.interactionRepeatRange; $('interactionStatus').textContent = 'Ruhephase'; }
+    } activeInteraction = { kind, startTimeSeconds: simulationTimeSeconds, durationSeconds: kind === 'sheep' ? 9 : 12, manual, sheep: wanderingHerd[1] }; $('interactionStatus').textContent = interactionLabels[kind]; return true; }
+    function stopInteraction() { activeInteraction = null; nextInteractionTimeSeconds = simulationTimeSeconds + EVENT_TIMING.interactionRepeatMin + Math.random() * EVENT_TIMING.interactionRepeatRange; $('interactionStatus').textContent = 'Ruhephase'; }
     function getInteractionEnvelope(kind, delay = 0, length = 7) { if (activeInteraction?.kind !== kind)
-        return 0; const u = (simulationTime - activeInteraction.start - delay) / length; return u > 0 && u < 1 ? Math.sin(Math.PI * u) ** 2 : 0; }
-    function updateInteractions(dt) { if (activeInteraction && ((!$('enableAutomaticInteractions').checked && !activeInteraction.manual) || simulationTime - activeInteraction.start >= activeInteraction.duration))
-        stopInteraction(); if (!activeInteraction && $('enableAutomaticInteractions').checked && simulationTime >= nextInteractionTime) {
+        return 0; const u = (simulationTimeSeconds - activeInteraction.startTimeSeconds - delay) / length; return u > 0 && u < 1 ? Math.sin(Math.PI * u) ** 2 : 0; }
+    function updateInteractions(dt) { if (activeInteraction && ((!$('enableAutomaticInteractions').checked && !activeInteraction.manual) || simulationTimeSeconds - activeInteraction.startTimeSeconds >= activeInteraction.durationSeconds))
+        stopInteraction(); if (!activeInteraction && $('enableAutomaticInteractions').checked && simulationTimeSeconds >= nextInteractionTimeSeconds) {
         const choices = ['child', 'family', 'lamb', 'star'];
         if (isHerdInteractionVisible())
             choices.push('sheep');
         startInteraction(choices[Math.floor(Math.random() * choices.length)]);
-    } const target = 1 - .55 * getInteractionEnvelope('sheep', .8, 7); interactionSpeedFactor += (target - interactionSpeedFactor) * Math.min(1, dt * 2); if (activeInteraction?.kind === 'sheep' && activeInteraction.sheep === wanderingHerd[1] && simulationTime - activeInteraction.start < 2.5)
+    } const target = 1 - .55 * getInteractionEnvelope('sheep', .8, 7); interactionSpeedFactor += (target - interactionSpeedFactor) * Math.min(1, dt * 2); if (activeInteraction?.kind === 'sheep' && activeInteraction.sheep === wanderingHerd[1] && simulationTimeSeconds - activeInteraction.startTimeSeconds < 2.5)
         activeInteraction.sheep.rest = Math.max(activeInteraction.sheep.rest, .25); }
     function onHerdReplaced() {
         if (activeInteraction?.kind === 'sheep') stopInteraction();
@@ -2588,7 +2588,7 @@ const interactionController = (() => {
 // Independent infant sleep rhythm; continuous envelopes avoid sudden jumps.
 function updateBabyPose(t) { const cycle = Math.floor(t / 36), u = t - cycle * 36, hash = Math.sin((cycle + 1) * 127.1) * 43758.5453, r = hash - Math.floor(hash), start = 5 + 12 * r; const env = (delay, len) => { const x = (u - start - delay) / len; return x > 0 && x < 1 ? Math.sin(Math.PI * x) ** 2 : 0; }; const stir = env(0, 7), wake = cycle % 3 === 1 ? env(2, 4) : 0; return { stir, wake, turn: (cycle % 2 ? 1 : -1) * 9 * env(0, 8), mary: env(1, 8), jose: env(2, 8) }; }
 function updateInteractionPose(a, q) { const c = interactionController.envelope('child'), m = interactionController.envelope('child', 1, 8), j = interactionController.envelope('child', 2, 8), f = interactionController.envelope('family', 0, 10), l = interactionController.envelope('lamb', 0, 10), st = interactionController.envelope('star', 1, 9); if (a === stationaryActors[2]) {
-    const reaction = $('enableAutomaticInteractions').checked ? updateBabyPose(simulationTime).mary : 0;
+    const reaction = $('enableAutomaticInteractions').checked ? updateBabyPose(simulationTimeSeconds).mary : 0;
     transformBodyPart('head', 3 * Math.sin(q * .45) + 10 * Math.max(m, reaction) - 7 * f);
     const reach = Math.max(m, reaction);
     transformBodyPart('arm', -2 - 17 * reach + 1.4 * Math.sin(q * .6));
@@ -2597,15 +2597,15 @@ function updateInteractionPose(a, q) { const c = interactionController.envelope(
     transformBodyPart('maryLeft', 1.3 * Math.sin(q * .6 + .4));
     transformBodyPart('maryClothFolds', .18 * Math.sin(q * .6) + .45 * reach, .4 * reach, 0, 1 + .003 * reach, 1);
 } if (a === stationaryActors[3]) {
-    const reach = Math.max(j, $('enableAutomaticInteractions').checked ? updateBabyPose(simulationTime).jose : 0);
+    const reach = Math.max(j, $('enableAutomaticInteractions').checked ? updateBabyPose(simulationTimeSeconds).jose : 0);
     transformBodyPart('head', 3 * Math.sin(q * .45) + 9 * reach - 8 * f);
     transformBodyPart('arm', -2 - 14 * reach + 1.2 * Math.sin(q * .6));
     transformBodyPart('joseFore', -22 * reach + 1.4 * Math.sin(q * .6 - .25));
     transformBodyPart('joseHand', -6 * reach);
     transformBodyPart('joseClothFolds', .2 * Math.sin(q * .6) + .4 * reach);
 } if (a === stationaryActors[4]) {
-    parts.babyNimbus.n.setAttribute('opacity', $('showSaints').checked ? (.88 + .10 * Math.sin(simulationTime * 2 * Math.PI / 16)) : 0);
-    const p = updateBabyPose(simulationTime);
+    parts.babyNimbus.n.setAttribute('opacity', $('showSaints').checked ? (.88 + .10 * Math.sin(simulationTimeSeconds * 2 * Math.PI / 16)) : 0);
+    const p = updateBabyPose(simulationTimeSeconds);
     const stir = Math.max(c, p.stir), wake = Math.max(p.wake, .75 * c);
     transformBodyPart('body', 0, 0, -1.5 * stir, 1 + .012 * Math.sin(q * 1.8), 1 + .045 * Math.sin(q * 1.8) + .035 * stir * Math.sin(q * 4));
     transformBodyPart('head', p.turn + 5 * c, 0, -2 * stir);
@@ -2630,7 +2630,7 @@ function updateInteractionPose(a, q) { const c = interactionController.envelope(
         transformBodyPart(n, 0, 0, 0, 1, (.09 + .91 * awake) * blink);
     transformBodyPart('ear0', 5 * Math.sin(q * 8) * Math.pow(Math.max(0, Math.sin(q * .31)), 18));
     transformBodyPart('ear1', 3 * Math.sin(q * 7) * Math.pow(Math.max(0, Math.sin(q * .23 + 1)), 20));
-} if (a.f === 'Hirte')
+} if (a.actorType === 'Hirte')
     transformBodyPart('head', 3 * Math.sin(q * .45) - 12 * st + 7 * interactionController.envelope('sheep', 1, 7)); }
 $('startTestEvent').onclick = () => interactionController.start($('interactionSelection').value, true);
 $('stopTestEvent').onclick = interactionController.stop;
@@ -2908,7 +2908,7 @@ for (let side of [-1, 1]) {
         createSvgElement('path', { d: `M${x} ${y}q${side * 9} ${len * .45} ${side * len * .65} ${len}`, fill: 'none', stroke: i % 3 === 0 ? '#d0b47b' : '#a88a55', 'stroke-width': 1.7, 'stroke-linecap': 'round', 'data-wind-position': `${x} ${y}` }, stableRoofGroup);
     }
 }
-let activeWindGust = null, nextWindTime = simulationTime + EVENT_TIMING.windInitial, cloudDrift = 0;
+let activeWindGust = null, nextWindTimeSeconds = simulationTimeSeconds + EVENT_TIMING.windInitial, cloudDrift = 0;
 const windControls = document.createElement('div');
 windControls.className = 'control-panel';
 windControls.innerHTML = '<b>Wind und Staub</b><label><input type="checkbox" id="enableWind" checked> Dynamischer Wind</label><label>Windstärke <input id="windStrength" type="range" min="0" max="1.5" step="0.1" value="1"></label><label><input type="checkbox" id="enableSteadyWind"> Dauerwind (Test)</label><button id="startWindGust">Windstoss testen</button><button id="startDustDevil">Staubwirbel testen</button><small id="windStatus">Windstill</small>';
@@ -2922,18 +2922,18 @@ dustDevilPalette.forEach(([light, dark], i) => { const g = createSvgElement('rad
 const dustDevilBase = createSvgElement('ellipse', { rx: 34, ry: 11, fill: 'url(#dustSandGradient_0)' }, dustDevilGroup);
 const dustDevilParticles = Array.from({ length: 32 }, (_, i) => createSvgElement('ellipse', { rx: (4 + i % 4) * 1.28, ry: (2 + i % 3) * 1.28, fill: 'url(#dustSandGradient_1)', opacity: 0 }, dustDevilGroup));
 const dustDevilRibbons = Array.from({ length: 3 }, (_, i) => createSvgElement('path', { fill: 'none', stroke: ['#b4a17c', '#d1bb91', '#e5d3ad'][i], 'stroke-width': 2.7, 'stroke-linecap': 'round', opacity: 0 }, dustDevilGroup));
-let dustStartTime = -100, dustDevilPositionX = 1200, nextDustTime = simulationTime + EVENT_TIMING.dustRepeatMin + Math.random() * EVENT_TIMING.dustRepeatRange, dustDuration = 12, isDustDevilVisible = false;
+let dustStartTimeSeconds = -100, dustDevilPositionX = 1200, nextDustTimeSeconds = simulationTimeSeconds + EVENT_TIMING.dustRepeatMin + Math.random() * EVENT_TIMING.dustRepeatRange, dustDurationSeconds = 12, isDustDevilVisible = false;
 
 // ============================================================================
 // Wind and dust events
 // ============================================================================
-function startWindGust() { activeWindGust = { start: simulationTime, duration: EVENT_TIMING.windDurationMin + Math.random() * EVENT_TIMING.windDurationRange, strength: .65 + Math.random() * .35 }; nextWindTime = simulationTime + EVENT_TIMING.windRepeatMin + Math.random() * EVENT_TIMING.windRepeatRange; }
+function startWindGust() { activeWindGust = { startTimeSeconds: simulationTimeSeconds, durationSeconds: EVENT_TIMING.windDurationMin + Math.random() * EVENT_TIMING.windDurationRange, strength: .65 + Math.random() * .35 }; nextWindTimeSeconds = simulationTimeSeconds + EVENT_TIMING.windRepeatMin + Math.random() * EVENT_TIMING.windRepeatRange; }
 function getWindStrengthAtPosition(x) { if (!$('enableWind').checked)
     return 0; if ($('enableSteadyWind').checked)
-    return (.85 + .15 * Math.sin(simulationTime * 3 + x * .012)) * +$('windStrength').value; if (!activeWindGust)
-    return 0; const u = (simulationTime - activeWindGust.start - x / SCENE_WIDTH * 2.5) / activeWindGust.duration; if (u <= 0 || u >= 1)
-    return 0; return Math.sin(Math.PI * u) ** 2 * activeWindGust.strength * (.85 + .15 * Math.sin(simulationTime * 3 + x * .012)) * +$('windStrength').value; }
-function startDustDevil() { dustStartTime = simulationTime; dustDevilPositionX = 1180 + Math.random() * 240; dustDuration = EVENT_TIMING.dustDurationMin + Math.random() * EVENT_TIMING.dustDurationRange; nextDustTime = simulationTime + EVENT_TIMING.dustRepeatMin + Math.random() * EVENT_TIMING.dustRepeatRange; }
+    return (.85 + .15 * Math.sin(simulationTimeSeconds * 3 + x * .012)) * +$('windStrength').value; if (!activeWindGust)
+    return 0; const u = (simulationTimeSeconds - activeWindGust.startTimeSeconds - x / SCENE_WIDTH * 2.5) / activeWindGust.durationSeconds; if (u <= 0 || u >= 1)
+    return 0; return Math.sin(Math.PI * u) ** 2 * activeWindGust.strength * (.85 + .15 * Math.sin(simulationTimeSeconds * 3 + x * .012)) * +$('windStrength').value; }
+function startDustDevil() { dustStartTimeSeconds = simulationTimeSeconds; dustDevilPositionX = 1180 + Math.random() * 240; dustDurationSeconds = EVENT_TIMING.dustDurationMin + Math.random() * EVENT_TIMING.dustDurationRange; nextDustTimeSeconds = simulationTimeSeconds + EVENT_TIMING.dustRepeatMin + Math.random() * EVENT_TIMING.dustRepeatRange; }
 $('enableSteadyWind').onchange = () => { if ($('enableSteadyWind').checked)
     $('enableWind').checked = true; };
 $('startWindGust').onclick = () => { $('enableSteadyWind').checked = false; $('enableWind').checked = true; startWindGust(); };
@@ -2952,7 +2952,7 @@ const { setCachedWindTransform, getWindMetadata } = (() => {
     return { setCachedWindTransform, getWindMetadata };
 })();
 function updateWind(dt) {
-    if ($('enableWind').checked && simulationTime >= nextWindTime)
+    if ($('enableWind').checked && simulationTimeSeconds >= nextWindTimeSeconds)
         startWindGust();
     const w = getWindStrengthAtPosition(960);
     cloudDrift += dt * w * 4;
@@ -2962,16 +2962,16 @@ function updateWind(dt) {
         const local = getWindStrengthAtPosition(m.x);
         setCachedWindTransform(n, `translate(0 -42) skewX(${-local * 7}) translate(0 42)`);
     }
-    if (simulationTime >= nextDustTime && w > .35)
+    if (simulationTimeSeconds >= nextDustTimeSeconds && w > .35)
         startDustDevil();
-    const u = (simulationTime - dustStartTime) / dustDuration;
+    const u = (simulationTimeSeconds - dustStartTimeSeconds) / dustDurationSeconds;
     const active = $('enableWind').checked && u >= 0 && u < 1;
     if (active !== isDustDevilVisible) {
         isDustDevilVisible = active;
         dustDevilGroup.setAttribute('display', active ? 'inline' : 'none');
     }
     if (active) {
-        const age = simulationTime - dustStartTime, fade = Math.sin(Math.PI * u) ** .8, height = 119 * Math.min(1, u * 6, (1 - u) * 5), x = dustDevilPositionX + u * 130, y = getRoadY(x) + Math.sin(u * 3) * 5;
+        const age = simulationTimeSeconds - dustStartTimeSeconds, fade = Math.sin(Math.PI * u) ** .8, height = 119 * Math.min(1, u * 6, (1 - u) * 5), x = dustDevilPositionX + u * 130, y = getRoadY(x) + Math.sin(u * 3) * 5;
         const bend = h => h * (13 + 6.5 * Math.sin(age * 1.1 + h * 2));
         const radius = h => 11.5 + 16.5 * h;
         dustDevilBase.setAttribute('cx', x);
@@ -3250,16 +3250,16 @@ const performanceMonitor = (() => {
     }
     catch (e) { }
     // Track active, paused and interrupted wall-clock time.
-    let activeSeconds = 0, pausedSeconds = 0, interruptedSeconds = 0, longGapCount = 0, lastClockTick = performance.now(), initialMeteorCount = 0, pauseCount = 0;
+    let activeSeconds = 0, pausedSeconds = 0, interruptedSeconds = 0, longGapCount = 0, lastClockTickMs = performance.now(), initialMeteorCount = 0, pauseCount = 0;
     
     // ============================================================================
     // Simulation clock and performance diagnostics
     // ============================================================================
-    function updateSimulationClock(now) { const elapsed = Math.max(0, (now - lastClockTick) / MILLISECONDS_PER_SECOND); lastClockTick = now; if (document.hidden || elapsed > 1) {
+    function updateSimulationClock(now) { const elapsed = Math.max(0, (now - lastClockTickMs) / MILLISECONDS_PER_SECOND); lastClockTickMs = now; if (document.hidden || elapsed > 1) {
         if (elapsed > 1) {
-            sampleStartTime = now;
-            lastSampleFrameTime = sampleFrameCount = sampleCpuTotalMs = sampleCpuMaxMs = 0;
-            sampleFrameIntervals = [];
+            sampleStartTimeMs = now;
+            lastSampleFrameTimeMs = sampleFrameCount = sampleCpuTotalMs = sampleCpuMaxMs = 0;
+            sampleFrameIntervalsMs = [];
             animationFrameCount = longTaskCount = longTaskDurationMs = 0;
             for (const k in subsystemUpdateCounts)
                 subsystemUpdateCounts[k] = 0;
@@ -3276,22 +3276,22 @@ const performanceMonitor = (() => {
         else
             pausedSeconds += elapsed;
     } return isPlaying ? elapsed : 0; }
-    let sampleStartTime = performance.now(), sampleFrameCount = 0, sampleCpuTotalMs = 0, sampleCpuMaxMs = 0, lastSampleFrameTime = 0, sampleFrameIntervals = [], sampleRows = [], performanceRingHead = 0;
-    function resetPerformanceMetrics() { activeSeconds = pausedSeconds = interruptedSeconds = longGapCount = pauseCount = 0; initialMeteorCount = meteorCount; lastClockTick = performance.now(); animationFrameCount = longTaskCount = longTaskDurationMs = 0; for (const k in subsystemUpdateCounts)
-        subsystemUpdateCounts[k] = 0; forceRenderUpdate = true; nextFrameDeadline = 0; sampleStartTime = performance.now(); sampleFrameCount = 0; sampleCpuTotalMs = 0; sampleCpuMaxMs = 0; lastSampleFrameTime = 0; sampleFrameIntervals = []; sampleRows = []; performanceRingHead = 0; $('perfStats').textContent = 'Messung läuft …'; }
+    let sampleStartTimeMs = performance.now(), sampleFrameCount = 0, sampleCpuTotalMs = 0, sampleCpuMaxMs = 0, lastSampleFrameTimeMs = 0, sampleFrameIntervalsMs = [], sampleRows = [], performanceRingHead = 0;
+    function resetPerformanceMetrics() { activeSeconds = pausedSeconds = interruptedSeconds = longGapCount = pauseCount = 0; initialMeteorCount = meteorCount; lastClockTickMs = performance.now(); animationFrameCount = longTaskCount = longTaskDurationMs = 0; for (const k in subsystemUpdateCounts)
+        subsystemUpdateCounts[k] = 0; forceRenderUpdate = true; nextFrameDeadlineMs = 0; sampleStartTimeMs = performance.now(); sampleFrameCount = 0; sampleCpuTotalMs = 0; sampleCpuMaxMs = 0; lastSampleFrameTimeMs = 0; sampleFrameIntervalsMs = []; sampleRows = []; performanceRingHead = 0; $('perfStats').textContent = 'Messung läuft …'; }
     $('perfProfile').onchange = resetPerformanceMetrics;
     $('perfReset').onclick = resetPerformanceMetrics;
     $('perfOn').onchange = () => { $('perfStats').style.display = $('perfOn').checked ? '' : 'none'; resetPerformanceMetrics(); };
     function recordPerformanceSample(now, cpu) { if (!$('perfOn').checked)
-        return; sampleFrameCount++; sampleCpuTotalMs += cpu; sampleCpuMaxMs = Math.max(sampleCpuMaxMs, cpu); if (lastSampleFrameTime)
-        sampleFrameIntervals.push(now - lastSampleFrameTime); lastSampleFrameTime = now; const span = now - sampleStartTime; if (span < PERFORMANCE_SAMPLE_INTERVAL_MS)
-        return; const fps = sampleFrameCount * MILLISECONDS_PER_SECOND / span, mean = sampleCpuTotalMs / sampleFrameCount, sorted = sampleFrameIntervals.slice().sort((a, b) => a - b), p95 = sorted[Math.max(0, Math.ceil(sorted.length * .95) - 1)] || 0, nodes = $('windowSvg').getElementsByTagName('*').length, mem = performance.memory?.usedJSHeapSize; const row = [new Date().toISOString(), $('perfProfile').value, fps.toFixed(1), mean.toFixed(2), sampleCpuMaxMs.toFixed(2), p95.toFixed(1), nodes, mem ? (mem / 1048576).toFixed(1) : '', sceneLamps.length, lightingSvgDefinitions.querySelectorAll('filter[id^=actorLightFilter_]').length, herdGroupCount, APP_VERSION, animationFrameCount * MILLISECONDS_PER_SECOND / span, isLongTaskObserverAvailable ? longTaskCount : "", isLongTaskObserverAvailable ? longTaskDurationMs.toFixed(1) : "", screen.width, screen.height, window.devicePixelRatio, document.fullscreenElement ? 1 : 0, bitmapCache.size, ...Object.keys(subsystemUpdateRates).map(k => ((subsystemUpdateCounts[k] || 0) * MILLISECONDS_PER_SECOND / span).toFixed(1))]; row.push(activeSeconds.toFixed(3), pausedSeconds.toFixed(3), interruptedSeconds.toFixed(3), longGapCount, pauseCount, meteorCount - initialMeteorCount, sceneLamps.filter(l => !l.core.isConnected).length, wanderingHerd.filter(a => !a.root.isConnected).length); if (sampleRows.length < PERFORMANCE_SAMPLE_LIMIT)
+        return; sampleFrameCount++; sampleCpuTotalMs += cpu; sampleCpuMaxMs = Math.max(sampleCpuMaxMs, cpu); if (lastSampleFrameTimeMs)
+        sampleFrameIntervalsMs.push(now - lastSampleFrameTimeMs); lastSampleFrameTimeMs = now; const span = now - sampleStartTimeMs; if (span < PERFORMANCE_SAMPLE_INTERVAL_MS)
+        return; const fps = sampleFrameCount * MILLISECONDS_PER_SECOND / span, mean = sampleCpuTotalMs / sampleFrameCount, sorted = sampleFrameIntervalsMs.slice().sort((a, b) => a - b), p95 = sorted[Math.max(0, Math.ceil(sorted.length * .95) - 1)] || 0, nodes = $('windowSvg').getElementsByTagName('*').length, mem = performance.memory?.usedJSHeapSize; const row = [new Date().toISOString(), $('perfProfile').value, fps.toFixed(1), mean.toFixed(2), sampleCpuMaxMs.toFixed(2), p95.toFixed(1), nodes, mem ? (mem / 1048576).toFixed(1) : '', sceneLamps.length, lightingSvgDefinitions.querySelectorAll('filter[id^=actorLightFilter_]').length, herdGroupCount, APP_VERSION, animationFrameCount * MILLISECONDS_PER_SECOND / span, isLongTaskObserverAvailable ? longTaskCount : "", isLongTaskObserverAvailable ? longTaskDurationMs.toFixed(1) : "", screen.width, screen.height, window.devicePixelRatio, document.fullscreenElement ? 1 : 0, bitmapCache.size, ...Object.keys(subsystemUpdateRates).map(k => ((subsystemUpdateCounts[k] || 0) * MILLISECONDS_PER_SECOND / span).toFixed(1))]; row.push(activeSeconds.toFixed(3), pausedSeconds.toFixed(3), interruptedSeconds.toFixed(3), longGapCount, pauseCount, meteorCount - initialMeteorCount, sceneLamps.filter(l => !l.core.isConnected).length, wanderingHerd.filter(a => !a.root.isConnected).length); if (sampleRows.length < PERFORMANCE_SAMPLE_LIMIT)
         sampleRows.push(row);
     else {
         sampleRows[performanceRingHead] = row;
         performanceRingHead = (performanceRingHead + 1) % PERFORMANCE_SAMPLE_LIMIT;
-    } $('perfStats').textContent = `Szenenupdates: ${row[2]} FPS\nJS pro Update: ${row[3]} ms\nJS Maximum: ${row[4]} ms\nUpdateabstand P95: ${row[5]} ms\nSVG-Elemente: ${nodes}\nJS-Heap: ${mem ? row[7] + ' MB' : 'nicht verfügbar'}\nAusgabe: ${SCENE_WIDTH} × ${SCENE_HEIGHT} (SVG)\nLaternen: ${row[8]} · Figurenfilter: ${row[9]}\nWandergruppen: ${row[10]}\nMesspunkte: ${sampleRows.length}\nBrowser-rAF: ${row[12].toFixed(1)} Hz · Long Tasks: ${isLongTaskObserverAvailable ? row[13] : "n/a"}\nBitmap-Ebenen: ${row[19]}\nAktiv: ${activeSeconds.toFixed(1)} s · Pause: ${pausedSeconds.toFixed(1)} s · Unterbrechung: ${interruptedSeconds.toFixed(1)} s\nSternschnuppen: ${meteorCount - initialMeteorCount} · ${isMeteorActive ? "aktiv" : !$('starsOn').checked ? "deaktiviert" : "nächste in " + Math.ceil(Math.max(0, nextMeteorTime - meteorClock)) + " s"} · Lange Lücken: ${longGapCount}\nGruppenupdates/s: ${Object.keys(subsystemUpdateRates).map(k => k + ': ' + ((subsystemUpdateCounts[k] || 0) * MILLISECONDS_PER_SECOND / span).toFixed(1)).join(' · ')}`; for (const k in subsystemUpdateCounts)
-        subsystemUpdateCounts[k] = 0; animationFrameCount = longTaskCount = longTaskDurationMs = 0; sampleStartTime = now; sampleFrameCount = 0; sampleCpuTotalMs = 0; sampleCpuMaxMs = 0; sampleFrameIntervals = []; }
+    } $('perfStats').textContent = `Szenenupdates: ${row[2]} FPS\nJS pro Update: ${row[3]} ms\nJS Maximum: ${row[4]} ms\nUpdateabstand P95: ${row[5]} ms\nSVG-Elemente: ${nodes}\nJS-Heap: ${mem ? row[7] + ' MB' : 'nicht verfügbar'}\nAusgabe: ${SCENE_WIDTH} × ${SCENE_HEIGHT} (SVG)\nLaternen: ${row[8]} · Figurenfilter: ${row[9]}\nWandergruppen: ${row[10]}\nMesspunkte: ${sampleRows.length}\nBrowser-rAF: ${row[12].toFixed(1)} Hz · Long Tasks: ${isLongTaskObserverAvailable ? row[13] : "n/a"}\nBitmap-Ebenen: ${row[19]}\nAktiv: ${activeSeconds.toFixed(1)} s · Pause: ${pausedSeconds.toFixed(1)} s · Unterbrechung: ${interruptedSeconds.toFixed(1)} s\nSternschnuppen: ${meteorCount - initialMeteorCount} · ${isMeteorActive ? "aktiv" : !$('starsOn').checked ? "deaktiviert" : "nächste in " + Math.ceil(Math.max(0, nextMeteorTimeSeconds - meteorClockSeconds)) + " s"} · Lange Lücken: ${longGapCount}\nGruppenupdates/s: ${Object.keys(subsystemUpdateRates).map(k => k + ': ' + ((subsystemUpdateCounts[k] || 0) * MILLISECONDS_PER_SECOND / span).toFixed(1)).join(' · ')}`; for (const k in subsystemUpdateCounts)
+        subsystemUpdateCounts[k] = 0; animationFrameCount = longTaskCount = longTaskDurationMs = 0; sampleStartTimeMs = now; sampleFrameCount = 0; sampleCpuTotalMs = 0; sampleCpuMaxMs = 0; sampleFrameIntervalsMs = []; }
     $('perfExport').onclick = () => { const csv = ['Zeit,Profil_FPS,Updates_FPS,JS_Mittel_ms,JS_Max_ms,Intervall_P95_ms,SVG_Elemente,JS_Heap_MB,Laternen,Figurenfilter,Wandergruppen,Version,RAF_Hz,LongTasks,LongTasks_ms,Screen_W,Screen_H,DPR,Vollbild,Bitmap_Ebenen,' + Object.keys(subsystemUpdateRates).join(',') + ',Aktiv_s,Pause_s,Unterbrechung_s,Lange_Luecken,Pausen,Sternschnuppen,Verwaiste_Laternen,Verwaiste_Gruppenfiguren', ...Array.from({ length: sampleRows.length }, (_, i) => sampleRows[(performanceRingHead + i) % sampleRows.length].join(','))].join('\n'); const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv' })); const a = document.createElement('a'); a.href = url; a.download = 'weihnachtsfenster_v' + APP_VERSION.replaceAll('.', '_') + '_performance.csv'; a.click(); setTimeout(() => URL.revokeObjectURL(url), 1000); };
     
         // The animation loop reports lifecycle events without accessing counters.
@@ -3300,10 +3300,10 @@ const performanceMonitor = (() => {
         }
         function suspendSampling(now) {
             animationFrameCount = longTaskCount = longTaskDurationMs = 0;
-            lastSampleFrameTime = 0;
-            sampleStartTime = now;
+            lastSampleFrameTimeMs = 0;
+            sampleStartTimeMs = now;
             sampleFrameCount = sampleCpuTotalMs = sampleCpuMaxMs = 0;
-            sampleFrameIntervals = [];
+            sampleFrameIntervalsMs = [];
         }
         function countPause() {
             if ($('perfOn').checked) pauseCount++;
@@ -3311,7 +3311,7 @@ const performanceMonitor = (() => {
         return Object.freeze({ updateClock: updateSimulationClock, record: recordPerformanceSample,
             countFrame, suspendSampling, countPause });
 })();
-let nextFrameDeadline = 0;
+let nextFrameDeadlineMs = 0;
 
 // ============================================================================
 // Frame scheduling and visibility culling
@@ -3320,7 +3320,7 @@ let nextFrameDeadline = 0;
 function isWithinVisibleBounds(x, pad, left = WINDOW_MARGIN) { return x + pad >= left && x - pad <= RIGHT_WINDOW_END; }
 // Wall-clock scheduling; simulation time remains independent of render frequency.
 const nextUpdateTimes = {}, subsystemUpdateCounts = {}, subsystemUpdateRates = Object.freeze({ walk: 60, camel: 60, meteor: 60, rest: 30, angel: 30, light: 30, wind: 20, cloud: 30, star: 10, status: 2 });
-let forceRenderUpdate = true, accumulatedWindDelta = 0;
+let forceRenderUpdate = true, accumulatedWindDeltaSeconds = 0;
 function isUpdateDue(key, now, cap) { let hz = Math.min(cap || DEFAULT_UPDATE_RATE_HZ, subsystemUpdateRates[key]); if (cap === STANDARD_PROFILE_FPS && (key === 'wind' || key === 'cloud'))
     hz = STANDARD_WEATHER_RATE_HZ; const step = MILLISECONDS_PER_SECOND / hz, prev = nextUpdateTimes[key]; if (!forceRenderUpdate && prev !== undefined && now + FRAME_TOLERANCE_MS < prev)
     return false; nextUpdateTimes[key] = forceRenderUpdate || prev === undefined ? now + step : Math.max(prev + step, now); subsystemUpdateCounts[key] = (subsystemUpdateCounts[key] || 0) + 1; return true; }
@@ -3328,7 +3328,7 @@ document.querySelector('aside').addEventListener('input', () => { forceRenderUpd
 document.querySelector('aside').addEventListener('change', () => { forceRenderUpdate = true; });
 document.querySelector('aside').addEventListener('click', () => { forceRenderUpdate = true; });
 function hasHerdExited(edge) { for (let i = 1; i < wanderingHerd.length; i++)
-    if (!(wanderingHerd[i].pos + 100 < edge - 150))
+    if (!(wanderingHerd[i].positionX + 100 < edge - 150))
         return false; return true; }
 // Ground anchors follow the actual painted road, sampled once.
 const sampledRoadRoute = (() => { const path = Array.from($('windowSvg').children).find(n => n.getAttribute('d')?.startsWith('M1920 830Q1450')); const len = path.getTotalLength(), points = []; for (let i = 0; i <= Math.ceil(len / 3); i++) {
@@ -3348,37 +3348,37 @@ function getRoadY(x) { const p = sampledRoadRoute; if (x <= p[0].x)
 // ============================================================================
 // Main animation loop
 // ============================================================================
-function animationFrame(now) { const meteorDt = performanceMonitor.updateClock(now); if (!document.hidden) {
-    if (isMeteorActive || meteorClock + meteorDt >= nextMeteorTime)
+function animationFrame(now) { const meteorDeltaSeconds = performanceMonitor.updateClock(now); if (!document.hidden) {
+    if (isMeteorActive || meteorClockSeconds + meteorDeltaSeconds >= nextMeteorTimeSeconds)
         subsystemUpdateCounts.meteor = (subsystemUpdateCounts.meteor || 0) + 1;
-    updateMeteors(meteorDt);
+    updateMeteors(meteorDeltaSeconds);
  } performanceMonitor.countFrame(); if (document.hidden) {
     performanceMonitor.suspendSampling(now);
     forceRenderUpdate = true;
-    accumulatedWindDelta = 0;
-    lastFrameTime = now;
-    nextFrameDeadline = 0;
+    accumulatedWindDeltaSeconds = 0;
+    lastFrameTimeMs = now;
+    nextFrameDeadlineMs = 0;
     requestAnimationFrame(animationFrame);
     return;
-} const cap = +$('perfProfile').value; if (cap && now + FRAME_TOLERANCE_MS < nextFrameDeadline) {
+} const cap = +$('perfProfile').value; if (cap && now + FRAME_TOLERANCE_MS < nextFrameDeadlineMs) {
     requestAnimationFrame(animationFrame);
     return;
 } if (cap) {
     const step = MILLISECONDS_PER_SECOND / cap;
-    nextFrameDeadline = nextFrameDeadline ? Math.max(nextFrameDeadline + step, now) : now + step;
+    nextFrameDeadlineMs = nextFrameDeadlineMs ? Math.max(nextFrameDeadlineMs + step, now) : now + step;
 }
 else
-    nextFrameDeadline = 0; const perfBegin = performance.now(); let dt = Math.min(MAX_FRAME_DELTA_SECONDS, (now - lastFrameTime) / MILLISECONDS_PER_SECOND); lastFrameTime = now; {
+    nextFrameDeadlineMs = 0; const frameCpuStartMs = performance.now(); let deltaSeconds = Math.min(MAX_FRAME_DELTA_SECONDS, (now - lastFrameTimeMs) / MILLISECONDS_PER_SECOND); lastFrameTimeMs = now; {
     const rate = +$('windowRate').value;
-    dt = isPlaying ? dt * rate : 0;
-    simulationTime += dt;
+    deltaSeconds = isPlaying ? deltaSeconds * rate : 0;
+    simulationTimeSeconds += deltaSeconds;
     const restDue = isUpdateDue("rest", now, cap), lightDue = isUpdateDue("light", now, cap), starDue = isUpdateDue("star", now, cap), cloudDue = isUpdateDue("cloud", now, cap), angelDue = isUpdateDue("angel", now, cap), statusDue = isUpdateDue("status", now, cap);
-    accumulatedWindDelta += dt;
+    accumulatedWindDeltaSeconds += deltaSeconds;
     if (isUpdateDue("wind", now, cap)) {
-        updateWind(accumulatedWindDelta);
-        accumulatedWindDelta = 0;
+        updateWind(accumulatedWindDeltaSeconds);
+        accumulatedWindDeltaSeconds = 0;
     }
-    interactionController.update(dt);
+    interactionController.update(deltaSeconds);
     const both = $('route').value === 'both', behind = $('route').value === 'behind';
     const walk = $('distantWalkingLayer');
     if (behind || both) {
@@ -3390,16 +3390,16 @@ else
     setCachedSvgAttribute($('walkingAreaRect'), 'x', (both || behind) ? WINDOW_MARGIN : RIGHT_WINDOW_START);
     setCachedSvgAttribute($('walkingAreaRect'), 'width', (both || behind) ? VISIBLE_SCENE_WIDTH : WINDOW_WIDTH);
     setDisplayIfChanged($('legacyHillShape'), 'none');
-    if (herdWaitTime > 0) {
-        herdWaitTime -= dt;
-        if (herdWaitTime <= 0)
+    if (herdWaitSeconds > 0) {
+        herdWaitSeconds -= deltaSeconds;
+        if (herdWaitSeconds <= 0)
             createShepherdGroup();
     }
     else {
-        shepherdPositionX -= HERD_SPEED * dt * interactionController.speedFactor;
-        updateSheepHerd(dt);
+        shepherdPositionX -= HERD_SPEED * deltaSeconds * interactionController.speedFactor;
+        updateSheepHerd(deltaSeconds);
         if (hasHerdExited(behind ? 760 : both ? WINDOW_MARGIN : RIGHT_WINDOW_START))
-            herdWaitTime = EVENT_TIMING.herdRepeatMin + Math.random() * EVENT_TIMING.herdRepeatRange;
+            herdWaitSeconds = EVENT_TIMING.herdRepeatMin + Math.random() * EVENT_TIMING.herdRepeatRange;
     }
     isPoseBatching = true;
     for (const k of ["walk", "camel"])
@@ -3408,8 +3408,8 @@ else
         for (let a of stationaryActors)
             renderActor(a, a.x, false);
     for (let a of wanderingHerd) {
-        const x = a.f === 'Hirte' ? shepherdPositionX : a.pos;
-        a.y = getRoadY(x) + (a.f === 'Schaf' ? Math.max(-15, Math.min(15, a.routeBaseY - 865)) : 0);
+        const x = a.actorType === 'Hirte' ? shepherdPositionX : a.positionX;
+        a.y = getRoadY(x) + (a.actorType === 'Schaf' ? Math.max(-15, Math.min(15, a.routeBaseY - 865)) : 0);
         const visibility = behind && x < 600 ? 'hidden' : '';
         if (a.root.style.visibility !== visibility)
             a.root.style.visibility = visibility;
@@ -3420,22 +3420,22 @@ else
             setCachedSvgAttribute(a.root, 'transform', `translate(${x} ${a.y}) scale(${a.scale * a.dir} ${a.scale}) translate(-480 -450)`);
         }
     }
-    Array.prototype.forEach.call($('caravanLayer').children, (g, i) => { const pose = updateCaravanPose(simulationTime, i); const x = pose.x; const ground = 735 + 23 * Math.sin(x / 320) - 30 * Math.exp(-Math.pow((x - 1450) / 350, 2)) + pose.lateral; const scale = .68 + .04 * Math.sin(x / 400); setCachedSvgAttribute(g, 'transform', `translate(${x} ${ground - 37 * scale}) scale(${scale})`); if (isWithinVisibleBounds(x, 100)) {
-        updateCamelGait(g, i, simulationTime, scale, x, pose.speed, pose.travel, pose.lateral);
+    Array.prototype.forEach.call($('caravanLayer').children, (g, i) => { const pose = updateCaravanPose(simulationTimeSeconds, i); const x = pose.x; const ground = 735 + 23 * Math.sin(x / 320) - 30 * Math.exp(-Math.pow((x - 1450) / 350, 2)) + pose.lateral; const scale = .68 + .04 * Math.sin(x / 400); setCachedSvgAttribute(g, 'transform', `translate(${x} ${ground - 37 * scale}) scale(${scale})`); if (isWithinVisibleBounds(x, 100)) {
+        updateCamelGait(g, i, simulationTimeSeconds, scale, x, pose.speed, pose.travel, pose.lateral);
         let packs = actorTransformCache.get(g);
         if (!packs) {
             packs = Array.from(g.querySelectorAll('[data-pack]'), p => ({ p, phase: Number(p.dataset.pack) }));
             actorTransformCache.set(g, packs);
         }
         for (const { p, phase } of packs)
-            setCachedSvgAttribute(p, 'transform', `rotate(${2 * Math.sin(simulationTime * 3 + phase)} 0 -10)`);
+            setCachedSvgAttribute(p, 'transform', `rotate(${2 * Math.sin(simulationTimeSeconds * 3 + phase)} 0 -10)`);
     } });
     if (lightDue) {
-        const pulse = .84 + .10 * interactionController.envelope('star', 0, 11) + .09 * Math.sin(simulationTime * 2 * Math.PI / 15) + .035 * Math.sin(simulationTime * 2 * Math.PI / 23);
-        const outer = .5 + .20 * interactionController.envelope('star', 0, 11) + .18 * Math.sin(simulationTime * 2 * Math.PI / 33);
+        const pulse = .84 + .10 * interactionController.envelope('star', 0, 11) + .09 * Math.sin(simulationTimeSeconds * 2 * Math.PI / 15) + .035 * Math.sin(simulationTimeSeconds * 2 * Math.PI / 23);
+        const outer = .5 + .20 * interactionController.envelope('star', 0, 11) + .18 * Math.sin(simulationTimeSeconds * 2 * Math.PI / 33);
         setCachedSvgAttribute($('outerStarHalo'), 'opacity', outer);
-        setCachedSvgAttribute($('outerStarHalo'), 'r', 148 + 9 * Math.sin(simulationTime * 2 * Math.PI / 33));
-        setCachedSvgAttribute($('skyBeamVeil'), 'transform', `translate(${3 * Math.sin(simulationTime * .19)} 0)`);
+        setCachedSvgAttribute($('outerStarHalo'), 'r', 148 + 9 * Math.sin(simulationTimeSeconds * 2 * Math.PI / 33));
+        setCachedSvgAttribute($('skyBeamVeil'), 'transform', `translate(${3 * Math.sin(simulationTimeSeconds * .19)} 0)`);
         setCachedSvgAttribute($('innerStarHalo'), 'opacity', pulse);
         setCachedSvgAttribute($('starRayLayer'), 'opacity', .83 + .13 * pulse);
         setCachedSvgAttribute($('stableWarmGlow'), 'opacity', .78 + .12 * pulse);
@@ -3458,15 +3458,15 @@ else
         setDisplayIfChanged($('shadowLayer'), !$('enableLocalLighting').checked ? '' : 'none');
     }
     for (const a of wanderingHerd)
-        updateActorLighting(a, a.f === 'Hirte' ? shepherdPositionX : a.pos, true, lightDue);
+        updateActorLighting(a, a.actorType === 'Hirte' ? shepherdPositionX : a.positionX, true, lightDue);
     if (angelDue)
         updateAngelsAndDust();
     if (statusDue) {
         $('windowRateText').value = rate.toFixed(1) + '×';
-        $('windowInfo').textContent = herdWaitTime > 0 ? 'Nächste Gruppe in ' + Math.ceil(herdWaitTime) + ' s' : 'Hirte mit ' + (wanderingHerd.length - 1) + ' Schafen' + (wanderingHerd.some(a => a.lamb) ? ' (mit Lamm)' : '');
+        $('windowInfo').textContent = herdWaitSeconds > 0 ? 'Nächste Gruppe in ' + Math.ceil(herdWaitSeconds) + ' s' : 'Hirte mit ' + (wanderingHerd.length - 1) + ' Schafen' + (wanderingHerd.some(a => a.lamb) ? ' (mit Lamm)' : '');
     }
     forceRenderUpdate = false;
-} performanceMonitor.record(now, performance.now() - perfBegin); requestAnimationFrame(animationFrame); }
+} performanceMonitor.record(now, performance.now() - frameCpuStartMs); requestAnimationFrame(animationFrame); }
 $('windowPause').onclick = () => { isPlaying = !isPlaying; forceRenderUpdate = true; if (!isPlaying)
     performanceMonitor.countPause(); $('windowPause').textContent = isPlaying ? 'Pause' : 'Abspielen'; };
 $('windowReset').onclick = () => { interactionController.stop(); createShepherdGroup(); forceRenderUpdate = true; };
