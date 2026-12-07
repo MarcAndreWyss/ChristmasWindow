@@ -4,3 +4,4 @@ node_modules/
 .venv/
 ci-test-report.json
 ci-test-report.txt
+visual-test-output/

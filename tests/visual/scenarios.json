@@ -1,0 +1,113 @@
+[
+  {
+    "id": "standard-fhd",
+    "viewport": [
+      1920,
+      1080
+    ],
+    "language": "de-CH",
+    "frame": 90
+  },
+  {
+    "id": "standard-desktop",
+    "viewport": [
+      1440,
+      900
+    ],
+    "language": "de-CH",
+    "frame": 90
+  },
+  {
+    "id": "standard-hd",
+    "viewport": [
+      1280,
+      720
+    ],
+    "language": "de-CH",
+    "frame": 90
+  },
+  {
+    "id": "standard-4k",
+    "viewport": [
+      3840,
+      2160
+    ],
+    "language": "de-CH",
+    "frame": 90
+  },
+  {
+    "id": "standard-portrait",
+    "viewport": [
+      1080,
+      1920
+    ],
+    "language": "de-CH",
+    "frame": 90
+  },
+  {
+    "id": "standard-en",
+    "viewport": [
+      1920,
+      1080
+    ],
+    "language": "en",
+    "frame": 90
+  },
+  {
+    "id": "lighting-off",
+    "viewport": [
+      1920,
+      1080
+    ],
+    "language": "de-CH",
+    "frame": 90,
+    "checks": {
+      "lightsOn": false,
+      "beamOn": false,
+      "showSaints": false,
+      "showIlluminatedDust": false,
+      "enableLocalLighting": false
+    },
+    "values": {
+      "lightRate": "0"
+    }
+  },
+  {
+    "id": "wind-clouds",
+    "viewport": [
+      1920,
+      1080
+    ],
+    "language": "de-CH",
+    "frame": 90,
+    "checks": {
+      "clouds": true,
+      "enableWind": true,
+      "enableSteadyWind": true
+    },
+    "values": {
+      "windStrength": "1.5"
+    }
+  },
+  {
+    "id": "local-lighting-off",
+    "viewport": [
+      1920,
+      1080
+    ],
+    "language": "de-CH",
+    "frame": 90,
+    "checks": {
+      "enableLocalLighting": false
+    }
+  },
+  {
+    "id": "controls-en",
+    "viewport": [
+      1440,
+      900
+    ],
+    "language": "en",
+    "frame": 90
+  }
+]
