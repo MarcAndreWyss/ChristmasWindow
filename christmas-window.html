@@ -1335,12 +1335,13 @@
     const svgWhitespaceWalker = document.createTreeWalker(sceneSvgRoot, NodeFilter.SHOW_TEXT);
     const svgFormattingWhitespace = [];
     while (svgWhitespaceWalker.nextNode()) {
-        if (!/** @type {Text} */ (svgWhitespaceWalker.currentNode).data.trim()) {
-            svgFormattingWhitespace.push(/** @type {Text} */ (svgWhitespaceWalker.currentNode));
+        const node = svgWhitespaceWalker.currentNode;
+        if (node instanceof Text && !node.data.trim()) {
+            svgFormattingWhitespace.push(node);
         }
     }
     svgFormattingWhitespace.forEach(node => node.remove());
-    const APP_VERSION = '1.48.11.3.1';
+    const APP_VERSION = '1.48.11.3.2';
     // Dynamic randomness: native by default; opt in with ?seed=123 before loading.
     // Fixed artwork streams retain their independent seeds.
     /**
@@ -2444,7 +2445,11 @@
         for (const element of document.querySelectorAll(`[${referenceAttribute}]`)) {
             const colorKey = element.getAttribute(referenceAttribute);
             if (colorKey === null) continue;
-            element.setAttribute(attribute, /** @type {Readonly<Record<string, string>>} */ (COLORS.staticScene)[colorKey]);
+            /** @type {Readonly<Record<string, string>>} */
+            const palette = COLORS.staticScene;
+            const color = palette[colorKey];
+            if (typeof color !== 'string') throw new Error(`Unknown static scene color: ${colorKey}`);
+            element.setAttribute(attribute, color);
             element.removeAttribute(referenceAttribute);
         }
     }
@@ -3050,7 +3055,7 @@
                 uiElementCache.set(id, found);
             }
             if (!found) throw new Error(`Missing required DOM element: ${id}`);
-            return /** @type {DomElementMap[K]} */ (/** @type {Element} */ (found));
+            return /** @type {DomElementMap[K]} */ (found);
         };
         return findElement;
     })();
@@ -5549,14 +5554,16 @@
             })) };
             camelTransformCache.set(camelGroup, cached);
         }
-        /** @type {Element} */ (cached.body).setAttribute('transform', `translate(0 ${bodyBob})`);
+        if (!cached.body) throw new Error('Missing camel body.');
+        cached.body.setAttribute('transform', `translate(0 ${bodyBob})`);
         if (!cached.king) {
             cached.king = camelGroup.querySelector(CAMEL_KING_SELECTOR);
             cached.head = camelGroup.querySelector(CAMEL_KING_HEAD_SELECTOR);
         }
         if (cached.king) {
             cached.king.setAttribute('transform', `rotate(${KING_SWAY_DEGREES * Math.sin(2 * Math.PI * phase)} 0 -24)`);
-            /** @type {Element} */ (cached.head).setAttribute('transform', `rotate(${KING_HEAD_SWAY_DEGREES * Math.sin(timeSeconds * KING_HEAD_SWAY_RATE + camelIndex)} 0 -44)`);
+            if (!cached.head) throw new Error('Missing king head.');
+            cached.head.setAttribute('transform', `rotate(${KING_HEAD_SWAY_DEGREES * Math.sin(timeSeconds * KING_HEAD_SWAY_RATE + camelIndex)} 0 -44)`);
         }
         const baseGround = calculateCaravanGroundY(sceneX);
         for (const { leg, j, front, phase: legPhase } of cached.legs) {
@@ -10226,7 +10233,8 @@
             sourceSvg.setAttribute('height', String(height * rasterScale));
             sourceSvg.setAttribute('viewBox', `${sceneX} ${sceneY} ${width} ${height}`);
             const svgDefinitions = document.createElementNS(ns, 'defs');
-            const clonedLayer = /** @type {SVGGraphicsElement} */ (originalLayer.cloneNode(true));
+            const clonedLayer = originalLayer.cloneNode(true);
+            if (!(clonedLayer instanceof SVGGraphicsElement)) throw new Error('Invalid bitmap source clone.');
             sourceSvg.append(svgDefinitions, clonedLayer);
             const seenIds = new Set([...clonedLayer.querySelectorAll('[id]')].map(element => element.id));
             // Track visited reference IDs before descending to terminate cyclic SVG references.
