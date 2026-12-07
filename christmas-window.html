@@ -1338,9 +1338,14 @@
         }
     }
     svgFormattingWhitespace.forEach(node => node.remove());
-    const APP_VERSION = '1.48.0';
+    const APP_VERSION = '1.48.2';
     // Dynamic randomness: native by default; opt in with ?seed=123 before loading.
     // Fixed artwork streams retain their independent seeds.
+    /**
+     * Creates an independent deterministic unsigned 32-bit random stream.
+     * @param {number} seed - Initial seed, coerced to uint32.
+     * @returns {RandomSource} Stateful random generator.
+     */
     function createSeededRandom(seed) {
         let state = seed >>> 0;
         return function nextSeededRandom() {
@@ -1348,6 +1353,11 @@
             return randomSeedToUnitInterval(state);
         };
     }
+    /**
+     * Selects native randomness unless a valid unsigned 32-bit seed is supplied.
+     * @param {string|null} seedText - Raw URL query parameter.
+     * @returns {RandomSource} Selected random generator.
+     */
     function selectRandomSource(seedText) {
         if (seedText === null || !/^\d+$/.test(seedText)) return Math.random;
         const seed = Number(seedText);
@@ -1374,6 +1384,36 @@
         SHEEP: 'sheep',
         STAR: 'star'
     });
+    // SECTION: Shared JSDoc contracts
+    // Types describe existing runtime shapes; they do not allocate objects.
+    // Use English descriptions, explicit units, and nullable/optional fields only
+    // where supported by the implementation. Prefer inferred types for trivial locals.
+    // Keep literal unions derived from their runtime constants (single source of truth).
+    /** @typedef {typeof ACTOR_TYPE[keyof typeof ACTOR_TYPE]} ActorType */
+    /**
+     * Scene-space position in SVG user units.
+     * @typedef {Object} Point2D
+     * @property {number} x - Horizontal coordinate.
+     * @property {number} y - Vertical coordinate.
+     */
+    /**
+     * Initial actor placement; scale and direction are dimensionless.
+     * @typedef {Point2D & {scale: number, direction: number}} ActorPlacement
+     */
+    /**
+     * Source region and raster resolution multiplier for a static SVG layer.
+     * @typedef {Object} BitmapSourceRegion
+     * @property {number} sceneX - Left edge in scene units.
+     * @property {number} sceneY - Top edge in scene units.
+     * @property {number} width - Region width in scene units.
+     * @property {number} height - Region height in scene units.
+     * @property {number} rasterScale - Raster pixels per scene unit.
+     */
+    /**
+     * Cache request region using the caller's coordinate names.
+     * @typedef {Point2D & {width: number, height: number, scale: number}} BitmapCacheRegion
+     */
+    /** @typedef {() => number} RandomSource - Returns a value in [0, 1). */
     // Central artwork palette, grouped by scene responsibility.
     // Keep independent paint roles separate even when their values match.
     // Gradient stops are ordered from the first SVG stop to the last.
@@ -2903,21 +2943,48 @@
         };
     }
     // Mathematical helpers: preserve operation order to avoid rounding changes.
+    /**
+     * Angle in degrees.
+     * @param {number} angleRadians - Angle in radians.
+     * @returns {number} Angle in degrees.
+     */
     function radiansToDegrees(angleRadians) {
         return angleRadians * 180 / Math.PI;
     }
+    /**
+     * Angle in radians.
+     * @param {number} angleDegrees - Angle in degrees.
+     * @returns {number} Angle in radians.
+     */
     function degreesToRadians(angleDegrees) {
         return angleDegrees * Math.PI / 180;
     }
+    /**
+     * Constrains a value to the supplied bounds.
+     * @param {number} value - Input value.
+     * @param {number} minimum - Lower bound.
+     * @param {number} maximum - Upper bound.
+     * @returns {number} Bounded value.
+     */
     function clamp(value, minimum, maximum) {
         return Math.max(minimum, Math.min(maximum, value));
     }
     // The gait uses a precomputed conversion factor, unlike radiansToDegrees.
     const DEGREES_PER_RADIAN = 180 / Math.PI;
     // Advance a deterministic 32-bit random stream without sharing its state.
+    /**
+     * Next unsigned 32-bit seed.
+     * @param {number} seed - Current unsigned 32-bit seed.
+     * @returns {number} Next unsigned 32-bit seed.
+     */
     function advanceRandomSeed(seed) {
         return (Math.imul(seed, 1664525) + 1013904223) >>> 0;
     }
+    /**
+     * Value in [0, 1).
+     * @param {number} seed - Unsigned 32-bit seed.
+     * @returns {number} Value in [0, 1).
+     */
     function randomSeedToUnitInterval(seed) {
         return seed / 4294967296;
     }
@@ -4535,14 +4602,17 @@
     });
 
     // SECTION: Actor construction and scene state
-    function createActor(actorType, { x, y, scale, direction }, parent) {
+    /**
+     * Constructs an actor and its initial SVG pose resources.
+     */
+    function createActor(/** @type {ActorType} */ actorType, /** @type {ActorPlacement} */ { x, y, scale, direction }, parent) {
         const root = createSvgElement('g', {
             stroke: COLORS.fallbackFigures.actorOutline,
             'stroke-width': 3,
             'stroke-linejoin': 'round'
         }, parent);
         const context = createActorContext(root);
-        ([ACTOR_TYPE.DONKEY, ACTOR_TYPE.OX, ACTOR_TYPE.SHEEP].includes(actorType) ? createAnimalFigure : createHumanFigure)(context, actorType);
+        ((/** @type {ActorType[]} */ ([ACTOR_TYPE.DONKEY, ACTOR_TYPE.OX, ACTOR_TYPE.SHEEP])).includes(actorType) ? createAnimalFigure : createHumanFigure)(context, actorType);
         if (actorType === ACTOR_TYPE.SHEEP) {
             const palettes = [[COLORS.fallbackFigures.sheepLegLightA, COLORS.fallbackFigures.sheepLegDarkA], [COLORS.fallbackFigures.sheepLegLightB, COLORS.fallbackFigures.sheepLegDarkB], [COLORS.fallbackFigures.sheepLegLightC, COLORS.fallbackFigures.sheepLegDarkC]];
             const colors = palettes[Math.floor(nextSceneRandom() * palettes.length)];
@@ -6374,14 +6444,14 @@
             a.travel += step;
         }
     }
-    for (const [role, actorType, x, y, scale, direction] of [
+    for (const [role, actorType, x, y, scale, direction] of /** @type {[string, ActorType, number, number, number, number][] } */ ([
         ['donkey', ACTOR_TYPE.DONKEY, 327, 965, .80, 1],
         ['ox', ACTOR_TYPE.OX, 714, 1005, .82, -1],
         ['mary', ACTOR_TYPE.MARY, 437, 994, .98, 1],
         ['joseph', ACTOR_TYPE.JOSEPH, 635, 978, 1.02, -1],
         ['infant', ACTOR_TYPE.INFANT, 535, 1025, .67, 1],
         ['restingLamb', ACTOR_TYPE.SHEEP, 355, 1040, .72, 1]
-    ]) {
+    ])) {
         const actor = createActor(actorType, { x, y, scale, direction }, $(DOM_ID.HOLY_FAMILY_LAYER));
         nativityActors[role] = actor;
         stationaryActors.push(actor);
@@ -8906,7 +8976,7 @@
         let bitmapCacheGeneration = 0;
         // SUBSECTION: Optional static bitmap cache
         // Cache only static layers, preserving their original paint order.
-        function createBitmapSource(originalLayer, { sceneX, sceneY, width, height, rasterScale }) {
+        function createBitmapSource(originalLayer, /** @type {BitmapSourceRegion} */ { sceneX, sceneY, width, height, rasterScale }) {
             const sourceSvg = document.createElementNS(ns, 'svg');
             sourceSvg.setAttribute('xmlns', ns);
             sourceSvg.setAttribute('width', String(width * rasterScale));
@@ -8950,7 +9020,7 @@
             }
             bitmapCacheEntries.length = 0;
         }
-        async function cacheBitmapLayer(original, { x, y, width, height, scale }, requestGeneration) {
+        async function cacheBitmapLayer(original, /** @type {BitmapCacheRegion} */ { x, y, width, height, scale }, requestGeneration) {
             const sourceImage = new Image();
             const canvas = document.createElement('canvas');
             let sourceUrl = null;
@@ -9597,6 +9667,7 @@
     const sampledRoadRoute = (() => {
         const path = $(DOM_ID.MAIN_ROAD_SURFACE);
         const len = path.getTotalLength();
+        /** @type {Point2D[]} */
         const points = [];
         for (let i = 0; i <= Math.ceil(len / 3); i++) {
             const p = path.getPointAtLength(len * i / Math.ceil(len / 3));
@@ -9605,6 +9676,11 @@
         return points.reverse();
     })();
     // Scene-space X maps to the painted road Y; outside the route use its endpoints.
+    /**
+     * Interpolated road height in scene units.
+     * @param {number} sceneX - Horizontal position in scene units.
+     * @returns {number} Interpolated road height in scene units.
+     */
     function calculateRoadYAtSceneX(sceneX) {
         const routePoints = sampledRoadRoute;
         if (sceneX <= routePoints[0].x) {
