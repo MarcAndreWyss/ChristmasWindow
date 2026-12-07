@@ -1338,7 +1338,7 @@
         }
     }
     svgFormattingWhitespace.forEach(node => node.remove());
-    const APP_VERSION = '1.48.6.1';
+    const APP_VERSION = '1.48.7';
     // Dynamic randomness: native by default; opt in with ?seed=123 before loading.
     // Fixed artwork streams retain their independent seeds.
     /**
@@ -5446,6 +5446,14 @@
 
     // SECTION: Bethlehem architecture and window lights
     /** @param {string} [stroke] - SVG stroke paint. */
+    /**
+     * Appends a landscape path in scene coordinates.
+     * @param {string} pathData - SVG path commands in the destination coordinate system.
+     * @param {string} fill - SVG fill paint.
+     * @param {string} [stroke] - SVG stroke paint.
+     * @param {number} [strokeWidth] - Stroke width in SVG user units.
+     * @returns {SVGPathElement}
+     */
     function createTownPath(pathData, fill, stroke = COLORS.landscape.defaultOutline, strokeWidth = 3) {
         return createSvgElement(
             'path',
@@ -5503,11 +5511,24 @@
     const distantRoadSurface = createTownPath(road, COLORS.landscape.roadSurface, 'none', 0);
     // Irregular hillside settlement with registered, animated window lights.
     let cityRandomSeed = 13291;
+    /**
+     * Advances the independent decorative random stream.
+     * @returns {number}
+     */
     function nextCityRandom() {
         cityRandomSeed = advanceRandomSeed(cityRandomSeed);
         return randomSeedToUnitInterval(cityRandomSeed);
     }
     const cityDefs = createSvgElement('defs', {}, town);
+    /**
+     * Appends a rounded architectural path.
+     * @param {Element} parent - Destination SVG container.
+     * @param {string} pathData - SVG path commands in the destination coordinate system.
+     * @param {string} fill - SVG fill paint.
+     * @param {string} [stroke] - SVG stroke paint.
+     * @param {number} [strokeWidth] - Stroke width in SVG user units.
+     * @returns {SVGPathElement}
+     */
     function createCityPath(parent, pathData, fill, stroke = 'none', strokeWidth = 1) {
         return createSvgElement(
             'path',
@@ -5522,6 +5543,14 @@
             parent
         );
     }
+    /**
+     * Paints deterministic masonry inside a facade clip; advances the city random stream.
+     * @param {Element} parentGroup - Destination SVG container.
+     * @param {string} textureId - Unique clip identifier.
+     * @param {string} outlinePath - Facade outline in scene coordinates.
+     * @param {{x:number,y:number,width:number,height:number,colors:string[]}} options - Scene-space bounds and masonry palette.
+     * @returns {void}
+     */
     function createMasonryTexture(parentGroup, textureId, outlinePath, { x, y, width, height, colors }) {
         const clip = createSvgElement('clipPath', { id: textureId }, cityDefs);
         createCityPath(clip, outlinePath, COLORS.shared.clipMaskWhite);
@@ -5545,6 +5574,12 @@
             }
         }
     }
+    /**
+     * Creates a window recess, registers its light and paints its sill.
+     * @param {Element} parentGroup - Destination SVG container.
+     * @param {{x:number,y:number,width:number,height:number,isArched:boolean}} options - Window centre and dimensions in scene units; arch flag.
+     * @returns {void}
+     */
     function createCityWindow(parentGroup, { x, y, width, height, isArched }) {
         const d = isArched ? `M${x - width / 2} ${y + height / 2}v-${height * .65}q${width / 2} -${height * .7} ${width} 0v${height * .65}Z` : `M${x - width / 2} ${y - height / 2}h${width}v${height}h-${width}Z`;
         createCityPath(parentGroup, d, COLORS.town.windowRecess, COLORS.town.windowFrame, 1.3);
@@ -5555,6 +5590,11 @@
         windowLamp.town = true;
         createCityPath(parentGroup, `M ${x - width / 2 - 1} ${y + height / 2 + 1} h ${width + 2}`, 'none', COLORS.town.windowSill, 1.5);
     }
+    /**
+     * Paints a house and its windows in scene coordinates.
+     * @param {{x:number,y:number,width:number,height:number,houseIndex:number,roof:string,windows:CityWindowDescription[]}} options - Facade origin, dimensions, painter index, roof style and windows.
+     * @returns {void}
+     */
     function createCityHouse({ x, y, width, height, houseIndex, roof, windows }) {
         const g = createSvgElement('g', {}, town);
         // Each house sits on a shallow stone platform, with a darker retaining face.
@@ -5654,9 +5694,19 @@
             createCityPath(g, `M ${dx - 7} ${y} v -15 q 7 -12 14 0 v 15 Z`, COLORS.town.doorRecess, COLORS.town.doorFrame, 1);
         }
     }
+    /** @typedef {[number, number, number, number, boolean]} CityWindowDescription */
+    /**
+     * Describes a window relative to its facade.
+     * @param {number} relativeX - Horizontal fraction of facade width.
+     * @param {number} relativeY - Vertical fraction of facade height.
+     * @param {number} width - Window width in scene units.
+     * @param {number} height - Window height in scene units.
+     * @param {boolean} [isArched] - Whether the window has an arched top.
+     * @returns {CityWindowDescription}
+     */
     const describeCityWindow = (relativeX, relativeY, width, height, isArched = true) => [relativeX, relativeY, width, height, isArched];
     // Back-to-front painter order, with gaps and overlapping terraces.
-    [
+    /** @type {[number, number, number, number, string, CityWindowDescription[]][]} */ ([
         [1280, 460, 62, 72, 'flat', [describeCityWindow(.3, .35, 8, 12), describeCityWindow(.73, .52, 7, 9, false)]],
         [1340, 445, 83, 91, 'terrace', [describeCityWindow(.25, .31, 10, 15), describeCityWindow(.7, .42, 9, 13)]],
         [1430, 438, 55, 88, 'dome', [describeCityWindow(.5, .38, 11, 17)]],
@@ -5671,7 +5721,7 @@
         [1620, 548, 57, 58, 'flat', [describeCityWindow(.3, .34, 9, 13), describeCityWindow(.73, .46, 7, 10)]],
         [1288, 550, 51, 48, 'flat', [describeCityWindow(.5, .35, 8, 11)]],
         [1500, 548, 49, 43, 'flat', [describeCityWindow(.5, .36, 8, 11)]]
-    ].forEach(([x, y, w, h, r, ws], i) => createCityHouse({ x, y, width: w, height: h, houseIndex: i, roof: r, windows: ws }));
+    ]).forEach(([x, y, w, h, r, ws], i) => createCityHouse({ x, y, width: w, height: h, houseIndex: i, roof: r, windows: ws }));
     const townWallGroup = createSvgElement('g', {}, town);
     const townWallOutline = `M 1175 535
         Q 1210 530 1240 535
@@ -7204,10 +7254,23 @@
     const stableRoofGroup = $(DOM_ID.STABLE_ROOF_LAYER);
     // Local deterministic random stream: does not change the actors' random behaviour.
     let timberRandomSeed = 130;
+    /**
+     * Advances the independent decorative random stream.
+     * @returns {number}
+     */
     function nextTimberRandom() {
         timberRandomSeed = advanceRandomSeed(timberRandomSeed);
         return randomSeedToUnitInterval(timberRandomSeed);
     }
+    /**
+     * Appends a timber detail in the parent coordinate system.
+     * @param {Element} parentGroup - Destination SVG container.
+     * @param {string} pathData - SVG path commands.
+     * @param {string} strokeColor - Stroke paint.
+     * @param {number} [strokeWidth] - Stroke width in local SVG units.
+     * @param {number} [opacity] - Dimensionless opacity from zero to one.
+     * @returns {SVGPathElement}
+     */
     function drawTimberLine(parentGroup, pathData, strokeColor, strokeWidth = 1, opacity = 1) {
         return createSvgElement(
             'path',
@@ -7312,6 +7375,15 @@
         });
     }
     // Curved, tapered, individually weathered trunks.
+    /**
+     * Paints a curved, tapered beam and advances the timber random stream.
+     * @param {number} x1 - Endpoint coordinate in scene units.
+     * @param {number} y1 - Endpoint coordinate in scene units.
+     * @param {number} x2 - Endpoint coordinate in scene units.
+     * @param {number} y2 - Endpoint coordinate in scene units.
+     * @param {number} width - Nominal beam width in scene units.
+     * @returns {void}
+     */
     function drawTimber(x1, y1, x2, y2, width) {
         const dx = x2 - x1;
         const dy = y2 - y1;
@@ -7322,8 +7394,11 @@
         const bend = (nextTimberRandom() - .5) * Math.min(42, L * .19);
         const phase = nextTimberRandom() * 6.28;
         const taper = .12 + nextTimberRandom() * .24;
+        /** @param {number} t */
         const center = t => bend * Math.sin(Math.PI * t) + width * .12 * Math.sin(t * 7 + phase) * Math.sin(Math.PI * t);
+        /** @param {number} t */
         const half = t => width * .5 * (1 + taper * (.5 - t) + .12 * Math.sin(t * 13 + phase));
+        /** @param {number} t @param {number} o */
         const formatTimberPoint = (t, o) => [x1 + dx * t + nx * (center(t) + o), y1 + dy * t + ny * (center(t) + o)].map(v => v.toFixed(1)).join(' ');
         const edge = (side, rev = false) => Array.from({ length: 25 }, (_, i) => {
             const t = (rev ? 24 - i : i) / 24;
@@ -7394,6 +7469,7 @@
         const nextRandom = () => ((seed = advanceRandomSeed(seed)) / 4294967296);
         for (const side of [-1, 1]) {
             const span = side === 1 ? 349 : 339;
+            /** @param {number} t @param {number} v */
             const calculateRoofPoint = (t, v) => [535 + side * span * t - side * 7 * (1 - t), 265 + 278 * t + 10 * Math.sin(t * 3.1) + v];
             const edge = (v, reverse = false) => Array.from({ length: 35 }, (_, i) => {
                 const t = (reverse ? 34 - i : i) / 34;
@@ -8497,6 +8573,14 @@
             },
             g
         );
+        /**
+         * Paints a tree using local geometry positioned in scene coordinates.
+         * @param {Element} parent - Destination SVG container.
+         * @param {number} x - Horizontal scene coordinate in SVG user units.
+         * @param {number} y - Vertical scene coordinate in SVG user units.
+         * @param {number} scale - Dimensionless local scale.
+         * @returns {void}
+         */
         function tree(parent, x, y, scale) {
             const treeGroup = createSvgElement('g', { transform: `translate(${x} ${y}) scale(${scale})` }, parent);
             const leanSeed = Math.sin(x * 1.73);
@@ -8573,6 +8657,14 @@
             masses.forEach((d, i) => createSvgElement('path', { d, fill: pal[i], opacity: i === 0 ? 1 : .85 }, crown));
             marks.forEach((d, i) => line(crown, d, [COLORS.vegetation.crownMarkLight, COLORS.vegetation.crownMarkGreen, COLORS.vegetation.crownMarkDark][i], .85, .55));
         }
+        /**
+         * Paints a tuft using local geometry positioned in scene coordinates.
+         * @param {Element} parent - Destination SVG container.
+         * @param {number} x - Horizontal scene coordinate in SVG user units.
+         * @param {number} y - Vertical scene coordinate in SVG user units.
+         * @param {number} scale - Dimensionless local scale.
+         * @returns {void}
+         */
         function tuft(parent, x, y, scale) {
             const tuftGroup = createSvgElement('g', { transform: `translate(${x} ${y}) scale(${scale})` }, parent);
             const grassPaths = ['', '', ''];
@@ -8584,6 +8676,14 @@
             }
             grassPaths.forEach((d, i) => line(tuftGroup, d, [COLORS.vegetation.grassOchre, COLORS.vegetation.grassOlive, COLORS.vegetation.grassGreen][i], 1.15, .78));
         }
+        /**
+         * Paints a rock using local geometry positioned in scene coordinates.
+         * @param {Element} parent - Destination SVG container.
+         * @param {number} x - Horizontal scene coordinate in SVG user units.
+         * @param {number} y - Vertical scene coordinate in SVG user units.
+         * @param {number} scale - Dimensionless local scale.
+         * @returns {void}
+         */
         function rock(parent, x, y, scale) {
             const rockGroup = createSvgElement('g', { transform: `translate(${x} ${y}) scale(${scale})` }, parent);
             createSvgElement('ellipse', {
@@ -8606,15 +8706,15 @@
             );
             line(rockGroup, 'M -8 -6 L -2 -8 5 -6', COLORS.vegetation.rockHighlight, 1.2, .7);
         }
-        [
+        /** @type {[number, number, number][]} */ ([
             [1080, 655, .43],
             [1140, 650, .34],
             [1685, 646, .48],
             [1760, 688, .37],
             [915, 710, .32],
             [215, 730, .4]
-        ].forEach(v => tree(distant, ...v));
-        [[1110, 1003, .78], [1660, 973, .93], [1700, 1035, .65], [215, 1010, .55]].forEach(v => tree(ground, ...v));
+        ]).forEach(v => tree(distant, ...v));
+        /** @type {[number, number, number][]} */ ([[1110, 1003, .78], [1660, 973, .93], [1700, 1035, .65], [215, 1010, .55]]).forEach(v => tree(ground, ...v));
         for (let i = 0; i < 125; i++) {
             const x = 190 + nextRandom() * 1540;
             const y = 915 + nextRandom() * 155;
@@ -8659,11 +8759,18 @@
         const far = distantRoadSurface;
         let seed = 413;
         const nextRandom = () => ((seed = advanceRandomSeed(seed)) / 4294967296);
+        /** @param {number} n - Coordinate in scene units. */
         const formatCoordinate = n => n.toFixed(2);
         const defs = createSvgElement('defs', {}, svg);
         const colors = [COLORS.terrainRoad.groundTextureOlive, COLORS.terrainRoad.groundTextureSand, COLORS.terrainRoad.groundTextureGreen, COLORS.terrainRoad.groundTextureOchre];
         const terrain = $(DOM_ID.TERRAIN_LAYER);
         const surfaces = [...terrain.children, ...svg.children].filter(n => n.tagName.toLowerCase() === 'path' && [COLORS.terrainRoad.rollingGround, COLORS.terrainRoad.lowerGround, COLORS.terrainRoad.foregroundGround].includes(n.getAttribute('fill')));
+        /**
+         * Paints ground lighting and grain in the clipped terrain group.
+         * @param {Element} g - Destination SVG container.
+         * @param {string} id - Base identifier for the gradient.
+         * @returns {void}
+         */
         function drawGroundLightAndGrain(g, id) {
             const grad = createSvgElement('radialGradient', { id: id + 'G' }, defs);
             createSvgElement('stop', {
@@ -8712,6 +8819,11 @@
             ));
         }
 
+        /**
+         * Paints clipped ground cover. Advances the terrain random stream.
+         * @param {Element} g - Destination SVG container.
+         * @returns {void}
+         */
         function drawGroundCover(g) {
             // Low ground cover: broad translucent masses with short, clustered leaves.
             const coverColors = [COLORS.terrainRoad.groundCoverDarkGreen, COLORS.terrainRoad.groundCoverOlive, COLORS.terrainRoad.groundCoverSage, COLORS.terrainRoad.groundCoverDry, COLORS.terrainRoad.groundCoverDeepGreen];
@@ -8771,6 +8883,11 @@
             leaves.forEach((d, i) => createSvgElement('path', { d, fill: coverColors[i], opacity: .68 }, g));
         }
 
+        /**
+         * Paints clustered vegetation. Advances the terrain random stream.
+         * @param {Element} g - Destination SVG container.
+         * @returns {void}
+         */
         function drawVegetationIslands(g) {
             // Larger painterly vegetation islands; perspective follows ground depth.
             const palette = [COLORS.terrainRoad.grassTextureOlive, COLORS.terrainRoad.grassTextureDry, COLORS.terrainRoad.grassTextureDark, COLORS.terrainRoad.grassTextureGreen, COLORS.terrainRoad.grassTextureSand, COLORS.terrainRoad.grassTextureDeepGreen];
@@ -8860,6 +8977,11 @@
             }, g));
         }
 
+        /**
+         * Paints foreground tufts. Advances the terrain random stream.
+         * @param {Element} g - Destination SVG container.
+         * @returns {void}
+         */
         function drawForegroundTufts(g) {
             for (let i = 0; i < 22; i++) {
                 const x = 190 + nextRandom() * 1540;
@@ -8894,6 +9016,13 @@
             }
         }
 
+        /**
+         * Paints clipped road grain using the path bounds.
+         * @param {SVGPathElement} p - Original road geometry.
+         * @param {boolean} near - Whether this is the foreground road.
+         * @param {Element} tex - Destination SVG container.
+         * @returns {void}
+         */
         function drawRoadGrain(p, near, tex) {
             const bb = p.getBBox();
             const marks = ['', '', '', ''];
@@ -8932,6 +9061,13 @@
             ));
         }
 
+        /**
+         * Paints sparse vegetation along sampled road edges.
+         * @param {number[][][]} edges - Arrays of scene-space coordinate pairs.
+         * @param {boolean} near - Whether this is the foreground road.
+         * @param {Element} g - Destination SVG container.
+         * @returns {void}
+         */
         function drawRoadVerge(edges, near, g) {
             // Sparse irregular clusters, not a continuous fringe.
             const patches = ['', '', ''];
@@ -8991,16 +9127,23 @@
             drawVegetationIslands(g);
             drawForegroundTufts(g);
         });
+        /**
+         * Samples road geometry and paints its replacement surface and verge.
+         * @param {SVGPathElement} p - Original road geometry, retained for route sampling.
+         * @param {boolean} near - Whether this is the foreground road.
+         * @returns {void}
+         */
         function drawRoadSurface(p, near) {
             const g = createSvgElement('g', {
                 ...(near ? { id: 'mainRoadVergeLayer' } : { id: 'distantRoadVergeLayer' }),
                 'pointer-events': 'none',
                 'data-bitmap-cache': 'road'
-            }, p.parentNode);
+            }, /** @type {Element} */ (p.parentNode));
             p.parentNode.insertBefore(g, p.nextSibling);
             const len = p.getTotalLength();
             const sides = near ? [-1, 1] : [1];
             const edges = [];
+            /** @param {number} t */
             const noise = t => Math.sin(t * .075) * 3.8 + Math.sin(t * .031 + 1) * 5.8 + Math.sin(t * .19) * 1.9;
             for (const side of sides) {
                 const pts = [];
@@ -9016,6 +9159,7 @@
                 }
                 edges.push(pts);
             }
+            /** @param {number[][]} pts */
             const pathOf = pts => pts.map((a, i) => (i ? 'L' : 'M') + formatCoordinate(a[0]) + ' ' + formatCoordinate(a[1])).join(' ');
             const shape = near ? pathOf(edges[0].concat(edges[1].slice().reverse())) + 'Z' : pathOf(edges[0]) + 'Z';
             p.setAttribute('opacity', '0'); // original geometry retained for route sampling
@@ -9050,6 +9194,7 @@
         const defs = createSvgElement('defs', {}, svg);
         let seed = 417;
         const nextRandom = () => ((seed = advanceRandomSeed(seed)) / 4294967296);
+        /** @param {number} n - Coordinate in scene units. */
         const formatCoordinate = n => n.toFixed(2);
         const hills = [...svg.children].filter(n => n.tagName.toLowerCase() === 'path' && [COLORS.hillGradients.distantRidgeBase, COLORS.hillGradients.middleRidgeBase, COLORS.hillGradients.nearRidgeBase, COLORS.hillGradients.foregroundBase].includes(n.getAttribute('fill')));
         hills.forEach((p, i) => {
@@ -9376,11 +9521,23 @@
     const stableFloorGroup = createSvgElement('g', { id: 'stableFloorLayer', 'pointer-events': 'none' }, $(DOM_ID.WINDOW_SVG));
     $(DOM_ID.WINDOW_SVG).insertBefore(stableFloorGroup, $(DOM_ID.STABLE_STRAW_LAYER));
     let floorRandomSeed = 34127;
+    /**
+     * Advances the independent decorative random stream.
+     * @returns {number}
+     */
     function nextFloorRandom() {
         floorRandomSeed = advanceRandomSeed(floorRandomSeed);
         return randomSeedToUnitInterval(floorRandomSeed);
     }
-    /** @param {Element} [parent] - Destination SVG container. */
+    /**
+     * Appends a floor or prop detail in the destination coordinate system.
+     * @param {string} pathData - SVG path commands in the destination coordinate system.
+     * @param {string} fill - SVG fill paint.
+     * @param {string} [stroke] - SVG stroke paint.
+     * @param {number} [strokeWidth] - Stroke width in SVG user units.
+     * @param {Element} [parent] - Destination SVG container.
+     * @returns {SVGPathElement}
+     */
     function drawFloorPath(pathData, fill, stroke = 'none', strokeWidth = 1, parent = stableFloorGroup) {
         return createSvgElement(
             'path',
@@ -9455,10 +9612,21 @@
     $(DOM_ID.WINDOW_SVG).insertBefore(stablePropsGroup, $(DOM_ID.ILLUMINATED_DUST_LAYER));
     // Hand-drawn earthenware and woven basket, static batched textures.
     let propRandomSeed = 397;
+    /**
+     * Advances the independent decorative random stream.
+     * @returns {number}
+     */
     function nextPropRandom() {
         propRandomSeed = advanceRandomSeed(propRandomSeed);
         return randomSeedToUnitInterval(propRandomSeed);
     }
+    /**
+     * Paints an earthenware vessel using local geometry.
+     * @param {number} x - Horizontal scene coordinate in SVG user units.
+     * @param {number} y - Vertical scene coordinate in SVG user units.
+     * @param {number} scale - Dimensionless local scale.
+     * @returns {void}
+     */
     function createJar(x, y, scale) {
         const jarGroup = createSvgElement('g', { transform: `translate(${x} ${y}) scale(${scale})` }, stablePropsGroup);
         createSvgElement('ellipse', {
