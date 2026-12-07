@@ -1350,7 +1350,7 @@
         }
     }
     svgFormattingWhitespace.forEach(node => node.remove());
-    const APP_VERSION = '1.48.14.3';
+    const APP_VERSION = '1.48.14.3.1';
     // SUBSECTION: Internationalization — presentation only, never CSV or SVG geometry.
     let uiLocale = {language: 'en', decimalSeparator: '.'};
     const GERMAN_MESSAGES = Object.freeze({
@@ -2873,6 +2873,22 @@
     const CLOUD_WRAP_DISTANCE = 2400;
     const CLOUD_START_OFFSET = 250;
     const CLOUD_WARMTH_RADIUS = 300;
+    // Preserve the original artistic cycle approximation and scene geometry.
+    const SKY_CYCLE_RADIANS_APPROX = 6.283;
+    const CLOUD_WARMTH_CENTER_X = 535;
+    const CLOUD_WARMTH_CENTER_Y = 154;
+    const CLOUD_VISIBILITY_MARGIN = 20;
+    const HIGH_CLOUD_SHAPE_COUNT = 2;
+    const TREE_CROWN_PIVOT_Y = 42;
+    const DUST_DEPTH_OFFSET = 3;
+    const DUST_PARTICLE_OPACITY_BASE = .32;
+    const DUST_PARTICLE_OPACITY_GAIN = .28;
+    const DUST_PARTICLE_BOTTOM_FADE_GAIN = 12;
+    const DUST_PARTICLE_TOP_FADE_GAIN = 5;
+    const DUST_PARTICLE_LOW_HEIGHT_THRESHOLD = .28;
+    const DUST_PARTICLE_HIGH_HEIGHT_THRESHOLD = .67;
+    const DUST_RIBBON_OPACITY_BASE = .22;
+    const DUST_RIBBON_OPACITY_STEP = .06;
     const FOG_SWAY_DISTANCE = 65;
     const FOG_CYCLE_SECONDS = 620;
     const SKY_STAR_MIN_OPACITY = .08;
@@ -5443,7 +5459,7 @@
         skyStars.push({
             node,
             period: 5 + nextSceneRandom() * 15,
-            phase: nextSceneRandom() * 6.283,
+            phase: nextSceneRandom() * SKY_CYCLE_RADIANS_APPROX,
             base: .20 + nextSceneRandom() * .60
         });
     }
@@ -5507,7 +5523,7 @@
                 r: 1.8,
                 fill: COLORS.stars.constellationStar
             }, $(DOM_ID.CONSTELLATION_LAYER));
-            skyStars.push({ node, period: 9 + nextSceneRandom() * 11, phase: nextSceneRandom() * 6.283, base: .8 });
+            skyStars.push({ node, period: 9 + nextSceneRandom() * 11, phase: nextSceneRandom() * SKY_CYCLE_RADIANS_APPROX, base: .8 });
         }
     }
     /** @type {WeakMap<SVGGraphicsElement, DOMRect>} */
@@ -5530,36 +5546,36 @@
             const offsets = [(simulationClock.timeSeconds * HIGH_CLOUD_SPEED + windState.cloudDrift * HIGH_CLOUD_WIND_FACTOR) % CLOUD_WRAP_DISTANCE - CLOUD_START_OFFSET, (simulationClock.timeSeconds * LOW_CLOUD_SPEED + windState.cloudDrift * LOW_CLOUD_WIND_FACTOR) % CLOUD_WRAP_DISTANCE - CLOUD_START_OFFSET];
             $(DOM_ID.HIGH_CLOUD_LAYER).setAttribute('transform', `translate(${offsets[0]} 0)`);
             $(DOM_ID.LOW_CLOUD_LAYER).setAttribute('transform', `translate(${offsets[1]} 0)`);
-            cloudBoundingBoxes = cloudShapes.map((p, i) => {
-                let b = cloudBoundsCache.get(p);
-                if (!b) {
-                    b = p.getBBox();
-                    if (b.width > 0) {
-                        cloudBoundsCache.set(p, b);
+            cloudBoundingBoxes = cloudShapes.map((cloudShape, cloudIndex) => {
+                let bounds = cloudBoundsCache.get(cloudShape);
+                if (!bounds) {
+                    bounds = cloudShape.getBBox();
+                    if (bounds.width > 0) {
+                        cloudBoundsCache.set(cloudShape, bounds);
                     }
                 }
-                const x = b.x + offsets[i < 2 ? 0 : 1];
-                const warmth = Math.max(0, 1 - Math.hypot(x + b.width / 2 - 535, b.y + b.height / 2 - 154) / CLOUD_WARMTH_RADIUS);
-                if ($(DOM_ID.CLOUDS).checked && isWithinVisibleBounds(x + b.width / 2, b.width / 2 + 20)) {
-                    p.setAttribute('fill', `rgb(${Math.round(COLORS.cloudLighting.redBase + COLORS.cloudLighting.redWarmth * warmth)},${Math.round(COLORS.cloudLighting.greenBase + COLORS.cloudLighting.greenWarmth * warmth)},${Math.round(COLORS.cloudLighting.blueBase - COLORS.cloudLighting.blueWarmth * warmth)})`);
+                const cloudX = bounds.x + offsets[cloudIndex < HIGH_CLOUD_SHAPE_COUNT ? 0 : 1];
+                const warmth = Math.max(0, 1 - Math.hypot(cloudX + bounds.width / 2 - CLOUD_WARMTH_CENTER_X, bounds.y + bounds.height / 2 - CLOUD_WARMTH_CENTER_Y) / CLOUD_WARMTH_RADIUS);
+                if ($(DOM_ID.CLOUDS).checked && isWithinVisibleBounds(cloudX + bounds.width / 2, bounds.width / 2 + CLOUD_VISIBILITY_MARGIN)) {
+                    cloudShape.setAttribute('fill', `rgb(${Math.round(COLORS.cloudLighting.redBase + COLORS.cloudLighting.redWarmth * warmth)},${Math.round(COLORS.cloudLighting.greenBase + COLORS.cloudLighting.greenWarmth * warmth)},${Math.round(COLORS.cloudLighting.blueBase - COLORS.cloudLighting.blueWarmth * warmth)})`);
                 }
-                return { x, y: b.y, w: b.width, h: b.height };
+                return { x: cloudX, y: bounds.y, w: bounds.width, h: bounds.height };
             });
-            $(DOM_ID.FOG_LAYER).setAttribute('transform', `translate(${FOG_SWAY_DISTANCE * Math.sin(simulationClock.timeSeconds * 6.283 / FOG_CYCLE_SECONDS)} 0)`);
+            $(DOM_ID.FOG_LAYER).setAttribute('transform', `translate(${FOG_SWAY_DISTANCE * Math.sin(simulationClock.timeSeconds * SKY_CYCLE_RADIANS_APPROX / FOG_CYCLE_SECONDS)} 0)`);
             $(DOM_ID.FOG_LAYER).style.display = $(DOM_ID.CLOUDS).checked ? '' : 'none';
         }
         if (starUpdateDue) {
-            for (let a of skyStars) {
-                let x = a.x ?? (a.x = Number(a.node.getAttribute('cx')));
-                let y = a.y ?? (a.y = Number(a.node.getAttribute('cy')));
+            for (let star of skyStars) {
+                const starX = star.x ?? (star.x = Number(star.node.getAttribute('cx')));
+                const starY = star.y ?? (star.y = Number(star.node.getAttribute('cy')));
                 let cloudCoverage = 0;
                 if ($(DOM_ID.CLOUDS).checked) {
-                    for (let b of cloudBoundingBoxes) {
-                        const normalizedEllipseDistanceSquared = ((x - b.x - b.w / 2) / (b.w / 2)) ** 2 + ((y - b.y - b.h / 2) / (b.h / 2)) ** 2;
+                    for (let cloudBounds of cloudBoundingBoxes) {
+                        const normalizedEllipseDistanceSquared = ((starX - cloudBounds.x - cloudBounds.w / 2) / (cloudBounds.w / 2)) ** 2 + ((starY - cloudBounds.y - cloudBounds.h / 2) / (cloudBounds.h / 2)) ** 2;
                         cloudCoverage = Math.max(cloudCoverage, Math.max(0, 1 - normalizedEllipseDistanceSquared));
                     }
                 }
-                a.node.setAttribute('opacity', String(Math.max(SKY_STAR_MIN_OPACITY, (a.base + SKY_STAR_TWINKLE_AMPLITUDE * Math.sin(simulationClock.timeSeconds * 6.283 / a.period + a.phase)) * (1 - SKY_STAR_CLOUD_DIMMING * cloudCoverage))));
+                star.node.setAttribute('opacity', String(Math.max(SKY_STAR_MIN_OPACITY, (star.base + SKY_STAR_TWINKLE_AMPLITUDE * Math.sin(simulationClock.timeSeconds * SKY_CYCLE_RADIANS_APPROX / star.period + star.phase)) * (1 - SKY_STAR_CLOUD_DIMMING * cloudCoverage))));
             }
         }
     }
@@ -10196,57 +10212,57 @@
                 return { x: parent.transform.baseVal.getItem(0).matrix.e };
             });
             const localWindStrength = getWindStrengthAtPosition(metadata.x);
-            setCachedWindTransform(treeCrown, `translate(0 -42) skewX(${-localWindStrength * TREE_WIND_MAX_SKEW_DEGREES}) translate(0 42)`);
+            setCachedWindTransform(treeCrown, `translate(0 ${-TREE_CROWN_PIVOT_Y}) skewX(${-localWindStrength * TREE_WIND_MAX_SKEW_DEGREES}) translate(0 ${TREE_CROWN_PIVOT_Y})`);
         }
         if (simulationClock.timeSeconds >= dustState.nextDustTimeSeconds && windStrength > DUST_TRIGGER_WIND_THRESHOLD) {
             startDustDevil();
         }
         const dustProgress = (simulationClock.timeSeconds - dustState.dustStartTimeSeconds) / dustState.dustDurationSeconds;
-        const active = $(DOM_ID.ENABLE_WIND).checked && dustProgress >= 0 && dustProgress < 1;
-        if (active !== dustState.isDustDevilVisible) {
-            dustState.isDustDevilVisible = active;
-            dustDevilGroup.setAttribute('display', active ? 'inline' : 'none');
+        const isDustActive = $(DOM_ID.ENABLE_WIND).checked && dustProgress >= 0 && dustProgress < 1;
+        if (isDustActive !== dustState.isDustDevilVisible) {
+            dustState.isDustDevilVisible = isDustActive;
+            dustDevilGroup.setAttribute('display', isDustActive ? 'inline' : 'none');
         }
-        if (active) {
+        if (isDustActive) {
             const ageSeconds = simulationClock.timeSeconds - dustState.dustStartTimeSeconds;
             const fade = Math.sin(Math.PI * dustProgress) ** DUST_DEVIL_FADE_EXPONENT;
             const growthFactor = dustProgress * DUST_DEVIL_GROWTH_GAIN;
             const shrinkFactor = (1 - dustProgress) * DUST_DEVIL_SHRINK_GAIN;
-            const height = DUST_DEVIL_MAX_HEIGHT * Math.min(1, growthFactor, shrinkFactor);
-            const x = dustState.dustDevilPositionX + dustProgress * DUST_DEVIL_TRAVEL_DISTANCE;
-            const y = calculateRoadYAtSceneX(x) + Math.sin(dustProgress * DUST_DEVIL_GROUND_SWAY_RATE) * DUST_DEVIL_GROUND_SWAY_DISTANCE;
+            const dustHeight = DUST_DEVIL_MAX_HEIGHT * Math.min(1, growthFactor, shrinkFactor);
+            const dustX = dustState.dustDevilPositionX + dustProgress * DUST_DEVIL_TRAVEL_DISTANCE;
+            const dustY = calculateRoadYAtSceneX(dustX) + Math.sin(dustProgress * DUST_DEVIL_GROUND_SWAY_RATE) * DUST_DEVIL_GROUND_SWAY_DISTANCE;
             /** Calculates lateral dust displacement from normalized height.
-             * @param {number} h
+             * @param {number} heightFraction
              */
-            const bend = h => h * (DUST_DEVIL_BEND_BASE + DUST_DEVIL_BEND_AMPLITUDE * Math.sin(ageSeconds * DUST_DEVIL_BEND_RATE + h * DUST_DEVIL_BEND_HEIGHT_PHASE));
+            const bend = heightFraction => heightFraction * (DUST_DEVIL_BEND_BASE + DUST_DEVIL_BEND_AMPLITUDE * Math.sin(ageSeconds * DUST_DEVIL_BEND_RATE + heightFraction * DUST_DEVIL_BEND_HEIGHT_PHASE));
             /** Calculates dust radius from normalized height.
-             * @param {number} h
+             * @param {number} heightFraction
              */
-            const radius = h => DUST_DEVIL_RADIUS_BASE + DUST_DEVIL_RADIUS_GAIN * h;
-            dustDevilBase.setAttribute('cx', String(x));
-            dustDevilBase.setAttribute('cy', String(y));
+            const radius = heightFraction => DUST_DEVIL_RADIUS_BASE + DUST_DEVIL_RADIUS_GAIN * heightFraction;
+            dustDevilBase.setAttribute('cx', String(dustX));
+            dustDevilBase.setAttribute('cy', String(dustY));
             dustDevilBase.setAttribute('opacity', String(fade * DUST_DEVIL_BASE_OPACITY));
             dustDevilParticles.forEach((particle, i) => {
-                const h = (i / DUST_DEVIL_PARTICLE_COUNT + ageSeconds * DUST_DEVIL_PARTICLE_RISE_RATE) % 1;
-                const a = ageSeconds * DUST_DEVIL_ROTATION_RATE + i * DUST_DEVIL_PARTICLE_PHASE_STEP + h * DUST_DEVIL_PARTICLE_HEIGHT_PHASE;
-                const depth = Math.cos(a);
-                particle.setAttribute('cx', (x + bend(h) + Math.sin(a) * radius(h)).toFixed(2));
-                particle.setAttribute('cy', (y - height * h + depth * 3).toFixed(2));
-                setCachedSvgAttribute(particle, 'fill', `url(#dustSandGradient_${h < .28 ? 0 : h < .67 ? 1 : 2})`);
+                const heightFraction = (i / DUST_DEVIL_PARTICLE_COUNT + ageSeconds * DUST_DEVIL_PARTICLE_RISE_RATE) % 1;
+                const rotationAngle = ageSeconds * DUST_DEVIL_ROTATION_RATE + i * DUST_DEVIL_PARTICLE_PHASE_STEP + heightFraction * DUST_DEVIL_PARTICLE_HEIGHT_PHASE;
+                const depth = Math.cos(rotationAngle);
+                particle.setAttribute('cx', (dustX + bend(heightFraction) + Math.sin(rotationAngle) * radius(heightFraction)).toFixed(2));
+                particle.setAttribute('cy', (dustY - dustHeight * heightFraction + depth * DUST_DEPTH_OFFSET).toFixed(2));
+                setCachedSvgAttribute(particle, 'fill', `url(#dustSandGradient_${heightFraction < DUST_PARTICLE_LOW_HEIGHT_THRESHOLD ? 0 : heightFraction < DUST_PARTICLE_HIGH_HEIGHT_THRESHOLD ? 1 : 2})`);
                 // Near-side particles are brighter; fade particles at both vertical ends.
-                const depthOpacity = .32 + .28 * (depth + 1) / 2;
-                const verticalOpacity = Math.min(1, h * 12, (1 - h) * 5);
+                const depthOpacity = DUST_PARTICLE_OPACITY_BASE + DUST_PARTICLE_OPACITY_GAIN * (depth + 1) / 2;
+                const verticalOpacity = Math.min(1, heightFraction * DUST_PARTICLE_BOTTOM_FADE_GAIN, (1 - heightFraction) * DUST_PARTICLE_TOP_FADE_GAIN);
                 particle.setAttribute('opacity', (fade * depthOpacity * verticalOpacity).toFixed(3));
             });
             dustDevilRibbons.forEach((ribbon, i) => {
-                let d = '';
+                let pathData = '';
                 for (let j = 0; j <= DUST_RIBBON_SEGMENTS; j++) {
-                    const h = j / DUST_RIBBON_SEGMENTS;
-                    const a = ageSeconds * DUST_DEVIL_ROTATION_RATE + i * DUST_DEVIL_RIBBON_PHASE_STEP + h * DUST_DEVIL_RIBBON_HEIGHT_PHASE;
-                    d += (j ? ' L' : 'M') + (x + bend(h) + Math.sin(a) * radius(h)).toFixed(1) + ' ' + (y - height * h + Math.cos(a) * 3).toFixed(1);
+                    const heightFraction = j / DUST_RIBBON_SEGMENTS;
+                    const rotationAngle = ageSeconds * DUST_DEVIL_ROTATION_RATE + i * DUST_DEVIL_RIBBON_PHASE_STEP + heightFraction * DUST_DEVIL_RIBBON_HEIGHT_PHASE;
+                    pathData += (j ? ' L' : 'M') + (dustX + bend(heightFraction) + Math.sin(rotationAngle) * radius(heightFraction)).toFixed(1) + ' ' + (dustY - dustHeight * heightFraction + Math.cos(rotationAngle) * DUST_DEPTH_OFFSET).toFixed(1);
                 }
-                ribbon.setAttribute('d', d);
-                ribbon.setAttribute('opacity', String(fade * (.22 + i * .06)));
+                ribbon.setAttribute('d', pathData);
+                ribbon.setAttribute('opacity', String(fade * (DUST_RIBBON_OPACITY_BASE + i * DUST_RIBBON_OPACITY_STEP)));
             });
         }
 
