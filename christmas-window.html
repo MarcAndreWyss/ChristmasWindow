@@ -1240,6 +1240,10 @@
     const DOM_ID = Object.freeze({
         ANGEL_LAYER: 'angelLayer',
         APPLICATION_VERSION: 'applicationVersion',
+        WORKSPACE_MAIN: 'windowMain',
+        WORKSPACE_NAVIGATION: 'workspaceNavigation',
+        WORKSPACE_SETTINGS: 'workspaceSettings',
+        WORKSPACE_DIAGNOSTICS: 'workspaceDiagnostics',
         BEAM_ON: 'beamOn',
         BETHLEHEM_LAYER: 'bethlehemLayer',
         BITMAP_CACHE_STATUS: 'bitmapCacheStatus',
@@ -1333,7 +1337,7 @@
         }
     }
     svgFormattingWhitespace.forEach(node => node.remove());
-    const APP_VERSION = '1.47.9.2';
+    const APP_VERSION = '1.47.9.3';
     // Dynamic randomness: native by default; opt in with ?seed=123 before loading.
     // Fixed artwork streams retain their independent seeds.
     function createSeededRandom(seed) {
@@ -9887,40 +9891,46 @@
     // after all subsystems exist, then schedule the first animation frame.
     // Workspace preferences are session-local by design; reload restores defaults.
     function bindWorkspaceControls() {
-        const workspace = document.querySelector('main');
-        const navigation = document.querySelector('.settings-navigation');
-        const settings = document.querySelector('.settings-workspace > aside:first-child');
-        const diagnostics = document.querySelector('.diagnostics-panel');
-        const links = Array.from(navigation.querySelectorAll('a'));
+        const workspace = $(DOM_ID.WORKSPACE_MAIN);
+        const navigation = $(DOM_ID.WORKSPACE_NAVIGATION);
+        const settings = $(DOM_ID.WORKSPACE_SETTINGS);
+        const diagnostics = $(DOM_ID.WORKSPACE_DIAGNOSTICS);
+        const panelElements = [navigation, settings, diagnostics];
+        // Resolve the HTML control relationships once, rather than querying on each click.
+        const panelControls = Array.from(document.querySelectorAll('.workspace-tools button')).map(button => ({
+            button,
+            panel: panelElements.find(panel => panel.id === button.getAttribute('aria-controls')),
+            hiddenClass: 'hide-' + button.getAttribute('data-panel')
+        }));
+        const settingsControl = panelControls.find(control => control.panel === settings);
         const sections = Array.from(settings.querySelectorAll('.settings-section'));
-        const panels = {navigation, settings, diagnostics};
-        function setPanelVisibility(name, visible) {
-            panels[name].toggleAttribute('hidden', !visible);
-            workspace.classList.toggle('hide-' + name, !visible);
-            document.querySelector('[data-panel="' + name + '"]').setAttribute('aria-pressed', String(visible));
+        const categories = Array.from(navigation.querySelectorAll('a')).map(link => {
+            const section = sections.find(item => '#' + item.id === link.getAttribute('href'));
+            return {link, section, heading: section?.querySelector('h2')};
+        });
+        // The hidden attribute is the visibility state; CSS and ARIA mirror it.
+        function setPanelVisibility(control, visible) {
+            control.panel.toggleAttribute('hidden', !visible);
+            workspace.classList.toggle(control.hiddenClass, !visible);
+            control.button.setAttribute('aria-pressed', String(visible));
         }
-        function selectCategory(link, moveFocus = false) {
-            const target = link.getAttribute('href');
-            links.forEach(item => item.setAttribute('aria-current', String(item === link)));
-            setPanelVisibility('settings', true);
-            sections.forEach(section => section.toggleAttribute('hidden', '#' + section.id !== target));
-            settings.scrollIntoView({block:'nearest'});
-            if (moveFocus) {
-                const heading = document.querySelector(target + ' h2');
-                if (heading instanceof HTMLElement) heading.focus({preventScroll:true});
+        function selectCategory(category, moveFocus = false) {
+            categories.forEach(item => item.link.setAttribute('aria-current', String(item === category)));
+            setPanelVisibility(settingsControl, true);
+            sections.forEach(section => section.toggleAttribute('hidden', section !== category.section));
+            settings.scrollIntoView({block: 'nearest'});
+            if (moveFocus && category.heading instanceof HTMLElement) {
+                category.heading.focus({preventScroll: true});
             }
         }
-        links.forEach(link => link.addEventListener('click', event => {
+        categories.forEach(category => category.link.addEventListener('click', event => {
             event.preventDefault();
-            selectCategory(link, true);
+            selectCategory(category, true);
         }));
-        document.querySelectorAll('.workspace-tools button').forEach(button => {
-            button.addEventListener('click', () => {
-                const name = button.getAttribute('data-panel');
-                setPanelVisibility(name, panels[name].hasAttribute('hidden'));
-            });
-        });
-        selectCategory(links[0]);
+        panelControls.forEach(control => control.button.addEventListener('click', () => {
+            setPanelVisibility(control, control.panel.hasAttribute('hidden'));
+        }));
+        selectCategory(categories[0]);
     }
     function initializeApplication() {
         const versionLabel = `V${APP_VERSION}`;
