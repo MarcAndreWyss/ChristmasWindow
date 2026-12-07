@@ -1341,7 +1341,7 @@
         }
     }
     svgFormattingWhitespace.forEach(node => node.remove());
-    const APP_VERSION = '1.48.11.3.4';
+    const APP_VERSION = '1.48.11.3.5';
     // Dynamic randomness: native by default; opt in with ?seed=123 before loading.
     // Fixed artwork streams retain their independent seeds.
     /**
@@ -3332,7 +3332,7 @@
      * @returns {void}
      */
     function drawSheepLeg(legRig, hipAngleRadians, kneeAngleRadians, footAngleRadians) {
-        const { x, y, upperLegLength: upperLegLength, lowerLegLength: lowerLegLength } = legRig;
+        const { x, y, upperLegLength, lowerLegLength } = legRig;
         const upperAngleRadians = hipAngleRadians;
         const lowerAngleRadians = hipAngleRadians + kneeAngleRadians;
         const hipPoint = [x, y];
@@ -3399,7 +3399,9 @@
             const phaseOffset = legRig.isAnimal ? ANIMAL_FOOTFALL_PHASES[legRig.legIndex] : legRig.legIndex * .5;
             const gaitPhase = (gaitCycle + phaseOffset) % 1;
             const stanceFraction = WALK_STANCE_FRACTION;
+            /** @type {number} */
             let footX;
+            /** @type {number} */
             let footLift;
             if (gaitPhase < stanceFraction) {
                 footX = strideLength * (.5 - gaitPhase / stanceFraction);
@@ -5198,6 +5200,7 @@
             skyStars.push({ node, period: 9 + nextSceneRandom() * 11, phase: nextSceneRandom() * 6.283, base: .8 });
         }
     }
+    /** @type {WeakMap<SVGGraphicsElement, DOMRect>} */
     const cloudBoundsCache = new WeakMap();
     const cloudShapes = [...$(DOM_ID.HIGH_CLOUD_LAYER).children, ...$(DOM_ID.LOW_CLOUD_LAYER).children].filter((element) => element instanceof SVGGraphicsElement);
     /**
@@ -5573,8 +5576,11 @@
             cached.head.setAttribute('transform', `rotate(${KING_HEAD_SWAY_DEGREES * Math.sin(timeSeconds * KING_HEAD_SWAY_RATE + camelIndex)} 0 -44)`);
         }
         const baseGround = calculateCaravanGroundY(sceneX);
-        for (const { leg, j, front, phase: legPhase } of cached.legs) {
+        for (const camelLeg of cached.legs) {
+            const { leg, j, front } = camelLeg;
+            const legPhase = camelLeg.phase;
             const gaitPhase = ((phase + legPhase) % 1 + 1) % 1;
+            /** @type {number} */
             let strideOffset;
             let footLift = 0;
             if (gaitPhase < stanceFraction) {
@@ -6687,7 +6693,7 @@
         const clipShape = createSvgElement('path', { d: '' }, clip);
         const neckTexture = createSvgElement('g', { 'clip-path': `url(#${clipId})` }, b);
         const neckShade = drawSheepPath(neckTexture, '', shade, 'none');
-        const neckCurls = Array.from({ length: 6 }, (_, j) => drawSheepPath(neckTexture, '', 'none', j % 3 === 0 ? COLORS.grazingSheep.neckCurlLight : shade, 1.2));
+        const neckCurls = Array.from({ length: 6 }, (/** @type {unknown} */ _, j) => drawSheepPath(neckTexture, '', 'none', j % 3 === 0 ? COLORS.grazingSheep.neckCurlLight : shade, 1.2));
         const h = createBodyPartGroup(context, 'head', 0, 0, rootGroup);
         // Three-quarter face: far ear behind skull, near ear overlapping temple.
         const e1 = createBodyPartGroup(context, 'ear1', 7, -13, h);
@@ -6881,7 +6887,7 @@
         const clipShape = createSvgElement('path', { d: '' }, clip);
         const neckTexture = createSvgElement('g', { 'clip-path': `url(#${clipId})` }, b);
         const neckShade = drawSheepPath(neckTexture, '', shade, 'none');
-        const neckCurls = Array.from({ length: 6 }, (_, j) => drawSheepPath(neckTexture, '', 'none', j % 3 === 0 ? COLORS.walkingSheep.neckCurlLight : shade, 1.2));
+        const neckCurls = Array.from({ length: 6 }, (/** @type {unknown} */ _, j) => drawSheepPath(neckTexture, '', 'none', j % 3 === 0 ? COLORS.walkingSheep.neckCurlLight : shade, 1.2));
         const mount = createSvgElement('g', { transform: 'translate(580 300) rotate(-8) scale(1.25)' }, rootGroup);
         const h = createBodyPartGroup(context, 'head', -10, 5, mount);
         // Three-quarter face: far ear behind skull, near ear overlapping temple.
@@ -7629,7 +7635,7 @@
         /** Formats a timber contour.
          * @param {number} side
          */
-        const edge = (side, rev = false) => Array.from({ length: 25 }, (_, i) => {
+        const edge = (side, rev = false) => Array.from({ length: 25 }, (/** @type {unknown} */ _, i) => {
             const t = (rev ? 24 - i : i) / 24;
             return formatTimberPoint(t, side * half(t) * (1 + .09 * Math.sin(i * 2.7 + phase)));
         }).join('L');
@@ -7703,7 +7709,7 @@
             /** Formats a roof contour.
              * @param {number} v
              */
-            const edge = (v, reverse = false) => Array.from({ length: 35 }, (_, i) => {
+            const edge = (v, reverse = false) => Array.from({ length: 35 }, (/** @type {unknown} */ _, i) => {
                 const t = (reverse ? 34 - i : i) / 34;
                 let [x, y] = calculateRoofPoint(t, v + Math.sin(i * 2.3) * 4 + Math.sin(i * .7) * 5);
                 return `${x.toFixed(1)} ${y.toFixed(1)}`;
@@ -9686,12 +9692,12 @@
         ry: 11,
         fill: 'url(#dustSandGradient_0)'
     }, dustDevilGroup);
-    const dustDevilParticles = Array.from({ length: DUST_DEVIL_PARTICLE_COUNT }, (_, i) => createSvgElement(
+    const dustDevilParticles = Array.from({ length: DUST_DEVIL_PARTICLE_COUNT }, (/** @type {unknown} */ _, i) => createSvgElement(
         'ellipse',
         { rx: (4 + i % 4) * 1.28, ry: (2 + i % 3) * 1.28, fill: 'url(#dustSandGradient_1)', opacity: 0 },
         dustDevilGroup
     ));
-    const dustDevilRibbons = Array.from({ length: 3 }, (_, i) => createSvgElement(
+    const dustDevilRibbons = Array.from({ length: 3 }, (/** @type {unknown} */ _, i) => createSvgElement(
         'path',
         {
             fill: 'none',
@@ -10303,7 +10309,9 @@
         async function cacheBitmapLayer(original, /** @type {BitmapCacheRegion} */ { x, y, width, height, scale }, requestGeneration) {
             const sourceImage = new Image();
             const canvas = document.createElement('canvas');
+            /** @type {string | null} */
             let sourceUrl = null;
+            /** @type {string | null} */
             let url = null;
             try {
                 sourceUrl = URL.createObjectURL(createBitmapSource(original, { sceneX: x, sceneY: y, width, height, rasterScale: scale }));
@@ -10860,7 +10868,7 @@
          */
         function getDashboardFpsHistory() {
             const count = Math.min(sampleRows.length, DASHBOARD_HISTORY_LIMIT);
-            return Array.from({length: count}, (_, index) => Number(sampleRows[(performanceRingHead + sampleRows.length - count + index) % sampleRows.length][PERFORMANCE_COLUMN.UPDATE_FPS]));
+            return Array.from({length: count}, (/** @type {unknown} */ _, index) => Number(sampleRows[(performanceRingHead + sampleRows.length - count + index) % sampleRows.length][PERFORMANCE_COLUMN.UPDATE_FPS]));
         }
         // Anchor the newest sample at the right edge; empty history draws only the grid.
         /**
@@ -10872,7 +10880,8 @@
         function renderDashboardChart(view, fpsHistory) {
             const {canvas, context, colors} = view;
             if (!context) return;
-            const {width: chartWidth, height: chartHeight} = canvas;
+            const chartWidth = canvas.width;
+            const chartHeight = canvas.height;
             const layout = CHART_LAYOUT;
             const plotLeft = layout.leftMarginPx;
             const plotRight = chartWidth - layout.rightMarginPx;
@@ -10928,7 +10937,7 @@
          * Exports the circular history in chronological order and releases its temporary URL.
          */
         function exportPerformanceCsv() {
-            const csv = [PERFORMANCE_CSV_HEADER, ...Array.from({ length: sampleRows.length }, (_, sampleIndex) => sampleRows[(performanceRingHead + sampleIndex) % sampleRows.length].join(','))].join('\n');
+            const csv = [PERFORMANCE_CSV_HEADER, ...Array.from({ length: sampleRows.length }, (/** @type {unknown} */ _, sampleIndex) => sampleRows[(performanceRingHead + sampleIndex) % sampleRows.length].join(','))].join('\n');
             const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv' }));
             const downloadLink = document.createElement('a');
             downloadLink.href = url;
@@ -11303,7 +11312,7 @@
 
     const caravanSystem = Object.freeze({
         updatePoses() {
-            Array.prototype.forEach.call($(DOM_ID.CARAVAN_LAYER).children, (camelGroup, camelIndex) => {
+            Array.prototype.forEach.call($(DOM_ID.CARAVAN_LAYER).children, (/** @type {Element} */ camelGroup, /** @type {number} */ camelIndex) => {
                 const pose = updateCaravanPose(simulationClock.timeSeconds, camelIndex);
                 const sceneX = pose.x;
                 const groundY = calculateCaravanGroundY(sceneX) + pose.lateral;
@@ -11313,7 +11322,7 @@
                     updateCamelGait(camelGroup, camelIndex, simulationClock.timeSeconds, scale, sceneX, pose.travel);
                     let packs = actorTransformCache.get(camelGroup);
                     if (!packs) {
-                        packs = Array.from(camelGroup.querySelectorAll(CAMEL_PACK_SELECTOR), packElement => ({ packElement, phaseRadians: Number(packElement.dataset.pack) }));
+                        packs = Array.from(camelGroup.querySelectorAll(CAMEL_PACK_SELECTOR), packElement => ({ packElement, phaseRadians: Number(packElement.getAttribute('data-pack') ?? undefined) }));
                         actorTransformCache.set(camelGroup, packs);
                     }
                     for (const { packElement, phaseRadians } of packs) {
