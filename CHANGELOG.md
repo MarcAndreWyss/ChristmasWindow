@@ -24,6 +24,15 @@ Repository layout and documentation consolidation.
 
 - Record pre-push security review and independent Gitleaks scan.
 
+## [V1.48.14.18](../../tree/v1.48.14.18)
+
+### Historical animation regression
+
+- Compare historical and current generic gait solver joint angles across two cycles.
+- Pin the current deformable sheep solver profile separately.
+- Document historical motion mappings and remaining validation gaps.
+- Preserve application behavior and historical reference files.
+
 ## [V1.48.14.17](../../tree/v1.48.14.17)
 
 ### Technical consolidation
