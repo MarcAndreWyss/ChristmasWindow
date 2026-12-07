@@ -22,7 +22,7 @@ Every version increment must include a corresponding English changelog entry doc
 
 ## Naming conventions
 
-Use `Christmas Window` as the overarching project name and `V<version>` alone for numbered changelog headings and human-readable version references. Use `Original prototype – Advent Window` and `Original prototype – Animation Lab` for the two unnumbered snapshots. Use historical project names only when discussing their historical role. If version labels collide, add a descriptive qualifier without changing the Git tag. Keep technical Git tags (for example `v1.48.14.14` and `animation-lab-v1.26`), link destinations, paths, identifiers and checksums unchanged. The repository is `ChristmasWindow`; the application is `christmas-window.html`. Use lowercase `v` in versioned release filenames. Preserve historical evidence in Git without rewriting commits.
+Use `Christmas Window` as the overarching project name and `V<version>` alone for numbered changelog headings and human-readable version references. Use historical project names only when discussing their historical role. If version labels collide, add a descriptive qualifier without changing the Git tag. Use lowercase `v` followed by the version number for Git tags (for example `v1.48.14.14` and `v1.26`). Preserve tag targets, paths, identifiers and checksums. The repository is `ChristmasWindow`; the application is `christmas-window.html`. Use lowercase `v` in versioned release filenames. Preserve historical evidence in Git without rewriting commits.
 
 ## Repository layout
 

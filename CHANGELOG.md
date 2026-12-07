@@ -2,7 +2,7 @@
 
 Source-level development history. Counts describe text changes, not verified runtime behavior. Original development dates are unknown. Git tags and trees are authoritative for historical snapshots.
 
-Version headings use version numbers only and link to the archived Git tags. Unnumbered prototypes retain descriptive labels. Source-level changes are not necessarily user-visible features.
+Version headings use version numbers only and link to the archived Git tags. Source-level changes are not necessarily user-visible features.
 
 ## Unreleased
 
@@ -24,10 +24,11 @@ Repository layout and documentation consolidation.
 
 - Record pre-push security review and independent Gitleaks scan.
 
-## V1.48.14.15
+## [V1.48.14.15](../../tree/v1.48.14.15)
 
 ### Documentation
 
+- Standardize historical tag names.
 - Correct the embedded source map, historical animation reference and validation guidance.
 - Align repository documentation and roadmap; remove redundant historical copies from the active tree.
 - Preserve runtime behavior except for the version identifier and its derived labels and export filename.
@@ -37,7 +38,7 @@ Repository layout and documentation consolidation.
 ### Version identifiers
 
 - Source SHA-256: `e7a595b9b5e00859c6338a8a7a5179ff9926cbf7b0478679d4db9b08a6183955`
-- Commit and tag: pending repository integration.
+- Release tag: `v1.48.14.15` (created after final validation).
 
 ## [V1.48.14.14](../../tree/v1.48.14.14)
 
@@ -3366,7 +3367,7 @@ Repository layout and documentation consolidation.
 - Source SHA-256: `c0b3b9a1bf17dd6700903e0e7407df7a089dd3e0ef592ff56af5cbd92dd0c285`
 - Commit: `ad165d20fc70bbabf73f4a5e2c27d79559b4d76d`
 
-## [V1.36.2](../../tree/animation-lab-v1.36.2)
+## [V1.36.2](../../tree/v1.36.2)
 
 ### Source changes
 
@@ -3377,7 +3378,7 @@ Repository layout and documentation consolidation.
 - Source SHA-256: `957df93f6a8c10bfd3d03292ae9d4ac823df0af3d47484aad293822fc9aa8fb2`
 - Commit: `d5c42c188afa50546a874f904a7bd25b5da595b6`
 
-## [V1.36.1](../../tree/animation-lab-v1.36.1)
+## [V1.36.1](../../tree/v1.36.1)
 
 ### Source changes
 
@@ -3388,7 +3389,7 @@ Repository layout and documentation consolidation.
 - Source SHA-256: `e8ef4330993a3f4afd0be9ca277ff9c6c52bca777d6af8bc4d8975a6bef4edd5`
 - Commit: `b3e75743a4793e28eeb5e503d246c7d739bf215b`
 
-## [V1.36](../../tree/animation-lab-v1.36)
+## [V1.36](../../tree/v1.36)
 
 ### Source changes
 
@@ -3401,7 +3402,7 @@ Repository layout and documentation consolidation.
 - Source SHA-256: `495206cff1238f0eb5adc119c9786fc8d3c6e329e215274505d9a100abbcd04e`
 - Commit: `e9c35fedbdca447ae5f23dd17e210d4d837a01cd`
 
-## [V1.35.8](../../tree/animation-lab-v1.35.8)
+## [V1.35.8](../../tree/v1.35.8)
 
 ### Source changes
 
@@ -3412,7 +3413,7 @@ Repository layout and documentation consolidation.
 - Source SHA-256: `84ead8cc5b814d060ff21ef7cd15e176a9b2c93d633124d4eb9ab38df686184f`
 - Commit: `5050054f293642c612371de7f850742b93ac21cd`
 
-## [V1.35.7](../../tree/animation-lab-v1.35.7)
+## [V1.35.7](../../tree/v1.35.7)
 
 ### Source changes
 
@@ -3423,7 +3424,7 @@ Repository layout and documentation consolidation.
 - Source SHA-256: `02c77883a62918157658f7bd60bb3c655ed3b06c796584909f800314e620c7e3`
 - Commit: `4736803b8edb90e043fc42ddec66f6a1914e4a06`
 
-## [V1.35.6](../../tree/animation-lab-v1.35.6)
+## [V1.35.6](../../tree/v1.35.6)
 
 ### Source changes
 
@@ -3435,7 +3436,7 @@ Repository layout and documentation consolidation.
 - Source SHA-256: `35b38082cd2ba8afc5724887818891247ca96474b46d5ca5fdcbef8a3f5a8cc4`
 - Commit: `f463f3ed06d01cce96b3d362ecb28f24a8225432`
 
-## [V1.35.5](../../tree/animation-lab-v1.35.5)
+## [V1.35.5](../../tree/v1.35.5)
 
 ### Source changes
 
@@ -3446,7 +3447,7 @@ Repository layout and documentation consolidation.
 - Source SHA-256: `5dc0ed05f8e5c311d471888734feadb26b9578739f9de079982db0cfcdc33ebc`
 - Commit: `96c432a0be901743a1d33010f2d34d79999e1bb1`
 
-## [V1.35.4](../../tree/animation-lab-v1.35.4)
+## [V1.35.4](../../tree/v1.35.4)
 
 ### Source changes
 
@@ -3457,7 +3458,7 @@ Repository layout and documentation consolidation.
 - Source SHA-256: `8de4a911f46800b47d9c47739963cb973a33f8fc14c2053bb67476b5a8022810`
 - Commit: `d5263b0f16f8c39d6734117db67cb4615042bb4c`
 
-## [V1.35.3](../../tree/animation-lab-v1.35.3)
+## [V1.35.3](../../tree/v1.35.3)
 
 ### Source changes
 
@@ -3468,7 +3469,7 @@ Repository layout and documentation consolidation.
 - Source SHA-256: `82684f14215bd28d29d4a24bca0ee55cc3ed95796f0f36755a577aaa5991431e`
 - Commit: `c1beeb7c52d8e6c7e23ad95f970a06bd3f8292a4`
 
-## [V1.35.2](../../tree/animation-lab-v1.35.2)
+## [V1.35.2](../../tree/v1.35.2)
 
 ### Source changes
 
@@ -3480,7 +3481,7 @@ Repository layout and documentation consolidation.
 - Source SHA-256: `2694aab08b67a719bfee71ecc300922613df215c8018990bd0b9821588b51680`
 - Commit: `48de829adf5accb0672d06416ad4bb5e4981fcd8`
 
-## [V1.35.1](../../tree/animation-lab-v1.35.1)
+## [V1.35.1](../../tree/v1.35.1)
 
 ### Source changes
 
@@ -3492,7 +3493,7 @@ Repository layout and documentation consolidation.
 - Source SHA-256: `687452326500d65e56d96dc094fc7377737e8a8b3123dfe11a6855e8df7e77d7`
 - Commit: `c86ba1a03a4fa15a30752ffdba58183994807760`
 
-## [V1.35](../../tree/animation-lab-v1.35)
+## [V1.35](../../tree/v1.35)
 
 ### Source changes
 
@@ -3505,7 +3506,7 @@ Repository layout and documentation consolidation.
 - Source SHA-256: `070e3b672b56aa4d8628c6bbc1d01b0bff8739113258d522e2d3c39e97ab5b9c`
 - Commit: `07f207a6c95632ad50fc00c9c762ff6f0e08c037`
 
-## [V1.34.6](../../tree/animation-lab-v1.34.6)
+## [V1.34.6](../../tree/v1.34.6)
 
 ### Source changes
 
@@ -3517,7 +3518,7 @@ Repository layout and documentation consolidation.
 - Source SHA-256: `6df0c77238969da68c497495aca181c40e25a9ad65de8b7f3b708b0d2d2e4150`
 - Commit: `8ac01bd5e0f3b11c549fdf92b3fdbc08ef573e38`
 
-## [V1.34.5](../../tree/animation-lab-v1.34.5)
+## [V1.34.5](../../tree/v1.34.5)
 
 ### Source changes
 
@@ -3528,7 +3529,7 @@ Repository layout and documentation consolidation.
 - Source SHA-256: `7ce5b0a8116a44fa3c627313f96173a9dea096f3e7a0e1e217d23142cc1b014e`
 - Commit: `55bdca28c4c04fca836bf2144403fbd377b4f6ad`
 
-## [V1.34.4](../../tree/animation-lab-v1.34.4)
+## [V1.34.4](../../tree/v1.34.4)
 
 ### Source changes
 
@@ -3539,7 +3540,7 @@ Repository layout and documentation consolidation.
 - Source SHA-256: `1cf9d9b7567d5e8753385770cf703f22a020bdc53a16ef8cd9630304c99e0a02`
 - Commit: `3c698b5f50b6fecfaebee822777d82bbde7b356e`
 
-## [V1.34.3](../../tree/animation-lab-v1.34.3)
+## [V1.34.3](../../tree/v1.34.3)
 
 ### Source changes
 
@@ -3552,7 +3553,7 @@ Repository layout and documentation consolidation.
 - Source SHA-256: `113c3951d807df6926693798d855ef83e44b503c6f8e47faa0240eedc092c4e9`
 - Commit: `6588babb0e5fc2c92b15daf87328af17da1c669a`
 
-## [V1.34.2](../../tree/animation-lab-v1.34.2)
+## [V1.34.2](../../tree/v1.34.2)
 
 ### Source changes
 
@@ -3563,7 +3564,7 @@ Repository layout and documentation consolidation.
 - Source SHA-256: `66d51234204fd9c75738c5574e4798136379066be6f0bbeafd4f88555a5ac504`
 - Commit: `b753c6a2f27f6d4311e30933003d3e3cc220f7f9`
 
-## [V1.34.1](../../tree/animation-lab-v1.34.1)
+## [V1.34.1](../../tree/v1.34.1)
 
 ### Source changes
 
@@ -3575,7 +3576,7 @@ Repository layout and documentation consolidation.
 - Source SHA-256: `2dd3798476bf5499d8a9253705141407eabaf8c99b0e322ee667c983162bd0b5`
 - Commit: `68275a6a4904f6d370dc0734d1fa81b4ef5f62ac`
 
-## [V1.34](../../tree/animation-lab-v1.34)
+## [V1.34](../../tree/v1.34)
 
 ### Source changes
 
@@ -3588,7 +3589,7 @@ Repository layout and documentation consolidation.
 - Source SHA-256: `fc0c6f2f296c9baae8424095f211f8dd16950d5b8e4c4265e77b4bedcdaeb40d`
 - Commit: `97ee4eb3644584e15982a1520fe560f48d9f5699`
 
-## [V1.33.1](../../tree/animation-lab-v1.33.1)
+## [V1.33.1](../../tree/v1.33.1)
 
 ### Source changes
 
@@ -3600,7 +3601,7 @@ Repository layout and documentation consolidation.
 - Source SHA-256: `cc8afb4770cee664f4e491115715e0c1d9ae618d061dae74b79969bcc639af89`
 - Commit: `7783943f13fc732dbcf89f0f9fe69d371cee1340`
 
-## [V1.33](../../tree/animation-lab-v1.33)
+## [V1.33](../../tree/v1.33)
 
 ### Source changes
 
@@ -3613,7 +3614,7 @@ Repository layout and documentation consolidation.
 - Source SHA-256: `5c5522500d71db2aeb1566fa6955abd8db46193b8eaf70a23ae134ffbe966cac`
 - Commit: `9c810dd07f6b5799f722a7a75785a0ee2e9c9774`
 
-## [V1.32](../../tree/animation-lab-v1.32)
+## [V1.32](../../tree/v1.32)
 
 ### Source changes
 
@@ -3626,7 +3627,7 @@ Repository layout and documentation consolidation.
 - Source SHA-256: `1a6ffd3c63e1f88c9d8ce1a58b4df8fd8ed342959cdca80f814a2aeaf5e9966f`
 - Commit: `09e9b98af7c9d73f37f8dfa7fce87e150839e224`
 
-## [V1.31](../../tree/animation-lab-v1.31)
+## [V1.31](../../tree/v1.31)
 
 ### Source changes
 
@@ -3638,7 +3639,7 @@ Repository layout and documentation consolidation.
 - Source SHA-256: `450c7ba1aa9907f4af84b04aa8cf30935e9685337da33445771fe1b50e29674b`
 - Commit: `8346037438dad3c5d4fe979cfd575b453c6303a4`
 
-## [V1.30.1](../../tree/animation-lab-v1.30.1)
+## [V1.30.1](../../tree/v1.30.1)
 
 ### Source changes
 
@@ -3650,7 +3651,7 @@ Repository layout and documentation consolidation.
 - Source SHA-256: `030466b2edc2ff400d6c6d9861ec99f1c15b53be7630cc8951f6ab12a4871636`
 - Commit: `869100dc0833ee8921892c4c15cbc228ac265c00`
 
-## [V1.30](../../tree/animation-lab-v1.30)
+## [V1.30](../../tree/v1.30)
 
 ### Source changes
 
@@ -3662,7 +3663,7 @@ Repository layout and documentation consolidation.
 - Source SHA-256: `38c586e3d7f61284734f7dc75af134b4ee423964c77f25ca0d61cc95c0e3f48d`
 - Commit: `e0677abb219bee947453afa30f08072a3feac2ae`
 
-## [V1.29](../../tree/animation-lab-v1.29)
+## [V1.29](../../tree/v1.29)
 
 ### Source changes
 
@@ -3675,7 +3676,7 @@ Repository layout and documentation consolidation.
 - Source SHA-256: `a20655c02659c87b3465368ba33d365082e2d7ef7187abceacf8846d2c277868`
 - Commit: `66ef00d4f6fd05a9ef11ecc15562f8aa24da7a25`
 
-## [V1.28](../../tree/animation-lab-v1.28)
+## [V1.28](../../tree/v1.28)
 
 ### Source changes
 
@@ -3688,7 +3689,7 @@ Repository layout and documentation consolidation.
 - Source SHA-256: `b8cbea2965d44a56d8f14453a5b37b4c770c5ded097c869ff6215b71ef4af07d`
 - Commit: `b023b939d9dfe1ce5da9ef4baac5a73a10168b40`
 
-## [V1.26](../../tree/animation-lab-v1.26)
+## [V1.26](../../tree/v1.26)
 
 ### Source changes
 
@@ -3701,7 +3702,7 @@ Repository layout and documentation consolidation.
 - Source SHA-256: `4c93c9970f4ae43970da3050dbd4a0753ccec91d7487baca0ebf4202bdadc18c`
 - Commit: `388648d2a5965ec2c33b618f9c03be45ec36dab5`
 
-## [V1.25](../../tree/animation-lab-v1.25)
+## [V1.25](../../tree/v1.25)
 
 ### Source changes
 
@@ -3713,7 +3714,7 @@ Repository layout and documentation consolidation.
 - Source SHA-256: `00b15baac51e8909a0ef073e2282fba617320de2bf35d29c5d5b9e4e6768e55b`
 - Commit: `b72b0b8cc9e50df6862a80467465aa7fd6c75c05`
 
-## [V1.24](../../tree/animation-lab-v1.24)
+## [V1.24](../../tree/v1.24)
 
 ### Source changes
 
@@ -3725,7 +3726,7 @@ Repository layout and documentation consolidation.
 - Source SHA-256: `c71648f404a4e796993d9631d8e090bdb9c9ea16491f0718602202cfd37ae965`
 - Commit: `d3f689757e35536a8e1b7de04728af9ed45f5da5`
 
-## [V1.23](../../tree/animation-lab-v1.23)
+## [V1.23](../../tree/v1.23)
 
 ### Source changes
 
@@ -3737,7 +3738,7 @@ Repository layout and documentation consolidation.
 - Source SHA-256: `2222fba33ab36a270bdf3ee839de2c4188360afa1a1cb99d00066862437f30fb`
 - Commit: `954994859ea0a3c3a31edfc14884f2807a39835e`
 
-## [V1.22](../../tree/animation-lab-v1.22)
+## [V1.22](../../tree/v1.22)
 
 ### Source changes
 
@@ -3749,7 +3750,7 @@ Repository layout and documentation consolidation.
 - Source SHA-256: `00adb686e1ae3de200e7aa77e9554fd55b9a6d5c42f66257d4eb8963a222f265`
 - Commit: `9d00b6a4e3ebdf6e8549c13256044a855d819f2b`
 
-## [V1.21](../../tree/animation-lab-v1.21)
+## [V1.21](../../tree/v1.21)
 
 ### Source changes
 
@@ -3761,7 +3762,7 @@ Repository layout and documentation consolidation.
 - Source SHA-256: `030a6b6fa54dfcf01c61d76bd132dc57e6732cf788c03e3c908038dcae3a7831`
 - Commit: `6922c9b1616dfa1df10976e1bcbfb1193c93ea7c`
 
-## [V1.20](../../tree/animation-lab-v1.20)
+## [V1.20](../../tree/v1.20)
 
 ### Source changes
 
@@ -3774,7 +3775,7 @@ Repository layout and documentation consolidation.
 - Source SHA-256: `61f9dd680a4b58121652925c570866e1687732f57a7b1ebe8d7a046dd35b059f`
 - Commit: `290acf3806dc79e953388e6aac3a762f883043d7`
 
-## [V1.19](../../tree/animation-lab-v1.19)
+## [V1.19](../../tree/v1.19)
 
 ### Source changes
 
@@ -3786,7 +3787,7 @@ Repository layout and documentation consolidation.
 - Source SHA-256: `72f9b4c3242aa890fa526fe3419533b2cfc5d2dba5b73f0b310fd4f1340a2c20`
 - Commit: `25e99914982712169755bcb7e44745b350928e6c`
 
-## [V1.18](../../tree/animation-lab-v1.18)
+## [V1.18](../../tree/v1.18)
 
 ### Source changes
 
@@ -3798,7 +3799,7 @@ Repository layout and documentation consolidation.
 - Source SHA-256: `77732351dbd049516d0ca2587290b5f54cf66bf5b18f457b1770446a651cd416`
 - Commit: `dfb893a4e02dedf04b943fc8f4cac489e133f1fd`
 
-## [V1.17](../../tree/animation-lab-v1.17)
+## [V1.17](../../tree/v1.17)
 
 ### Source changes
 
@@ -3809,7 +3810,7 @@ Repository layout and documentation consolidation.
 - Source SHA-256: `e39db0286884cf6e784b2b0ec0299977c05654a77f385c938c65a4702be5ec03`
 - Commit: `145964e2d3dcf1b2dcd59885e1c0c76824749d40`
 
-## [V1.16](../../tree/animation-lab-v1.16)
+## [V1.16](../../tree/v1.16)
 
 ### Source changes
 
@@ -3821,7 +3822,7 @@ Repository layout and documentation consolidation.
 - Source SHA-256: `faeebb77440cd7b2e15beed32c5fd43181990937d2c0244ad666b8296472b81e`
 - Commit: `4e7a8b31dff40ee6a176f19b07cb4c696705f8ca`
 
-## [V1.15](../../tree/animation-lab-v1.15)
+## [V1.15](../../tree/v1.15)
 
 ### Source changes
 
@@ -3833,7 +3834,7 @@ Repository layout and documentation consolidation.
 - Source SHA-256: `f6b84fabd0ecc49d6950fd8948e5f8eb5cb6c0a31f36ca7442e657e25cdff00c`
 - Commit: `9662efd5f586ae46e35798444996273d1c64df13`
 
-## [V1.14](../../tree/animation-lab-v1.14)
+## [V1.14](../../tree/v1.14)
 
 ### Source changes
 
@@ -3846,7 +3847,7 @@ Repository layout and documentation consolidation.
 - Source SHA-256: `b533dc2ecd84bc41f2b84ffede400ff987a53b57ab8cb819bc4b7473efc568c6`
 - Commit: `0daaba542ae02e87e81a3bc71e066cca62a24978`
 
-## [V1.13](../../tree/animation-lab-v1.13)
+## [V1.13](../../tree/v1.13)
 
 ### Source changes
 
@@ -3859,7 +3860,7 @@ Repository layout and documentation consolidation.
 - Source SHA-256: `75f11f079d93c7edddebe0c9c7d23f1f49c1c07912b6bcfa02c3166ea5a36baf`
 - Commit: `313761edcf4f7a4bc1785251114cdd2b95b1209f`
 
-## [V1.12](../../tree/animation-lab-v1.12)
+## [V1.12](../../tree/v1.12)
 
 ### Source changes
 
@@ -3872,7 +3873,7 @@ Repository layout and documentation consolidation.
 - Source SHA-256: `be89cd10d1577026964fa70ffdcc926b1afd430ce85ed5d8d02abf4dfb2e9cd1`
 - Commit: `5f950b770e08de617a3c36d84c6c5decfe459bc1`
 
-## [V1.11](../../tree/animation-lab-v1.11)
+## [V1.11](../../tree/v1.11)
 
 ### Source changes
 
@@ -3885,7 +3886,7 @@ Repository layout and documentation consolidation.
 - Source SHA-256: `8fd8261ca00d4bd8185c6c4fac224d48f9fe9ad2bdb7daab99ede4c91b0b070f`
 - Commit: `f32a98d406eb360eba5726a7ba24ba306a39f1a4`
 
-## [V1.10](../../tree/animation-lab-v1.10)
+## [V1.10](../../tree/v1.10)
 
 ### Source changes
 
@@ -3898,7 +3899,7 @@ Repository layout and documentation consolidation.
 - Source SHA-256: `abc56c15c7bfa2df06c65a216b958a143ad63d423a167cdb8523e4da8ef01882`
 - Commit: `a22484439bc6c85df60ba876f086cdd611450fb4`
 
-## [V1.9](../../tree/animation-lab-v1.9)
+## [V1.9](../../tree/v1.9)
 
 ### Source changes
 
@@ -3910,7 +3911,7 @@ Repository layout and documentation consolidation.
 - Source SHA-256: `1436b5879129f8bfc04116223651a0f5af2747062109f9327623abb8bdda12b1`
 - Commit: `48ac023611f5fb54142a1cb5fd2bb8c5b519bc03`
 
-## [V1.8](../../tree/animation-lab-v1.8)
+## [V1.8](../../tree/v1.8)
 
 ### Source changes
 
@@ -3923,7 +3924,7 @@ Repository layout and documentation consolidation.
 - Source SHA-256: `4a0aebfdbc8a145cd8b541a0374fe09587c5c0cd847f8962884807f51c815b0b`
 - Commit: `f03f905e171ed9ebc55c0009108ef02e2539a49d`
 
-## [V1.7](../../tree/animation-lab-v1.7)
+## [V1.7](../../tree/v1.7)
 
 ### Source changes
 
@@ -3936,7 +3937,7 @@ Repository layout and documentation consolidation.
 - Source SHA-256: `b59c1395b42c074e1ce1ca804b860944931cbd47e89d5634c0c986222f162ef4`
 - Commit: `825dc6724e4c4403de57e211a558c62ad2cc0f7a`
 
-## [V1.6](../../tree/animation-lab-v1.6)
+## [V1.6](../../tree/v1.6)
 
 ### Source changes
 
@@ -3948,7 +3949,7 @@ Repository layout and documentation consolidation.
 - Source SHA-256: `e4a8bc3d91f6120748b4c0dbd805aeeb0db7c1722a979ed335d1476641433b87`
 - Commit: `aa73c0cb04d05b3efc610cdc8e54854e5ac94319`
 
-## [V1.5](../../tree/animation-lab-v1.5)
+## [V1.5](../../tree/v1.5)
 
 ### Source changes
 
@@ -3961,7 +3962,7 @@ Repository layout and documentation consolidation.
 - Source SHA-256: `2e7fa25e7c2ee240ed3fa777d6b2e14a4127db92231d14fd5ea4c20bc2ae10e7`
 - Commit: `3ab90d6243871a8a89884dccdacbeb6a38873669`
 
-## [V1.4](../../tree/animation-lab-v1.4)
+## [V1.4](../../tree/v1.4)
 
 ### Source changes
 
@@ -3974,7 +3975,7 @@ Repository layout and documentation consolidation.
 - Source SHA-256: `ad4c4caf44bc3a21210ad562aaa5c8b7c31ae8bb677221e72f6f5990317b110d`
 - Commit: `eed62e76819e0c517c988b704ffa682e10eba486`
 
-## [V1.3](../../tree/animation-lab-v1.3)
+## [V1.3](../../tree/v1.3)
 
 ### Source changes
 
@@ -3987,7 +3988,7 @@ Repository layout and documentation consolidation.
 - Source SHA-256: `669c20508da440a21c0b7770f86422c75f53fbc667b550e707ba1050729de1bd`
 - Commit: `b9369d041dc7b0e22b7d74a0bd635c4be9878d93`
 
-## [V1.2](../../tree/animation-lab-v1.2)
+## [V1.2](../../tree/v1.2)
 
 ### Source changes
 
@@ -3999,7 +4000,7 @@ Repository layout and documentation consolidation.
 - Source SHA-256: `4c4ed2890bde2a6788d3dc2fddddb9b50e5aec0cc6b667ef4a5bfc545118e169`
 - Commit: `641c2be6cbfd152e7a0d1245a56f5ec374379540`
 
-## [V1.1](../../tree/animation-lab-v1.1)
+## [V1.1](../../tree/v1.1)
 
 ### Source changes
 
@@ -4012,11 +4013,12 @@ Repository layout and documentation consolidation.
 - Source SHA-256: `8e2691bcd39f6d37ab985e12e09e4076f5e35e7009837e6c12772f6f01134ce8`
 - Commit: `1b490d1c9063d88520db6d80c00778d59d42a018`
 
-## [Original prototype – Animation Lab](../../tree/original-animation-lab)
+## [V1.0](../../tree/v1.0)
+
+Original Animation Lab prototype.
 
 ### Source changes
 
-- Compared with Original prototype – Advent Window: 5 added/replacement and 1 removed/replaced source lines.
 - Added functions: `animal`, `build`, `choices`, `circle`, `el`, `ellipse`, `g`, `human`, `move`, `path`.
 - Removed functions: `glow`.
 - Changed function declarations: `frame`.
@@ -4026,14 +4028,3 @@ Repository layout and documentation consolidation.
 - Source SHA-256: `68213ea6e25463da25c35e9086e6af5b37f430ca1df362c3ee343e6187a205a3`
 - Commit: `bb616dd610d6e1f141a33cb24bedfa6e3965dcec`
 
-## [Original prototype – Advent Window](../../tree/original-advent-window)
-
-### Source changes
-
-- Compared with the empty repository: 1 added/replacement and 0 removed/replaced source lines.
-- Added functions: `frame`, `glow`.
-
-### Version identifiers
-
-- Source SHA-256: `60e690df69fa6abffd9e0fc6b7ebc9b676632e519305b8d76c8e2e9030b78f03`
-- Commit: `f142d1f6d2746c82946ddbfae1ceaf20787d39d9`
