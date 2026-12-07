@@ -9,7 +9,7 @@ py -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
 .\.venv\Scripts\python.exe -m playwright install chromium
 npm install -g typescript@5.8.3
-.\.venv\Scripts\python.exe run_all_tests.py
+.\.venv\Scripts\python.exe tests/run_all_tests.py
 ```
 
 On Linux/macOS use `python3` and `.venv/bin/python`. Optionally set `CHROMIUM_PATH` to an existing Chromium executable. `CW_APP` and `CW_REF` override file paths. `CW_PERF_SECONDS` controls measurement duration (default 10 seconds; e.g. 7200 for extended testing). Do not use Python `-O`, because tests use assertions.
@@ -23,8 +23,12 @@ On Linux/macOS use `python3` and `.venv/bin/python`. Optionally set `CHROMIUM_PA
 - Browser: initialization, unique IDs, pause, language, profiles and switches. Content loading does not verify file navigation or persistence.
 - Performance: Chromium CDP heap, DOM nodes, task and script time; no validated thresholds or leak conclusions.
 
-See `test-report.txt` for the archived test results and GitHub Actions for fresh CI reports. Visual and extended runtime checks remain separate release requirements.
+See `docs/reports/test-report.txt` for the archived test results and GitHub Actions for fresh CI reports. Visual and extended runtime checks remain separate release requirements.
 
 ## Repository migration
 
-Open `christmas-window.html` locally. See VERSION_HISTORY.md, TEST_HISTORY.md and history/COMMIT_MAP.csv for reconstructed provenance.
+Open `christmas-window.html` locally. See docs/VERSION_HISTORY.md, docs/TEST_HISTORY.md and history/COMMIT_MAP.csv for reconstructed provenance.
+
+## Repository layout
+
+See [development rules](docs/DEVELOPMENT.md), [architecture](docs/ARCHITECTURE.md) and [version history](docs/VERSION_HISTORY.md). Active Python tests are in `tests/`; historical evidence and references remain in `history/` and `reference/`.
