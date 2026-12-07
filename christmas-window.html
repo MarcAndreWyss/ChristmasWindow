@@ -573,10 +573,10 @@
     <body>
         <!-- SECTION: Application header -->
         <header>
-            <div class="workspace-tools" role="group" aria-label="Control panels" data-i18n-aria-label="ui_bedienbereiche">
+            <div class="workspace-tools" role="group" aria-label="Control panels" data-i18n-aria-label="ui_control_panels">
                 <button type="button" data-panel="navigation" aria-controls="workspaceNavigation" aria-pressed="true"><!--i18n:ui_navigation-->Navigation</button>
-                <button type="button" data-panel="settings" aria-controls="workspaceSettings" aria-pressed="true"><!--i18n:ui_einstellungen-->Settings</button>
-                <button type="button" data-panel="diagnostics" aria-controls="workspaceDiagnostics" aria-pressed="true"><!--i18n:ui_leistung-->Performance</button>
+                <button type="button" data-panel="settings" aria-controls="workspaceSettings" aria-pressed="true"><!--i18n:ui_settings-->Settings</button>
+                <button type="button" data-panel="diagnostics" aria-controls="workspaceDiagnostics" aria-pressed="true"><!--i18n:ui_performance-->Performance</button>
             </div>
             <div class="application-brand">
                 <h1>Christmas Window</h1>
@@ -584,18 +584,18 @@
             </div>
         </header>
         <main id="windowMain">
-                <nav id="workspaceNavigation" class="settings-navigation" aria-label="Settings categories" data-i18n-aria-label="ui_einstellungsbereiche">
+                <nav id="workspaceNavigation" class="settings-navigation" aria-label="Settings categories" data-i18n-aria-label="ui_settings_categories">
 
                     <a href="#settings-simulation"><span aria-hidden="true" class="nav-icon">☷</span><!--i18n:ui_simulation-->Simulation</a>
-                    <a href="#settings-lighting"><span aria-hidden="true" class="nav-icon">☀</span><!--i18n:ui_beleuchtung-->Lighting</a>
-                    <a href="#settings-actors"><span aria-hidden="true" class="nav-icon">♙</span><!--i18n:ui_figuren-->Characters</a>
-                    <a href="#settings-weather"><span aria-hidden="true" class="nav-icon">☁</span><!--i18n:ui_himmel_und_wetter-->Sky and weather</a>
-                    <a href="#settings-events"><span aria-hidden="true" class="nav-icon">✦</span><!--i18n:ui_ereignisse-->Events</a>
+                    <a href="#settings-lighting"><span aria-hidden="true" class="nav-icon">☀</span><!--i18n:ui_lighting-->Lighting</a>
+                    <a href="#settings-actors"><span aria-hidden="true" class="nav-icon">♙</span><!--i18n:ui_characters-->Characters</a>
+                    <a href="#settings-weather"><span aria-hidden="true" class="nav-icon">☁</span><!--i18n:ui_sky_and_weather-->Sky and weather</a>
+                    <a href="#settings-events"><span aria-hidden="true" class="nav-icon">✦</span><!--i18n:ui_events-->Events</a>
                     <a href="#settings-system"><span aria-hidden="true" class="nav-icon">⚙</span><!--i18n:ui_system-->System</a>
                 </nav>
             <!-- SECTION: Scene viewport; SVG layer order is significant -->
             <div class="preview-workspace">
-            <section id="windowStage" aria-label="Christmas Window preview" data-i18n-aria-label="ui_vorschau_des_weihnachtsfensters">
+            <section id="windowStage" aria-label="Christmas Window preview" data-i18n-aria-label="ui_scene_preview">
                 <!-- SVG painter order (back to front):
                      Sky gradients, stars, meteor and clouds;
                      distant ridges, terrain, Bethlehem and caravan;
@@ -935,185 +935,185 @@
                     </g>
                 </svg>
             </section>
-                <div class="playback-panel" role="group" aria-label="Playback controls" data-i18n-aria-label="ui_wiedergabesteuerung">
+                <div class="playback-panel" role="group" aria-label="Playback controls" data-i18n-aria-label="ui_playback_controls">
                     <div class="playback-actions">
                         <button type="button" id="windowPause"><!--i18n:ui_pause-->Pause</button>
                         <div class="playback-speed">
-                            <label for="windowRate"><!--i18n:ui_geschwindigkeit-->Speed <output id="windowRateText" for="windowRate">1×</output></label>
+                            <label for="windowRate"><!--i18n:ui_speed-->Speed <output id="windowRateText" for="windowRate">1×</output></label>
                             <input id="windowRate" type="range" min="0.2" max="5" step="0.2" value="1">
                         </div>
-                        <button type="button" id="windowFull" aria-controls="windowStage"><!--i18n:ui_vollbild-->Fullscreen</button>
+                        <button type="button" id="windowFull" aria-controls="windowStage"><!--i18n:ui_fullscreen-->Fullscreen</button>
                     </div>
                 </div>
             </div>
             <!-- SECTION: Control panel -->
             <div class="settings-workspace">
-            <aside id="workspaceSettings" aria-label="Simulation settings" data-i18n-aria-label="ui_simulationseinstellungen">
+            <aside id="workspaceSettings" aria-label="Simulation settings" data-i18n-aria-label="ui_simulation_settings">
 
                 <section class="settings-section" id="settings-simulation" aria-labelledby="settings-heading-simulation">
                     <h2 tabindex="-1" id="settings-heading-simulation"><!--i18n:ui_simulation-->Simulation</h2>
-                    <label for="route"><!--i18n:ui_wegfuhrung-->Route</label>
+                    <label for="route"><!--i18n:ui_route-->Route</label>
                     <select id="route">
-                        <option value="behind" selected><!--i18n:ui_zur_krippe-->To the manger</option>
-                        <option value="right"><!--i18n:ui_rechtes_fenster-->Right window</option>
-                        <option value="both"><!--i18n:ui_beide_fenster-->Both windows</option>
+                        <option value="behind" selected><!--i18n:ui_to_the_manger-->To the manger</option>
+                        <option value="right"><!--i18n:ui_right_window-->Right window</option>
+                        <option value="both"><!--i18n:ui_both_windows-->Both windows</option>
                     </select>
                 </section>
                 <section class="settings-section" id="settings-lighting" aria-labelledby="settings-heading-lighting">
-                    <h2 tabindex="-1" id="settings-heading-lighting"><!--i18n:ui_beleuchtung-->Lighting</h2>
-                    <label for="lightRate"><!--i18n:ui_lichtintensitat-->Light intensity <output id="lightText" for="lightRate">100%</output></label>
+                    <h2 tabindex="-1" id="settings-heading-lighting"><!--i18n:ui_lighting-->Lighting</h2>
+                    <label for="lightRate"><!--i18n:ui_light_intensity-->Light intensity <output id="lightText" for="lightRate">100%</output></label>
                     <input id="lightRate" type="range" min="0" max="1.5" step=".05" value="1">
-                    <label><input type="checkbox" id="lightsOn" checked> <!--i18n:ui_lichtflackern-->Light flicker</label>
-                    <label><input type="checkbox" id="showSaints" checked> <!--i18n:ui_heiligenscheine-->Halos</label>
-                    <label><input type="checkbox" id="showIlluminatedDust" checked> <!--i18n:ui_staub_im_lichtstrahl-->Dust in light beam</label>
-                    <label><input type="checkbox" id="beamOn" checked> <!--i18n:ui_lichtstrahl_zur_krippe-->Light beam to the manger</label>
-                    <label><input type="checkbox" id="enableLocalLighting" checked> <!--i18n:ui_figurenbeleuchtung_und_schatten-->Character lighting and shadows</label>
+                    <label><input type="checkbox" id="lightsOn" checked> <!--i18n:ui_light_flicker-->Light flicker</label>
+                    <label><input type="checkbox" id="showSaints" checked> <!--i18n:ui_halos-->Halos</label>
+                    <label><input type="checkbox" id="showIlluminatedDust" checked> <!--i18n:ui_dust_in_light_beam-->Dust in light beam</label>
+                    <label><input type="checkbox" id="beamOn" checked> <!--i18n:ui_light_beam_to_the_manger-->Light beam to the manger</label>
+                    <label><input type="checkbox" id="enableLocalLighting" checked> <!--i18n:ui_character_lighting_and_shadows-->Character lighting and shadows</label>
                 </section>
                 <section class="settings-section" id="settings-actors" aria-labelledby="settings-heading-actors">
-                    <h2 tabindex="-1" id="settings-heading-actors"><!--i18n:ui_figuren-->Characters</h2>
-                    <h3><!--i18n:ui_engel-->Angels</h3>
-                    <label><input type="checkbox" id="showAngels" checked> <!--i18n:ui_anzeigen-->Show</label>
-                    <label><input type="checkbox" id="enableAngelFloating" checked> <!--i18n:ui_schweben-->Floating</label>
-                    <label><input type="checkbox" id="enableAngelWingMovement" checked> <!--i18n:ui_flugelbewegung-->Wing movement</label>
-                    <label><input type="checkbox" id="enableAngelClothMovement" checked> <!--i18n:ui_gewandbewegung-->Cloth movement</label>
-                    <label><input type="checkbox" id="enableAngelLighting" checked> <!--i18n:ui_lichtschein-->Glow</label>
+                    <h2 tabindex="-1" id="settings-heading-actors"><!--i18n:ui_characters-->Characters</h2>
+                    <h3><!--i18n:ui_angels-->Angels</h3>
+                    <label><input type="checkbox" id="showAngels" checked> <!--i18n:ui_show-->Show</label>
+                    <label><input type="checkbox" id="enableAngelFloating" checked> <!--i18n:ui_floating-->Floating</label>
+                    <label><input type="checkbox" id="enableAngelWingMovement" checked> <!--i18n:ui_wing_movement-->Wing movement</label>
+                    <label><input type="checkbox" id="enableAngelClothMovement" checked> <!--i18n:ui_cloth_movement-->Cloth movement</label>
+                    <label><input type="checkbox" id="enableAngelLighting" checked> <!--i18n:ui_glow-->Glow</label>
                 </section>
                 <section class="settings-section" id="settings-weather" aria-labelledby="settings-heading-weather">
-                    <h2 tabindex="-1" id="settings-heading-weather"><!--i18n:ui_himmel_und_wetter-->Sky and weather</h2>
-                    <label><input type="checkbox" id="clouds" checked> <!--i18n:ui_wolken-->Clouds</label>
-                    <label><input type="checkbox" id="starsOn" checked> <!--i18n:ui_sterne-->Stars</label>
-                    <label><input type="checkbox" id="enableWind" checked> <!--i18n:ui_wind_aktivieren-->Enable wind</label>
-                    <label><input type="checkbox" id="enableSteadyWind"> <!--i18n:ui_dauerwind-->Steady wind</label>
-                    <label><!--i18n:ui_windstarke-->Wind strength <input id="windStrength" type="range" min="0" max="1.5" step="0.1" value="1"></label>
+                    <h2 tabindex="-1" id="settings-heading-weather"><!--i18n:ui_sky_and_weather-->Sky and weather</h2>
+                    <label><input type="checkbox" id="clouds" checked> <!--i18n:ui_clouds-->Clouds</label>
+                    <label><input type="checkbox" id="starsOn" checked> <!--i18n:ui_stars-->Stars</label>
+                    <label><input type="checkbox" id="enableWind" checked> <!--i18n:ui_enable_wind-->Enable wind</label>
+                    <label><input type="checkbox" id="enableSteadyWind"> <!--i18n:ui_steady_wind-->Steady wind</label>
+                    <label><!--i18n:ui_wind_strength-->Wind strength <input id="windStrength" type="range" min="0" max="1.5" step="0.1" value="1"></label>
                 </section>
                 <section class="settings-section" id="settings-events" aria-labelledby="settings-heading-events">
-                    <h2 tabindex="-1" id="settings-heading-events"><!--i18n:ui_ereignisse-->Events</h2>
-                    <label><input type="checkbox" id="enableAutomaticInteractions" checked> <!--i18n:ui_automatische_interaktionen-->Automatic interactions</label>
-                    <button type="button" id="windowReset"><!--i18n:ui_wandergruppe_starten-->Start walking group</button>
-                    <label><!--i18n:ui_ereignis_auswahlen-->Select event <select id="interactionSelection">
-                        <option value="child"><!--i18n:ui_jesuskind_bewegt_sich-->Infant Jesus moves</option>
-                        <option value="family"><!--i18n:ui_maria_und_josef-->Mary and Joseph</option>
-                        <option value="lamb"><!--i18n:ui_lamm_erwacht-->Lamb wakes up</option>
-                        <option value="sheep"><!--i18n:ui_neugieriges_schaf-->Curious sheep</option>
-                        <option value="star"><!--i18n:ui_stern_von_bethlehem-->Star of Bethlehem</option>
+                    <h2 tabindex="-1" id="settings-heading-events"><!--i18n:ui_events-->Events</h2>
+                    <label><input type="checkbox" id="enableAutomaticInteractions" checked> <!--i18n:ui_automatic_interactions-->Automatic interactions</label>
+                    <button type="button" id="windowReset"><!--i18n:ui_start_walking_group-->Start walking group</button>
+                    <label><!--i18n:ui_select_event-->Select event <select id="interactionSelection">
+                        <option value="child"><!--i18n:ui_infant_jesus_moves-->Infant Jesus moves</option>
+                        <option value="family"><!--i18n:ui_mary_and_joseph-->Mary and Joseph</option>
+                        <option value="lamb"><!--i18n:ui_lamb_wakes_up-->Lamb wakes up</option>
+                        <option value="sheep"><!--i18n:ui_curious_sheep-->Curious sheep</option>
+                        <option value="star"><!--i18n:ui_star_of_bethlehem-->Star of Bethlehem</option>
                     </select></label>
-                    <button type="button" id="startTestEvent"><!--i18n:ui_ereignis_starten-->Start event</button>
-                    <button type="button" id="stopTestEvent"><!--i18n:ui_ereignis_beenden-->Stop event</button>
+                    <button type="button" id="startTestEvent"><!--i18n:ui_start_event-->Start event</button>
+                    <button type="button" id="stopTestEvent"><!--i18n:ui_stop_event-->Stop event</button>
                     <small id="interactionFeedback" role="status" hidden></small>
-                    <h3><!--i18n:ui_himmel-->Sky</h3>
-                    <button type="button" id="startTestMeteor"><!--i18n:ui_sternschnuppe-->Shooting star</button>
-                    <h3><!--i18n:ui_wind_und_staub-->Wind and dust</h3>
-                    <button type="button" id="startWindGust"><!--i18n:ui_windstoss-->Wind gust</button>
-                    <button type="button" id="startDustDevil"><!--i18n:ui_staubwirbel-->Dust devil</button>
+                    <h3><!--i18n:ui_sky-->Sky</h3>
+                    <button type="button" id="startTestMeteor"><!--i18n:ui_shooting_star-->Shooting star</button>
+                    <h3><!--i18n:ui_wind_and_dust-->Wind and dust</h3>
+                    <button type="button" id="startWindGust"><!--i18n:ui_wind_gust-->Wind gust</button>
+                    <button type="button" id="startDustDevil"><!--i18n:ui_dust_devil-->Dust devil</button>
                 </section>
                 <section class="settings-section" id="settings-system" aria-labelledby="settings-heading-system">
                     <h2 tabindex="-1" id="settings-heading-system"><!--i18n:ui_system-->System</h2>
                         <label><!--i18n:ui_language-->Language <select id="uiLanguage"><option value="en" selected>English</option><option value="de-CH">Deutsch (Schweiz)</option></select></label>
-                        <label><!--i18n:ui_leistungsprofil-->Performance profile<select id="perfProfile">
-                            <option value="60"><!--i18n:ui_hoch_max_60_fps-->High · max. 60 FPS</option>
-                            <option value="30" selected><!--i18n:ui_standard_max_30_fps-->Standard · max. 30 FPS</option>
-                            <option value="20"><!--i18n:ui_sparsam_max_20_fps-->Economy · max. 20 FPS</option>
-                            <option value="0"><!--i18n:ui_unbegrenzt-->Unlimited</option>
+                        <label><!--i18n:ui_performance_profile-->Performance profile<select id="perfProfile">
+                            <option value="60"><!--i18n:ui_high_profile-->High · max. 60 FPS</option>
+                            <option value="30" selected><!--i18n:ui_standard_profile-->Standard · max. 30 FPS</option>
+                            <option value="20"><!--i18n:ui_economy_profile-->Economy · max. 20 FPS</option>
+                            <option value="0"><!--i18n:ui_unlimited-->Unlimited</option>
                         </select></label>
                     <div class="control-panel">
-                        <b><!--i18n:ui_grafik_zwischenspeicher-->Graphics cache</b>
-                        <label><input type="checkbox" id="enableBitmapCache"> <!--i18n:ui_zwischenspeicher_aktivieren-->Enable cache</label>
+                        <b><!--i18n:ui_graphics_cache-->Graphics cache</b>
+                        <label><input type="checkbox" id="enableBitmapCache"> <!--i18n:ui_enable_cache-->Enable cache</label>
                         <small id="bitmapCacheFeedback" role="status" hidden></small>
                     </div>
                 </section>
             </aside>
-            <aside id="workspaceDiagnostics" class="diagnostics-panel" aria-label="Performance overview" data-i18n-aria-label="ui_leistungsubersicht">
+            <aside id="workspaceDiagnostics" class="diagnostics-panel" aria-label="Performance overview" data-i18n-aria-label="ui_performance_overview">
 
                 <section class="settings-section" id="settings-diagnostics" aria-labelledby="settings-heading-diagnostics">
-                    <h2 tabindex="-1" id="settings-heading-diagnostics"><!--i18n:ui_leistung-->Performance</h2>
+                    <h2 tabindex="-1" id="settings-heading-diagnostics"><!--i18n:ui_performance-->Performance</h2>
                     <div class="control-panel">
-                        <label><input type="checkbox" id="perfOn" checked> <!--i18n:ui_leistungsmessung_aktivieren-->Enable performance measurement</label>
+                        <label><input type="checkbox" id="perfOn" checked> <!--i18n:ui_enable_performance_measurement-->Enable performance measurement</label>
                         <div id="perfStats">
                             <div class="perf-grid">
                                 <div class="perf-card">
-                                    <small><!--i18n:ui_szenenaktualisierungen_fps-->Scene updates · FPS</small>
+                                    <small><!--i18n:ui_scene_updates_fps-->Scene updates · FPS</small>
                                     <strong data-perf="UPDATE_FPS">–</strong>
                                 </div>
                                 <div class="perf-card">
-                                    <small><!--i18n:ui_javascript_zeit_ms-->JavaScript time · ms</small>
+                                    <small><!--i18n:ui_javascript_time_ms-->JavaScript time · ms</small>
                                     <strong data-perf="MEAN_CPU_MS">–</strong>
                                 </div>
                                 <div class="perf-card">
-                                    <small><!--i18n:ui_aktualisierungsintervall_p95_ms-->Update interval P95 · ms</small>
+                                    <small><!--i18n:ui_update_interval_p95_ms-->Update interval P95 · ms</small>
                                     <strong data-perf="INTERVAL_P95_MS">–</strong>
                                 </div>
                                 <div class="perf-card">
-                                    <small><!--i18n:ui_javascript_speicher_mib-->JavaScript memory · MiB</small>
+                                    <small><!--i18n:ui_javascript_memory_mib-->JavaScript memory · MiB</small>
                                     <strong data-perf="HEAP_MIB">–</strong>
                                 </div>
                             </div>
-                            <small data-chart-history-label><!--i18n:ui_szenenaktualisierungen-->Scene updates</small>
-                            <canvas class="perf-chart" width="320" height="150" aria-label="Scene update history in FPS" data-i18n-aria-label="ui_verlauf_der_szenenaktualisierungen_in_fps" role="img"><!--i18n:ui_aktuelle_fps_und_weitere_messwerte_stehen_auch_als_text_zur_verfugung-->Current FPS and other measurements are also available as text.</canvas>
-                            <small><!--i18n:ui_systemaktualisierungen_hz_ist_obergrenze-->Subsystem updates · Hz (actual / limit)</small>
+                            <small data-chart-history-label><!--i18n:ui_scene_updates-->Scene updates</small>
+                            <canvas class="perf-chart" width="320" height="150" aria-label="Scene update history in FPS" data-i18n-aria-label="ui_scene_update_history_fps" role="img"><!--i18n:ui_chart_accessibility_description-->Current FPS and other measurements are also available as text.</canvas>
+                            <small><!--i18n:ui_subsystem_updates_hz-->Subsystem updates · Hz (actual / limit)</small>
                             <div class="perf-subsystems"></div>
                             <details class="perf-details">
-                                <summary><!--i18n:ui_weitere_messwerte-->More measurements</summary>
-                                <h3><!--i18n:ui_simulationsstatus-->Simulation status</h3>
+                                <summary><!--i18n:ui_more_measurements-->More measurements</summary>
+                                <h3><!--i18n:ui_simulation_status-->Simulation status</h3>
                                 <dl class="perf-detail-list">
-                                    <dt><!--i18n:ui_wandergruppen-->Walking groups</dt>
+                                    <dt><!--i18n:ui_walking_groups-->Walking groups</dt>
                                     <dd data-perf-detail="HERD_COUNT">–</dd>
-                                    <dt class="perf-status-label"><!--i18n:ui_zusammensetzung-->Composition</dt>
+                                    <dt class="perf-status-label"><!--i18n:ui_composition-->Composition</dt>
                                     <dd id="windowInfo"></dd>
-                                    <dt><!--i18n:ui_interaktionen-->Interactions</dt>
+                                    <dt><!--i18n:ui_interactions-->Interactions</dt>
                                     <dd id="interactionStatus">–</dd>
-                                    <dt><!--i18n:ui_windzustand-->Wind status</dt>
+                                    <dt><!--i18n:ui_wind_status-->Wind status</dt>
                                     <dd id="windStatus">–</dd>
-                                    <dt><!--i18n:ui_sternschnuppen-->Shooting stars</dt>
+                                    <dt><!--i18n:ui_shooting_stars-->Shooting stars</dt>
                                     <dd data-perf-detail="METEOR_COUNT">–</dd>
-                                    <dt><!--i18n:ui_nachste_sternschnuppe-->Next shooting star</dt>
+                                    <dt><!--i18n:ui_next_shooting_star-->Next shooting star</dt>
                                     <dd data-perf-detail="METEOR_STATUS">–</dd>
                                 </dl>
-                                <h3><!--i18n:ui_leistung-->Performance</h3>
+                                <h3><!--i18n:ui_performance-->Performance</h3>
                                 <dl class="perf-detail-list">
-                                    <dt><!--i18n:ui_maximale_javascript_zeit-->Maximum JavaScript time</dt>
+                                    <dt><!--i18n:ui_maximum_javascript_time-->Maximum JavaScript time</dt>
                                     <dd data-perf-detail="MAX_CPU_MS" data-unit=" ms">–</dd>
-                                    <dt><!--i18n:ui_browser_bildfrequenz-->Browser frame rate</dt>
+                                    <dt><!--i18n:ui_browser_frame_rate-->Browser frame rate</dt>
                                     <dd data-perf-detail="RAF_HZ" data-unit=" Hz">–</dd>
-                                    <dt><!--i18n:ui_lang_laufende_aufgaben-->Long tasks</dt>
+                                    <dt><!--i18n:ui_long_tasks-->Long tasks</dt>
                                     <dd data-perf-detail="LONG_TASK_COUNT">–</dd>
-                                    <dt><!--i18n:ui_lange_unterbrechungen-->Long interruptions</dt>
+                                    <dt><!--i18n:ui_long_interruptions-->Long interruptions</dt>
                                     <dd data-perf-detail="LONG_GAP_COUNT">–</dd>
                                 </dl>
-                                <h3><!--i18n:ui_darstellung_und_ressourcen-->Rendering and resources</h3>
+                                <h3><!--i18n:ui_rendering_and_resources-->Rendering and resources</h3>
                                 <dl class="perf-detail-list">
-                                    <dt><!--i18n:ui_svg_elemente-->SVG elements</dt>
+                                    <dt><!--i18n:ui_svg_elements-->SVG elements</dt>
                                     <dd data-perf-detail="SVG_NODE_COUNT">–</dd>
-                                    <dt><!--i18n:ui_auflosung-->Resolution</dt>
+                                    <dt><!--i18n:ui_resolution-->Resolution</dt>
                                     <dd data-perf-detail="RESOLUTION">–</dd>
-                                    <dt><!--i18n:ui_darstellungsmodus-->Rendering mode</dt>
+                                    <dt><!--i18n:ui_rendering_mode-->Rendering mode</dt>
                                     <dd data-perf-detail="MODE">–</dd>
-                                    <dt><!--i18n:ui_laternen-->Lanterns</dt>
+                                    <dt><!--i18n:ui_lanterns-->Lanterns</dt>
                                     <dd data-perf-detail="LAMP_COUNT">–</dd>
-                                    <dt><!--i18n:ui_figurenfilter-->Character filters</dt>
+                                    <dt><!--i18n:ui_character_filters-->Character filters</dt>
                                     <dd data-perf-detail="ACTOR_FILTER_COUNT">–</dd>
-                                    <dt><!--i18n:ui_grafik_zwischenspeicher-->Graphics cache</dt>
+                                    <dt><!--i18n:ui_graphics_cache-->Graphics cache</dt>
                                     <dd id="bitmapCacheStatus">–</dd>
-                                    <dt><!--i18n:ui_fensterbreiten-->Window widths</dt>
+                                    <dt><!--i18n:ui_window_widths-->Window widths</dt>
                                     <dd data-perf-detail="WINDOW_WIDTHS" data-unit=" px">–</dd>
-                                    <dt><!--i18n:ui_bitmap_ebenen-->Bitmap layers</dt>
+                                    <dt><!--i18n:ui_bitmap_layers-->Bitmap layers</dt>
                                     <dd data-perf-detail="BITMAP_LAYER_COUNT">–</dd>
                                 </dl>
-                                <h3><!--i18n:ui_laufzeit-->Runtime</h3>
+                                <h3><!--i18n:ui_runtime-->Runtime</h3>
                                 <dl class="perf-detail-list">
-                                    <dt><!--i18n:ui_aktive_zeit-->Active time</dt>
+                                    <dt><!--i18n:ui_active_time-->Active time</dt>
                                     <dd data-perf-detail="ACTIVE_SECONDS" data-unit=" s">–</dd>
-                                    <dt><!--i18n:ui_pausenzeit-->Paused time</dt>
+                                    <dt><!--i18n:ui_paused_time-->Paused time</dt>
                                     <dd data-perf-detail="PAUSED_SECONDS" data-unit=" s">–</dd>
-                                    <dt><!--i18n:ui_unterbrechungszeit-->Interrupted time</dt>
+                                    <dt><!--i18n:ui_interrupted_time-->Interrupted time</dt>
                                     <dd data-perf-detail="INTERRUPTED_SECONDS" data-unit=" s">–</dd>
-                                    <dt><!--i18n:ui_messpunkte-->Samples</dt>
+                                    <dt><!--i18n:ui_samples-->Samples</dt>
                                     <dd data-perf-detail="SAMPLE_COUNT">–</dd>
                                 </dl>
                             </details>
                         </div>
-                        <button type="button" id="perfReset"><!--i18n:ui_messung_zurucksetzen-->Reset measurements</button>
-                        <button type="button" id="perfExport"><!--i18n:ui_csv_exportieren-->Export CSV</button>
-                        <small><!--i18n:ui_fps_szenenaktualisierungen_nicht_garantierte_monitorbilder_cpu_zeit_ohne_gpu_und_bilddarstellung-->FPS = scene updates, not guaranteed display frames. CPU time excludes GPU and rendering.</small>
+                        <button type="button" id="perfReset"><!--i18n:ui_reset_measurements-->Reset measurements</button>
+                        <button type="button" id="perfExport"><!--i18n:ui_export_csv-->Export CSV</button>
+                        <small><!--i18n:ui_performance_measurement_note-->FPS = scene updates, not guaranteed display frames. CPU time excludes GPU and rendering.</small>
                     </div>
                 </section>
             </aside>
@@ -1349,109 +1349,109 @@
         }
     }
     svgFormattingWhitespace.forEach(node => node.remove());
-    const APP_VERSION = '1.48.13';
+    const APP_VERSION = '1.48.13.1';
     // SUBSECTION: Internationalization — presentation only, never CSV or SVG geometry.
     let UI_LOCALE = {language: 'en', decimalSeparator: '.'};
     const UI_MESSAGES = Object.freeze({
         ui_language: "Sprache",
-        ui_bedienbereiche: "Bedienbereiche",
-        ui_einstellungsbereiche: "Einstellungsbereiche",
-        ui_vorschau_des_weihnachtsfensters: "Vorschau des Weihnachtsfensters",
+        ui_control_panels: "Bedienbereiche",
+        ui_settings_categories: "Einstellungsbereiche",
+        ui_scene_preview: "Vorschau des Weihnachtsfensters",
         ui_navigation: "Navigation",
-        ui_einstellungen: "Einstellungen",
-        ui_leistung: "Leistung",
+        ui_settings: "Einstellungen",
+        ui_performance: "Leistung",
         ui_simulation: "Simulation",
-        ui_beleuchtung: "Beleuchtung",
-        ui_figuren: "Figuren",
-        ui_himmel_und_wetter: "Himmel und Wetter",
-        ui_ereignisse: "Ereignisse",
+        ui_lighting: "Beleuchtung",
+        ui_characters: "Figuren",
+        ui_sky_and_weather: "Himmel und Wetter",
+        ui_events: "Ereignisse",
         ui_system: "System",
-        ui_wiedergabesteuerung: "Wiedergabesteuerung",
-        ui_simulationseinstellungen: "Simulationseinstellungen",
-        ui_leistungsubersicht: "Leistungsübersicht",
-        ui_verlauf_der_szenenaktualisierungen_in_fps: "Verlauf der Szenenaktualisierungen in FPS",
+        ui_playback_controls: "Wiedergabesteuerung",
+        ui_simulation_settings: "Simulationseinstellungen",
+        ui_performance_overview: "Leistungsübersicht",
+        ui_scene_update_history_fps: "Verlauf der Szenenaktualisierungen in FPS",
         ui_pause: "Pause",
-        ui_geschwindigkeit: "Geschwindigkeit",
-        ui_vollbild: "Vollbild",
-        ui_wegfuhrung: "Wegführung",
-        ui_zur_krippe: "Zur Krippe",
-        ui_rechtes_fenster: "Rechtes Fenster",
-        ui_beide_fenster: "Beide Fenster",
-        ui_lichtintensitat: "Lichtintensität",
-        ui_lichtflackern: "Lichtflackern",
-        ui_heiligenscheine: "Heiligenscheine",
-        ui_staub_im_lichtstrahl: "Staub im Lichtstrahl",
-        ui_lichtstrahl_zur_krippe: "Lichtstrahl zur Krippe",
-        ui_figurenbeleuchtung_und_schatten: "Figurenbeleuchtung und Schatten",
-        ui_engel: "Engel",
-        ui_anzeigen: "Anzeigen",
-        ui_schweben: "Schweben",
-        ui_flugelbewegung: "Flügelbewegung",
-        ui_gewandbewegung: "Gewandbewegung",
-        ui_lichtschein: "Lichtschein",
-        ui_wolken: "Wolken",
-        ui_sterne: "Sterne",
-        ui_wind_aktivieren: "Wind aktivieren",
-        ui_dauerwind: "Dauerwind",
-        ui_windstarke: "Windstärke",
-        ui_automatische_interaktionen: "Automatische Interaktionen",
-        ui_wandergruppe_starten: "Wandergruppe starten",
-        ui_ereignis_auswahlen: "Ereignis auswählen",
-        ui_jesuskind_bewegt_sich: "Jesuskind bewegt sich",
-        ui_maria_und_josef: "Maria und Josef",
-        ui_lamm_erwacht: "Lamm erwacht",
-        ui_neugieriges_schaf: "Neugieriges Schaf",
-        ui_stern_von_bethlehem: "Stern von Bethlehem",
-        ui_ereignis_starten: "Ereignis starten",
-        ui_ereignis_beenden: "Ereignis beenden",
-        ui_himmel: "Himmel",
-        ui_sternschnuppe: "Sternschnuppe",
-        ui_wind_und_staub: "Wind und Staub",
-        ui_windstoss: "Windstoss",
-        ui_staubwirbel: "Staubwirbel",
-        ui_leistungsprofil: "Leistungsprofil",
-        ui_hoch_max_60_fps: "Hoch · max. 60 FPS",
-        ui_standard_max_30_fps: "Standard · max. 30 FPS",
-        ui_sparsam_max_20_fps: "Sparsam · max. 20 FPS",
-        ui_unbegrenzt: "Unbegrenzt",
-        ui_grafik_zwischenspeicher: "Grafik-Zwischenspeicher",
-        ui_zwischenspeicher_aktivieren: "Zwischenspeicher aktivieren",
-        ui_leistungsmessung_aktivieren: "Leistungsmessung aktivieren",
-        ui_szenenaktualisierungen_fps: "Szenenaktualisierungen · FPS",
-        ui_javascript_zeit_ms: "JavaScript-Zeit · ms",
-        ui_aktualisierungsintervall_p95_ms: "Aktualisierungsintervall P95 · ms",
-        ui_javascript_speicher_mib: "JavaScript-Speicher · MiB",
-        ui_szenenaktualisierungen: "Szenenaktualisierungen",
-        ui_aktuelle_fps_und_weitere_messwerte_stehen_auch_als_text_zur_verfugung: "Aktuelle FPS und weitere Messwerte stehen auch als Text zur Verfügung.",
-        ui_systemaktualisierungen_hz_ist_obergrenze: "Systemaktualisierungen · Hz (Ist / Obergrenze)",
-        ui_weitere_messwerte: "Weitere Messwerte",
-        ui_simulationsstatus: "Simulationsstatus",
-        ui_wandergruppen: "Wandergruppen",
-        ui_zusammensetzung: "Zusammensetzung",
-        ui_interaktionen: "Interaktionen",
-        ui_windzustand: "Windzustand",
-        ui_sternschnuppen: "Sternschnuppen",
-        ui_nachste_sternschnuppe: "Nächste Sternschnuppe",
-        ui_maximale_javascript_zeit: "Maximale JavaScript-Zeit",
-        ui_browser_bildfrequenz: "Browser-Bildfrequenz",
-        ui_lang_laufende_aufgaben: "Lang laufende Aufgaben",
-        ui_lange_unterbrechungen: "Lange Unterbrechungen",
-        ui_darstellung_und_ressourcen: "Darstellung und Ressourcen",
-        ui_svg_elemente: "SVG-Elemente",
-        ui_auflosung: "Auflösung",
-        ui_darstellungsmodus: "Darstellungsmodus",
-        ui_laternen: "Laternen",
-        ui_figurenfilter: "Figurenfilter",
-        ui_fensterbreiten: "Fensterbreiten",
-        ui_bitmap_ebenen: "Bitmap-Ebenen",
-        ui_laufzeit: "Laufzeit",
-        ui_aktive_zeit: "Aktive Zeit",
-        ui_pausenzeit: "Pausenzeit",
-        ui_unterbrechungszeit: "Unterbrechungszeit",
-        ui_messpunkte: "Messpunkte",
-        ui_messung_zurucksetzen: "Messung zurücksetzen",
-        ui_csv_exportieren: "CSV exportieren",
-        ui_fps_szenenaktualisierungen_nicht_garantierte_monitorbilder_cpu_zeit_ohne_gpu_und_bilddarstellung: "FPS = Szenenaktualisierungen, nicht garantierte Monitorbilder. CPU-Zeit ohne GPU und Bilddarstellung.",
+        ui_speed: "Geschwindigkeit",
+        ui_fullscreen: "Vollbild",
+        ui_route: "Wegführung",
+        ui_to_the_manger: "Zur Krippe",
+        ui_right_window: "Rechtes Fenster",
+        ui_both_windows: "Beide Fenster",
+        ui_light_intensity: "Lichtintensität",
+        ui_light_flicker: "Lichtflackern",
+        ui_halos: "Heiligenscheine",
+        ui_dust_in_light_beam: "Staub im Lichtstrahl",
+        ui_light_beam_to_the_manger: "Lichtstrahl zur Krippe",
+        ui_character_lighting_and_shadows: "Figurenbeleuchtung und Schatten",
+        ui_angels: "Engel",
+        ui_show: "Anzeigen",
+        ui_floating: "Schweben",
+        ui_wing_movement: "Flügelbewegung",
+        ui_cloth_movement: "Gewandbewegung",
+        ui_glow: "Lichtschein",
+        ui_clouds: "Wolken",
+        ui_stars: "Sterne",
+        ui_enable_wind: "Wind aktivieren",
+        ui_steady_wind: "Dauerwind",
+        ui_wind_strength: "Windstärke",
+        ui_automatic_interactions: "Automatische Interaktionen",
+        ui_start_walking_group: "Wandergruppe starten",
+        ui_select_event: "Ereignis auswählen",
+        ui_infant_jesus_moves: "Jesuskind bewegt sich",
+        ui_mary_and_joseph: "Maria und Josef",
+        ui_lamb_wakes_up: "Lamm erwacht",
+        ui_curious_sheep: "Neugieriges Schaf",
+        ui_star_of_bethlehem: "Stern von Bethlehem",
+        ui_start_event: "Ereignis starten",
+        ui_stop_event: "Ereignis beenden",
+        ui_sky: "Himmel",
+        ui_shooting_star: "Sternschnuppe",
+        ui_wind_and_dust: "Wind und Staub",
+        ui_wind_gust: "Windstoss",
+        ui_dust_devil: "Staubwirbel",
+        ui_performance_profile: "Leistungsprofil",
+        ui_high_profile: "Hoch · max. 60 FPS",
+        ui_standard_profile: "Standard · max. 30 FPS",
+        ui_economy_profile: "Sparsam · max. 20 FPS",
+        ui_unlimited: "Unbegrenzt",
+        ui_graphics_cache: "Grafik-Zwischenspeicher",
+        ui_enable_cache: "Zwischenspeicher aktivieren",
+        ui_enable_performance_measurement: "Leistungsmessung aktivieren",
+        ui_scene_updates_fps: "Szenenaktualisierungen · FPS",
+        ui_javascript_time_ms: "JavaScript-Zeit · ms",
+        ui_update_interval_p95_ms: "Aktualisierungsintervall P95 · ms",
+        ui_javascript_memory_mib: "JavaScript-Speicher · MiB",
+        ui_scene_updates: "Szenenaktualisierungen",
+        ui_chart_accessibility_description: "Aktuelle FPS und weitere Messwerte stehen auch als Text zur Verfügung.",
+        ui_subsystem_updates_hz: "Systemaktualisierungen · Hz (Ist / Obergrenze)",
+        ui_more_measurements: "Weitere Messwerte",
+        ui_simulation_status: "Simulationsstatus",
+        ui_walking_groups: "Wandergruppen",
+        ui_composition: "Zusammensetzung",
+        ui_interactions: "Interaktionen",
+        ui_wind_status: "Windzustand",
+        ui_shooting_stars: "Sternschnuppen",
+        ui_next_shooting_star: "Nächste Sternschnuppe",
+        ui_maximum_javascript_time: "Maximale JavaScript-Zeit",
+        ui_browser_frame_rate: "Browser-Bildfrequenz",
+        ui_long_tasks: "Lang laufende Aufgaben",
+        ui_long_interruptions: "Lange Unterbrechungen",
+        ui_rendering_and_resources: "Darstellung und Ressourcen",
+        ui_svg_elements: "SVG-Elemente",
+        ui_resolution: "Auflösung",
+        ui_rendering_mode: "Darstellungsmodus",
+        ui_lanterns: "Laternen",
+        ui_character_filters: "Figurenfilter",
+        ui_window_widths: "Fensterbreiten",
+        ui_bitmap_layers: "Bitmap-Ebenen",
+        ui_runtime: "Laufzeit",
+        ui_active_time: "Aktive Zeit",
+        ui_paused_time: "Pausenzeit",
+        ui_interrupted_time: "Unterbrechungszeit",
+        ui_samples: "Messpunkte",
+        ui_reset_measurements: "Messung zurücksetzen",
+        ui_export_csv: "CSV exportieren",
+        ui_performance_measurement_note: "FPS = Szenenaktualisierungen, nicht garantierte Monitorbilder. CPU-Zeit ohne GPU und Bilddarstellung.",
         interaction_idle: "Ruhephase",
         interaction_wait: "Bitte warten, bis die Wandergruppe im rechten Fenster ist.",
         bitmap_original: "SVG-Original aktiv",
@@ -1477,104 +1477,104 @@
         herd_count: "Hirte mit {count} Schafen",
     });
     const ENGLISH_MESSAGES = Object.freeze({
-        ui_bedienbereiche: "Control panels",
-        ui_einstellungsbereiche: "Settings categories",
-        ui_vorschau_des_weihnachtsfensters: "Christmas Window preview",
+        ui_control_panels: "Control panels",
+        ui_settings_categories: "Settings categories",
+        ui_scene_preview: "Christmas Window preview",
         ui_navigation: "Navigation",
-        ui_einstellungen: "Settings",
-        ui_leistung: "Performance",
+        ui_settings: "Settings",
+        ui_performance: "Performance",
         ui_simulation: "Simulation",
-        ui_beleuchtung: "Lighting",
-        ui_figuren: "Characters",
-        ui_himmel_und_wetter: "Sky and weather",
-        ui_ereignisse: "Events",
+        ui_lighting: "Lighting",
+        ui_characters: "Characters",
+        ui_sky_and_weather: "Sky and weather",
+        ui_events: "Events",
         ui_system: "System",
-        ui_wiedergabesteuerung: "Playback controls",
-        ui_simulationseinstellungen: "Simulation settings",
-        ui_leistungsubersicht: "Performance overview",
-        ui_verlauf_der_szenenaktualisierungen_in_fps: "Scene update history in FPS",
+        ui_playback_controls: "Playback controls",
+        ui_simulation_settings: "Simulation settings",
+        ui_performance_overview: "Performance overview",
+        ui_scene_update_history_fps: "Scene update history in FPS",
         ui_pause: "Pause",
-        ui_geschwindigkeit: "Speed",
-        ui_vollbild: "Fullscreen",
-        ui_wegfuhrung: "Route",
-        ui_zur_krippe: "To the manger",
-        ui_rechtes_fenster: "Right window",
-        ui_beide_fenster: "Both windows",
-        ui_lichtintensitat: "Light intensity",
-        ui_lichtflackern: "Light flicker",
-        ui_heiligenscheine: "Halos",
-        ui_staub_im_lichtstrahl: "Dust in light beam",
-        ui_lichtstrahl_zur_krippe: "Light beam to the manger",
-        ui_figurenbeleuchtung_und_schatten: "Character lighting and shadows",
-        ui_engel: "Angels",
-        ui_anzeigen: "Show",
-        ui_schweben: "Floating",
-        ui_flugelbewegung: "Wing movement",
-        ui_gewandbewegung: "Cloth movement",
-        ui_lichtschein: "Glow",
-        ui_wolken: "Clouds",
-        ui_sterne: "Stars",
-        ui_wind_aktivieren: "Enable wind",
-        ui_dauerwind: "Steady wind",
-        ui_windstarke: "Wind strength",
-        ui_automatische_interaktionen: "Automatic interactions",
-        ui_wandergruppe_starten: "Start walking group",
-        ui_ereignis_auswahlen: "Select event",
-        ui_jesuskind_bewegt_sich: "Infant Jesus moves",
-        ui_maria_und_josef: "Mary and Joseph",
-        ui_lamm_erwacht: "Lamb wakes up",
-        ui_neugieriges_schaf: "Curious sheep",
-        ui_stern_von_bethlehem: "Star of Bethlehem",
-        ui_ereignis_starten: "Start event",
-        ui_ereignis_beenden: "Stop event",
-        ui_himmel: "Sky",
-        ui_sternschnuppe: "Shooting star",
-        ui_wind_und_staub: "Wind and dust",
-        ui_windstoss: "Wind gust",
-        ui_staubwirbel: "Dust devil",
-        ui_leistungsprofil: "Performance profile",
-        ui_hoch_max_60_fps: "High · max. 60 FPS",
-        ui_standard_max_30_fps: "Standard · max. 30 FPS",
-        ui_sparsam_max_20_fps: "Economy · max. 20 FPS",
-        ui_unbegrenzt: "Unlimited",
-        ui_grafik_zwischenspeicher: "Graphics cache",
-        ui_zwischenspeicher_aktivieren: "Enable cache",
-        ui_leistungsmessung_aktivieren: "Enable performance measurement",
-        ui_szenenaktualisierungen_fps: "Scene updates · FPS",
-        ui_javascript_zeit_ms: "JavaScript time · ms",
-        ui_aktualisierungsintervall_p95_ms: "Update interval P95 · ms",
-        ui_javascript_speicher_mib: "JavaScript memory · MiB",
-        ui_szenenaktualisierungen: "Scene updates",
-        ui_aktuelle_fps_und_weitere_messwerte_stehen_auch_als_text_zur_verfugung: "Current FPS and other measurements are also available as text.",
-        ui_systemaktualisierungen_hz_ist_obergrenze: "Subsystem updates · Hz (actual / limit)",
-        ui_weitere_messwerte: "More measurements",
-        ui_simulationsstatus: "Simulation status",
-        ui_wandergruppen: "Walking groups",
-        ui_zusammensetzung: "Composition",
-        ui_interaktionen: "Interactions",
-        ui_windzustand: "Wind status",
-        ui_sternschnuppen: "Shooting stars",
-        ui_nachste_sternschnuppe: "Next shooting star",
-        ui_maximale_javascript_zeit: "Maximum JavaScript time",
-        ui_browser_bildfrequenz: "Browser frame rate",
-        ui_lang_laufende_aufgaben: "Long tasks",
-        ui_lange_unterbrechungen: "Long interruptions",
-        ui_darstellung_und_ressourcen: "Rendering and resources",
-        ui_svg_elemente: "SVG elements",
-        ui_auflosung: "Resolution",
-        ui_darstellungsmodus: "Rendering mode",
-        ui_laternen: "Lanterns",
-        ui_figurenfilter: "Character filters",
-        ui_fensterbreiten: "Window widths",
-        ui_bitmap_ebenen: "Bitmap layers",
-        ui_laufzeit: "Runtime",
-        ui_aktive_zeit: "Active time",
-        ui_pausenzeit: "Paused time",
-        ui_unterbrechungszeit: "Interrupted time",
-        ui_messpunkte: "Samples",
-        ui_messung_zurucksetzen: "Reset measurements",
-        ui_csv_exportieren: "Export CSV",
-        ui_fps_szenenaktualisierungen_nicht_garantierte_monitorbilder_cpu_zeit_ohne_gpu_und_bilddarstellung: "FPS = scene updates, not guaranteed display frames. CPU time excludes GPU and rendering.",
+        ui_speed: "Speed",
+        ui_fullscreen: "Fullscreen",
+        ui_route: "Route",
+        ui_to_the_manger: "To the manger",
+        ui_right_window: "Right window",
+        ui_both_windows: "Both windows",
+        ui_light_intensity: "Light intensity",
+        ui_light_flicker: "Light flicker",
+        ui_halos: "Halos",
+        ui_dust_in_light_beam: "Dust in light beam",
+        ui_light_beam_to_the_manger: "Light beam to the manger",
+        ui_character_lighting_and_shadows: "Character lighting and shadows",
+        ui_angels: "Angels",
+        ui_show: "Show",
+        ui_floating: "Floating",
+        ui_wing_movement: "Wing movement",
+        ui_cloth_movement: "Cloth movement",
+        ui_glow: "Glow",
+        ui_clouds: "Clouds",
+        ui_stars: "Stars",
+        ui_enable_wind: "Enable wind",
+        ui_steady_wind: "Steady wind",
+        ui_wind_strength: "Wind strength",
+        ui_automatic_interactions: "Automatic interactions",
+        ui_start_walking_group: "Start walking group",
+        ui_select_event: "Select event",
+        ui_infant_jesus_moves: "Infant Jesus moves",
+        ui_mary_and_joseph: "Mary and Joseph",
+        ui_lamb_wakes_up: "Lamb wakes up",
+        ui_curious_sheep: "Curious sheep",
+        ui_star_of_bethlehem: "Star of Bethlehem",
+        ui_start_event: "Start event",
+        ui_stop_event: "Stop event",
+        ui_sky: "Sky",
+        ui_shooting_star: "Shooting star",
+        ui_wind_and_dust: "Wind and dust",
+        ui_wind_gust: "Wind gust",
+        ui_dust_devil: "Dust devil",
+        ui_performance_profile: "Performance profile",
+        ui_high_profile: "High · max. 60 FPS",
+        ui_standard_profile: "Standard · max. 30 FPS",
+        ui_economy_profile: "Economy · max. 20 FPS",
+        ui_unlimited: "Unlimited",
+        ui_graphics_cache: "Graphics cache",
+        ui_enable_cache: "Enable cache",
+        ui_enable_performance_measurement: "Enable performance measurement",
+        ui_scene_updates_fps: "Scene updates · FPS",
+        ui_javascript_time_ms: "JavaScript time · ms",
+        ui_update_interval_p95_ms: "Update interval P95 · ms",
+        ui_javascript_memory_mib: "JavaScript memory · MiB",
+        ui_scene_updates: "Scene updates",
+        ui_chart_accessibility_description: "Current FPS and other measurements are also available as text.",
+        ui_subsystem_updates_hz: "Subsystem updates · Hz (actual / limit)",
+        ui_more_measurements: "More measurements",
+        ui_simulation_status: "Simulation status",
+        ui_walking_groups: "Walking groups",
+        ui_composition: "Composition",
+        ui_interactions: "Interactions",
+        ui_wind_status: "Wind status",
+        ui_shooting_stars: "Shooting stars",
+        ui_next_shooting_star: "Next shooting star",
+        ui_maximum_javascript_time: "Maximum JavaScript time",
+        ui_browser_frame_rate: "Browser frame rate",
+        ui_long_tasks: "Long tasks",
+        ui_long_interruptions: "Long interruptions",
+        ui_rendering_and_resources: "Rendering and resources",
+        ui_svg_elements: "SVG elements",
+        ui_resolution: "Resolution",
+        ui_rendering_mode: "Rendering mode",
+        ui_lanterns: "Lanterns",
+        ui_character_filters: "Character filters",
+        ui_window_widths: "Window widths",
+        ui_bitmap_layers: "Bitmap layers",
+        ui_runtime: "Runtime",
+        ui_active_time: "Active time",
+        ui_paused_time: "Paused time",
+        ui_interrupted_time: "Interrupted time",
+        ui_samples: "Samples",
+        ui_reset_measurements: "Reset measurements",
+        ui_export_csv: "Export CSV",
+        ui_performance_measurement_note: "FPS = scene updates, not guaranteed display frames. CPU time excludes GPU and rendering.",
         interaction_idle: "Idle",
         interaction_wait: "Please wait until the walking group is in the right window.",
         bitmap_original: "Original SVG active",
@@ -8915,11 +8915,11 @@
         let nextInteractionTimeSeconds = EVENT_TIMING.interactionInitialSeconds;
         let interactionSpeedFactor = 1;
         const interactionLabels = {
-            [INTERACTION_TYPE.CHILD]: /** @type {MessageKey} */ ("ui_jesuskind_bewegt_sich"),
-            [INTERACTION_TYPE.FAMILY]: /** @type {MessageKey} */ ("ui_maria_und_josef"),
-            [INTERACTION_TYPE.LAMB]: /** @type {MessageKey} */ ("ui_lamm_erwacht"),
-            [INTERACTION_TYPE.SHEEP]: /** @type {MessageKey} */ ("ui_neugieriges_schaf"),
-            [INTERACTION_TYPE.STAR]: /** @type {MessageKey} */ ("ui_stern_von_bethlehem")
+            [INTERACTION_TYPE.CHILD]: /** @type {MessageKey} */ ("ui_infant_jesus_moves"),
+            [INTERACTION_TYPE.FAMILY]: /** @type {MessageKey} */ ("ui_mary_and_joseph"),
+            [INTERACTION_TYPE.LAMB]: /** @type {MessageKey} */ ("ui_lamb_wakes_up"),
+            [INTERACTION_TYPE.SHEEP]: /** @type {MessageKey} */ ("ui_curious_sheep"),
+            [INTERACTION_TYPE.STAR]: /** @type {MessageKey} */ ("ui_star_of_bethlehem")
         };
         // SUBSECTION: Random events and character interactions
         function isHerdInteractionVisible() {
@@ -11080,11 +11080,11 @@
         // Reuse the CSV ring; no additional history, timer or animation loop.
         const DASHBOARD_HISTORY_LIMIT = 60;
         const DASHBOARD_SUBSYSTEM_LABELS = Object.freeze({
-            [SUBSYSTEM.WALK]: /** @type {MessageKey} */ ("ui_wandergruppen"), [SUBSYSTEM.CAMEL]: /** @type {MessageKey} */ ("subsystem_camel"),
-            [SUBSYSTEM.METEOR]: /** @type {MessageKey} */ ("ui_sternschnuppen"), [SUBSYSTEM.REST_POSE]: /** @type {MessageKey} */ ("subsystem_rest"),
-            [SUBSYSTEM.ANGEL]: /** @type {MessageKey} */ ("ui_engel"), [SUBSYSTEM.LIGHTING]: /** @type {MessageKey} */ ("ui_beleuchtung"),
-            [SUBSYSTEM.WIND]: /** @type {MessageKey} */ ("subsystem_wind"), [SUBSYSTEM.CLOUD]: /** @type {MessageKey} */ ("ui_wolken"),
-            [SUBSYSTEM.STAR]: /** @type {MessageKey} */ ("ui_sterne"), [SUBSYSTEM.STATUS]: /** @type {MessageKey} */ ("subsystem_status"),
+            [SUBSYSTEM.WALK]: /** @type {MessageKey} */ ("ui_walking_groups"), [SUBSYSTEM.CAMEL]: /** @type {MessageKey} */ ("subsystem_camel"),
+            [SUBSYSTEM.METEOR]: /** @type {MessageKey} */ ("ui_shooting_stars"), [SUBSYSTEM.REST_POSE]: /** @type {MessageKey} */ ("subsystem_rest"),
+            [SUBSYSTEM.ANGEL]: /** @type {MessageKey} */ ("ui_angels"), [SUBSYSTEM.LIGHTING]: /** @type {MessageKey} */ ("ui_lighting"),
+            [SUBSYSTEM.WIND]: /** @type {MessageKey} */ ("subsystem_wind"), [SUBSYSTEM.CLOUD]: /** @type {MessageKey} */ ("ui_clouds"),
+            [SUBSYSTEM.STAR]: /** @type {MessageKey} */ ("ui_stars"), [SUBSYSTEM.STATUS]: /** @type {MessageKey} */ ("subsystem_status"),
         });
         const CHART_LAYOUT = Object.freeze({
             leftMarginPx: 34, topMarginPx: 12, bottomMarginPx: 12,
@@ -11862,7 +11862,7 @@
         $(DOM_ID.ROUTE).onchange = createShepherdGroup;
         $(DOM_ID.WINDOW_FULL).onclick = toggleFullscreen;
         document.addEventListener('fullscreenchange', () => {
-            $(DOM_ID.WINDOW_FULL).textContent = document.fullscreenElement ? translate("fullscreen_exit") : translate("ui_vollbild");
+            $(DOM_ID.WINDOW_FULL).textContent = document.fullscreenElement ? translate("fullscreen_exit") : translate("ui_fullscreen");
         });
     }
     // Scene resources above are initialized in painter order. Bind controls only
@@ -11948,7 +11948,7 @@
             UI_LOCALE = languageControl.value === 'de-CH' ? {language: 'de-CH', decimalSeparator: ','} : {language: 'en', decimalSeparator: '.'};
             localizeStaticInterface();
             $(DOM_ID.WINDOW_PAUSE).textContent = simulationClock.playing ? translate("ui_pause") : translate("playback_play");
-            $(DOM_ID.WINDOW_FULL).textContent = document.fullscreenElement ? translate("fullscreen_exit") : translate("ui_vollbild");
+            $(DOM_ID.WINDOW_FULL).textContent = document.fullscreenElement ? translate("fullscreen_exit") : translate("ui_fullscreen");
             const interactionFeedback = $(DOM_ID.INTERACTION_FEEDBACK);
             if (!interactionFeedback.hidden) interactionFeedback.textContent = translate("interaction_wait");
             const bitmapFeedback = $(DOM_ID.BITMAP_CACHE_FEEDBACK);
