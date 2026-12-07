@@ -1338,7 +1338,7 @@
         }
     }
     svgFormattingWhitespace.forEach(node => node.remove());
-    const APP_VERSION = '1.48.4.2';
+    const APP_VERSION = '1.48.5';
     // Dynamic randomness: native by default; opt in with ?seed=123 before loading.
     // Fixed artwork streams retain their independent seeds.
     /**
@@ -1429,10 +1429,11 @@
     /** @typedef {(LegGeometry & {usesDeformableSheepLeg?: false}) | DeformableSheepLeg} LegRig */
     /** @typedef {{bodyParts: BodyPartRegistry, legRigs: LegRig[]}} ActorPoseResources */
     /** @typedef {ActorPoseResources & {rootElement: SVGGElement}} ActorContext */
+    /** @typedef {{filter: SVGFilterElement, matrix: SVGFEColorMatrixElement, shadow: SVGEllipseElement, cast: SVGEllipseElement, id: string}} ActorLightingResources */
     /**
      * Initial actor state; lifecycle and lighting fields are added by their owners.
      * Optional travel is distance in scene units; headRest is a dimensionless blend.
-     * @typedef {ActorPlacement & ActorPoseResources & {actorType: ActorType, root: SVGGElement, seed: number, poseGraze?: (amount: number) => void, resting?: boolean, travel?: number, headRest?: number}} Actor
+     * @typedef {ActorPlacement & ActorPoseResources & {actorType: ActorType, root: SVGGElement, seed: number, poseGraze?: (amount: number) => void, resting?: boolean, travel?: number, headRest?: number, routeBaseY?: number, herdPoolIndex?: number, offset?: number, positionX?: number, speed?: number, rest?: number, nextRest?: number, lamb?: boolean, phase?: number, lightingResources?: ActorLightingResources | null}} Actor
      */
     /** @typedef {() => number} RandomSource - Returns a value in [0, 1). */
     // Central artwork palette, grouped by scene responsibility.
@@ -4861,9 +4862,26 @@
     })();
     // Live actor registries: scene construction populates them; pose and lighting
     // updates share the same actor objects and their SVG nodes.
+    /**
+     * @type {Actor[]}
+     */
     const stationaryActors = [];
+    /**
+     * @type {Record<string, Actor>}
+     */
     const nativityActors = {};
+    /**
+     * Active walking group; the leader occupies index zero.
+     * @typedef {Object} HerdState
+     * @property {Actor[]} wanderingHerd - Live actors in walking order.
+     * @property {number} shepherdPositionX - Leader position in SVG units.
+     * @property {number} herdWaitSeconds - Remaining wait in simulation seconds.
+     */
     // Mutable state owned by the herd subsystem.
+    /**
+     * Mutable herd state; the lifecycle and movement subsystem own its writes.
+     * @type {HerdState}
+     */
     const herdState = {
         wanderingHerd: [],
         shepherdPositionX: 1900,
@@ -6624,21 +6642,47 @@
     // Pool entries are detached actors, not active herd members. take transfers
     // the actor back to the caller; recycleHerdActors handles lighting cleanup.
     const herdLifecycle = (() => {
+        /**
+         * Detached actors indexed by their reuse key.
+         * @type {Map<string, Actor>}
+         */
         const pool = new Map();
         let groupCount = 0;
         return Object.freeze({
             get groupCount() { return groupCount; },
             countGroup() { groupCount++; },
+            /**
+             * Stores a detached actor for reuse.
+             * @param {string} key - Pool identity.
+             * @param {Actor} actor - Detached actor.
+             * @returns {void}
+             */
             store(key, actor) { pool.set(key, actor); },
+            /**
+             * Transfers a pooled actor to the caller.
+             * @param {string} key - Pool identity.
+             * @returns {Actor | undefined}
+             */
             take(key) { const actor = pool.get(key); if (actor) pool.delete(key); return actor; }
         });
     })();
+    /**
+     * Builds a stable key for a sheep variant.
+     * @param {number} herdIndex - Zero-based sheep index.
+     * @param {boolean} isLamb - Whether the sheep is a lamb.
+     * @returns {string}
+     */
     function getHerdPoolKey(herdIndex, isLamb) {
         return herdIndex + ':' + Number(isLamb);
     }
 
     // SECTION: Wandering herd lifecycle and object reuse
     // Remove actor-specific filter resources before pooling; the reused actor gets fresh lighting.
+    /**
+     * Detaches active actors and releases their lighting before pooling.
+     * @param {Element} parent - Walking layer to clear.
+     * @returns {void}
+     */
     function recycleHerdActors(parent) {
         for (const a of herdState.wanderingHerd) {
             if (a.lightingResources) {
@@ -6651,6 +6695,11 @@
         }
         parent.replaceChildren();
     }
+    /**
+     * Attaches the leader lantern and registers its joint.
+     * @param {Actor} leader - Walking shepherd.
+     * @returns {void}
+     */
     function createHerdLeaderLantern(leader) {
         const lantern = createSvgElement('g', {}, leader.root);
         leader.bodyParts.herdLantern = { element: lantern, pivotX: 550, pivotY: 326 };
@@ -6686,6 +6735,10 @@
             lantern
         );
     }
+    /**
+     * Replaces the active herd and initializes its walking state.
+     * @returns {void}
+     */
     function createShepherdGroup() {
         const parent = $(DOM_ID.DISTANT_WALKING_LAYER);
         recycleHerdActors(parent);
@@ -6756,6 +6809,13 @@
             gap += 120 + nextSceneRandom() * 35;
         }
     }
+    /**
+     * Updates the rest timers and interrupts rest when the gap grows.
+     * @param {Actor} a - Walking sheep with initialized herd fields.
+     * @param {number} target - Target horizontal position in SVG units.
+     * @param {number} deltaSeconds - Elapsed simulation seconds.
+     * @returns {void}
+     */
     function updateSheepRest(a, target, deltaSeconds) {
         a.nextRest -= deltaSeconds;
         if (a.nextRest <= 0 && a.rest <= 0 && a.positionX - target < 35) {
@@ -6769,6 +6829,15 @@
             }
         }
     }
+    /**
+     * Calculates follower speed while preserving spacing.
+     * @param {Actor} a - Walking sheep.
+     * @param {number} target - Target position in SVG units.
+     * @param {number} front - Preceding position in SVG units.
+     * @param {boolean} isFirstFollower - Whether following the shepherd.
+     * @param {Actor} previousActor - Preceding actor.
+     * @returns {number} Speed in SVG units per simulation second.
+     */
     function calculateSheepDesiredSpeed(a, target, front, isFirstFollower, previousActor) {
         let desiredSpeed = a.rest > 0 ? 0 : Math.max(0, Math.min(a.lamb ? 39 : 33, 20 * interactionController.speedFactor + (a.positionX - target) * .65));
         if (a.positionX - front < 105) {
@@ -6776,6 +6845,11 @@
         }
         return desiredSpeed;
     }
+    /**
+     * Advances the active herd, including rest and spacing.
+     * @param {number} deltaSeconds - Elapsed simulation seconds.
+     * @returns {void}
+     */
     function updateSheepHerd(deltaSeconds) {
         const leader = herdState.wanderingHerd[0];
         leader.travel += HERD_SPEED * deltaSeconds * interactionController.speedFactor;
@@ -7987,6 +8061,7 @@
     // Cross-subsystem exception: a sheep event writes the borrowed actor's rest
     // timer. Herd replacement must notify this controller to clear that reference.
     const interactionController = (() => {
+        /** @type {{kind: InteractionType, startTimeSeconds: number, durationSeconds: number, manual: boolean, sheep: Actor | null | undefined} | null} */
         let activeInteraction = null;
         let nextInteractionTimeSeconds = EVENT_TIMING.interactionInitialSeconds;
         let interactionSpeedFactor = 1;
@@ -8001,6 +8076,12 @@
         function isHerdInteractionVisible() {
             return herdQueries.isMoving && herdQueries.shepherdPositionX > HERD_INTERACTION_MIN_X && herdQueries.shepherdPositionX < HERD_INTERACTION_MAX_X;
         }
+        /**
+         * Starts an eligible event and captures the current follower.
+         * @param {InteractionType} kind - Event kind.
+         * @param {boolean} [isManual] - Whether requested by the operator.
+         * @returns {boolean} Whether the event started.
+         */
         function startInteraction(kind, isManual = false) {
             if (kind === INTERACTION_TYPE.SHEEP && !isHerdInteractionVisible()) {
                 if (isManual) {
@@ -8026,6 +8107,13 @@
 
         }
         // A squared sine starts and ends at zero with zero slope, avoiding abrupt pose changes.
+        /**
+         * Calculates a smooth dimensionless reaction envelope.
+         * @param {InteractionType} kind - Event kind.
+         * @param {number} [delaySeconds] - Delay in simulation seconds.
+         * @param {number} [durationSeconds] - Envelope duration in seconds.
+         * @returns {number} Reaction strength between zero and one.
+         */
         function getInteractionEnvelope(kind, delaySeconds = 0, durationSeconds = INTERACTION_ENVELOPE_DURATION_SECONDS) {
             if (activeInteraction?.kind !== kind) {
                 return 0;
@@ -8033,6 +8121,11 @@
             const interactionProgress = (simulationClock.timeSeconds - activeInteraction.startTimeSeconds - delaySeconds) / durationSeconds;
             return interactionProgress > 0 && interactionProgress < 1 ? Math.sin(Math.PI * interactionProgress) ** 2 : 0;
         }
+        /**
+         * Advances event scheduling and the herd speed factor.
+         * @param {number} deltaSeconds - Elapsed simulation seconds.
+         * @returns {void}
+         */
         function updateInteractions(deltaSeconds) {
             if (activeInteraction && ((!$(DOM_ID.ENABLE_AUTOMATIC_INTERACTIONS).checked && !activeInteraction.manual) || simulationClock.timeSeconds - activeInteraction.startTimeSeconds >= activeInteraction.durationSeconds)) {
                 stopInteraction();
@@ -10100,6 +10193,11 @@
             controls.addEventListener(eventType, requestSceneUpdate);
         }
     }
+    /**
+     * Checks whether the active group has passed a route boundary.
+     * @param {number} boundaryX - Horizontal boundary in SVG units.
+     * @returns {boolean}
+     */
     function hasHerdExited(boundaryX) {
         for (let i = 1; i < herdState.wanderingHerd.length; i++) {
             if (!(herdState.wanderingHerd[i].positionX + HERD_EXIT_ACTOR_MARGIN < boundaryX - HERD_EXIT_BOUNDARY_MARGIN)) {
@@ -10192,6 +10290,13 @@
     });
 
     // Update route placement and render only actors within visible bounds.
+    /**
+     * Updates route placement and visible actor pose.
+     * @param {Actor} actor - Active walking actor.
+     * @param {boolean} useBothRoutes - Whether both routes are enabled.
+     * @param {boolean} useBehindRoute - Whether the rear route is enabled.
+     * @returns {void}
+     */
     function updateWalkingHerdActorPose(actor, useBothRoutes, useBehindRoute) {
         const x = actor.actorType === ACTOR_TYPE.SHEPHERD ? herdState.shepherdPositionX : actor.positionX;
         actor.y = calculateRoadYAtSceneX(x) + (actor.actorType === ACTOR_TYPE.SHEEP ? Math.max(-HERD_ROUTE_MAX_OFFSET, Math.min(HERD_ROUTE_MAX_OFFSET, actor.routeBaseY - HERD_ROUTE_REFERENCE_Y)) : 0);
