@@ -1338,7 +1338,7 @@
         }
     }
     svgFormattingWhitespace.forEach(node => node.remove());
-    const APP_VERSION = '1.48.4.1';
+    const APP_VERSION = '1.48.4.2';
     // Dynamic randomness: native by default; opt in with ?seed=123 before loading.
     // Fixed artwork streams retain their independent seeds.
     /**
@@ -1431,7 +1431,8 @@
     /** @typedef {ActorPoseResources & {rootElement: SVGGElement}} ActorContext */
     /**
      * Initial actor state; lifecycle and lighting fields are added by their owners.
-     * @typedef {ActorPlacement & ActorPoseResources & {actorType: ActorType, root: SVGGElement, seed: number, poseGraze?: (amount: number) => void, resting?: boolean}} Actor
+     * Optional travel is distance in scene units; headRest is a dimensionless blend.
+     * @typedef {ActorPlacement & ActorPoseResources & {actorType: ActorType, root: SVGGElement, seed: number, poseGraze?: (amount: number) => void, resting?: boolean, travel?: number, headRest?: number}} Actor
      */
     /** @typedef {() => number} RandomSource - Returns a value in [0, 1). */
     // Central artwork palette, grouped by scene responsibility.
@@ -4453,6 +4454,12 @@
         );
         createRoundedStrokePath(grip, 'M 548 322 l 5 2 M 548 326 l 5 2', COLORS.shepherdBody.fingerLines, .9);
     }
+    /**
+     * Computes the stance or swing displacement in figure-space SVG units.
+     * @param {number} gaitPhase - Normalized gait cycle phase.
+     * @param {number} swingProgress - Dimensionless swing progress.
+     * @returns {number} - Displacement in figure-space SVG units.
+     */
     function calculateShepherdStrideOffset(gaitPhase, swingProgress) {
         // Linear stance followed by cubic smoothstep during swing.
         if (gaitPhase < SHEPHERD_STANCE_FRACTION) {
@@ -4460,6 +4467,12 @@
         }
         return -SHEPHERD_HALF_STRIDE + SHEPHERD_STRIDE_LENGTH * swingProgress * swingProgress * (3 - 2 * swingProgress);
     }
+    /**
+     * Solves shepherd leg angles and queues joint transforms.
+     * @param {Actor} actor - Shepherd with registered legs.
+     * @param {boolean} isWalking - Whether to apply walking motion.
+     * @returns {void}
+     */
     function updateShepherdLegPose(actor, isWalking) {
         for (const legRig of actor.legRigs) {
             // Normalize the gait cycle to [0, 1); opposite legs are half a cycle apart.
@@ -4496,6 +4509,12 @@
             transformBodyPart(actor, 'foot' + legRig.legIndex, footAngleDegrees - radiansToDegrees(hipAngleRadians + kneeAngleRadians));
         }
     }
+    /**
+     * Aligns the staff, grip and lantern with the moving arm.
+     * @param {Actor} actor - Shepherd whose joints are updated.
+     * @param {boolean} isWalking - Whether to apply walking motion.
+     * @returns {void}
+     */
     function updateShepherdStaffPose(actor, isWalking) {
         // Keep the hand, staff and lantern aligned; small staff swing around the grip.
         const gaitCycleLength = SHEPHERD_GAIT_CYCLE_LENGTH;
@@ -4521,6 +4540,13 @@
         transformBodyPart(actor, 'herdGrip', 0, gripOffsetX, gripOffsetY);
         transformBodyPart(actor, 'herdLantern', -staffSwingDegrees * SHEPHERD_LANTERN_SWING_FACTOR, gripOffsetX, gripOffsetY);
     }
+    /**
+     * Applies shepherd gait, head, clothing and staff motion.
+     * @param {Actor} actor - Figure whose SVG joints are updated.
+     * @param {number} poseTimeSeconds - Figure-local animation time in seconds.
+     * @param {boolean} isWalking - Whether to apply walking motion.
+     * @returns {void}
+     */
     function updateShepherdPose(actor, poseTimeSeconds, isWalking) {
         const gaitAngleRadians = (actor.travel ?? 0) / (SHEPHERD_GAIT_CYCLE_LENGTH * actor.scale) * 2 * Math.PI;
         const gaitSine = isWalking ? Math.sin(gaitAngleRadians) : 0;
@@ -6866,12 +6892,30 @@
     }
     createShepherdGroup();
     // Named entry points distinguish stationary and walking poses at call sites.
+    /**
+     * Applies the stationary pose at the given scene position.
+     * @param {Actor} actor - Figure whose SVG joints are updated.
+     * @param {number} sceneX - Horizontal position in scene SVG units.
+     * @returns {void}
+     */
     function renderStationaryActor(actor, sceneX) {
         renderActor(actor, sceneX, false);
     }
+    /**
+     * Applies the walking pose at the given scene position.
+     * @param {Actor} actor - Figure whose SVG joints are updated.
+     * @param {number} sceneX - Horizontal position in scene SVG units.
+     * @returns {void}
+     */
     function renderWalkingActor(actor, sceneX) {
         renderActor(actor, sceneX, true);
     }
+    /**
+     * Updates species-specific ears, jaw, breathing and tail joints.
+     * @param {Actor} actor - Figure whose SVG joints are updated.
+     * @param {number} poseTimeSeconds - Figure-local animation time in seconds.
+     * @returns {void}
+     */
     function updateAnimalDetailPose(actor, poseTimeSeconds) {
         if (actor.actorType === ACTOR_TYPE.DONKEY || actor.actorType === ACTOR_TYPE.SHEEP) {
             transformBodyPart(actor, 'ear0', 12 * Math.sin(poseTimeSeconds * 1.4));
@@ -6902,6 +6946,7 @@
             const cycleTimeSeconds = poseTimeSeconds - cycle * DONKEY_TAIL_CYCLE_SECONDS;
             const swingStartSeconds = 3 + u * 7;
             const swingDurationSeconds = 1.4 + u * .8;
+            /** @param {number} lagSeconds - Tail segment delay in seconds. */
             const swing = (lagSeconds) => {
                 const p = (cycleTimeSeconds - swingStartSeconds - lagSeconds) / swingDurationSeconds;
                 if (p <= 0 || p >= 1) {
@@ -6920,6 +6965,7 @@
             transformBodyPart(actor, 'ear0', 7 * Math.sin(poseTimeSeconds * 1.7) * Math.max(0, Math.sin(poseTimeSeconds * .31)));
             transformBodyPart(actor, 'ear1', 5 * Math.sin(poseTimeSeconds * 1.3) * Math.max(0, Math.sin(poseTimeSeconds * .27 + 2)));
             const p = poseTimeSeconds % OX_TAIL_CYCLE_SECONDS;
+            /** @param {number} lagSeconds - Tail segment delay in seconds. */
             const swing = lagSeconds => {
                 const u = (p - 8 - lagSeconds) / 1.8;
                 return u > 0 && u < 1 ? Math.sin(Math.PI * u) ** 2 * Math.sin(2 * Math.PI * u) : 0;
@@ -6929,6 +6975,14 @@
             transformBodyPart(actor, 'tailTuft', 17 * swing(.23));
         }
     }
+    /**
+     * Applies resting, clothing and walking motion; reads wind and simulation state.
+     * @param {Actor} actor - Figure whose SVG joints are updated.
+     * @param {number} poseTimeSeconds - Figure-local animation time in seconds.
+     * @param {number} sceneX - Horizontal position in scene SVG units.
+     * @param {boolean} isWalking - Whether to apply walking motion.
+     * @returns {void}
+     */
     function updateActorSecondaryPose(actor, poseTimeSeconds, sceneX, isWalking) {
         if (actor.resting) {
             transformBodyPart(actor, 'head', -9 * Math.max(0, Math.sin(poseTimeSeconds * .17)));
@@ -6941,7 +6995,7 @@
             transformBodyPart(actor, 'arm', 8 * Math.sin(poseTimeSeconds));
         }
         if (actor.bodyParts.robeLight) {
-            actor.bodyParts.robeLight.element.setAttribute('opacity', .10 + .045 * Math.sin(simulationClock.timeSeconds * .4));
+            actor.bodyParts.robeLight.element.setAttribute('opacity', String(.10 + .045 * Math.sin(simulationClock.timeSeconds * .4)));
         }
         transformBodyPart(actor, 'robeHem', (actor.actorType === ACTOR_TYPE.SHEPHERD && isWalking ? 2.8 * Math.sin((actor.travel ?? 0) / (WALK_GAIT_DISTANCE * actor.scale) * 2 * Math.PI) : .5 * Math.sin(poseTimeSeconds * .8)) + getWindStrengthAtPosition(sceneX) * (actor.actorType === ACTOR_TYPE.SHEPHERD ? 5 : .9) * actor.direction);
         if (isWalking) {
@@ -6953,6 +7007,13 @@
             }
         }
     }
+    /**
+     * Resets and composes joint poses, then updates the root SVG transform.
+     * @param {Actor} actor - Figure whose SVG joints are updated.
+     * @param {number} sceneX - Horizontal position in scene SVG units.
+     * @param {boolean} isWalking - Whether to apply walking motion.
+     * @returns {void}
+     */
     function renderActor(actor, sceneX, isWalking) {
         for (let partName in actor.bodyParts) {
             transformBodyPart(actor, partName);
@@ -8011,12 +8072,22 @@
         });
     })();
     // Independent infant sleep rhythm; continuous envelopes avoid sudden jumps.
+    /**
+     * Calculates deterministic infant sleep and family reaction envelopes.
+     * @param {number} timeSeconds - Simulation time in seconds.
+     * @returns {{stir: number, wake: number, turn: number, mary: number, jose: number}} - Reaction strengths and head turn in degrees.
+     */
     function updateBabyPose(timeSeconds) {
         const cycleIndex = Math.floor(timeSeconds / INFANT_SLEEP_CYCLE_SECONDS);
         const cycleTimeSeconds = timeSeconds - cycleIndex * INFANT_SLEEP_CYCLE_SECONDS;
         const hash = Math.sin((cycleIndex + 1) * 127.1) * 43758.5453;
         const randomFraction = hash - Math.floor(hash);
         const stirStartSeconds = INFANT_STIR_DELAY_SECONDS + INFANT_STIR_DELAY_RANGE_SECONDS * randomFraction;
+        /**
+         * @param {number} delaySeconds - Delay in seconds.
+         * @param {number} durationSeconds - Envelope duration in seconds.
+         * @returns {number} Dimensionless reaction strength.
+         */
         const envelope = (delaySeconds, durationSeconds) => {
             const progress = (cycleTimeSeconds - stirStartSeconds - delaySeconds) / durationSeconds;
             return progress > 0 && progress < 1 ? Math.sin(Math.PI * progress) ** 2 : 0;
@@ -8031,6 +8102,14 @@
             jose: envelope(2, INFANT_FAMILY_REACTION_SECONDS)
         };
     }
+    /**
+     * Applies Mary’s head, arm and clothing reactions.
+     * @param {Actor} actor - Figure whose SVG joints are updated.
+     * @param {number} poseTimeSeconds - Figure-local animation time in seconds.
+     * @param {number} maryReaction - Dimensionless interaction envelope.
+     * @param {number} familyReaction - Dimensionless interaction envelope.
+     * @returns {void}
+     */
     function updateMaryInteractionPose(actor, poseTimeSeconds, maryReaction, familyReaction) {
         const automaticReaction = $(DOM_ID.ENABLE_AUTOMATIC_INTERACTIONS).checked ? updateBabyPose(simulationClock.timeSeconds).mary : 0;
         transformBodyPart(actor, 'head', MARY_HEAD_SWAY_DEGREES * Math.sin(poseTimeSeconds * FAMILY_HEAD_SWAY_RATE) + MARY_CHILD_HEAD_TILT_DEGREES * Math.max(maryReaction, automaticReaction) - MARY_FAMILY_HEAD_TILT_DEGREES * familyReaction);
@@ -8048,6 +8127,14 @@
             1
         );
     }
+    /**
+     * Applies Joseph’s head, arm and clothing reactions.
+     * @param {Actor} actor - Figure whose SVG joints are updated.
+     * @param {number} poseTimeSeconds - Figure-local animation time in seconds.
+     * @param {number} josephReaction - Dimensionless interaction envelope.
+     * @param {number} familyReaction - Dimensionless interaction envelope.
+     * @returns {void}
+     */
     function updateJosephInteractionPose(actor, poseTimeSeconds, josephReaction, familyReaction) {
         const reachAmount = Math.max(josephReaction, $(DOM_ID.ENABLE_AUTOMATIC_INTERACTIONS).checked ? updateBabyPose(simulationClock.timeSeconds).jose : 0);
         transformBodyPart(actor, 'head', JOSEPH_HEAD_SWAY_DEGREES * Math.sin(poseTimeSeconds * FAMILY_HEAD_SWAY_RATE) + JOSEPH_CHILD_HEAD_TILT_DEGREES * reachAmount - JOSEPH_FAMILY_HEAD_TILT_DEGREES * familyReaction);
@@ -8056,8 +8143,15 @@
         transformBodyPart(actor, 'joseHand', -JOSEPH_HAND_REACH_DEGREES * reachAmount);
         transformBodyPart(actor, 'joseClothFolds', .2 * Math.sin(poseTimeSeconds * FAMILY_ARM_SWAY_RATE) + .4 * reachAmount);
     }
+    /**
+     * Updates infant stirring, facial visibility and halo opacity.
+     * @param {Actor} actor - Figure whose SVG joints are updated.
+     * @param {number} poseTimeSeconds - Figure-local animation time in seconds.
+     * @param {number} childReaction - Dimensionless interaction envelope.
+     * @returns {void}
+     */
     function updateInfantInteractionPose(actor, poseTimeSeconds, childReaction) {
-        actor.bodyParts.babyNimbus.element.setAttribute('opacity', $(DOM_ID.SHOW_SAINTS).checked ? (.88 + .10 * Math.sin(simulationClock.timeSeconds * 2 * Math.PI / 16)) : 0);
+        actor.bodyParts.babyNimbus.element.setAttribute('opacity', String($(DOM_ID.SHOW_SAINTS).checked ? (.88 + .10 * Math.sin(simulationClock.timeSeconds * 2 * Math.PI / 16)) : 0));
         const babyPose = updateBabyPose(simulationClock.timeSeconds);
         const stir = Math.max(childReaction, babyPose.stir);
         const wake = Math.max(babyPose.wake, .75 * childReaction);
@@ -8073,15 +8167,29 @@
         transformBodyPart(actor, 'arm', stir * (12 + 9 * Math.sin(poseTimeSeconds * 3)), 0, -5 * stir);
         transformBodyPart(actor, 'babyFingers', 8 * stir * Math.sin(poseTimeSeconds * 5));
         transformBodyPart(actor, 'babyMouth', 0, 0, 0, 1, 1 + .5 * stir);
-        actor.bodyParts.babyMouth.element.lastElementChild.setAttribute('opacity', Math.max(0, stir * Math.sin(poseTimeSeconds * 2)));
-        actor.bodyParts.eye.element.setAttribute('opacity', 1 - wake);
-        actor.bodyParts.babyOpen.element.setAttribute('opacity', wake);
+        actor.bodyParts.babyMouth.element.lastElementChild.setAttribute('opacity', String(Math.max(0, stir * Math.sin(poseTimeSeconds * 2))));
+        actor.bodyParts.eye.element.setAttribute('opacity', String(1 - wake));
+        actor.bodyParts.babyOpen.element.setAttribute('opacity', String(wake));
         transformBodyPart(actor, 'babyOpen', 0, 0, 0, 1, Math.max(.1, wake));
     }
+    /**
+     * Applies donkey ear and head reactions.
+     * @param {Actor} actor - Figure whose SVG joints are updated.
+     * @param {number} poseTimeSeconds - Figure-local animation time in seconds.
+     * @param {number} josephReaction - Dimensionless interaction envelope.
+     * @returns {void}
+     */
     function updateDonkeyInteractionPose(actor, poseTimeSeconds, josephReaction) {
         transformBodyPart(actor, 'ear0', DONKEY_EAR_SWAY_DEGREES * Math.sin(poseTimeSeconds * 1.4) + DONKEY_EAR_REACTION_DEGREES * josephReaction);
         transformBodyPart(actor, 'head', 3 * Math.sin(poseTimeSeconds * .45) + DONKEY_HEAD_REACTION_DEGREES * josephReaction);
     }
+    /**
+     * Applies ox head and jaw reactions.
+     * @param {Actor} actor - Figure whose SVG joints are updated.
+     * @param {number} poseTimeSeconds - Figure-local animation time in seconds.
+     * @param {number} josephReaction - Dimensionless interaction envelope.
+     * @returns {void}
+     */
     function updateOxInteractionPose(actor, poseTimeSeconds, josephReaction) {
         transformBodyPart(actor, 'head', 3 * Math.sin(poseTimeSeconds * .45) - OX_HEAD_REACTION_DEGREES * josephReaction);
         transformBodyPart(actor, 
@@ -8091,6 +8199,13 @@
             OX_JAW_TRAVEL * Math.sin(poseTimeSeconds * 4) * Math.max(0, Math.sin(poseTimeSeconds * .23)) * (1 - josephReaction)
         );
     }
+    /**
+     * Applies resting lamb breathing, blinking and ear reactions.
+     * @param {Actor} actor - Figure whose SVG joints are updated.
+     * @param {number} poseTimeSeconds - Figure-local animation time in seconds.
+     * @param {number} lambReaction - Dimensionless interaction envelope.
+     * @returns {void}
+     */
     function updateRestingLambInteractionPose(actor, poseTimeSeconds, lambReaction) {
         const awake = Math.max(lambReaction, Math.pow(Math.max(0, Math.sin(poseTimeSeconds * .075)), 8) * .8);
         const blink = 1 - .9 * Math.exp(-Math.pow(((poseTimeSeconds % 8) - .3) / .11, 2));
@@ -8102,6 +8217,12 @@
         transformBodyPart(actor, 'ear0', LAMB_NEAR_EAR_SWAY_DEGREES * Math.sin(poseTimeSeconds * 8) * Math.pow(Math.max(0, Math.sin(poseTimeSeconds * .31)), 18));
         transformBodyPart(actor, 'ear1', LAMB_FAR_EAR_SWAY_DEGREES * Math.sin(poseTimeSeconds * 7) * Math.pow(Math.max(0, Math.sin(poseTimeSeconds * .23 + 1)), 20));
     }
+    /**
+     * Dispatches active interaction envelopes to the matching figure.
+     * @param {Actor} actor - Figure whose SVG joints are updated.
+     * @param {number} poseTimeSeconds - Figure-local animation time in seconds.
+     * @returns {void}
+     */
     function updateInteractionPose(actor, poseTimeSeconds) {
         const childReaction = interactionController.envelope(INTERACTION_TYPE.CHILD);
         const maryReaction = interactionController.envelope(INTERACTION_TYPE.CHILD, 1, 8);
