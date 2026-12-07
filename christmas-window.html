@@ -668,7 +668,7 @@
         }
     }
     svgFormattingWhitespace.forEach(node => node.remove());
-    const APP_VERSION = '1.46.82';
+    const APP_VERSION = '1.46.83';
     // Internal actor identities; independent of German UI labels.
     const ACTOR_TYPE = Object.freeze({
         SHEPHERD: 'shepherd',
@@ -1940,18 +1940,36 @@
         return $;
     })();
     const ns = 'http://www.w3.org/2000/svg';
-    const pendingPoseTransforms = new Map(), appliedPoseTransforms = new WeakMap();
-    let isPoseBatching = false;
-    function flushPoseTransforms() {
-        for (const [n, raw] of pendingPoseTransforms) {
-            const v = raw === null ? "" : raw;
-            if (appliedPoseTransforms.get(n) !== v) {
-                n.setAttribute("transform", v);
-                appliedPoseTransforms.set(n, v);
+    // Own queued and applied transforms; callers cannot mutate the caches directly.
+    const poseBatch = (() => {
+        const pendingPoseTransforms = new Map(), appliedPoseTransforms = new WeakMap();
+        let isPoseBatching = false;
+        function flushPoseTransforms() {
+            for (const [n, raw] of pendingPoseTransforms) {
+                const v = raw === null ? "" : raw;
+                if (appliedPoseTransforms.get(n) !== v) {
+                    n.setAttribute("transform", v);
+                    appliedPoseTransforms.set(n, v);
+                }
             }
+            pendingPoseTransforms.clear();
         }
-        pendingPoseTransforms.clear();
-    }
+        return Object.freeze({
+            get active() { return isPoseBatching; },
+            begin() { isPoseBatching = true; },
+            enqueue(element, transform) { pendingPoseTransforms.set(element, transform); },
+            invalidate(element) { appliedPoseTransforms.delete(element); },
+            discard(element) {
+                pendingPoseTransforms.delete(element);
+                appliedPoseTransforms.delete(element);
+            },
+            flush: flushPoseTransforms,
+            end() {
+                isPoseBatching = false;
+                if (pendingPoseTransforms.size) pendingPoseTransforms.clear();
+            }
+        });
+    })();
     function createSvgElement(tag, attributes, parent) {
         const element = document.createElementNS(ns, tag);
         for (let attributeName in attributes) {
@@ -2017,18 +2035,18 @@
     function transformBodyPart(context, partName, rotationAngle = 0, offsetX = 0, offsetY = 0, scaleX = 1, scaleY = 1) {
         const bodyPart = context.bodyParts[partName];
         if (bodyPart) {
-            if (isPoseBatching && rotationAngle === 0 && offsetX === 0 && offsetY === 0 && scaleX === 1 && scaleY === 1) {
-                pendingPoseTransforms.set(bodyPart.element, null);
+            if (poseBatch.active && rotationAngle === 0 && offsetX === 0 && offsetY === 0 && scaleX === 1 && scaleY === 1) {
+                poseBatch.enqueue(bodyPart.element, null);
                 return;
             }
             // SVG applies the rightmost transform first: move to pivot, scale, rotate, restore, then offset.
             const transform = `translate(${offsetX} ${offsetY}) translate(${bodyPart.pivotX} ${bodyPart.pivotY}) rotate(${rotationAngle}) scale(${scaleX} ${scaleY}) translate(${-bodyPart.pivotX} ${-bodyPart.pivotY})`;
-            if (isPoseBatching) {
-                pendingPoseTransforms.set(bodyPart.element, transform);
+            if (poseBatch.active) {
+                poseBatch.enqueue(bodyPart.element, transform);
             }
             else {
                 bodyPart.element.setAttribute('transform', transform);
-                appliedPoseTransforms.delete(bodyPart.element);
+                poseBatch.invalidate(bodyPart.element);
             }
         }
     }
@@ -3453,9 +3471,26 @@
             createSvgPath(armGroup, 'M 553 440 V 240 Q 553 220 570 225 Q 585 230 578 244', 'none');
         }
     }
-    let isPlaying = true;
-    let simulationTimeSeconds = 0;
-    let lastFrameTimeMs = performance.now();
+    // Simulation time is independent of wall-clock scheduling and playback UI.
+    const simulationClock = (() => {
+        let playing = true, timeSeconds = 0, lastFrameTimeMs = performance.now();
+        return Object.freeze({
+            get playing() { return playing; },
+            get timeSeconds() { return timeSeconds; },
+            toggle() { playing = !playing; },
+            rebase(now) { lastFrameTimeMs = now; },
+            consumeFrameDelta(now) {
+                const delta = Math.min(MAX_FRAME_DELTA_SECONDS, (now - lastFrameTimeMs) / MILLISECONDS_PER_SECOND);
+                lastFrameTimeMs = now;
+                return delta;
+            },
+            advance(delta, rate) {
+                const scaledDelta = playing ? delta * rate : 0;
+                timeSeconds += scaledDelta;
+                return scaledDelta;
+            }
+        });
+    })();
     let stationaryActors = [];
     // Mutable state owned by the herd subsystem.
     const herdState = {
@@ -3539,7 +3574,7 @@
     // ============================================================================
     function updateSky(cloudDue, starDue) {
         if (cloudDue) {
-            const offsets = [(simulationTimeSeconds * .32 + windState.cloudDrift * .30) % 2400 - 250, (simulationTimeSeconds * .72 + windState.cloudDrift * .65) % 2400 - 250];
+            const offsets = [(simulationClock.timeSeconds * .32 + windState.cloudDrift * .30) % 2400 - 250, (simulationClock.timeSeconds * .72 + windState.cloudDrift * .65) % 2400 - 250];
             $('highCloudLayer').setAttribute('transform', `translate(${offsets[0]} 0)`);
             $('lowCloudLayer').setAttribute('transform', `translate(${offsets[1]} 0)`);
             cloudBoundingBoxes = cloudShapes.map((p, i) => {
@@ -3557,7 +3592,7 @@
                 }
                 return { x, y: b.y, w: b.width, h: b.height };
             });
-            $('fogLayer').setAttribute('transform', `translate(${65 * Math.sin(simulationTimeSeconds * 6.283 / 620)} 0)`);
+            $('fogLayer').setAttribute('transform', `translate(${65 * Math.sin(simulationClock.timeSeconds * 6.283 / 620)} 0)`);
             $('fogLayer').style.display = $('clouds').checked ? '' : 'none';
         }
         if (starDue) {
@@ -3569,7 +3604,7 @@
                         cover = Math.max(cover, Math.max(0, 1 - d));
                     }
                 }
-                a.node.setAttribute('opacity', Math.max(.08, (a.base + .10 * Math.sin(simulationTimeSeconds * 6.283 / a.period + a.phase)) * (1 - .55 * cover)));
+                a.node.setAttribute('opacity', Math.max(.08, (a.base + .10 * Math.sin(simulationClock.timeSeconds * 6.283 / a.period + a.phase)) * (1 - .55 * cover)));
             }
         }
     }
@@ -3631,7 +3666,7 @@
         meteorState.isMeteorVisible = true;
     }
     function triggerTestMeteor() {
-        if (meteorState.isMeteorActive || !$('starsOn').checked || !isPlaying) {
+        if (meteorState.isMeteorActive || !$('starsOn').checked || !simulationClock.playing) {
             return;
         }
         meteorState.nextMeteorTimeSeconds = meteorState.meteorClockSeconds;
@@ -4788,8 +4823,7 @@
                 const cx = 535 + u * (27 + 16 * t) + v * 9 * t, cy = 296 + v * (43 + 48 * t);
                 neckCurls[j].setAttribute('d', `M ${cx} ${cy} q -3 -5 1 -7 q 4 -2 7 1`);
             }
-            pendingPoseTransforms.delete(h);
-            appliedPoseTransforms.delete(h);
+            poseBatch.discard(h);
             h.setAttribute('transform', `translate(${x} ${y}) rotate(${ang}) scale(1.25)`);
         };
         actor.poseGraze(0);
@@ -4965,7 +4999,7 @@
         setDisplayIfChanged($('starLayer'), $('starsOn').checked ? '' : 'none');
         if (lightDue) {
             for (let l of sceneLamps) {
-                const q = simulationTimeSeconds + l.seed;
+                const q = simulationClock.timeSeconds + l.seed;
                 const f = active ? (LAMP_FLICKER_BASE + LAMP_FLICKER_PRIMARY_AMPLITUDE * Math.sin(q * LAMP_FLICKER_PRIMARY_RATE) + LAMP_FLICKER_SECONDARY_AMPLITUDE * Math.sin(q * LAMP_FLICKER_SECONDARY_RATE)) * (LAMP_ENVELOPE_BASE + LAMP_ENVELOPE_AMPLITUDE * Math.sin(q * LAMP_ENVELOPE_RATE)) : LAMP_IDLE_BRIGHTNESS;
                 setCachedSvgAttribute(l.core, 'opacity', Math.min(1, f * intensity));
                 setCachedSvgAttribute(l.halo, 'opacity', Math.min(LAMP_HALO_MAX, f * intensity * (l.town ? TOWN_LAMP_HALO_FACTOR : STABLE_LAMP_HALO_FACTOR)));
@@ -4977,13 +5011,13 @@
                 if (star === meteorElement) {
                     continue;
                 }
-                star.setAttribute('opacity', active ? STAR_TWINKLE_BASE + STAR_TWINKLE_AMPLITUDE * Math.sin(simulationTimeSeconds * (.4 + i % 7 * .1) + i++ * 2) : STAR_IDLE_BRIGHTNESS);
+                star.setAttribute('opacity', active ? STAR_TWINKLE_BASE + STAR_TWINKLE_AMPLITUDE * Math.sin(simulationClock.timeSeconds * (.4 + i % 7 * .1) + i++ * 2) : STAR_IDLE_BRIGHTNESS);
             }
         }
         if (restDue) {
             for (let a of grazingAnimals) {
                 renderActor(a, a.x, false);
-                const q = simulationTimeSeconds + a.seed;
+                const q = simulationClock.timeSeconds + a.seed;
                 const graze = clamp((Math.sin(q * .22) + .55) * 1.5, 0, 1);
                 transformBodyPart(a, 'body');
                 a.poseGraze(graze * graze * (3 - 2 * graze));
@@ -5122,7 +5156,7 @@
         leader.travel += HERD_SPEED * deltaSeconds * interactionController.speedFactor;
         for (let i = 1; i < herdState.wanderingHerd.length; i++) {
             const a = herdState.wanderingHerd[i], previousActor = herdState.wanderingHerd[i - 1], front = i === 1 ? herdState.shepherdPositionX : previousActor.positionX;
-            const target = Math.max(herdState.shepherdPositionX + a.offset + 12 * Math.sin(simulationTimeSeconds * .35 + a.phase), front + 105);
+            const target = Math.max(herdState.shepherdPositionX + a.offset + 12 * Math.sin(simulationClock.timeSeconds * .35 + a.phase), front + 105);
             a.nextRest -= deltaSeconds;
             if (a.nextRest <= 0 && a.rest <= 0 && a.positionX - target < 35) {
                 a.rest = (a.lamb ? 1.5 : 0.7) + Math.random() * 1.6;
@@ -5237,7 +5271,7 @@
         for (let n in actor.bodyParts) {
             transformBodyPart(actor, n);
         }
-        const q = simulationTimeSeconds + actor.seed;
+        const q = simulationClock.timeSeconds + actor.seed;
         transformBodyPart(actor, 'body', 0, 0, 0, 1 + .008 * Math.sin(q * 1.5), 1 + .012 * Math.sin(q * 1.5));
         transformBodyPart(actor, 'head', 3 * Math.sin(q * .45));
         transformBodyPart(actor, 
@@ -5306,7 +5340,7 @@
             transformBodyPart(actor, 'arm', 8 * Math.sin(q));
         }
         if (actor.bodyParts.robeLight) {
-            actor.bodyParts.robeLight.element.setAttribute('opacity', .10 + .045 * Math.sin(simulationTimeSeconds * .4));
+            actor.bodyParts.robeLight.element.setAttribute('opacity', .10 + .045 * Math.sin(simulationClock.timeSeconds * .4));
         }
         transformBodyPart(actor, 'robeHem', (actor.actorType === ACTOR_TYPE.SHEPHERD && isWalking ? 2.8 * Math.sin((actor.travel ?? 0) / (48 / .65 * actor.scale) * 2 * Math.PI) : .5 * Math.sin(q * .8)) + getWindStrengthAtPosition(sceneX) * (actor.actorType === ACTOR_TYPE.SHEPHERD ? 5 : .9) * actor.direction);
         if (isWalking) {
@@ -5936,7 +5970,7 @@
         }
     }
     function updateAngelsAndDust() {
-        const timeSeconds = simulationTimeSeconds;
+        const timeSeconds = simulationClock.timeSeconds;
         updateAngelPoses(timeSeconds);
         updateSaintNimbusVisibility();
         updateIlluminatedDust(timeSeconds);
@@ -5954,9 +5988,9 @@
     }
     let lastFlickerTimeSeconds, cachedFlickerValue;
     function getLightFlicker() {
-        if (lastFlickerTimeSeconds !== simulationTimeSeconds) {
-            lastFlickerTimeSeconds = simulationTimeSeconds;
-            cachedFlickerValue = LOCAL_FLICKER_BASE + LOCAL_FLICKER_PRIMARY_AMPLITUDE * Math.sin(simulationTimeSeconds * LOCAL_FLICKER_PRIMARY_RATE) + LOCAL_FLICKER_SECONDARY_AMPLITUDE * Math.sin(simulationTimeSeconds * LOCAL_FLICKER_SECONDARY_RATE);
+        if (lastFlickerTimeSeconds !== simulationClock.timeSeconds) {
+            lastFlickerTimeSeconds = simulationClock.timeSeconds;
+            cachedFlickerValue = LOCAL_FLICKER_BASE + LOCAL_FLICKER_PRIMARY_AMPLITUDE * Math.sin(simulationClock.timeSeconds * LOCAL_FLICKER_PRIMARY_RATE) + LOCAL_FLICKER_SECONDARY_AMPLITUDE * Math.sin(simulationClock.timeSeconds * LOCAL_FLICKER_SECONDARY_RATE);
         }
         return cachedFlickerValue;
     }
@@ -6032,7 +6066,7 @@
         const lampDistance = Math.hypot(sceneX - lampX, (actor.y - 35) - lampY);
         const flicker = getLightFlicker();
         const influence = isFamily ? 0 : getLampInfluence(lampX) * clamp(power, 0, 1) * (1 - smoothShadow((lampDistance - LAMP_FULL_INFLUENCE_RADIUS) / LAMP_FALLOFF_DISTANCE));
-        const warm = isFamily ? power * (FAMILY_LIGHT_BASE + FAMILY_LIGHT_PULSE_AMPLITUDE * Math.sin(simulationTimeSeconds * 2 * Math.PI / FAMILY_LIGHT_PULSE_SECONDS)) * Math.exp(-Math.abs(sceneX - 535) / FAMILY_LIGHT_FALLOFF_DISTANCE) : influence * flicker * (isLeader ? SHEPHERD_LIGHT_WARMTH : HERD_LIGHT_WARMTH);
+        const warm = isFamily ? power * (FAMILY_LIGHT_BASE + FAMILY_LIGHT_PULSE_AMPLITUDE * Math.sin(simulationClock.timeSeconds * 2 * Math.PI / FAMILY_LIGHT_PULSE_SECONDS)) * Math.exp(-Math.abs(sceneX - 535) / FAMILY_LIGHT_FALLOFF_DISTANCE) : influence * flicker * (isLeader ? SHEPHERD_LIGHT_WARMTH : HERD_LIGHT_WARMTH);
         const cool = isFamily ? 0 : OUTDOOR_COOL_TINT;
         updateActorColorMatrix(lighting, enabled, updateMatrix, warm, cool);
         if (enabled) {
@@ -6095,7 +6129,7 @@
         setCachedSvgAttribute(
             glow,
             'opacity',
-            $('enableLocalLighting').checked && $('lightsOn').checked && herdState.wanderingHerd[0]?.root.style.visibility !== 'hidden' ? getLampInfluence(herdState.shepherdPositionX - 63) * Math.min(GROUND_GLOW_MAX, +$('lightRate').value * (GROUND_GLOW_BASE + GROUND_GLOW_PULSE_AMPLITUDE * Math.sin(simulationTimeSeconds * GROUND_GLOW_PULSE_RATE))) : 0
+            $('enableLocalLighting').checked && $('lightsOn').checked && herdState.wanderingHerd[0]?.root.style.visibility !== 'hidden' ? getLampInfluence(herdState.shepherdPositionX - 63) * Math.min(GROUND_GLOW_MAX, +$('lightRate').value * (GROUND_GLOW_BASE + GROUND_GLOW_PULSE_AMPLITUDE * Math.sin(simulationClock.timeSeconds * GROUND_GLOW_PULSE_RATE))) : 0
         );
     }
     const lightingSvgDefinitions = $('windowSvg').querySelector('defs');
@@ -6156,7 +6190,7 @@
             }
             activeInteraction = {
                 kind,
-                startTimeSeconds: simulationTimeSeconds,
+                startTimeSeconds: simulationClock.timeSeconds,
                 durationSeconds: kind === INTERACTION_TYPE.SHEEP ? 9 : 12,
                 manual: isManual,
                 sheep: herdState.wanderingHerd[1]
@@ -6166,21 +6200,21 @@
         }
         function stopInteraction() {
             activeInteraction = null;
-            nextInteractionTimeSeconds = simulationTimeSeconds + EVENT_TIMING.interactionRepeatMin + Math.random() * EVENT_TIMING.interactionRepeatRange;
+            nextInteractionTimeSeconds = simulationClock.timeSeconds + EVENT_TIMING.interactionRepeatMin + Math.random() * EVENT_TIMING.interactionRepeatRange;
             $('interactionStatus').textContent = 'Ruhephase';
         }
         function getInteractionEnvelope(kind, delaySeconds = 0, durationSeconds = 7) {
             if (activeInteraction?.kind !== kind) {
                 return 0;
             }
-            const u = (simulationTimeSeconds - activeInteraction.startTimeSeconds - delaySeconds) / durationSeconds;
+            const u = (simulationClock.timeSeconds - activeInteraction.startTimeSeconds - delaySeconds) / durationSeconds;
             return u > 0 && u < 1 ? Math.sin(Math.PI * u) ** 2 : 0;
         }
         function updateInteractions(deltaSeconds) {
-            if (activeInteraction && ((!$('enableAutomaticInteractions').checked && !activeInteraction.manual) || simulationTimeSeconds - activeInteraction.startTimeSeconds >= activeInteraction.durationSeconds)) {
+            if (activeInteraction && ((!$('enableAutomaticInteractions').checked && !activeInteraction.manual) || simulationClock.timeSeconds - activeInteraction.startTimeSeconds >= activeInteraction.durationSeconds)) {
                 stopInteraction();
             }
-            if (!activeInteraction && $('enableAutomaticInteractions').checked && simulationTimeSeconds >= nextInteractionTimeSeconds) {
+            if (!activeInteraction && $('enableAutomaticInteractions').checked && simulationClock.timeSeconds >= nextInteractionTimeSeconds) {
                 const choices = [INTERACTION_TYPE.CHILD, INTERACTION_TYPE.FAMILY, INTERACTION_TYPE.LAMB, INTERACTION_TYPE.STAR];
                 if (isHerdInteractionVisible()) {
                     choices.push(INTERACTION_TYPE.SHEEP);
@@ -6189,7 +6223,7 @@
             }
             const target = 1 - .55 * getInteractionEnvelope(INTERACTION_TYPE.SHEEP, .8, 7);
             interactionSpeedFactor += (target - interactionSpeedFactor) * Math.min(1, deltaSeconds * 2);
-            if (activeInteraction?.kind === INTERACTION_TYPE.SHEEP && activeInteraction.sheep === herdState.wanderingHerd[1] && simulationTimeSeconds - activeInteraction.startTimeSeconds < 2.5) {
+            if (activeInteraction?.kind === INTERACTION_TYPE.SHEEP && activeInteraction.sheep === herdState.wanderingHerd[1] && simulationClock.timeSeconds - activeInteraction.startTimeSeconds < 2.5) {
                 activeInteraction.sheep.rest = Math.max(activeInteraction.sheep.rest, .25);
             }
         }
@@ -6219,7 +6253,7 @@
         return { stir, wake, turn: (cycle % 2 ? 1 : -1) * 9 * envelope(0, 8), mary: envelope(1, 8), jose: envelope(2, 8) };
     }
     function updateMaryInteractionPose(actor, poseTimeSeconds, maryReaction, familyReaction) {
-        const reaction = $('enableAutomaticInteractions').checked ? updateBabyPose(simulationTimeSeconds).mary : 0;
+        const reaction = $('enableAutomaticInteractions').checked ? updateBabyPose(simulationClock.timeSeconds).mary : 0;
         transformBodyPart(actor, 'head', MARY_HEAD_SWAY_DEGREES * Math.sin(poseTimeSeconds * .45) + MARY_CHILD_HEAD_TILT_DEGREES * Math.max(maryReaction, reaction) - MARY_FAMILY_HEAD_TILT_DEGREES * familyReaction);
         const reach = Math.max(maryReaction, reaction);
         transformBodyPart(actor, 'arm', -2 - MARY_ARM_REACH_DEGREES * reach + 1.4 * Math.sin(poseTimeSeconds * .6));
@@ -6236,7 +6270,7 @@
         );
     }
     function updateJosephInteractionPose(actor, poseTimeSeconds, josephReaction, familyReaction) {
-        const reach = Math.max(josephReaction, $('enableAutomaticInteractions').checked ? updateBabyPose(simulationTimeSeconds).jose : 0);
+        const reach = Math.max(josephReaction, $('enableAutomaticInteractions').checked ? updateBabyPose(simulationClock.timeSeconds).jose : 0);
         transformBodyPart(actor, 'head', JOSEPH_HEAD_SWAY_DEGREES * Math.sin(poseTimeSeconds * .45) + JOSEPH_CHILD_HEAD_TILT_DEGREES * reach - JOSEPH_FAMILY_HEAD_TILT_DEGREES * familyReaction);
         transformBodyPart(actor, 'arm', -2 - JOSEPH_ARM_REACH_DEGREES * reach + 1.2 * Math.sin(poseTimeSeconds * .6));
         transformBodyPart(actor, 'joseFore', -JOSEPH_FOREARM_REACH_DEGREES * reach + 1.4 * Math.sin(poseTimeSeconds * .6 - .25));
@@ -6244,8 +6278,8 @@
         transformBodyPart(actor, 'joseClothFolds', .2 * Math.sin(poseTimeSeconds * .6) + .4 * reach);
     }
     function updateInfantInteractionPose(actor, poseTimeSeconds, childReaction) {
-        actor.bodyParts.babyNimbus.element.setAttribute('opacity', $('showSaints').checked ? (.88 + .10 * Math.sin(simulationTimeSeconds * 2 * Math.PI / 16)) : 0);
-        const babyPose = updateBabyPose(simulationTimeSeconds);
+        actor.bodyParts.babyNimbus.element.setAttribute('opacity', $('showSaints').checked ? (.88 + .10 * Math.sin(simulationClock.timeSeconds * 2 * Math.PI / 16)) : 0);
+        const babyPose = updateBabyPose(simulationClock.timeSeconds);
         const stir = Math.max(childReaction, babyPose.stir), wake = Math.max(babyPose.wake, .75 * childReaction);
         transformBodyPart(actor, 
             'body',
@@ -6803,7 +6837,7 @@
     // Mutable state owned by the wind subsystem.
     const windState = {
         activeWindGust: null,
-        nextWindTimeSeconds: simulationTimeSeconds + EVENT_TIMING.windInitial,
+        nextWindTimeSeconds: simulationClock.timeSeconds + EVENT_TIMING.windInitial,
         cloudDrift: 0
     };
     const windControls = document.createElement('div');
@@ -6842,7 +6876,7 @@
     const dustState = {
         dustStartTimeSeconds: -100,
         dustDevilPositionX: 1200,
-        nextDustTimeSeconds: simulationTimeSeconds + EVENT_TIMING.dustRepeatMin + Math.random() * EVENT_TIMING.dustRepeatRange,
+        nextDustTimeSeconds: simulationClock.timeSeconds + EVENT_TIMING.dustRepeatMin + Math.random() * EVENT_TIMING.dustRepeatRange,
         dustDurationSeconds: 12,
         isDustDevilVisible: false
     };
@@ -6851,33 +6885,33 @@
     // ============================================================================
     function startWindGust() {
         windState.activeWindGust = {
-            startTimeSeconds: simulationTimeSeconds,
+            startTimeSeconds: simulationClock.timeSeconds,
             durationSeconds: EVENT_TIMING.windDurationMin + Math.random() * EVENT_TIMING.windDurationRange,
             strength: WIND_GUST_STRENGTH_MIN + Math.random() * WIND_GUST_STRENGTH_RANGE
         };
-        windState.nextWindTimeSeconds = simulationTimeSeconds + EVENT_TIMING.windRepeatMin + Math.random() * EVENT_TIMING.windRepeatRange;
+        windState.nextWindTimeSeconds = simulationClock.timeSeconds + EVENT_TIMING.windRepeatMin + Math.random() * EVENT_TIMING.windRepeatRange;
     }
     function getWindStrengthAtPosition(x) {
         if (!$('enableWind').checked) {
             return 0;
         }
         if ($('enableSteadyWind').checked) {
-            return (WIND_WAVE_BASE + WIND_WAVE_AMPLITUDE * Math.sin(simulationTimeSeconds * WIND_WAVE_ANGULAR_RATE + x * WIND_WAVE_SPATIAL_RATE)) * +$('windStrength').value;
+            return (WIND_WAVE_BASE + WIND_WAVE_AMPLITUDE * Math.sin(simulationClock.timeSeconds * WIND_WAVE_ANGULAR_RATE + x * WIND_WAVE_SPATIAL_RATE)) * +$('windStrength').value;
         }
         if (!windState.activeWindGust) {
             return 0;
         }
-        const u = (simulationTimeSeconds - windState.activeWindGust.startTimeSeconds - x / SCENE_WIDTH * WIND_CROSS_SCENE_DELAY_SECONDS) / windState.activeWindGust.durationSeconds;
+        const u = (simulationClock.timeSeconds - windState.activeWindGust.startTimeSeconds - x / SCENE_WIDTH * WIND_CROSS_SCENE_DELAY_SECONDS) / windState.activeWindGust.durationSeconds;
         if (u <= 0 || u >= 1) {
             return 0;
         }
-        return Math.sin(Math.PI * u) ** 2 * windState.activeWindGust.strength * (WIND_WAVE_BASE + WIND_WAVE_AMPLITUDE * Math.sin(simulationTimeSeconds * WIND_WAVE_ANGULAR_RATE + x * WIND_WAVE_SPATIAL_RATE)) * +$('windStrength').value;
+        return Math.sin(Math.PI * u) ** 2 * windState.activeWindGust.strength * (WIND_WAVE_BASE + WIND_WAVE_AMPLITUDE * Math.sin(simulationClock.timeSeconds * WIND_WAVE_ANGULAR_RATE + x * WIND_WAVE_SPATIAL_RATE)) * +$('windStrength').value;
     }
     function startDustDevil() {
-        dustState.dustStartTimeSeconds = simulationTimeSeconds;
+        dustState.dustStartTimeSeconds = simulationClock.timeSeconds;
         dustState.dustDevilPositionX = DUST_SPAWN_MIN_X + Math.random() * DUST_SPAWN_RANGE_X;
         dustState.dustDurationSeconds = EVENT_TIMING.dustDurationMin + Math.random() * EVENT_TIMING.dustDurationRange;
-        dustState.nextDustTimeSeconds = simulationTimeSeconds + EVENT_TIMING.dustRepeatMin + Math.random() * EVENT_TIMING.dustRepeatRange;
+        dustState.nextDustTimeSeconds = simulationClock.timeSeconds + EVENT_TIMING.dustRepeatMin + Math.random() * EVENT_TIMING.dustRepeatRange;
     }
     // Weather controls coordinate checkbox state with weather commands.
     $('enableSteadyWind').onchange = () => {
@@ -6915,7 +6949,7 @@
         return { setCachedWindTransform, getWindMetadata };
     })();
     function updateWind(deltaSeconds) {
-        if ($('enableWind').checked && simulationTimeSeconds >= windState.nextWindTimeSeconds) {
+        if ($('enableWind').checked && simulationClock.timeSeconds >= windState.nextWindTimeSeconds) {
             startWindGust();
         }
         const windStrength = getWindStrengthAtPosition(960);
@@ -6926,17 +6960,17 @@
             const local = getWindStrengthAtPosition(metadata.x);
             setCachedWindTransform(treeCrown, `translate(0 -42) skewX(${-local * TREE_WIND_MAX_SKEW_DEGREES}) translate(0 42)`);
         }
-        if (simulationTimeSeconds >= dustState.nextDustTimeSeconds && windStrength > DUST_TRIGGER_WIND_THRESHOLD) {
+        if (simulationClock.timeSeconds >= dustState.nextDustTimeSeconds && windStrength > DUST_TRIGGER_WIND_THRESHOLD) {
             startDustDevil();
         }
-        const u = (simulationTimeSeconds - dustState.dustStartTimeSeconds) / dustState.dustDurationSeconds;
+        const u = (simulationClock.timeSeconds - dustState.dustStartTimeSeconds) / dustState.dustDurationSeconds;
         const active = $('enableWind').checked && u >= 0 && u < 1;
         if (active !== dustState.isDustDevilVisible) {
             dustState.isDustDevilVisible = active;
             dustDevilGroup.setAttribute('display', active ? 'inline' : 'none');
         }
         if (active) {
-            const age = simulationTimeSeconds - dustState.dustStartTimeSeconds, fade = Math.sin(Math.PI * u) ** .8, height = 119 * Math.min(1, u * 6, (1 - u) * 5), x = dustState.dustDevilPositionX + u * 130, y = getRoadY(x) + Math.sin(u * 3) * 5;
+            const age = simulationClock.timeSeconds - dustState.dustStartTimeSeconds, fade = Math.sin(Math.PI * u) ** .8, height = 119 * Math.min(1, u * 6, (1 - u) * 5), x = dustState.dustDevilPositionX + u * 130, y = getRoadY(x) + Math.sin(u * 3) * 5;
             const bend = h => h * (13 + 6.5 * Math.sin(age * 1.1 + h * 2));
             const radius = h => 11.5 + 16.5 * h;
             dustDevilBase.setAttribute('cx', x);
@@ -7400,14 +7434,14 @@
                 return 0;
             }
             if ($('perfOn').checked) {
-                if (isPlaying) {
+                if (simulationClock.playing) {
                     activeSeconds += elapsed;
                 }
                 else {
                     pausedSeconds += elapsed;
                 }
             }
-            return isPlaying ? elapsed : 0;
+            return simulationClock.playing ? elapsed : 0;
         }
         let sampleStartTimeMs = performance.now(), sampleFrameCount = 0, sampleCpuTotalMs = 0, sampleCpuMaxMs = 0, lastSampleFrameTimeMs = 0, sampleFrameIntervalsMs = [], sampleRows = [], performanceRingHead = 0;
         function resetPerformanceMetrics() {
@@ -7419,7 +7453,7 @@
                 subsystemUpdateCounts[k] = 0;
             }
             forceRenderUpdate = true;
-            nextFrameDeadlineMs = 0;
+            frameDeadline.reset();
             sampleStartTimeMs = performance.now();
             sampleFrameCount = 0;
             sampleCpuTotalMs = 0;
@@ -7537,7 +7571,24 @@
             countFrame, suspendSampling, countPause
         });
     })();
-    let nextFrameDeadlineMs = 0;
+    const frameDeadline = (() => {
+        let nextFrameDeadlineMs = 0;
+        // Advance the deadline only when a frame is eligible to render.
+        function advanceFrameDeadline(now, cap) {
+            if (cap && now + FRAME_TOLERANCE_MS < nextFrameDeadlineMs) {
+                return false;
+            }
+            if (cap) {
+                const step = MILLISECONDS_PER_SECOND / cap;
+                nextFrameDeadlineMs = nextFrameDeadlineMs ? Math.max(nextFrameDeadlineMs + step, now) : now + step;
+            }
+            else {
+                nextFrameDeadlineMs = 0;
+            }
+            return true;
+        }
+        return Object.freeze({ advance: advanceFrameDeadline, reset() { nextFrameDeadlineMs = 0; } });
+    })();
     // ============================================================================
     // Frame scheduling and visibility culling
     // ============================================================================
@@ -7711,13 +7762,13 @@
     const caravanSystem = Object.freeze({
         updatePoses() {
             Array.prototype.forEach.call($('caravanLayer').children, (g, i) => {
-                const pose = updateCaravanPose(simulationTimeSeconds, i);
+                const pose = updateCaravanPose(simulationClock.timeSeconds, i);
                 const x = pose.x;
                 const ground = 735 + 23 * Math.sin(x / 320) - 30 * Math.exp(-Math.pow((x - 1450) / 350, 2)) + pose.lateral;
                 const scale = .68 + .04 * Math.sin(x / 400);
                 setCachedSvgAttribute(g, 'transform', `translate(${x} ${ground - 37 * scale}) scale(${scale})`);
                 if (isWithinVisibleBounds(x, 100)) {
-                    updateCamelGait(g, i, simulationTimeSeconds, scale, x, pose.travel);
+                    updateCamelGait(g, i, simulationClock.timeSeconds, scale, x, pose.travel);
                     let packs = actorTransformCache.get(g);
                     if (!packs) {
                         packs = Array.from(g.querySelectorAll('[data-pack]'), p => ({ p, phase: Number(p.dataset.pack) }));
@@ -7727,7 +7778,7 @@
                         setCachedSvgAttribute(
                             p,
                             'transform',
-                            `rotate(${2 * Math.sin(simulationTimeSeconds * 3 + phase)} 0 -10)`
+                            `rotate(${2 * Math.sin(simulationClock.timeSeconds * 3 + phase)} 0 -10)`
                         );
                     }
                 }
@@ -7738,18 +7789,18 @@
     const lightingSystem = Object.freeze({
         updateStar(lightDue) {
             if (lightDue) {
-                const pulse = .84 + .10 * interactionController.envelope(INTERACTION_TYPE.STAR, 0, 11) + .09 * Math.sin(simulationTimeSeconds * 2 * Math.PI / 15) + .035 * Math.sin(simulationTimeSeconds * 2 * Math.PI / 23);
-                const outer = .5 + .20 * interactionController.envelope(INTERACTION_TYPE.STAR, 0, 11) + .18 * Math.sin(simulationTimeSeconds * 2 * Math.PI / 33);
+                const pulse = .84 + .10 * interactionController.envelope(INTERACTION_TYPE.STAR, 0, 11) + .09 * Math.sin(simulationClock.timeSeconds * 2 * Math.PI / 15) + .035 * Math.sin(simulationClock.timeSeconds * 2 * Math.PI / 23);
+                const outer = .5 + .20 * interactionController.envelope(INTERACTION_TYPE.STAR, 0, 11) + .18 * Math.sin(simulationClock.timeSeconds * 2 * Math.PI / 33);
                 setCachedSvgAttribute($('outerStarHalo'), 'opacity', outer);
                 setCachedSvgAttribute(
                     $('outerStarHalo'),
                     'r',
-                    148 + 9 * Math.sin(simulationTimeSeconds * 2 * Math.PI / 33)
+                    148 + 9 * Math.sin(simulationClock.timeSeconds * 2 * Math.PI / 33)
                 );
                 setCachedSvgAttribute(
                     $('skyBeamVeil'),
                     'transform',
-                    `translate(${3 * Math.sin(simulationTimeSeconds * .19)} 0)`
+                    `translate(${3 * Math.sin(simulationClock.timeSeconds * .19)} 0)`
                 );
                 setCachedSvgAttribute($('innerStarHalo'), 'opacity', pulse);
                 setCachedSvgAttribute($('starRayLayer'), 'opacity', .83 + .13 * pulse);
@@ -7799,20 +7850,6 @@
             $('windowInfo').textContent = 'Animationsfehler – bitte Seite neu laden.';
         }
     }
-    // Advance the deadline only when a frame is eligible to render.
-    function advanceFrameDeadline(now, cap) {
-        if (cap && now + FRAME_TOLERANCE_MS < nextFrameDeadlineMs) {
-            return false;
-        }
-        if (cap) {
-            const step = MILLISECONDS_PER_SECOND / cap;
-            nextFrameDeadlineMs = nextFrameDeadlineMs ? Math.max(nextFrameDeadlineMs + step, now) : now + step;
-        }
-        else {
-            nextFrameDeadlineMs = 0;
-        }
-        return true;
-    }
     function runAnimationFrame(now) {
         const meteorDeltaSeconds = performanceMonitor.updateClock(now);
         atmosphereSystem.updateMeteors(meteorDeltaSeconds);
@@ -7821,23 +7858,21 @@
             performanceMonitor.suspendSampling(now);
             forceRenderUpdate = true;
             accumulatedWindDeltaSeconds = 0;
-            lastFrameTimeMs = now;
-            nextFrameDeadlineMs = 0;
+            simulationClock.rebase(now);
+            frameDeadline.reset();
             requestAnimationFrame(animationFrame);
             return;
         }
         const cap = +$('perfProfile').value;
-        if (!advanceFrameDeadline(now, cap)) {
+        if (!frameDeadline.advance(now, cap)) {
             requestAnimationFrame(animationFrame);
             return;
         }
         const frameCpuStartMs = performance.now();
-        let deltaSeconds = Math.min(MAX_FRAME_DELTA_SECONDS, (now - lastFrameTimeMs) / MILLISECONDS_PER_SECOND);
-        lastFrameTimeMs = now;
+        let deltaSeconds = simulationClock.consumeFrameDelta(now);
         {
             const rate = +$('windowRate').value;
-            deltaSeconds = isPlaying ? deltaSeconds * rate : 0;
-            simulationTimeSeconds += deltaSeconds;
+            deltaSeconds = simulationClock.advance(deltaSeconds, rate);
             const restDue = animationScheduler.isUpdateDue("rest", now, cap);
             const lightDue = animationScheduler.isUpdateDue("light", now, cap);
             const starDue = animationScheduler.isUpdateDue("star", now, cap);
@@ -7848,19 +7883,16 @@
             const both = $('route').value === 'both', behind = $('route').value === 'behind';
             herdSystem.updateRouteLayers(both, behind);
             herdSystem.advanceMovement(deltaSeconds, both, behind);
-            isPoseBatching = true;
+            poseBatch.begin();
             try {
                 herdSystem.updateActorPoses(restDue, both, behind);
                 caravanSystem.updatePoses();
                 lightingSystem.updateStar(lightDue);
                 atmosphereSystem.updateSkyAndAmbientEffects(cloudDue, starDue, lightDue, restDue);
-                flushPoseTransforms();
+                poseBatch.flush();
             }
             finally {
-                isPoseBatching = false;
-                if (pendingPoseTransforms.size) {
-                    pendingPoseTransforms.clear();
-                }
+                poseBatch.end();
             }
             lightingSystem.updateActors(lightDue);
             if (angelDue) {
@@ -7874,12 +7906,12 @@
     }
     // Playback commands coordinate simulation state and UI feedback.
     function togglePlayback() {
-        isPlaying = !isPlaying;
+        simulationClock.toggle();
         requestSceneUpdate();
-        if (!isPlaying) {
+        if (!simulationClock.playing) {
             performanceMonitor.countPause();
         }
-        $('windowPause').textContent = isPlaying ? 'Pause' : 'Abspielen';
+        $('windowPause').textContent = simulationClock.playing ? 'Pause' : 'Abspielen';
     }
     function resetScene() {
         interactionController.stop();
