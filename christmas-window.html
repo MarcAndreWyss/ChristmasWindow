@@ -686,7 +686,7 @@
         }
     }
     svgFormattingWhitespace.forEach(node => node.remove());
-    const APP_VERSION = '1.46.102';
+    const APP_VERSION = '1.46.103';
     // Dynamic randomness: native by default; opt in with ?seed=123 before loading.
     // Fixed artwork streams retain their independent seeds.
     function createSeededRandom(seed) {
@@ -7007,7 +7007,7 @@
         }
     })();
     // Coherent static terrain and irregular painted road margins.
-    (() => {
+    function createTerrainAndRoadTextures() {
         const svg = $('windowSvg');
         const main = $('mainRoadSurface');
         const far = distantRoadSurface;
@@ -7018,17 +7018,7 @@
         const colors = [COLORS.terrainRoad.groundTextureOlive, COLORS.terrainRoad.groundTextureSand, COLORS.terrainRoad.groundTextureGreen, COLORS.terrainRoad.groundTextureOchre];
         const terrain = $('terrainLayer');
         const surfaces = [...terrain.children, ...svg.children].filter(n => n.tagName.toLowerCase() === 'path' && [COLORS.terrainRoad.rollingGround, COLORS.terrainRoad.lowerGround, COLORS.terrainRoad.foregroundGround].includes(n.getAttribute('fill')));
-        surfaces.forEach((p, j) => {
-            p.setAttribute('stroke', 'none');
-            const id = 'terrainTextureClip_' + j;
-            const clip = createSvgElement('clipPath', { id }, defs);
-            createSvgElement('path', { d: p.getAttribute('d') }, clip);
-            const g = createSvgElement(
-                'g',
-                { 'clip-path': `url(#${id})`, 'pointer-events': 'none', 'data-bitmap-cache': 'terrain' },
-                p.parentNode
-            );
-            p.parentNode.insertBefore(g, p.nextSibling);
+        function drawGroundLightAndGrain(g, id) {
             const grad = createSvgElement('radialGradient', { id: id + 'G' }, defs);
             createSvgElement('stop', {
                 offset: 0,
@@ -7073,6 +7063,9 @@
                 },
                 g
             ));
+        }
+
+        function drawGroundCover(g) {
             // Low ground cover: broad translucent masses with short, clustered leaves.
             const coverColors = [COLORS.terrainRoad.groundCoverDarkGreen, COLORS.terrainRoad.groundCoverOlive, COLORS.terrainRoad.groundCoverSage, COLORS.terrainRoad.groundCoverDry, COLORS.terrainRoad.groundCoverDeepGreen];
             const cover = coverColors.map(() => '');
@@ -7129,6 +7122,9 @@
                 g
             ));
             leaves.forEach((d, i) => createSvgElement('path', { d, fill: coverColors[i], opacity: .68 }, g));
+        }
+
+        function drawVegetationIslands(g) {
             // Larger painterly vegetation islands; perspective follows ground depth.
             const palette = [COLORS.terrainRoad.grassTextureOlive, COLORS.terrainRoad.grassTextureDry, COLORS.terrainRoad.grassTextureDark, COLORS.terrainRoad.grassTextureGreen, COLORS.terrainRoad.grassTextureSand, COLORS.terrainRoad.grassTextureDeepGreen];
             const blades = palette.map(() => []);
@@ -7215,6 +7211,9 @@
                 fill: [COLORS.terrainRoad.shrubDark, COLORS.terrainRoad.shrubMiddle, COLORS.terrainRoad.shrubLight][i],
                 opacity: .85
             }, g));
+        }
+
+        function drawForegroundTufts(g) {
             for (let i = 0; i < 22; i++) {
                 const x = 190 + r() * 1540;
                 const y = 875 + r() * 190;
@@ -7246,8 +7245,106 @@
                     tuft
                 );
             }
+        }
+
+        function drawRoadGrain(p, near, tex) {
+            const bb = p.getBBox();
+            const marks = ['', '', '', ''];
+            for (let i = 0; i < (near ? 3600 : 2100); i++) {
+                const x = bb.x - 40 + r() * (bb.width + 80);
+                const y = bb.y - 40 + r() * (bb.height + 80);
+                const k = near ? 1 : Math.max(.23, (y - 520) / 330);
+                const l = (2 + r() * 13) * k;
+                marks[i % 4] += `M ${f(x)} ${f(y)} q ${f(l * .5)} ${f((r() - .5) * 4 * k)} ${f(l)} ${f((r() - .5) * 3 * k)}`;
+            }
+            const worn = ['', '', ''];
+            for (let i = 0; i < 550; i++) {
+                const x = bb.x - 35 + r() * (bb.width + 70);
+                const y = bb.y - 35 + r() * (bb.height + 70);
+                const k = near ? 1 : Math.max(.2, (y - 520) / 330);
+                const w = (4 + r() * 20) * k;
+                const h = (1 + r() * 5) * k;
+                worn[i % 3] += `M ${f(x - w)} ${f(y)} q ${f(w * .8)} ${f(-h * 2)} ${f(w * 2)} 0 q ${f(-w)} ${f(h * 1.5)} ${f(-w * 2)} 0 Z`;
+            }
+            worn.forEach((d, i) => createSvgElement('path', {
+                d,
+                fill: [COLORS.terrainRoad.wornRoadDark, COLORS.terrainRoad.wornRoadLight, COLORS.terrainRoad.wornRoadMiddle][i],
+                opacity: .36
+            }, tex));
+            marks.forEach((d, i) => createSvgElement(
+                'path',
+                {
+                    d,
+                    fill: 'none',
+                    stroke: [COLORS.terrainRoad.roadGrainDark, COLORS.terrainRoad.roadGrainLight, COLORS.terrainRoad.roadGrainBrown, COLORS.terrainRoad.roadGrainSand][i],
+                    'stroke-width': near ? 1.6 : 1.15,
+                    opacity: [.34, .48, .39, .55][i],
+                    'stroke-linecap': 'round'
+                },
+                tex
+            ));
+        }
+
+        function drawRoadVerge(edges, near, g) {
+            // Sparse irregular clusters, not a continuous fringe.
+            const patches = ['', '', ''];
+            const blades = ['', ''];
+            for (const pts of edges) {
+                for (let i = 5; i < pts.length - 5; i += 1 + Math.floor(r() * 9)) {
+                    if (r() < .63) {
+                        continue;
+                    }
+                    let [x, y] = pts[i];
+                    let k = near ? 1 : Math.max(.23, (y - 520) / 330);
+                    for (let j = 0; j < 3 + Math.floor(r() * 7); j++) {
+                        const xx = x + (r() - .5) * 48 * k;
+                        const yy = y + (r() - .5) * 30 * k;
+                        const w = (3 + r() * 12) * k;
+                        const h = (2 + r() * 5) * k;
+                        patches[j % 3] += `M ${f(xx - w)} ${f(yy)} q ${f(w)} ${f(-h * 2)} ${f(w * 2)} 0 q ${f(-w)} ${f(h * 2)} ${f(-w * 2)} 0 Z`;
+                        if (r() < .48) {
+                            const z = (5 + r() * 12) * k;
+                            blades[j % 2] += `M ${f(xx)} ${f(yy)} q ${f(z * .15)} ${f(-z * .6)} ${f((r() - .5) * z)} ${f(-z)}`;
+                        }
+                    }
+                }
+            }
+            patches.forEach((d, i) => createSvgElement('path', {
+                d,
+                fill: [COLORS.terrainRoad.vergePatchSand, COLORS.terrainRoad.vergePatchGreen, COLORS.terrainRoad.vergePatchOlive][i],
+                opacity: .48
+            }, g));
+            blades.forEach((d, i) => createSvgElement(
+                'path',
+                {
+                    d,
+                    fill: 'none',
+                    stroke: [COLORS.terrainRoad.vergeGrassGreen, COLORS.terrainRoad.vergeGrassDry][i],
+                    'stroke-width': near ? 1.2 : .7,
+                    opacity: .7,
+                    'stroke-linecap': 'round'
+                },
+                g
+            ));
+        }
+
+        surfaces.forEach((p, j) => {
+            p.setAttribute('stroke', 'none');
+            const id = 'terrainTextureClip_' + j;
+            const clip = createSvgElement('clipPath', { id }, defs);
+            createSvgElement('path', { d: p.getAttribute('d') }, clip);
+            const g = createSvgElement(
+                'g',
+                { 'clip-path': `url(#${id})`, 'pointer-events': 'none', 'data-bitmap-cache': 'terrain' },
+                p.parentNode
+            );
+            p.parentNode.insertBefore(g, p.nextSibling);
+            drawGroundLightAndGrain(g, id);
+            drawGroundCover(g);
+            drawVegetationIslands(g);
+            drawForegroundTufts(g);
         });
-        for (const [p, near] of [[main, true], [far, false]]) {
+        function drawRoadSurface(p, near) {
             const g = createSvgElement('g', {
                 ...(near ? { id: 'mainRoadVergeLayer' } : { id: 'distantRoadVergeLayer' }),
                 'pointer-events': 'none',
@@ -7292,83 +7389,14 @@
             );
             createSvgElement('path', { d: shape, fill: COLORS.terrainRoad.roadSurface }, g);
             const tex = createSvgElement('g', { 'clip-path': `url(#${clipId})` }, g);
-            const bb = p.getBBox();
-            const marks = ['', '', '', ''];
-            for (let i = 0; i < (near ? 3600 : 2100); i++) {
-                const x = bb.x - 40 + r() * (bb.width + 80);
-                const y = bb.y - 40 + r() * (bb.height + 80);
-                const k = near ? 1 : Math.max(.23, (y - 520) / 330);
-                const l = (2 + r() * 13) * k;
-                marks[i % 4] += `M ${f(x)} ${f(y)} q ${f(l * .5)} ${f((r() - .5) * 4 * k)} ${f(l)} ${f((r() - .5) * 3 * k)}`;
-            }
-            const worn = ['', '', ''];
-            for (let i = 0; i < 550; i++) {
-                const x = bb.x - 35 + r() * (bb.width + 70);
-                const y = bb.y - 35 + r() * (bb.height + 70);
-                const k = near ? 1 : Math.max(.2, (y - 520) / 330);
-                const w = (4 + r() * 20) * k;
-                const h = (1 + r() * 5) * k;
-                worn[i % 3] += `M ${f(x - w)} ${f(y)} q ${f(w * .8)} ${f(-h * 2)} ${f(w * 2)} 0 q ${f(-w)} ${f(h * 1.5)} ${f(-w * 2)} 0 Z`;
-            }
-            worn.forEach((d, i) => createSvgElement('path', {
-                d,
-                fill: [COLORS.terrainRoad.wornRoadDark, COLORS.terrainRoad.wornRoadLight, COLORS.terrainRoad.wornRoadMiddle][i],
-                opacity: .36
-            }, tex));
-            marks.forEach((d, i) => createSvgElement(
-                'path',
-                {
-                    d,
-                    fill: 'none',
-                    stroke: [COLORS.terrainRoad.roadGrainDark, COLORS.terrainRoad.roadGrainLight, COLORS.terrainRoad.roadGrainBrown, COLORS.terrainRoad.roadGrainSand][i],
-                    'stroke-width': near ? 1.6 : 1.15,
-                    opacity: [.34, .48, .39, .55][i],
-                    'stroke-linecap': 'round'
-                },
-                tex
-            ));
-            // Sparse irregular clusters, not a continuous fringe.
-            const patches = ['', '', ''];
-            const blades = ['', ''];
-            for (const pts of edges) {
-                for (let i = 5; i < pts.length - 5; i += 1 + Math.floor(r() * 9)) {
-                    if (r() < .63) {
-                        continue;
-                    }
-                    let [x, y] = pts[i];
-                    let k = near ? 1 : Math.max(.23, (y - 520) / 330);
-                    for (let j = 0; j < 3 + Math.floor(r() * 7); j++) {
-                        const xx = x + (r() - .5) * 48 * k;
-                        const yy = y + (r() - .5) * 30 * k;
-                        const w = (3 + r() * 12) * k;
-                        const h = (2 + r() * 5) * k;
-                        patches[j % 3] += `M ${f(xx - w)} ${f(yy)} q ${f(w)} ${f(-h * 2)} ${f(w * 2)} 0 q ${f(-w)} ${f(h * 2)} ${f(-w * 2)} 0 Z`;
-                        if (r() < .48) {
-                            const z = (5 + r() * 12) * k;
-                            blades[j % 2] += `M ${f(xx)} ${f(yy)} q ${f(z * .15)} ${f(-z * .6)} ${f((r() - .5) * z)} ${f(-z)}`;
-                        }
-                    }
-                }
-            }
-            patches.forEach((d, i) => createSvgElement('path', {
-                d,
-                fill: [COLORS.terrainRoad.vergePatchSand, COLORS.terrainRoad.vergePatchGreen, COLORS.terrainRoad.vergePatchOlive][i],
-                opacity: .48
-            }, g));
-            blades.forEach((d, i) => createSvgElement(
-                'path',
-                {
-                    d,
-                    fill: 'none',
-                    stroke: [COLORS.terrainRoad.vergeGrassGreen, COLORS.terrainRoad.vergeGrassDry][i],
-                    'stroke-width': near ? 1.2 : .7,
-                    opacity: .7,
-                    'stroke-linecap': 'round'
-                },
-                g
-            ));
+            drawRoadGrain(p, near, tex);
+            drawRoadVerge(edges, near, g);
         }
-    })();
+        for (const [p, near] of [[main, true], [far, false]]) {
+            drawRoadSurface(p, near);
+        }
+    }
+    createTerrainAndRoadTextures();
     // Terrain depth, olive foliage and sparse roadside stones.
     (() => {
         const svg = $('windowSvg');
