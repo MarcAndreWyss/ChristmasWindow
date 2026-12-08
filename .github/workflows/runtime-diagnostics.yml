@@ -14,6 +14,12 @@ on:
         required: true
         default: '60'
         options: ['5', '15', '30', '60']
+      performance:
+        description: Application performance recording
+        type: choice
+        required: true
+        default: 'on'
+        options: ['on', 'off']
 permissions:
   contents: read
 jobs:
@@ -31,9 +37,11 @@ jobs:
           python-version: "3.12"
       - run: python -m pip install -r requirements.txt
       - run: python -m playwright install --with-deps chromium
+      - run: sudo apt-get update && sudo apt-get install -y openbox
       - name: Run selected diagnostic
         env:
           SCENARIO: ${{ matrix.scenario }}
+          PERFORMANCE_MODE: ${{ inputs.performance }}
           DURATION_MINUTES: ${{ inputs.duration }}
         run: |
           case "$SCENARIO" in
@@ -44,7 +52,11 @@ jobs:
             5|15|30|60) ;;
             *) exit 2 ;;
           esac
-          xvfb-run -a python -u tests/runtime_diagnostics.py "$SCENARIO" --seconds "$((DURATION_MINUTES * 60))" --headed
+          case "$PERFORMANCE_MODE" in on|off) ;; *) exit 2 ;; esac
+          xvfb-run -a bash -c 'openbox >/tmp/cw-openbox.log 2>&1 &
+            wm=$!; trap "kill $wm 2>/dev/null || true" EXIT
+            sleep 2
+            python -u tests/runtime_diagnostics.py "$1" --seconds "$2" --performance "$3" --headed' _ "$SCENARIO" "$((DURATION_MINUTES * 60))" "$PERFORMANCE_MODE"
       - name: Summarize available endpoint snapshots
         if: always()
         run: |
