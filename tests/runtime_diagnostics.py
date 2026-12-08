@@ -16,15 +16,16 @@ def main():
     parser.add_argument('scenario', choices=SCENARIOS)
     parser.add_argument('--seconds', type=float, default=3600)
     parser.add_argument('--interval', type=float, default=50)
+    parser.add_argument('--cache-timeout', type=float, default=120)
     parser.add_argument('--headed', action='store_true')
     parser.add_argument('--no-snapshots', action='store_true')
     args = parser.parse_args()
-    if not all(math.isfinite(x) and x >= 1 for x in (args.seconds, args.interval)):
+    if not all(math.isfinite(x) and x >= 1 for x in (args.seconds, args.interval, args.cache_timeout)):
         parser.error('Duration and interval must be finite and at least one second')
     out = ROOT / 'runtime-diagnostics-output' / args.scenario
     out.mkdir(parents=True, exist_ok=True)
     report = dict(scenario=args.scenario, requested_seconds=args.seconds,
-                  interval_seconds=args.interval, headed=args.headed, samples=[],
+                  interval_seconds=args.interval, cache_timeout_seconds=args.cache_timeout, headed=args.headed, samples=[],
                   operations=[], errors=[], status='running', snapshots=[])
 
     def save():
@@ -35,9 +36,12 @@ def main():
         with sync_playwright() as p:
             browser = p.chromium.launch(executable_path=os.environ.get('CHROMIUM_PATH') or None,
                                         headless=not args.headed, args=['--no-sandbox'])
+            snapshot = None
             try:
                 page = browser.new_context(viewport={'width': 1440, 'height': 900}).new_page()
                 page.on('pageerror', lambda e: report['errors'].append(str(e)))
+                report['warnings'] = []
+                page.on('console', lambda m: report['warnings'].append(m.text) if m.type == 'warning' else None)
                 page.on('console', lambda m: report['errors'].append(m.text) if m.type == 'error' else None)
                 page.set_content('<!doctype html><title>Control</title>' if args.scenario == 'control' else APP.read_text(encoding='utf-8'))
                 page.wait_for_timeout(700)
@@ -95,6 +99,9 @@ def main():
                 while time.monotonic()-start < args.seconds:
                     tick = time.monotonic()
                     op = dict(cycle=cycle, elapsed_seconds=tick-start)
+                    report['operations'].append(op)
+                    op['status'] = 'running'
+                    save()
                     if args.scenario == 'reset':
                         click(page, 'windowReset')
                     elif args.scenario == 'cache':
@@ -102,12 +109,26 @@ def main():
                         if control.is_checked():
                             click(page, 'enableBitmapCache')
                         click(page, 'enableBitmapCache')
-                        page.wait_for_function("document.querySelector('#bitmapCacheStatus').textContent.startsWith('Bitmap cache active:')", timeout=30000)
-                        op['cache_ready'] = page.locator('#bitmapCacheStatus').text_content()
-                        click(page, 'enableBitmapCache')
-                        page.wait_for_function("document.querySelector('#bitmapCacheStatus').textContent === 'Original SVG active'", timeout=30000)
-                        op['cache_cleared'] = not control.is_checked()
-                        assert op['cache_cleared']
+                        def cache_state():
+                            return page.evaluate("""() => ({checked: document.querySelector('#enableBitmapCache').checked,
+                                status: document.querySelector('#bitmapCacheStatus').textContent,
+                                feedback: document.querySelector('#bitmapCacheFeedback')?.textContent})""")
+                        op['phase'] = 'building'
+                        save()
+                        try:
+                            page.wait_for_function("""() => !document.querySelector('#enableBitmapCache').checked ||
+                                document.querySelector('#bitmapCacheStatus').textContent.startsWith('Bitmap cache active:')""", timeout=args.cache_timeout*1000)
+                            op['cache_ready'] = cache_state()
+                            assert op['cache_ready']['checked'], op['cache_ready']
+                            op['phase'] = 'clearing'
+                            save()
+                            click(page, 'enableBitmapCache')
+                            page.wait_for_function("document.querySelector('#bitmapCacheStatus').textContent === 'Original SVG active'", timeout=args.cache_timeout*1000)
+                            op['cache_cleared'] = not control.is_checked()
+                            assert op['cache_cleared']
+                        finally:
+                            op['last_cache_state'] = cache_state()
+                            save()
                     elif args.scenario == 'settings':
                         change(page, 'route', ['right', 'both', 'behind'][cycle % 3])
                         change(page, 'windStrength', ['0.5', '1', '1.5'][cycle % 3])
@@ -124,7 +145,8 @@ def main():
                             op['foreground'] = page.evaluate('document.visibilityState')
                         finally:
                             other.close()
-                    report['operations'].append(op)
+                    op['status'] = 'completed'
+                    save()
                     cycle += 1
                     if args.scenario != 'control':
                         assert page.locator('#windowSvg').count() == 1
@@ -137,7 +159,18 @@ def main():
                 snapshot('end')
                 assert sum(s['raf_intervals'] for s in report['samples']) > 0
                 assert not report['errors'], report['errors']
+                if args.scenario == 'tabs' and not report['visibility_validated']:
+                    raise RuntimeError('Tab visibility coverage missing: no hidden/visible transition observed')
                 report['status'] = 'completed'
+            except BaseException:
+                if report['operations'] and report['operations'][-1]['status'] == 'running':
+                    report['operations'][-1]['status'] = 'failed'
+                if snapshot is not None and 'end.heapsnapshot' not in report['snapshots']:
+                    try:
+                        snapshot('end')
+                    except Exception as exc:
+                        report['snapshot_error'] = repr(exc)
+                raise
             finally:
                 browser.close()
     except BaseException as exc:
