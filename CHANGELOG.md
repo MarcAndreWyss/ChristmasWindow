@@ -24,6 +24,14 @@ Repository layout and documentation consolidation.
 
 - Record pre-push security review and independent Gitleaks scan.
 
+## [V1.48.14.20.3](../../tree/v1.48.14.20.3)
+
+### Configurable runtime diagnostics
+
+- Select all six isolated scenarios or one individual scenario when dispatching the workflow.
+- Select a 5, 15, 30 or 60-minute diagnostic interval; retain all scenarios and 60 minutes as defaults.
+- Preserve per-scenario artifacts, failure handling and application behavior.
+
 ## [V1.48.14.20.2](../../tree/v1.48.14.20.2)
 
 ### Diagnostic reliability

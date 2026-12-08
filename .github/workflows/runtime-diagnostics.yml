@@ -1,5 +1,19 @@
 name: Memory and runtime diagnostics
-on: workflow_dispatch
+on:
+  workflow_dispatch:
+    inputs:
+      scenario:
+        description: Diagnostic scenario
+        type: choice
+        required: true
+        default: all
+        options: [all, control, idle, reset, settings, tabs, cache]
+      duration:
+        description: Duration in minutes
+        type: choice
+        required: true
+        default: '60'
+        options: ['5', '15', '30', '60']
 permissions:
   contents: read
 jobs:
@@ -9,7 +23,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        scenario: [idle, reset, cache, settings, tabs, control]
+        scenario: ${{ fromJSON(inputs.scenario == 'all' && '["idle","reset","cache","settings","tabs","control"]' || format('["{0}"]', inputs.scenario)) }}
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
       - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6.3.0
@@ -17,7 +31,20 @@ jobs:
           python-version: "3.12"
       - run: python -m pip install -r requirements.txt
       - run: python -m playwright install --with-deps chromium
-      - run: xvfb-run -a python -u tests/runtime_diagnostics.py "${{ matrix.scenario }}" --headed
+      - name: Run selected diagnostic
+        env:
+          SCENARIO: ${{ matrix.scenario }}
+          DURATION_MINUTES: ${{ inputs.duration }}
+        run: |
+          case "$SCENARIO" in
+            control|idle|reset|settings|tabs|cache) ;;
+            *) exit 2 ;;
+          esac
+          case "$DURATION_MINUTES" in
+            5|15|30|60) ;;
+            *) exit 2 ;;
+          esac
+          xvfb-run -a python -u tests/runtime_diagnostics.py "$SCENARIO" --seconds "$((DURATION_MINUTES * 60))" --headed
       - name: Summarize available endpoint snapshots
         if: always()
         run: |

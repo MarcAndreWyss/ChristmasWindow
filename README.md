@@ -1,4 +1,4 @@
-# Christmas Window – V1.48.14.20.2
+# Christmas Window – V1.48.14.20.3
 
 The HTML file runs independently and offline. Python, Node.js and Chromium are development-only dependencies.
 
