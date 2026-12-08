@@ -18,7 +18,13 @@ jobs:
       - run: python -m pip install -r requirements.txt
       - run: python -m playwright install --with-deps chromium
       - run: xvfb-run -a python -u tests/runtime_diagnostics.py "${{ matrix.scenario }}" --headed
-      - run: python tests/heap_snapshot_summary.py runtime-diagnostics-output/${{ matrix.scenario }}
+      - name: Summarize available endpoint snapshots
+        if: always()
+        run: |
+          directory="runtime-diagnostics-output/${{ matrix.scenario }}"
+          if [ -f "$directory/start.heapsnapshot" ] && [ -f "$directory/end.heapsnapshot" ]; then
+            python tests/heap_snapshot_summary.py "$directory"
+          fi
       - name: Upload diagnostics
         if: always()
         uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0

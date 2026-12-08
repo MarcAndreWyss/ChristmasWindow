@@ -24,6 +24,15 @@ Repository layout and documentation consolidation.
 
 - Record pre-push security review and independent Gitleaks scan.
 
+## [V1.48.14.20.2](../../tree/v1.48.14.20.2)
+
+### Diagnostic reliability
+
+- Record incomplete operations, cache state and browser warnings; allow a configurable cache timeout.
+- Attempt endpoint snapshots and summaries on diagnostic failure.
+- Fail tab diagnostics when actual visibility coverage is missing.
+- No application behavior changes or new memory thresholds.
+
 ## [V1.48.14.20.1](../../tree/v1.48.14.20.1)
 
 ### Memory and runtime diagnostics
