@@ -1378,7 +1378,7 @@
         }
     }
     svgFormattingWhitespace.forEach(node => node.remove());
-    const APP_VERSION = '1.48.14.20.3';
+    const APP_VERSION = '1.48.14.20.4';
     // SUBSECTION: Internationalization — presentation only, never CSV or SVG geometry.
     let uiLocale = {language: 'en', decimalSeparator: '.'};
     const GERMAN_MESSAGES = Object.freeze({
@@ -10851,7 +10851,7 @@
             }
         }
         return Object.freeze({
-            update: updateBitmapCache, get status() { return translate(cacheStatus, cacheParameters); }, get size() {
+            update: updateBitmapCache, get phase() { return cacheStatus; }, get status() { return translate(cacheStatus, cacheParameters); }, get size() {
                 return bitmapCacheEntries.length;
             }
         });
@@ -11403,6 +11403,7 @@
                 }
                 refreshDashboard();
             },
+            get sampleCount() { return sampleRows.length; },
             get enabled() { return measurementEnabled; }
         });
     })();
@@ -12084,6 +12085,13 @@
         requestAnimationFrame(animationFrame);
     }
     initializeApplication();
+    // Opt-in read-only diagnostics; normal application startup exposes no probe.
+    if (new URLSearchParams(window.location.search).get('runtimeDiagnostics') === '1') {
+        Object.defineProperty(window, '__cwRuntimeDiagnostics', {value: Object.freeze({
+            performance: () => ({enabled: performanceMonitor.enabled, sample_count: performanceMonitor.sampleCount}),
+            cache: () => ({phase: bitmapCache.phase, status: bitmapCache.status, size: bitmapCache.size})
+        })});
+    }
 })();
 </script>
     </body>

@@ -17,6 +17,7 @@ def main():
     parser.add_argument('--seconds', type=float, default=3600)
     parser.add_argument('--interval', type=float, default=50)
     parser.add_argument('--cache-timeout', type=float, default=120)
+    parser.add_argument('--performance', choices=('on', 'off'), default='on')
     parser.add_argument('--headed', action='store_true')
     parser.add_argument('--no-snapshots', action='store_true')
     args = parser.parse_args()
@@ -25,7 +26,7 @@ def main():
     out = ROOT / 'runtime-diagnostics-output' / args.scenario
     out.mkdir(parents=True, exist_ok=True)
     report = dict(scenario=args.scenario, requested_seconds=args.seconds,
-                  interval_seconds=args.interval, cache_timeout_seconds=args.cache_timeout, headed=args.headed, samples=[],
+                  performance_requested=args.performance, interval_seconds=args.interval, cache_timeout_seconds=args.cache_timeout, headed=args.headed, samples=[],
                   operations=[], errors=[], status='running', snapshots=[])
 
     def save():
@@ -35,7 +36,10 @@ def main():
     try:
         with sync_playwright() as p:
             browser = p.chromium.launch(executable_path=os.environ.get('CHROMIUM_PATH') or None,
-                                        headless=not args.headed, args=['--no-sandbox'])
+                                        headless=not args.headed, args=['--no-sandbox'],
+                                        ignore_default_args=['--disable-background-timer-throttling',
+                                            '--disable-backgrounding-occluded-windows', '--disable-renderer-backgrounding']
+                                        if args.scenario == 'tabs' else None)
             snapshot = None
             try:
                 page = browser.new_context(viewport={'width': 1440, 'height': 900}).new_page()
@@ -43,13 +47,27 @@ def main():
                 report['warnings'] = []
                 page.on('console', lambda m: report['warnings'].append(m.text) if m.type == 'warning' else None)
                 page.on('console', lambda m: report['errors'].append(m.text) if m.type == 'error' else None)
-                page.set_content('<!doctype html><title>Control</title>' if args.scenario == 'control' else APP.read_text(encoding='utf-8'))
+                if args.scenario == 'control':
+                    page.set_content('<!doctype html><title>Control</title>')
+                else:
+                    html = APP.read_text(encoding='utf-8')
+                    # Enable the opt-in probe in the existing set_content harness only.
+                    marker = "new URLSearchParams(window.location.search).get('runtimeDiagnostics') === '1'"
+                    assert html.count(marker) == 1
+                    page.set_content(html.replace(marker, 'true', 1))
                 page.wait_for_timeout(700)
                 report['browser'] = browser.version
-                if args.scenario == 'cache':
-                    change(page, 'uiLanguage', 'en')
-                    if not page.locator('#perfOn').is_checked():
+                if args.scenario != 'control':
+                    if args.scenario == 'cache':
+                        change(page, 'uiLanguage', 'en')
+                    if page.locator('#perfOn').is_checked() != (args.performance == 'on'):
                         click(page, 'perfOn')
+                page.evaluate('''() => {
+                    window.__visibilityEvents = [];
+                    document.addEventListener('visibilitychange', () => {
+                        window.__visibilityEvents.push(document.visibilityState);
+                    });
+                }''')
                 page.evaluate('''() => {
                     const s = window.__diagnosticProbe = {count:0,sum:0,max:0,last:null};
                     function frame(t) { if(s.last !== null) { const d=t-s.last; s.count++; s.sum+=d; s.max=Math.max(s.max,d); } s.last=t; requestAnimationFrame(frame); }
@@ -84,7 +102,12 @@ def main():
                     dom = cdp.send('Memory.getDOMCounters')
                     metrics = {m['name']: m['value'] for m in cdp.send('Performance.getMetrics')['metrics']}
                     frames = page.evaluate('''() => {const s=window.__diagnosticProbe; const r={...s}; s.count=s.sum=s.max=0;s.last=null;return r;}''')
-                    report['samples'].append(dict(elapsed_seconds=time.monotonic()-start,
+                    measurement = None if args.scenario == 'control' else page.evaluate('() => window.__cwRuntimeDiagnostics.performance()')
+                    if measurement is not None:
+                        assert measurement['enabled'] == (args.performance == 'on'), measurement
+                        if args.performance == 'off':
+                            assert measurement['sample_count'] == 0, measurement
+                    report['samples'].append(dict(performance=measurement, elapsed_seconds=time.monotonic()-start,
                         heap_used_bytes_after_gc=heap['usedSize'], dom=dom,
                         document_elements=page.locator('*').count(),
                         task_seconds=metrics.get('TaskDuration'), script_seconds=metrics.get('ScriptDuration'),
@@ -111,19 +134,19 @@ def main():
                         click(page, 'enableBitmapCache')
                         def cache_state():
                             return page.evaluate("""() => ({checked: document.querySelector('#enableBitmapCache').checked,
-                                status: document.querySelector('#bitmapCacheStatus').textContent,
+                                ...window.__cwRuntimeDiagnostics.cache(),
                                 feedback: document.querySelector('#bitmapCacheFeedback')?.textContent})""")
                         op['phase'] = 'building'
                         save()
                         try:
                             page.wait_for_function("""() => !document.querySelector('#enableBitmapCache').checked ||
-                                document.querySelector('#bitmapCacheStatus').textContent.startsWith('Bitmap cache active:')""", timeout=args.cache_timeout*1000)
+                                window.__cwRuntimeDiagnostics.cache().phase === 'bitmap_ready'""", timeout=args.cache_timeout*1000)
                             op['cache_ready'] = cache_state()
-                            assert op['cache_ready']['checked'], op['cache_ready']
+                            assert op['cache_ready']['checked'] and op['cache_ready']['phase'] == 'bitmap_ready' and op['cache_ready']['size'] > 0, op['cache_ready']
                             op['phase'] = 'clearing'
                             save()
                             click(page, 'enableBitmapCache')
-                            page.wait_for_function("document.querySelector('#bitmapCacheStatus').textContent === 'Original SVG active'", timeout=args.cache_timeout*1000)
+                            page.wait_for_function("window.__cwRuntimeDiagnostics.cache().phase === 'bitmap_original' && window.__cwRuntimeDiagnostics.cache().size === 0", timeout=args.cache_timeout*1000)
                             op['cache_cleared'] = not control.is_checked()
                             assert op['cache_cleared']
                         finally:
@@ -135,16 +158,25 @@ def main():
                         change(page, 'uiLanguage', ['de-CH', 'en'][cycle % 2])
                         click(page, 'lightsOn')
                     elif args.scenario == 'tabs':
+                        # Minimize the real browser window via CDP; do not spoof document.hidden.
+                        window_id = cdp.send('Browser.getWindowForTarget')['windowId']
                         other = page.context.new_page()
+                        page.evaluate('window.__visibilityEvents.length = 0')
                         try:
                             other.bring_to_front()
-                            other.wait_for_timeout(500)
+                            cdp.send('Browser.setWindowBounds', {'windowId': window_id, 'bounds': {'windowState': 'minimized'}})
+                            page.wait_for_timeout(1500)
+                            op['window_state_background'] = cdp.send('Browser.getWindowBounds', {'windowId': window_id})['bounds']['windowState']
                             op['background'] = page.evaluate('document.visibilityState')
-                            page.bring_to_front()
-                            page.wait_for_timeout(500)
-                            op['foreground'] = page.evaluate('document.visibilityState')
                         finally:
+                            cdp.send('Browser.setWindowBounds', {'windowId': window_id, 'bounds': {'windowState': 'normal'}})
+                            page.bring_to_front()
                             other.close()
+                        page.wait_for_timeout(1000)
+                        op['foreground'] = page.evaluate('document.visibilityState')
+                        op['visibility_events'] = page.evaluate('window.__visibilityEvents.slice()')
+                        op['visibility_validated'] = (op['background'] == 'hidden' and op['foreground'] == 'visible'
+                            and 'hidden' in op['visibility_events'] and op['visibility_events'][-1] == 'visible')
                     op['status'] = 'completed'
                     save()
                     cycle += 1
@@ -155,7 +187,7 @@ def main():
                         page.wait_for_timeout(int(remaining*1000))
                     sample()
                 report['elapsed_seconds'] = time.monotonic()-start
-                report['visibility_validated'] = any(o.get('background') == 'hidden' and o.get('foreground') == 'visible' for o in report['operations']) if args.scenario == 'tabs' else None
+                report['visibility_validated'] = any(o.get('visibility_validated') for o in report['operations']) if args.scenario == 'tabs' else None
                 snapshot('end')
                 assert sum(s['raf_intervals'] for s in report['samples']) > 0
                 assert not report['errors'], report['errors']

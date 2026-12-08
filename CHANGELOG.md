@@ -24,6 +24,14 @@ Repository layout and documentation consolidation.
 
 - Record pre-push security review and independent Gitleaks scan.
 
+## [V1.48.14.20.4](../../tree/v1.48.14.20.4)
+
+### Background diagnostics and memory analysis
+
+- Select application performance recording on or off and record the actual history count.
+- Observe cache readiness independently of the localized performance dashboard.
+- Exercise real window minimization/restoration with a window manager and verify visibility events.
+
 ## [V1.48.14.20.3](../../tree/v1.48.14.20.3)
 
 ### Configurable runtime diagnostics
