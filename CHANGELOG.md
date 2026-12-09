@@ -24,6 +24,23 @@ Repository layout and documentation consolidation.
 
 - Record pre-push security review and independent Gitleaks scan.
 
+## [V1.48.14.21](../../tree/v1.48.14.21)
+
+### Memory and resource management
+
+- Retain bounded herd reuse and existing bitmap resource cleanup pending evidence of a leak.
+- Document heap retaining paths and diagnostic limitations.
+- Run automatic quality checks on pull requests to main only; retain manual dispatch and cancel superseded PR runs.
+- Restore HTML SHA-256 and release tag identifiers; validate the current source digest automatically.
+- Store completed performance samples as CSV strings while retaining the latest typed row for the dashboard. Preserve the history limit and CSV format.
+- Try a real tab switch before window minimization; keep strict visibility validation.
+- Restore historical digests from archived repository exports; verify against local Git tags before release.
+
+### Version identifiers
+
+- Source SHA-256: `b0497be6ccccf6a8ab8fff151ffabf2bb0b0061d609c0cee74c49b5752774673`
+- Release tag: `v1.48.14.21`
+
 ## [V1.48.14.20.4](../../tree/v1.48.14.20.4)
 
 ### Background diagnostics and memory analysis
@@ -32,6 +49,11 @@ Repository layout and documentation consolidation.
 - Observe cache readiness independently of the localized performance dashboard.
 - Exercise real window minimization/restoration with a window manager and verify visibility events.
 
+### Version identifiers
+
+- Source SHA-256: `5f17acc1d97db8fbd62c54aeea1f0ba2e4d5be0b58433721c250bd1875c63076`
+- Release tag: `v1.48.14.20.4`
+
 ## [V1.48.14.20.3](../../tree/v1.48.14.20.3)
 
 ### Configurable runtime diagnostics
@@ -39,6 +61,11 @@ Repository layout and documentation consolidation.
 - Select all six isolated scenarios or one individual scenario when dispatching the workflow.
 - Select a 5, 15, 30 or 60-minute diagnostic interval; retain all scenarios and 60 minutes as defaults.
 - Preserve per-scenario artifacts, failure handling and application behavior.
+
+### Version identifiers
+
+- Source SHA-256: `4bc5bed1ea06c992a09a06087d5b0b134c9a8f77d07c0b62c8602de7713f8204`
+- Release tag: `v1.48.14.20.3`
 
 ## [V1.48.14.20.2](../../tree/v1.48.14.20.2)
 
@@ -49,6 +76,11 @@ Repository layout and documentation consolidation.
 - Fail tab diagnostics when actual visibility coverage is missing.
 - No application behavior changes or new memory thresholds.
 
+### Version identifiers
+
+- Source SHA-256: `3ecdc424746d457c313bd350a9967a3da0eb9c92eabd4cb1151012bf7563365a`
+- Release tag: `v1.48.14.20.2`
+
 ## [V1.48.14.20.1](../../tree/v1.48.14.20.1)
 
 ### Memory and runtime diagnostics
@@ -56,6 +88,11 @@ Repository layout and documentation consolidation.
 - Add six isolated opt-in runtime scenarios and endpoint heap snapshots.
 - Record cache completion and observed tab visibility; retain the existing mixed runtime test.
 - No validated memory or performance thresholds yet.
+
+### Version identifiers
+
+- Source SHA-256: `6a630d55583556eaea84177f787df95e5c4a8461187957c4292fb1e246adeeb1`
+- Release tag: `v1.48.14.20.1`
 
 ## [V1.48.14.20](../../tree/v1.48.14.20)
 
@@ -65,6 +102,11 @@ Repository layout and documentation consolidation.
 - Record post-GC heap, DOM counters, animation frame intervals and interaction cycles.
 - Publish structured measurements without claiming validated leak or performance thresholds.
 
+### Version identifiers
+
+- Source SHA-256: `a6220f5e8ef5f8b8bc4879bd9939f918acbade22d9c9ac160ff92ddaae21380a`
+- Release tag: `v1.48.14.20`
+
 ## [V1.48.14.19](../../tree/v1.48.14.19)
 
 ### Visual regression
@@ -72,6 +114,11 @@ Repository layout and documentation consolidation.
 - Capture deterministic screenshot candidates across ten viewport, language and lighting/weather scenarios.
 - Compare repeated captures and approved baselines; publish pixel differences and environment metadata.
 - Require explicit baseline approval; application behavior remains unchanged.
+
+### Version identifiers
+
+- Source SHA-256: `f1455c15307a3c47dac61e136902722f8ad0997f45560ea588ae8efc138652e0`
+- Release tag: `v1.48.14.19`
 
 ## [V1.48.14.18](../../tree/v1.48.14.18)
 
@@ -81,6 +128,11 @@ Repository layout and documentation consolidation.
 - Pin the current deformable sheep solver profile separately.
 - Document historical motion mappings and remaining validation gaps.
 - Preserve application behavior and historical reference files.
+
+### Version identifiers
+
+- Source SHA-256: `e2264d6329d4b4c17776eccb956b9efe079fc73c92b0176114fb26b094ea99bf`
+- Release tag: `v1.48.14.18`
 
 ## [V1.48.14.17](../../tree/v1.48.14.17)
 
@@ -92,6 +144,11 @@ Repository layout and documentation consolidation.
 - Extend deterministic SVG comparisons to include the grazing animal layer.
 - Preserve settings, initialization order, historical references and offline runtime architecture.
 
+### Version identifiers
+
+- Source SHA-256: `bc5e4d7cdf1a8d662765b3ddc5087f815fa9ab77fed331cc91d1541eb7bcea2b`
+- Release tag: `v1.48.14.17`
+
 ## [V1.48.14.16](../../tree/v1.48.14.16)
 
 ### Quality assurance
@@ -102,6 +159,11 @@ Repository layout and documentation consolidation.
 - Validate animation capture shape and allow explicit comparison reference overrides.
 - Upload structured and textual CI reports. Runtime changes are limited to the version identifier.
 - Historical semantic motion, visual baselines and extended runtime validation remain open.
+
+### Version identifiers
+
+- Source SHA-256: `bb1ab37ff567a554c495a115c810e8538dfe3ec88ca8eedc5a5932f33d4aaf22`
+- Release tag: `v1.48.14.16`
 
 ## [V1.48.14.15](../../tree/v1.48.14.15)
 
