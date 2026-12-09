@@ -1242,8 +1242,8 @@
  *
  * KNOWN LIMITATIONS
  * Animation Lab V1.26 is the historical animation reference, available in
- * reference/animationslabor_v1_26.html. Its motion has not been validated against
- * the current application. The regression tests compare V1.48.14.13 and
+ * reference/animationslabor_v1_26.html. Generic gait motion is partially validated against
+ * the current application; see docs/HISTORICAL_MOTION.md. The regression tests compare V1.48.14.13 and
  * V1.48.14.5 as technical references, not as proof of historical motion fidelity.
  * Original external release audits remain unavailable.
  * Strict compiler diagnostics do not prove complete type safety.
@@ -1253,10 +1253,10 @@
  * Consult docs/reports/CONSISTENCY_AUDIT.md for prior results, GitHub Actions
  * for fresh CI results, and docs/DEVELOPMENT.md for release checks.
  * The embedded rules govern runtime engineering; repository policy is documented
- * externally. Source comparison and smoke tests are not a full visual
- * regression. A one-off compiler API audit is recorded in docs/reports/CONSISTENCY_AUDIT.md;
- * reproducible automation, historical comparison, visual review and extended
- * resource benchmarking remain open.
+ * externally. Automated direct-any, offline, historical gait and screenshot regression
+ * checks are available. Extended runtime measurements and native background
+ * observations are documented separately; full historical motion coverage
+ * and approved numeric resource thresholds remain open.
  *
  * CHANGE GUIDE
  * For artwork, start with COLORS and the relevant figure or scene factory.
@@ -1378,7 +1378,7 @@
         }
     }
     svgFormattingWhitespace.forEach(node => node.remove());
-    const APP_VERSION = '1.48.14.24';
+    const APP_VERSION = '1.48.14.25';
     // SUBSECTION: Internationalization — presentation only, never CSV or SVG geometry.
     let uiLocale = {language: 'en', decimalSeparator: '.'};
     const GERMAN_MESSAGES = Object.freeze({

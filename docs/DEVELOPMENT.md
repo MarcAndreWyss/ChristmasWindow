@@ -43,4 +43,4 @@ Run `python tests/run_all_tests.py` from the repository root. All active Python 
 
 See the [remediation plan](reports/REMEDIATION_PLAN.md), [proposed quality gates](reports/QUALITY_GATES.md) and [release checklist](reports/RELEASE_CHECKLIST.md). Proposed thresholds require owner approval.
 
-Before releasing V1.48.14.21, run `python tests/verify_historical_identifiers.py` in a clone containing the historical tags. This checks archived-export digests against exact Git blob bytes without changing tags or history.
+Before each release, run `python tests/verify_historical_identifiers.py` in a clone containing the historical tags. This checks archived-export digests against exact Git blob bytes without changing tags or history.

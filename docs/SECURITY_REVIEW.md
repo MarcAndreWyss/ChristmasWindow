@@ -29,4 +29,4 @@ On 2026-12-09, the owner ran Gitleaks 8.30.1 locally against the release/v1.48.1
 | Current release identifiers | V1.48.14.24 | Verified |
 | `git diff --check` | Tracked working-tree changes | No errors reported |
 
-Results are based on owner-provided terminal screenshots; numeric exit codes were not captured. The scans preceded this documentation update and do not attest to the final release commit. Pattern-based scanning cannot establish absence of all secrets or vulnerabilities. Do not upload unredacted findings. Full CI checks and live Dependabot configuration validation remain pending. Native background validation is outside the scope of this security review.
+Results are based on owner-provided terminal screenshots; numeric exit codes were not captured. The scans preceded this documentation update and do not attest to the final release commit. Pattern-based scanning cannot establish absence of all secrets or vulnerabilities. Do not upload unredacted findings. PR #19 quality checks passed according to the owner screenshot. Live Dependabot configuration execution remains unverified. Native background validation is outside the scope of this security review.
