@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       scenario:
-        description: Diagnostic scenario
+        description: Diagnostic scenario (tabs is experimental; all excludes tabs)
         type: choice
         required: true
         default: all
@@ -31,7 +31,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        scenario: ${{ fromJSON(inputs.scenario == 'all' && '["idle","reset","cache","settings","tabs","control"]' || format('["{0}"]', inputs.scenario)) }}
+        scenario: ${{ fromJSON(inputs.scenario == 'all' && '["idle","reset","cache","settings","control"]' || format('["{0}"]', inputs.scenario)) }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -70,6 +70,18 @@ jobs:
             wm=$!; trap "kill $wm 2>/dev/null || true" EXIT
             sleep 2
             python -u tests/runtime_diagnostics.py "$1" --seconds "$2" --performance "$3" --headed' _ "$SCENARIO" "$((DURATION_MINUTES * 60))" "$PERFORMANCE_MODE"
+      - name: Report diagnostic outcome
+        if: always()
+        run: |
+          python - <<'PYCODE'
+          import json, os
+          from pathlib import Path
+          path = Path('runtime-diagnostics-output/${{ matrix.scenario }}/diagnostics.json')
+          report = json.loads(path.read_text()) if path.exists() else {}
+          with open(os.environ['GITHUB_STEP_SUMMARY'], 'a') as summary:
+              print('Diagnostic outcome: **' + report.get('status', 'unavailable').upper() + '**', file=summary)
+              print(report.get('reason', ''), file=summary)
+          PYCODE
       - name: Summarize available endpoint snapshots
         if: always()
         run: |

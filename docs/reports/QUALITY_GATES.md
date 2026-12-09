@@ -45,3 +45,7 @@ Review `runtime.json` and the three `diagnostics.json` reports, workflow logs an
 | Cache off | 48302842459 / 78d8d5c | Completed; +1.188 MiB/h | Prior defaults; rerun |
 
 The four uploaded reports identify commit `78d8d5c12a8640feefa296c8540d25233d3ea9a1`, Chromium 159.0.8154.6 and V1.49.0. Each completed at least 3600 seconds. Diagnostic errors and warnings were empty; recording-off samples contained zero rows and idle-on ended with 3375 rows. Mixed visibility attempts did not establish native background coverage. The diagnostic heap rates meet the approved limits for that commit. Workflow logs were not included in these archives. Startup defaults subsequently changed; all four runs remain required on the final candidate under the same-commit rule.
+
+### Experimental native visibility diagnostics
+
+The explicitly selected `tabs` scenario is not a mandatory quality gate and is excluded from `all`. An inconclusive result means native coverage is missing, even if the workflow is green. Actual diagnostic errors and observed application regressions remain failures. Manual native evidence and mandatory simulated background tests remain required; no approved runtime thresholds are changed.

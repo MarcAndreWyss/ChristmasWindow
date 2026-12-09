@@ -98,6 +98,10 @@ The runner discovers `tests/test_*.py`, applies a default 120-second timeout per
 
 See [consistency audit](docs/reports/CONSISTENCY_AUDIT.md) and GitHub Actions for fresh CI reports. See the [final technical audit](docs/reports/FINAL_TECHNICAL_AUDIT.md) for residual release requirements.
 
+### Known testing limitations
+
+Native browser visibility transitions cannot currently be reproduced reliably in the automated Playwright environment. Mandatory tests exercise the simulated background-handling logic; native behavior is validated separately in a regular desktop browser. The experimental `tabs` diagnostic is excluded from `all`. Missing native transitions are reported as `inconclusive`, not as application success or failure. See [runtime stability](docs/RUNTIME_STABILITY.md).
+
 ## Version history
 
 Open `christmas-window.html` locally. Git tags and trees provide historical snapshots; see [changelog](CHANGELOG.md) for release notes.
