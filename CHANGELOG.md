@@ -4,6 +4,20 @@ Source-level development history. Counts describe text changes, not verified run
 
 Version headings use version numbers only and link to the archived Git tags. Source-level changes are not necessarily user-visible features.
 
+## [V1.50.0](../../tree/v1.50.0)
+
+### Attribution, licensing and AI transparency
+
+- Add a localized modal information dialog with project credits, AI disclosure and offline legal texts.
+- Embed the unchanged English LICENSE, NOTICE and ADDITIONAL_TERMS.md and add an English source notice.
+- Preserve scene artwork and animation logic; the administrative header intentionally changes.
+- Add information dialog tests. Initial candidate checks were reported as passed; repeat validation of the refined dialog and full CI remain pending. Public distribution clearance remains pending.
+
+### Version identifiers
+
+- Source SHA-256: `06ae825b95bc9cc9d3a4a769d24d8a4a98096be029bac8bbcd0954f11ac76705`
+- Release tag: `v1.50.0`
+
 ## [V1.49.0](../../tree/v1.49.0)
 
 ### Stable technical baseline

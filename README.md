@@ -1,4 +1,4 @@
-# Christmas Window — V1.49.0
+# Christmas Window — V1.50.0
 
 [![Quality checks](https://github.com/MarcAndreWyss/ChristmasWindow/actions/workflows/quality-checks.yml/badge.svg?branch=main)](https://github.com/MarcAndreWyss/ChristmasWindow/actions/workflows/quality-checks.yml)
 ![Development: AI-assisted](docs/images/ai-assisted.svg) ![AI assistant: ChatGPT](docs/images/ai-assistant.svg) ![Governance: Human-led](docs/images/human-led.svg)
@@ -48,7 +48,7 @@ The application itself requires neither AI services nor an internet connection a
 
 ## Technical baseline
 
-V1.49.0 consolidates the technical quality work. Release acceptance is tracked in the [release checklist](docs/reports/RELEASE_CHECKLIST.md); a green workflow badge alone is not proof of stable-release acceptance. Exact screenshot comparisons use the recorded CI browser and environment.
+V1.50.0 adds localized project information and offline legal notices. V1.49.0 consolidates the technical quality work. Release acceptance is tracked in the [release checklist](docs/reports/RELEASE_CHECKLIST.md); a green workflow badge alone is not proof of stable-release acceptance. Exact screenshot comparisons use the recorded CI browser and environment.
 
 <details>
 <summary>More application screenshots</summary>
