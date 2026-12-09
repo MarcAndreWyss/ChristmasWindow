@@ -13,3 +13,7 @@ Run `python tests/test_visual_regression.py` independently or use the standard r
 ## Playwright 1.65.3 baseline migration
 
 The dependency update from Playwright 1.57.0 to 1.65.3 changes Chromium from 143.0.7499.4 to 159.0.8154.6. CI run 74 (PR #24) produced ten deterministic candidate captures with small RGB differences from the previous references. The reviewed candidates replace the ten baseline PNGs together with their checksums and environment metadata. Exact RGB equality and repeatability remain mandatory; no tolerance or application change is introduced. The refreshed baselines require successful CI verification before merge.
+
+## V1.50.0 information button baseline refresh
+
+CI run 90 (PR #29, run ID 48354968750) produced ten repeatable candidate captures. The previous reference PNGs in the artifact match the repository baseline bytes. Eight scenarios changed by 6,090 pixels and two English scenarios by 5,964 pixels; all changes are confined to header rows 12–42 (zero-based coordinates). All repeated captures match exactly in RGB. The reviewed actual captures replace the ten baseline PNGs with updated checksums and capture environment metadata. The application and test tolerance remain unchanged. Independent CI validation is pending.

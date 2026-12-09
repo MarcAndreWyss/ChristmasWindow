@@ -13,7 +13,7 @@ Preparation basis: V1.48.14.25, the five subsequent dependency updates and the V
 - [ ] Verify historical identifiers in a clone containing all release tags; confirm reference bytes unchanged.
 - [ ] Run full CI on exact candidate and inspect individual test results and artifacts.
 - [x] Owner reports completed merge and release tag creation; see closure record below.
-- [ ] Publish standalone versioned HTML and release notes; verify downloaded artifact hash and offline launch.
+- [x] Publish standalone versioned HTML and release notes privately; verify downloaded artifact hash and offline launch.
 
 Retain candidate commit, SHA-256, CI run identifier, test report, screenshot and motion review, performance measurements, security evidence and owner approval.
 
@@ -37,4 +37,4 @@ This update supersedes the outstanding evidence statements in the preceding reco
 - Owner supplied successful Git bundle verification and restoration evidence: complete reachable history, 344 tags, 1,852 restored objects, clean `git fsck --full`, restored HEAD `c36d52df337553ff1c1562122d5d7539b0128bd4`, release commit `7dcb54f98654b99ae0da5ebb04255f36e71f8a73`, and matching HTML SHA-256. Owner confirmed independent backup storage.
 - Owner confirmed successful manual offline testing of the standalone HTML in Microsoft Edge on 2026-12-09. The earlier assistant-side browser policy limitation remains part of the historical record.
 
-Private GitHub Release creation and verification of the downloaded asset remain pending. Security/dependency and repository-settings evidence is not newly verified by this update. Public distribution clearance remains separate.
+The owner supplied screenshots of the private GitHub Release marked Latest and a matching SHA-256 for the downloaded HTML on 2026-12-09. The download origin is owner-reported. Security/dependency and repository-settings evidence is not newly verified by this update. Public distribution clearance remains separate.
