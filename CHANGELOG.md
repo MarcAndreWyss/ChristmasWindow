@@ -4,6 +4,21 @@ Source-level development history. Counts describe text changes, not verified run
 
 Version headings use version numbers only and link to the archived Git tags. Source-level changes are not necessarily user-visible features.
 
+## [V1.49.0](../../tree/v1.49.0)
+
+### Stable technical baseline
+
+- Consolidate the technical audit and owner-approved historical motion scope.
+- Expand localization checks for static text, accessibility attributes, playback formatting and dynamic dashboard labels.
+- Integrate Playwright 1.65.3 and the reviewed Chromium screenshot baselines, plus checkout 7.0.1, setup-node 7.2.0, setup-python 7.1.0 and upload-artifact 7.0.2.
+- Refresh project documentation and extend historical digest verification through V1.48.14.25.
+- No executable application change other than the version identifier. Release acceptance remains subject to the release checklist.
+
+### Version identifiers
+
+- Source SHA-256: `48f2ca5accf675661a0ff0248c255979083073baffa18b926a6c5d4cd771944b`
+- Release tag: `v1.49.0`
+
 ## [V1.48.14.25](../../tree/v1.48.14.25)
 
 ### Final technical audit and consolidation

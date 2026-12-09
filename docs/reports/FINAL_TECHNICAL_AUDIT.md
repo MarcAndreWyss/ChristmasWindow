@@ -28,3 +28,9 @@ Review basis: V1.48.14.24, tag target `a398da83f99eda725d90fafe12fda45ab4fae894`
 No new P0 finding established by this targeted review. A01 and A03 remain partial; A06 retains coverage limitations. Do not silently close these findings. Owner must approve residual scope or require further tests before V1.49.0. Existing runtime reports are observational, not proof of leak freedom. Native Edge report for .23 contains two hidden intervals of approximately 34.6 and 35.5 seconds with unchanged simulation time at the transition boundaries and no captured errors. Automated native visibility remains experimental; simulated branch coverage is separate. No new numeric resource limits are imposed by this review.
 
 Historical tags and reference bytes are not changed. Historical digest verification requires a real clone containing tags; the source export alone cannot provide that evidence. Full candidate CI and final release packaging remain pending.
+
+## V1.49.0 candidate disposition
+
+The owner accepts the existing A01 historical motion scope, approves numeric runtime criteria and four test runs for A03, and requests expanded localization tests for A06. A01 is accepted with the limitations above, not exhaustive historical equivalence. A06 adds live static marker and accessibility checks, playback formatting, dashboard meter labels and a controlled interaction-feedback fixture. Full dynamic localization and accessibility auditing remain outside this scope. Candidate CI and A03 evidence remain pending.
+
+A03 acceptance criteria and the four-run evidence table are now recorded in [QUALITY_GATES.md](QUALITY_GATES.md). Numeric acceptance and candidate-specific evidence remain open. The five dependency updates passed the combined quality workflow #81; manual runtime workflows still require candidate execution.

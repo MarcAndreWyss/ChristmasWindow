@@ -1,6 +1,6 @@
-# Proposed quality gates
+# Quality gates
 
-These are proposed acceptance criteria, not current test results. Owner approval is required before treating new thresholds as binding.
+These are acceptance criteria, not current test results. The owner approved the A03 runtime limits and four runs for V1.49.0.
 
 ## Every application change
 
@@ -14,8 +14,32 @@ These are proposed acceptance criteria, not current test results. Owner approval
 ## Stable release additional gates
 
 - Actual file:// launch with network blocked; no unexpected external requests.
-- Semantic motion comparison with historical V1.26, with documented mapping and reviewed tolerances rather than raw cross-architecture SVG equality.
+- Existing historical motion coverage accepted by the owner for V1.49.0 (A01); residual scope is documented in FINAL_TECHNICAL_AUDIT.md.
 - Reviewed screenshot baselines across representative viewport sizes, both languages and lighting/weather states. Document browser, fonts and pixel tolerance.
-- Proposed extended test: at least 60 minutes with representative interaction, cache toggling and visibility transitions. Record heap, nodes, frame timing and errors; establish baseline and agree numeric thresholds before declaring pass. Short performance measurement is not a leak test.
+- Complete the four A03 runs and review their evidence against the criteria below.
 - Dependency and security review, current GitHub settings verified by owner, current history scan and backup verification.
 - No unresolved P0/P1 unless explicitly reclassified with evidence; remaining P2–P4 disposition documented.
+
+## A03 — V1.49.0 runtime acceptance
+
+Run all four workflows on the same release candidate commit, not on the previous main revision. Record run IDs, commit SHA, application version, browser version and artifact names.
+
+| Workflow | Scenario | Duration | Recording | Maximum endpoint heap growth |
+|---|---|---|---|---|
+| Extended runtime stability | Mixed | 60 min | Default | No numeric heap limit specified |
+| Memory and runtime diagnostics | Idle | 60 min | Off | 2 MiB/h |
+| Memory and runtime diagnostics | Idle | 60 min | On | 5 MiB/h |
+| Memory and runtime diagnostics | Cache | 60 min | Off | 3 MiB/h |
+
+All runs must complete at least 3600 seconds of exercise, with no JavaScript errors, crashes or failed operations, and exactly one main SVG scene at the existing checkpoints. Performance history must not exceed 86,400 entries; recording-off diagnostic samples must contain zero entries. Review DOM and event-listener trends for evidence of unbounded growth; no numeric DOM or listener limit was approved. No simulation-time catch-up after backgrounding is permitted.
+
+Calculate endpoint heap growth in MiB/h as `(last.heap_used_bytes_after_gc - first.heap_used_bytes_after_gc) / 1048576 * 3600 / (last.elapsed_seconds - first.elapsed_seconds)`. Use the actual sample interval, not workflow wall-clock time. Negative growth is retained. Review intermediate samples and endpoint snapshots as well; a finite run cannot prove absence of leaks or bound GPU memory.
+
+Review `runtime.json` and the three `diagnostics.json` reports, workflow logs and available snapshots. A successful workflow alone is not numeric acceptance. The mixed report does not record performance history counts or a complete error list; use existing assertions, logs and separate targeted tests for those properties, and identify missing evidence explicitly. Native visibility and simulation catch-up are assessed separately using the manual procedure in ../RUNTIME_STABILITY.md; simulated coverage is not native evidence. The historical .23 Edge report is not a fresh candidate test. Do not infer native coverage from mixed-run visibility attempts. Missing or failed required evidence leaves the release gate open.
+
+| Run | Run ID / commit | Result / measured growth | Disposition |
+|---|---|---|---|
+| Mixed | Pending | Pending | Open |
+| Idle off | Pending | Pending | Open |
+| Idle on | Pending | Pending | Open |
+| Cache off | Pending | Pending | Open |

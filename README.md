@@ -1,6 +1,36 @@
-# Christmas Window – V1.48.14.25
+# Christmas Window — V1.49.0
 
-The HTML file runs independently and offline. Python, Node.js and Chromium are development-only dependencies.
+[![Quality checks](../../actions/workflows/quality-checks.yml/badge.svg)](../../actions/workflows/quality-checks.yml)
+
+An animated Christmas nativity scene for a digital window display. The self-contained HTML application combines procedural SVG artwork, moving figures, lighting, weather and interactive simulation controls. It runs locally without a server or network connection.
+
+![Christmas Window scene, approved Full HD regression reference](tests/visual/baselines/standard-fhd.png)
+
+*Full HD reference capture (Swiss German); the version label and volatile diagnostics are hidden by the screenshot test.*
+
+## Getting started
+
+Download `christmas-window.html` and open it in a modern Chromium-based browser. Use the playback controls to pause, reset or change simulation speed, and the settings panels to adjust the scene. Select German (Switzerland) or English in the language control. Fullscreen is available through the playback panel.
+
+No installation is required for the application. Python, Node.js and Chromium automation are development-only dependencies.
+
+## Features
+
+- Animated nativity figures, walking groups and procedural landscape artwork.
+- Adjustable lighting, wind, clouds, shooting stars and manual interaction events.
+- SVG rendering with optional bitmap caching and a performance dashboard with CSV export.
+- Swiss German and English interface; offline single-file distribution.
+
+## Technical baseline
+
+V1.49.0 consolidates the technical quality work. Release acceptance is tracked in the [release checklist](docs/reports/RELEASE_CHECKLIST.md); a green workflow badge alone is not proof of stable-release acceptance. Exact screenshot comparisons use the recorded CI browser and environment.
+
+<details>
+<summary>English interface reference</summary>
+
+![English interface reference](tests/visual/baselines/controls-en.png)
+
+</details>
 
 ## Tests on Windows (PowerShell)
 
@@ -19,7 +49,7 @@ The runner discovers `tests/test_*.py`, applies a default 120-second timeout per
 ## Test scope
 
 - TypeScript: syntax and strict compiler diagnostics; compiler API audit for directly any-typed identifiers (not nested any types).
-- Localization: catalog key and placeholder parity, static markers and selected dynamic controls.
+- Localization: catalog key and placeholder parity, all surviving static markers, translated accessibility attributes, playback formatting, dashboard labels and selected dynamic feedback.
 - Colors: exact central palette and hexadecimal literal comparison, not pixel comparison.
 - Historical motion: isolated generic gait solver comparison and current sheep profile; see [mapping and limitations](docs/HISTORICAL_MOTION.md).
 - Animation: controlled frame timestamps and random seed; repeatability check before comparing rendered SVG attributes against previous and technical reference releases.
@@ -27,7 +57,7 @@ The runner discovers `tests/test_*.py`, applies a default 120-second timeout per
 - Browser: initialization, unique IDs, pause, language, profiles and switches. Separate offline file navigation test; persistence is not exhaustively verified.
 - Visual regression: deterministic screenshots and mandatory exact RGB comparison against ten approved baselines; see [visual test workflow](docs/VISUAL_REGRESSION.md).
 - Runtime stability: 60-second exercise and manual 60-minute workflow; see [runtime testing](docs/RUNTIME_STABILITY.md).
-- Performance: Chromium CDP heap, DOM nodes, task and script time; no validated thresholds or leak conclusions.
+- Performance: Chromium CDP heap, DOM nodes, task and script time; observational measurements; stable-release acceptance is tracked separately and does not establish leak freedom.
 
 See [consistency audit](docs/reports/CONSISTENCY_AUDIT.md) and GitHub Actions for fresh CI reports. See the [final technical audit](docs/reports/FINAL_TECHNICAL_AUDIT.md) for residual release requirements.
 
