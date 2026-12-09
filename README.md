@@ -110,4 +110,10 @@ See [development rules](docs/DEVELOPMENT.md), [architecture](docs/ARCHITECTURE.m
 
 ## Licensing and attribution
 
-The selected public licensing model is GNU GPL version 3 with a reasonable attribution requirement under section 7(b). See [LICENSE](LICENSE), [additional terms](ADDITIONAL_TERMS.md) and [NOTICE](NOTICE). The intended acknowledgement is **Based on Christmas Window by Marc André Wyss.** GPL-compliant commercial use is permitted without a license fee. Alternative commercial licensing may be negotiated separately, subject to rights clearance. The repository remains private pending the [publication review](docs/LICENSING.md).
+The selected public licensing model is GNU GPL version 3 with a reasonable attribution requirement under section 7(b). See [LICENSE](LICENSE), [additional terms](ADDITIONAL_TERMS.md) and [NOTICE](NOTICE). The intended acknowledgement is **Based on Christmas Window by Marc André Wyss.** GPL-compliant commercial use is permitted without a license fee. The repository remains private pending the [publication review](docs/LICENSING.md).
+
+### Dual Licensing
+
+In addition to the selected GNU GPL v3.0 licensing model with additional attribution terms, alternative commercial licenses may be available by individual agreement, subject to rights clearance. These may be suitable for organizations and businesses seeking proprietary integration, distribution or other licensing arrangements. GPL-compliant commercial use remains permitted without a license fee.
+
+For commercial licensing inquiries, please contact the project owner, Marc André Wyss, via his [GitHub profile](https://github.com/MarcAndreWyss). See the [licensing policy](docs/LICENSING.md) for details. No alternative license is granted by this notice.
