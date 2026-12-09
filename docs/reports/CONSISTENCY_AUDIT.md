@@ -28,14 +28,14 @@ Priority is proposed: P0 critical, P1 high, P2 medium, P3 low, P4 optional. A ga
 
 | ID | Priority | Status | Evidence and recommended action |
 |---|---|---|---|
-| A01 | P1 | Confirmed documentation contradiction / validation gap | HTML developer guide says original animation reference unavailable (KNOWN LIMITATIONS); reference/animationslabor_v1_26.html exists and docs/DEVELOPMENT.md identifies it. tests/test_animationslabor.py compares only current, .13 and .5. Correct guide; build semantic historical pose comparison, not raw cross-architecture SVG equality. |
+| A01 | P1 | Confirmed documentation contradiction / validation gap | HTML developer guide says original animation reference unavailable (KNOWN LIMITATIONS); reference/animationslabor_v1_26.html exists and docs/DEVELOPMENT.md identifies it. tests/test_animation_regression.py compares only current, .13 and .5. Correct guide; build semantic historical pose comparison, not raw cross-architecture SVG equality. |
 | A02 | P1 | Confirmed release gate gap | HTML DEVELOPMENT RULES require zero directly any-typed executable identifiers; tests/test_typescript.py runs node syntax and strict tsc only. Implement compiler API audit with explicit scope and fixtures. |
 | A03 | P1 | Open validation | README and archived report explicitly exclude full visual and extended runtime validation. Add viewport/state screenshot baselines, long-duration measurements and reviewed thresholds before stable release. |
 | A04 | P2 | Confirmed documentation drift | Embedded SOURCE MAP lists 25 sections; source has 26, including Shared JSDoc contracts. Update map and clarify repository versus runtime policy ownership. |
 | A05 | P2 | Confirmed documentation ambiguity | docs/DEVELOPMENT.md calls archived report current and uses root-relative paths as plain code; report says historical reference unavailable. Preserve archived report unchanged, label it historical and link fresh CI separately. |
 | A06 | P2 | Confirmed test coverage gap | tests/test_browser.py checks language attribute only, not all localized content; static catalog parity passed. Add automated key/placeholder and dynamic translation tests, accessibility labels and language switching. |
 | A07 | P2 | Confirmed test design limitation | tests/common.py uses page.set_content, not file navigation; README acknowledges limitation. Add actual file:// offline launch and network request checks. Persistence is not an established requirement; no localStorage found. |
-| A08 | P2 | Confirmed baseline maintenance risk | tests/test_animationslabor.py hardcodes .13 as previous release, while .5 is technical reference. Parameterize previous stable reference and document promotion policy; preserve old references. |
+| A08 | P2 | Confirmed baseline maintenance risk | tests/test_animation_regression.py hardcodes .13 as previous release, while .5 is technical reference. Parameterize previous stable reference and document promotion policy; preserve old references. |
 | A09 | P2 | Confirmed dependency management gap | requirements.txt pins Playwright 1.57.0; CI pins TypeScript 5.8.3 and action SHAs. No Dependabot config in export. Add reviewed dependency update process; consider transitive locks and version enforcement locally. |
 | A10 | P2 | Confirmed security documentation scope gap | docs/SECURITY_REVIEW.md describes original import and earlier scan, not current commit or subsequent settings. Append dated evidence; independently verify live settings and scan current history. Do not overwrite historical evidence. |
 | A11 | P3 | Confirmed historical wording drift | docs/IMPORT_GUIDE.md describes neutral reconstruction identity, while docs/VERSION_HISTORY.md records later attribution rewrite. Clarify original versus current history. |
@@ -71,12 +71,14 @@ Resource ownership review: poseBatch (3420 onward) uses a frame-local Map and We
 | ID | Priority | Evidence / action |
 |---|---|---|
 | A16 | P3 | Mixed-language internal diagnostics: Error('PNG fehlgeschlagen') at 10745 and console.warn('Bitmap-Cache', error) at 10858. User-facing cache feedback is translated; standardize internal diagnostic language without changing localized messages. |
-| A17 | P2 | Regression compare in tests/test_animationslabor.py uses zip for frames and layers without explicit equal-length assertions. Current capture generates fixed dimensions, so no demonstrated false pass; add shape assertions and mismatch fixtures to harden future changes. |
+| A17 | P2 | Regression compare in tests/test_animation_regression.py uses zip for frames and layers without explicit equal-length assertions. Current capture generates fixed dimensions, so no demonstrated false pass; add shape assertions and mismatch fixtures to harden future changes. |
 | A18 | P3 | Scoped duplicate sheep drawing and RNG helpers (6967, 7048, 7143, 7243). Optional consolidation only if tests preserve defaults, geometry and random order. No dead-code conclusion. |
+
+Naming note (V1.49.0): the animation regression test and its module name in this historical report have been updated to their current names; the original findings and execution results are unchanged.
 
 ### Follow-up execution results
 
-All 14 existing test modules exited zero individually: typescript, angel_settings, angel_browser, wind_settings, weather_browser, lighting_settings, lighting_browser, interaction_settings, diagnostics_settings, colors, animationslabor, interactions, browser, performance. Playwright 1.57.0; system Chromium; TypeScript 5.8.3. Four parallel browser processes initially timed out at 25 seconds; sequential retries passed (interactions required a longer timeout). No single uninterrupted runner pass is claimed. SVG regression matched self-repeat, V1.48.14.13 and V1.48.14.5. Performance measurement ran approximately 11 seconds, with no validated thresholds. No historical V1.26 motion comparison or screenshot equivalence established.
+All 14 existing test modules exited zero individually: typescript, angel_settings, angel_browser, wind_settings, weather_browser, lighting_settings, lighting_browser, interaction_settings, diagnostics_settings, colors, animation_regression, interactions, browser, performance. Playwright 1.57.0; system Chromium; TypeScript 5.8.3. Four parallel browser processes initially timed out at 25 seconds; sequential retries passed (interactions required a longer timeout). No single uninterrupted runner pass is claimed. SVG regression matched self-repeat, V1.48.14.13 and V1.48.14.5. Performance measurement ran approximately 11 seconds, with no validated thresholds. No historical V1.26 motion comparison or screenshot equivalence established.
 
 ### Residual audit scope
 

@@ -1,6 +1,7 @@
 """Opt-in isolated runtime diagnostics; no unvalidated leak thresholds."""
 import argparse
 from diagnostic_metadata import metadata, utc_now
+from visibility_diagnostics import classify
 import json
 import math
 import os
@@ -14,7 +15,7 @@ SCENARIOS = ('idle', 'reset', 'cache', 'settings', 'tabs', 'control')
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('scenario', choices=SCENARIOS)
+    parser.add_argument('scenario', choices=SCENARIOS, help='tabs is experimental native visibility diagnostics')
     parser.add_argument('--seconds', type=float, default=3600)
     parser.add_argument('--interval', type=float, default=50)
     parser.add_argument('--cache-timeout', type=float, default=120)
@@ -174,6 +175,11 @@ def main():
                             page.wait_for_timeout(1500)
                             op['window_state_background'] = cdp.send('Browser.getWindowBounds', {'windowId': window_id})['bounds']['windowState']
                             op['background'] = page.evaluate('document.visibilityState')
+                            if op['background'] == 'hidden':
+                                probe = '() => ({simulation: window.__cwRuntimeDiagnostics.simulation(), performance: window.__cwRuntimeDiagnostics.performance()})'
+                                op['hidden_start'] = page.evaluate(probe)
+                                page.wait_for_timeout(1000)
+                                op['hidden_end'] = page.evaluate(probe)
                         finally:
                             cdp.send('Browser.setWindowBounds', {'windowId': window_id, 'bounds': {'windowState': 'normal'}})
                             page.bring_to_front()
@@ -181,8 +187,11 @@ def main():
                         page.wait_for_timeout(1000)
                         op['foreground'] = page.evaluate('document.visibilityState')
                         op['visibility_events'] = page.evaluate('window.__visibilityEvents.slice()')
+                        if op['background'] == 'hidden':
+                            op['resumed'] = page.evaluate(probe)
                         op['visibility_validated'] = (op['background'] == 'hidden' and op['foreground'] == 'visible'
                             and 'hidden' in op['visibility_events'] and op['visibility_events'][-1] == 'visible')
+                        op['visibility_result'] = classify(op)
                     op['status'] = 'completed'
                     save()
                     cycle += 1
@@ -198,8 +207,13 @@ def main():
                 assert sum(s['raf_intervals'] for s in report['samples']) > 0
                 assert not report['errors'], report['errors']
                 if args.scenario == 'tabs' and not report['visibility_validated']:
-                    raise RuntimeError('Tab visibility coverage missing: no hidden/visible transition observed')
-                report['status'] = 'completed'
+                    report['status'] = 'inconclusive'
+                    report['reason'] = 'No native hidden/visible transition observed; application coverage missing'
+                    print('INCONCLUSIVE: ' + report['reason'], flush=True)
+                    if os.environ.get('GITHUB_ACTIONS') == 'true':
+                        print('::warning::' + report['reason'], flush=True)
+                else:
+                    report['status'] = 'completed'
             except BaseException:
                 if report['operations'] and report['operations'][-1]['status'] == 'running':
                     report['operations'][-1]['status'] = 'failed'

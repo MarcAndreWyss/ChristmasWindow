@@ -1,6 +1,73 @@
-# Christmas Window – V1.48.14.25
+# Christmas Window — V1.49.0
 
-The HTML file runs independently and offline. Python, Node.js and Chromium are development-only dependencies.
+[![Quality checks](https://github.com/MarcAndreWyss/ChristmasWindow/actions/workflows/quality-checks.yml/badge.svg?branch=main)](https://github.com/MarcAndreWyss/ChristmasWindow/actions/workflows/quality-checks.yml)
+![Development: AI-assisted](docs/images/ai-assisted.svg) ![AI assistant: ChatGPT](docs/images/ai-assistant.svg) ![Governance: Human-led](docs/images/human-led.svg)
+
+An animated Christmas nativity scene for a digital window display. The self-contained HTML application combines procedural SVG artwork, moving figures, lighting, weather and interactive simulation controls. It runs locally without a server or network connection.
+
+![Christmas Window with the nativity, shepherd and flock](docs/screenshots/main-scene.png)
+
+*Full HD application capture with the English interface.*
+
+## Project origin and window geometry
+
+Christmas Window originated as a digital Christmas decoration for a real double-sash residential window. Each visible pane measures 68.05 × 104.5 cm, with a 13.25 cm central mullion and a total width of 149.35 cm.
+
+![Original physical window dimensions](docs/images/physical-window.svg)
+
+The original Full HD mask maps this geometry to a continuous 1920 × 1080 SVG scene: two 704 × 1080 visible areas, a 136-unit central mask and two 188-unit outer margins. These dimensions remain in the application. They are SVG user units, equivalent to pixels at Full HD, and scale with the display. The mask represents the original installation rather than a universal window layout.
+
+![Full HD window mask](docs/images/window-mask.svg)
+
+## Getting started
+
+Download `christmas-window.html` and open it in a modern Chromium-based browser. Use the playback controls to pause, reset or change simulation speed, and the settings panels to adjust the scene. Select German (Switzerland) or English in the language control. Fullscreen is available through the playback panel.
+
+Performance recording and bitmap caching are disabled by default. Enable performance recording in the Performance settings when diagnostics or CSV export are needed.
+
+### Optional bitmap cache
+
+The Graphics cache setting rasterizes selected SVG layers to reduce potential rendering overhead. Its benefit depends on the browser, hardware, graphics acceleration and display resolution. Cached images also require additional memory: the twelve layers in the Full HD diagnostic run represented approximately 95 MiB of estimated RGBA image data, not measured GPU memory. SVG rendering remains the conservative default. Enable the cache manually and compare performance on the target installation; disable it if there is no benefit. Cache generation failures fall back to the original SVG rendering.
+
+No installation is required for the application. Python, Node.js and Chromium automation are development-only dependencies.
+
+## Features
+
+- Animated nativity figures, walking groups and procedural landscape artwork.
+- Adjustable lighting, wind, clouds, shooting stars and manual interaction events.
+- SVG rendering with optional bitmap caching and a performance dashboard with CSV export.
+- German (Switzerland) and English interface; offline single-file distribution.
+
+## AI-assisted development
+
+Christmas Window is a human-led, AI-assisted software engineering project developed by Marc André Wyss with substantial assistance from OpenAI's ChatGPT. AI has contributed to architecture, implementation, visual design, animation, refactoring, documentation, automated tests and technical reviews.
+
+The project owner defines requirements, evaluates proposed changes, performs practical validation and retains responsibility for technical decisions and release approvals. AI-assisted contributions are integrated through version control, review and testing; these measures do not imply that every line has been manually inspected.
+
+The application itself requires neither AI services nor an internet connection at runtime. See [AI-assisted development and governance](docs/AI_ASSISTED_DEVELOPMENT.md) for responsibilities, safeguards and limitations. The badges above are project-defined disclosures, not certifications.
+
+## Technical baseline
+
+V1.49.0 consolidates the technical quality work. Release acceptance is tracked in the [release checklist](docs/reports/RELEASE_CHECKLIST.md); a green workflow badge alone is not proof of stable-release acceptance. Exact screenshot comparisons use the recorded CI browser and environment.
+
+<details>
+<summary>More application screenshots</summary>
+
+**Shepherd and flock**
+
+![Shepherd and flock](docs/screenshots/shepherd-and-flock.png)
+
+**Three Wise Men and camels**
+
+![Three Wise Men riding camels](docs/screenshots/three-wise-men.png)
+
+**Settings and controls**
+
+![English settings and playback controls](docs/screenshots/settings-and-controls.png)
+
+These documentation captures are separate from the automated visual regression baselines.
+
+</details>
 
 ## Tests on Windows (PowerShell)
 
@@ -19,7 +86,7 @@ The runner discovers `tests/test_*.py`, applies a default 120-second timeout per
 ## Test scope
 
 - TypeScript: syntax and strict compiler diagnostics; compiler API audit for directly any-typed identifiers (not nested any types).
-- Localization: catalog key and placeholder parity, static markers and selected dynamic controls.
+- Localization: catalog key and placeholder parity, all surviving static markers, translated accessibility attributes, playback formatting, dashboard labels and selected dynamic feedback.
 - Colors: exact central palette and hexadecimal literal comparison, not pixel comparison.
 - Historical motion: isolated generic gait solver comparison and current sheep profile; see [mapping and limitations](docs/HISTORICAL_MOTION.md).
 - Animation: controlled frame timestamps and random seed; repeatability check before comparing rendered SVG attributes against previous and technical reference releases.
@@ -27,9 +94,13 @@ The runner discovers `tests/test_*.py`, applies a default 120-second timeout per
 - Browser: initialization, unique IDs, pause, language, profiles and switches. Separate offline file navigation test; persistence is not exhaustively verified.
 - Visual regression: deterministic screenshots and mandatory exact RGB comparison against ten approved baselines; see [visual test workflow](docs/VISUAL_REGRESSION.md).
 - Runtime stability: 60-second exercise and manual 60-minute workflow; see [runtime testing](docs/RUNTIME_STABILITY.md).
-- Performance: Chromium CDP heap, DOM nodes, task and script time; no validated thresholds or leak conclusions.
+- Performance: Chromium CDP heap, DOM nodes, task and script time; observational measurements; stable-release acceptance is tracked separately and does not establish leak freedom.
 
 See [consistency audit](docs/reports/CONSISTENCY_AUDIT.md) and GitHub Actions for fresh CI reports. See the [final technical audit](docs/reports/FINAL_TECHNICAL_AUDIT.md) for residual release requirements.
+
+### Known testing limitations
+
+Native browser visibility transitions cannot currently be reproduced reliably in the automated Playwright environment. Mandatory tests exercise the simulated background-handling logic; native behavior is validated separately in a regular desktop browser. The experimental `tabs` diagnostic is excluded from `all`. Missing native transitions are reported as `inconclusive`, not as application success or failure. See [runtime stability](docs/RUNTIME_STABILITY.md).
 
 ## Version history
 
@@ -40,3 +111,13 @@ See the [development roadmap](docs/DEVELOPMENT.md#development-roadmap) for plann
 ## Repository layout
 
 See [development rules](docs/DEVELOPMENT.md), [architecture](docs/ARCHITECTURE.md). Active Python tests are in `tests/`; active regression and animation references remain in `reference/`. Historical evidence remains in prior Git commits.
+
+## Licensing and attribution
+
+The selected public licensing model is GNU GPL version 3 with a reasonable attribution requirement under section 7(b). See [LICENSE](LICENSE), [additional terms](ADDITIONAL_TERMS.md) and [NOTICE](NOTICE). The intended acknowledgement is **Based on Christmas Window by Marc André Wyss.** GPL-compliant commercial use is permitted without a license fee. The repository remains private pending the [publication review](docs/LICENSING.md).
+
+### Dual Licensing
+
+In addition to the selected GNU GPL v3.0 licensing model with additional attribution terms, alternative commercial licenses may be available by individual agreement, subject to rights clearance. These may be suitable for organizations and businesses seeking proprietary integration, distribution or other licensing arrangements. GPL-compliant commercial use remains permitted without a license fee.
+
+For commercial licensing inquiries, please contact the project owner, Marc André Wyss, via his [GitHub profile](https://github.com/MarcAndreWyss). See the [licensing policy](docs/LICENSING.md) for details. No alternative license is granted by this notice.

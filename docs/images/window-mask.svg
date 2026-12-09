@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 505.00" role="img" aria-label="window-mask">
+<rect width="800" height="505.00" fill="#f7f8fa"/>
+<rect x="40" y="45" width="720" height="405.00" fill="#20242a"/>
+<rect x="110.50" y="45" width="264.00" height="405.00" fill="#344e76"/>
+<text x="242.50" y="239.50" fill="white" text-anchor="middle" font-size="20">Left pane</text>
+<text x="242.50" y="267.50" fill="white" text-anchor="middle" font-size="18">704 × 1080 px</text>
+<rect x="425.50" y="45" width="264.00" height="405.00" fill="#344e76"/>
+<text x="557.50" y="239.50" fill="white" text-anchor="middle" font-size="20">Right pane</text>
+<text x="557.50" y="267.50" fill="white" text-anchor="middle" font-size="18">704 × 1080 px</text>
+<text x="400" y="28" text-anchor="middle" font-size="20" fill="#20242a">1920 × 1080 px</text>
+<text x="400" y="480.00" text-anchor="middle" font-size="18" fill="#20242a">Central mask: 136 px · Outer margins: 188 px each</text>
+</svg>

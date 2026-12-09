@@ -4,6 +4,27 @@ Source-level development history. Counts describe text changes, not verified run
 
 Version headings use version numbers only and link to the archived Git tags. Source-level changes are not necessarily user-visible features.
 
+## [V1.49.0](../../tree/v1.49.0)
+
+### Stable technical baseline
+
+- Consolidate the technical audit and owner-approved historical motion scope.
+- Expand localization checks for static text, accessibility attributes, playback formatting and dynamic dashboard labels.
+- Integrate Playwright 1.65.3 and the reviewed Chromium screenshot baselines, plus checkout 7.0.1, setup-node 7.2.0, setup-python 7.1.0 and upload-artifact 7.0.2.
+- Refresh project documentation and extend historical digest verification through V1.48.14.25.
+- Disable performance recording by default; retain optional bitmap caching and SVG rendering as the default.
+- Document the original physical window and Full HD mask; retain the approved SVG regression mode and add startup validation.
+- Rename the animation regression test and align its references.
+- Document human-led, AI-assisted development, ChatGPT contributions and human-controlled release governance.
+- Record the intended GPL v3 licensing model, attribution terms and alternative commercial licensing policy, pending publication clearance.
+- Exclude experimental native visibility diagnostics from the default diagnostic matrix; report missing native coverage as inconclusive and retain failure checks for observed application regressions.
+- Record four final-default 60-minute runtime reports, all three numeric limits met, and accepted manual native visibility evidence; final release acceptance remains subject to the release checklist.
+
+### Version identifiers
+
+- Source SHA-256: `eff9a73f2bfb307d2b40d9d703d7e61708f83f892dbd987fb116bdec31e335eb`
+- Release tag: `v1.49.0`
+
 ## [V1.48.14.25](../../tree/v1.48.14.25)
 
 ### Final technical audit and consolidation

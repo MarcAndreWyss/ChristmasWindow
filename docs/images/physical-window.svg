@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 603.78" role="img" aria-label="physical-window">
+<rect width="800" height="603.78" fill="#f7f8fa"/>
+<rect x="40" y="45" width="720" height="503.78" fill="#20242a"/>
+<rect x="40.00" y="45" width="328.06" height="503.78" fill="#344e76"/>
+<text x="204.03" y="288.89" fill="white" text-anchor="middle" font-size="20">Left pane</text>
+<text x="204.03" y="316.89" fill="white" text-anchor="middle" font-size="18">68.05 × 104.5 cm</text>
+<rect x="431.94" y="45" width="328.06" height="503.78" fill="#344e76"/>
+<text x="595.97" y="288.89" fill="white" text-anchor="middle" font-size="20">Right pane</text>
+<text x="595.97" y="316.89" fill="white" text-anchor="middle" font-size="18">68.05 × 104.5 cm</text>
+<text x="400" y="28" text-anchor="middle" font-size="20" fill="#20242a">149.35 × 104.5 cm</text>
+<text x="400" y="578.78" text-anchor="middle" font-size="18" fill="#20242a">Central mullion: 13.25 cm</text>
+</svg>

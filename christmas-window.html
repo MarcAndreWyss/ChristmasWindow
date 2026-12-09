@@ -1027,7 +1027,7 @@
                 <section class="settings-section" id="settings-diagnostics" aria-labelledby="settings-heading-diagnostics">
                     <h2 tabindex="-1" id="settings-heading-diagnostics"><!--i18n:ui_performance-->Performance</h2>
                     <div class="control-panel">
-                        <label><input type="checkbox" id="perfOn" checked> <!--i18n:ui_enable_performance_measurement-->Enable performance measurement</label>
+                        <label><input type="checkbox" id="perfOn"> <!--i18n:ui_enable_performance_measurement-->Enable performance measurement</label>
                         <div id="perfStats">
                             <div class="perf-grid">
                                 <div class="perf-card">
@@ -1137,7 +1137,7 @@
      * Handle expected errors explicitly; do not silently ignore unexpected failures.
      * Avoid allocations and unnecessary DOM writes in animation hot paths.
      * Keep tests outside the runtime; verify syntax, references, behavior and performance.
-     * Run tests/test_animationslabor.py from the repository before releasing.
+     * Run tests/test_animation_regression.py from the repository before releasing.
      * See docs/DEVELOPMENT.md for baseline selection and repository release policy.
      * Color validation must pass; intentional color changes require a reviewed baseline.
      * RELEASE TYPE GATE: extract the inline script and run TypeScript 5.8.3 or a reviewed successor:
@@ -1378,7 +1378,7 @@
         }
     }
     svgFormattingWhitespace.forEach(node => node.remove());
-    const APP_VERSION = '1.48.14.25';
+    const APP_VERSION = '1.49.0';
     // SUBSECTION: Internationalization — presentation only, never CSV or SVG geometry.
     let uiLocale = {language: 'en', decimalSeparator: '.'};
     const GERMAN_MESSAGES = Object.freeze({
