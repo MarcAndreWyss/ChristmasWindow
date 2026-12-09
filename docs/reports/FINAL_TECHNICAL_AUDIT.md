@@ -34,3 +34,5 @@ Historical tags and reference bytes are not changed. Historical digest verificat
 The owner accepts the existing A01 historical motion scope, approves numeric runtime criteria and four test runs for A03, and requests expanded localization tests for A06. A01 is accepted with the limitations above, not exhaustive historical equivalence. A06 adds live static marker and accessibility checks, playback formatting, dashboard meter labels and a controlled interaction-feedback fixture. Full dynamic localization and accessibility auditing remain outside this scope. Candidate CI and A03 evidence remain pending.
 
 A03 acceptance criteria and the four-run evidence table are now recorded in [QUALITY_GATES.md](QUALITY_GATES.md). Numeric acceptance and candidate-specific evidence remain open. The five dependency updates passed the combined quality workflow #81; manual runtime workflows still require candidate execution.
+
+The four prior-default V1.49.0 runtime reports are recorded in QUALITY_GATES.md. The startup default changes require fresh candidate evidence; native background validation and final acceptance remain open.

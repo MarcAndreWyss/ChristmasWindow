@@ -39,7 +39,9 @@ Review `runtime.json` and the three `diagnostics.json` reports, workflow logs an
 
 | Run | Run ID / commit | Result / measured growth | Disposition |
 |---|---|---|---|
-| Mixed | Pending | Pending | Open |
-| Idle off | Pending | Pending | Open |
-| Idle on | Pending | Pending | Open |
-| Cache off | Pending | Pending | Open |
+| Mixed | 48302628631 / 78d8d5c | Completed; +3.288 MiB/h | Prior defaults; rerun |
+| Idle off | 48302698169 / 78d8d5c | Completed; +0.780 MiB/h | Prior defaults; rerun |
+| Idle on | 48302771396 / 78d8d5c | Completed; +1.536 MiB/h | Prior defaults; rerun |
+| Cache off | 48302842459 / 78d8d5c | Completed; +1.188 MiB/h | Prior defaults; rerun |
+
+The four uploaded reports identify commit `78d8d5c12a8640feefa296c8540d25233d3ea9a1`, Chromium 159.0.8154.6 and V1.49.0. Each completed at least 3600 seconds. Diagnostic errors and warnings were empty; recording-off samples contained zero rows and idle-on ended with 3375 rows. Mixed visibility attempts did not establish native background coverage. The diagnostic heap rates meet the approved limits for that commit. Workflow logs were not included in these archives. Startup defaults subsequently changed; all four runs remain required on the final candidate under the same-commit rule.

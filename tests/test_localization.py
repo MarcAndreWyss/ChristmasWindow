@@ -27,6 +27,8 @@ subsystem_keys = re.findall(r'\[SUBSYSTEM\.\w+\]: "(\w+)"',
     source.split('const DASHBOARD_SUBSYSTEM_LABELS = Object.freeze({', 1)[1].split('});', 1)[0])
 assert len(subsystem_keys) == 10
 with browser() as page:
+    if not page.locator('#perfOn').is_checked():
+        click(page, 'perfOn')
     change(page, 'windowRate', '1.4')
     for lang,catalog in [('de-CH',de),('en',en),('de-CH',de)]:
         change(page,'uiLanguage',lang)

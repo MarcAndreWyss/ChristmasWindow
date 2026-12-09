@@ -12,11 +12,13 @@ Version headings use version numbers only and link to the archived Git tags. Sou
 - Expand localization checks for static text, accessibility attributes, playback formatting and dynamic dashboard labels.
 - Integrate Playwright 1.65.3 and the reviewed Chromium screenshot baselines, plus checkout 7.0.1, setup-node 7.2.0, setup-python 7.1.0 and upload-artifact 7.0.2.
 - Refresh project documentation and extend historical digest verification through V1.48.14.25.
-- No executable application change other than the version identifier. Release acceptance remains subject to the release checklist.
+- Disable performance recording by default; retain optional bitmap caching and SVG rendering as the default.
+- Document the original physical window and Full HD mask; retain the approved SVG regression mode and add startup validation.
+- Release acceptance remains subject to the release checklist.
 
 ### Version identifiers
 
-- Source SHA-256: `48f2ca5accf675661a0ff0248c255979083073baffa18b926a6c5d4cd771944b`
+- Source SHA-256: `8f873f7cafbc56183be0655991a19d1424c95513d8e3e77e6dd892f4358e1027`
 - Release tag: `v1.49.0`
 
 ## [V1.48.14.25](../../tree/v1.48.14.25)

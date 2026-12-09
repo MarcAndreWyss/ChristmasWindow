@@ -8,9 +8,25 @@ An animated Christmas nativity scene for a digital window display. The self-cont
 
 *Full HD application capture with the English interface.*
 
+## Project origin and window geometry
+
+Christmas Window originated as a digital Christmas decoration for a real double-sash residential window. Each visible pane measures 68.05 × 104.5 cm, with a 13.25 cm central mullion and a total width of 149.35 cm.
+
+![Original physical window dimensions](docs/images/physical-window.svg)
+
+The original Full HD mask maps this geometry to a continuous 1920 × 1080 SVG scene: two 704 × 1080 visible areas, a 136-unit central mask and two 188-unit outer margins. These dimensions remain in the application. They are SVG user units, equivalent to pixels at Full HD, and scale with the display. The mask represents the original installation rather than a universal window layout.
+
+![Full HD window mask](docs/images/window-mask.svg)
+
 ## Getting started
 
 Download `christmas-window.html` and open it in a modern Chromium-based browser. Use the playback controls to pause, reset or change simulation speed, and the settings panels to adjust the scene. Select German (Switzerland) or English in the language control. Fullscreen is available through the playback panel.
+
+Performance recording and bitmap caching are disabled by default. Enable performance recording in the Performance settings when diagnostics or CSV export are needed.
+
+### Optional bitmap cache
+
+The Graphics cache setting rasterizes selected SVG layers to reduce potential rendering overhead. Its benefit depends on the browser, hardware, graphics acceleration and display resolution. Cached images also require additional memory: the twelve layers in the Full HD diagnostic run represented approximately 95 MiB of estimated RGBA image data, not measured GPU memory. SVG rendering remains the conservative default. Enable the cache manually and compare performance on the target installation; disable it if there is no benefit. Cache generation failures fall back to the original SVG rendering.
 
 No installation is required for the application. Python, Node.js and Chromium automation are development-only dependencies.
 
@@ -19,7 +35,7 @@ No installation is required for the application. Python, Node.js and Chromium au
 - Animated nativity figures, walking groups and procedural landscape artwork.
 - Adjustable lighting, wind, clouds, shooting stars and manual interaction events.
 - SVG rendering with optional bitmap caching and a performance dashboard with CSV export.
-- Swiss German and English interface; offline single-file distribution.
+- German (Switzerland) and English interface; offline single-file distribution.
 
 ## Technical baseline
 
