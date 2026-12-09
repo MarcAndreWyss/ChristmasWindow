@@ -164,7 +164,10 @@ def main():
                         page.evaluate('window.__visibilityEvents.length = 0')
                         try:
                             other.bring_to_front()
-                            cdp.send('Browser.setWindowBounds', {'windowId': window_id, 'bounds': {'windowState': 'minimized'}})
+                            page.wait_for_timeout(1000)
+                            op['tab_switch_visibility'] = page.evaluate('document.visibilityState')
+                            if op['tab_switch_visibility'] != 'hidden':
+                                cdp.send('Browser.setWindowBounds', {'windowId': window_id, 'bounds': {'windowState': 'minimized'}})
                             page.wait_for_timeout(1500)
                             op['window_state_background'] = cdp.send('Browser.getWindowBounds', {'windowId': window_id})['bounds']['windowState']
                             op['background'] = page.evaluate('document.visibilityState')

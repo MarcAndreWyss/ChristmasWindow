@@ -1378,7 +1378,7 @@
         }
     }
     svgFormattingWhitespace.forEach(node => node.remove());
-    const APP_VERSION = '1.48.14.20.4';
+    const APP_VERSION = '1.48.14.21';
     // SUBSECTION: Internationalization — presentation only, never CSV or SVG geometry.
     let uiLocale = {language: 'en', decimalSeparator: '.'};
     const GERMAN_MESSAGES = Object.freeze({
@@ -10950,8 +10950,10 @@
         let lastSampleFrameTimeMs = 0;
         /** @type {number[]} */
         let sampleFrameIntervalsMs = [];
-        /** @type {PerformanceRow[]} */
+        /** @type {string[]} */
         let sampleRows = [];
+        /** @type {PerformanceRow | null} */
+        let latestPerformanceRow = null;
         let performanceRingHead = 0;
         /**
          * Clears measurement history and resets interval counters.
@@ -10968,6 +10970,7 @@
             lastSampleFrameTimeMs = 0;
             sampleFrameIntervalsMs = [];
             sampleRows = [];
+            latestPerformanceRow = null;
             performanceRingHead = 0;
             if (measurementEnabled) renderPerformanceDashboard(null);
         }
@@ -11092,11 +11095,13 @@
          * @returns {void}
          */
         function storePerformanceRow(row) {
+            const csvRow = row.join(',');
+            latestPerformanceRow = row;
             if (sampleRows.length < PERFORMANCE_SAMPLE_LIMIT) {
-                sampleRows.push(row);
+                sampleRows.push(csvRow);
             }
             else {
-                sampleRows[performanceRingHead] = row;
+                sampleRows[performanceRingHead] = csvRow;
                 performanceRingHead = (performanceRingHead + 1) % PERFORMANCE_SAMPLE_LIMIT;
             }
         }
@@ -11286,7 +11291,7 @@
          */
         function getDashboardFpsHistory() {
             const count = Math.min(sampleRows.length, DASHBOARD_HISTORY_LIMIT);
-            return Array.from({length: count}, (/** @type {unknown} */ _, index) => Number(sampleRows[(performanceRingHead + sampleRows.length - count + index) % sampleRows.length][PERFORMANCE_COLUMN.UPDATE_FPS]));
+            return Array.from({length: count}, (/** @type {unknown} */ _, index) => Number(sampleRows[(performanceRingHead + sampleRows.length - count + index) % sampleRows.length].split(',')[PERFORMANCE_COLUMN.UPDATE_FPS]));
         }
         // Anchor the newest sample at the right edge; empty history draws only the grid.
         /**
@@ -11347,15 +11352,14 @@
          */
         function refreshDashboard() {
             if (!measurementEnabled) return;
-            const latestRow = sampleRows.length ? sampleRows[(performanceRingHead + sampleRows.length - 1) % sampleRows.length] : null;
-            renderPerformanceDashboard(latestRow);
+            renderPerformanceDashboard(latestPerformanceRow);
         }
         // The export URL is temporary and revoked after the download is initiated.
         /**
          * Exports the circular history in chronological order and releases its temporary URL.
          */
         function exportPerformanceCsv() {
-            const csv = [PERFORMANCE_CSV_HEADER, ...Array.from({ length: sampleRows.length }, (/** @type {unknown} */ _, sampleIndex) => sampleRows[(performanceRingHead + sampleIndex) % sampleRows.length].join(','))].join('\n');
+            const csv = [PERFORMANCE_CSV_HEADER, ...Array.from({ length: sampleRows.length }, (/** @type {unknown} */ _, sampleIndex) => sampleRows[(performanceRingHead + sampleIndex) % sampleRows.length])].join('\n');
             const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv' }));
             const downloadLink = document.createElement('a');
             downloadLink.href = url;
