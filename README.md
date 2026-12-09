@@ -1,6 +1,6 @@
 # Christmas Window — V1.49.0
 
-[![Quality checks](../../actions/workflows/quality-checks.yml/badge.svg)](../../actions/workflows/quality-checks.yml)
+[![Quality checks](https://github.com/MarcAndreWyss/ChristmasWindow/actions/workflows/quality-checks.yml/badge.svg?branch=main)](https://github.com/MarcAndreWyss/ChristmasWindow/actions/workflows/quality-checks.yml)
 
 An animated Christmas nativity scene for a digital window display. The self-contained HTML application combines procedural SVG artwork, moving figures, lighting, weather and interactive simulation controls. It runs locally without a server or network connection.
 
