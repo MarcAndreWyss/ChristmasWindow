@@ -1,5 +1,6 @@
 """Opt-in isolated runtime diagnostics; no unvalidated leak thresholds."""
 import argparse
+from diagnostic_metadata import metadata, utc_now
 import json
 import math
 import os
@@ -28,6 +29,8 @@ def main():
     report = dict(scenario=args.scenario, requested_seconds=args.seconds,
                   performance_requested=args.performance, interval_seconds=args.interval, cache_timeout_seconds=args.cache_timeout, headed=args.headed, samples=[],
                   operations=[], errors=[], status='running', snapshots=[])
+
+    report.update(metadata(APP))
 
     def save():
         (out / 'diagnostics.json').write_text(json.dumps(report, indent=2)+'\n', encoding='utf-8')
@@ -213,6 +216,7 @@ def main():
         report['error'] = repr(exc)
         raise
     finally:
+        report['ended_utc'] = utc_now()
         save()
 
 
