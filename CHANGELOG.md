@@ -24,6 +24,21 @@ Repository layout and documentation consolidation.
 
 - Record pre-push security review and independent Gitleaks scan.
 
+## [V1.48.14.22](../../tree/v1.48.14.22)
+
+### Diagnostic consolidation
+
+- Identify diagnostic runs and artifacts by scenario, duration, recording mode and UTC launch time; record source and run metadata.
+- Cache pinned Python dependencies and retain regular quality artifacts for 14 days.
+- Add a simulated hidden-frame branch test and document separate native Windows visibility checks; retain strict real visibility validation.
+- Extend historical digest verification through V1.48.14.21.
+- No application changes other than the version identifier.
+
+### Version identifiers
+
+- Source SHA-256: `7c0386c65c0ba899d8b4cdfd409dab2d67abb8aa1a8a2274708d5e0d0081e14a`
+- Release tag: `v1.48.14.22`
+
 ## [V1.48.14.21](../../tree/v1.48.14.21)
 
 ### Memory and resource management

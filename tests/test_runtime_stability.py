@@ -1,8 +1,9 @@
 """Real-time runtime exercise; measurements are not validated leak thresholds."""
+from diagnostic_metadata import metadata, utc_now
 import json
 import math
 import time
-from common import ROOT, browser, change, click, os
+from common import APP, ROOT, browser, change, click, os
 
 
 def main():
@@ -13,6 +14,8 @@ def main():
     output.mkdir(exist_ok=True)
     report = {'requested_seconds': duration, 'samples': [], 'cycles': 0,
               'visibility_transitions': [], 'status': 'running'}
+    report.update(metadata(APP))
+
     def save():
         (output / 'runtime.json').write_text(json.dumps(report, indent=2) + '\n')
     save()
@@ -85,6 +88,7 @@ def main():
         report['error'] = repr(exc)
         raise
     finally:
+        report['ended_utc'] = utc_now()
         save()
     print('Runtime exercise completed; numeric thresholds and leak conclusions remain pending.')
 
