@@ -16,6 +16,10 @@ See the [consistency audit](reports/CONSISTENCY_AUDIT.md) and [changelog](../CHA
 
 Targeted settings and browser tests cover angel, wind, lighting, interaction and diagnostics changes. Wind source tests reverse the settings-access refactor before comparing selected function bodies.
 
+## AI-assisted development policy
+
+Apply the same engineering, security and release requirements to AI-assisted and other changes. The project owner retains decision and release authority. Follow the [AI-assisted development policy](AI_ASSISTED_DEVELOPMENT.md) and keep the public-facing disclosure accurate as the development process evolves.
+
 ## Quality workflow policy
 
 Automatic quality checks run on pull requests targeting main, including updates. Superseded PR runs are cancelled. Manual dispatch remains available. Do not push directly to main; merge only after successful checks and recheck if main changes before merging. This is a voluntary policy, not enforced branch protection. Release tags are created after validation. Runtime workflows remain manual.
@@ -39,7 +43,7 @@ Run `python tests/run_all_tests.py` from the repository root. All active Python 
 - V1.48.14.17 — Technical Consolidation.
 - V1.48.14.18 onward — Stability & Regression.
 - V1.49.0 — Stable Technical Baseline.
-- V1.50.0 onward — Visual & Content Development.
+- V1.50.0 onward — Visual & Content Development; add a localized AI-assisted development acknowledgement to the application and an English source-header acknowledgement.
 
 See the [remediation plan](reports/REMEDIATION_PLAN.md), [proposed quality gates](reports/QUALITY_GATES.md) and [release checklist](reports/RELEASE_CHECKLIST.md). Proposed thresholds require owner approval.
 

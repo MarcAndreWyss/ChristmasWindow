@@ -1,6 +1,7 @@
 # Christmas Window — V1.49.0
 
 [![Quality checks](https://github.com/MarcAndreWyss/ChristmasWindow/actions/workflows/quality-checks.yml/badge.svg?branch=main)](https://github.com/MarcAndreWyss/ChristmasWindow/actions/workflows/quality-checks.yml)
+![Development: AI-assisted](docs/images/ai-assisted.svg) ![AI assistant: ChatGPT](docs/images/ai-assistant.svg) ![Governance: Human-led](docs/images/human-led.svg)
 
 An animated Christmas nativity scene for a digital window display. The self-contained HTML application combines procedural SVG artwork, moving figures, lighting, weather and interactive simulation controls. It runs locally without a server or network connection.
 
@@ -36,6 +37,14 @@ No installation is required for the application. Python, Node.js and Chromium au
 - Adjustable lighting, wind, clouds, shooting stars and manual interaction events.
 - SVG rendering with optional bitmap caching and a performance dashboard with CSV export.
 - German (Switzerland) and English interface; offline single-file distribution.
+
+## AI-assisted development
+
+Christmas Window is a human-led, AI-assisted software engineering project developed by Marc André Wyss with substantial assistance from OpenAI's ChatGPT. AI has contributed to architecture, implementation, visual design, animation, refactoring, documentation, automated tests and technical reviews.
+
+The project owner defines requirements, evaluates proposed changes, performs practical validation and retains responsibility for technical decisions and release approvals. AI-assisted contributions are integrated through version control, review and testing; these measures do not imply that every line has been manually inspected.
+
+The application itself requires neither AI services nor an internet connection at runtime. See [AI-assisted development and governance](docs/AI_ASSISTED_DEVELOPMENT.md) for responsibilities, safeguards and limitations. The badges above are project-defined disclosures, not certifications.
 
 ## Technical baseline
 
