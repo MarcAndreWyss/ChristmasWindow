@@ -25,6 +25,9 @@ jobs:
           python-version: "3.12"
           cache: pip
           cache-dependency-path: requirements.txt
+      - name: Identify quality artifacts
+        id: identity
+        run: python tests/diagnostic_metadata.py >> "$GITHUB_OUTPUT"
       - name: Set up Node.js
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
@@ -46,7 +49,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: quality-check-report
+          name: ${{ steps.identity.outputs.prefix || format('ChristmasWindow-unknown-run{0}-attempt{1}-{2}', github.run_number, github.run_attempt, github.sha) }}-quality-check-report
           path: |
             ci-test-report.txt
             ci-test-report.json
@@ -56,7 +59,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: visual-regression
+          name: ${{ steps.identity.outputs.prefix || format('ChristmasWindow-unknown-run{0}-attempt{1}-{2}', github.run_number, github.run_attempt, github.sha) }}-visual-regression
           path: visual-test-output/
           if-no-files-found: warn
           retention-days: 14
@@ -64,7 +67,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: runtime-stability
+          name: ${{ steps.identity.outputs.prefix || format('ChristmasWindow-unknown-run{0}-attempt{1}-{2}', github.run_number, github.run_attempt, github.sha) }}-runtime-stability
           path: runtime-test-output/
           if-no-files-found: warn
           retention-days: 14
