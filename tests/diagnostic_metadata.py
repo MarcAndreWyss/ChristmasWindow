@@ -18,13 +18,20 @@ def metadata(app=ROOT / 'christmas-window.html'):
                 github_run_attempt=os.getenv('GITHUB_RUN_ATTEMPT'), started_utc=utc_now())
 
 
+def artifact_prefix(info):
+    return (f"ChristmasWindow-v{info['application_version']}-run{info['github_run_number']}-"
+            f"attempt{info['github_run_attempt']}-{info['git_commit'][:7]}")
+
+
 def artifact_name(info, scenario, duration, performance):
     stamp = datetime.fromisoformat(info['started_utc']).strftime('%Y%m%d-%H%M%SZ')
-    prefix = 'extended-runtime-stability' if scenario == 'mixed' else 'runtime-diagnostics'
-    return (f"{prefix}-{stamp}-v{info['application_version']}-{scenario}-{duration}min-"
-            f"perf-{performance}-run{info['github_run_number']}-attempt{info['github_run_attempt']}")
+    kind = 'extended-runtime-stability' if scenario == 'mixed' else 'runtime-diagnostics'
+    return (f"{artifact_prefix(info)}-{kind}-{stamp}-{scenario}-{duration}min-"
+            f"perf-{performance}")
 
 
 if __name__ == '__main__':
-    print('artifact=' + artifact_name(metadata(), os.getenv('SCENARIO', 'mixed'),
+    info = metadata()
+    print('prefix=' + artifact_prefix(info))
+    print('artifact=' + artifact_name(info, os.getenv('SCENARIO', 'mixed'),
           os.getenv('DURATION_MINUTES', '60'), os.getenv('PERFORMANCE_MODE', 'default')))

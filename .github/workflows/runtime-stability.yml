@@ -28,7 +28,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: ${{ steps.identity.outputs.artifact || format('extended-runtime-stability-{0}-{1}', github.run_id, github.run_attempt) }}
+          name: ${{ steps.identity.outputs.artifact || format('ChristmasWindow-unknown-run{0}-attempt{1}-{2}-extended-runtime-stability-mixed-60min-perf-default', github.run_number, github.run_attempt, github.sha) }}
           path: runtime-test-output/
           if-no-files-found: warn
           retention-days: 30
