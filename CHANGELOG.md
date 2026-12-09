@@ -4,25 +4,19 @@ Source-level development history. Counts describe text changes, not verified run
 
 Version headings use version numbers only and link to the archived Git tags. Source-level changes are not necessarily user-visible features.
 
-## Unreleased
+## [V1.48.14.25](../../tree/v1.48.14.25)
 
-Repository layout and documentation consolidation.
+### Final technical audit and consolidation
 
-### Changed
+- Reassess all original audit findings and document residual release gates.
+- Align active documentation and embedded developer guidance with implemented checks.
+- Extend historical digest verification through V1.48.14.24.
+- No executable application changes other than the version identifier.
 
-- Consolidate active Python tests in `tests/` and remove obsolete root duplicates.
-- Move supporting documentation and archived test report to `docs/`.
+### Version identifiers
 
-- Pin CI to Ubuntu 24.04; update setup actions and capture fresh test output as an artifact.
-
-### Documentation
-
-- Maintain version history and automated quality checks.
-- Replace the import inventory with a tagged-version inventory.
-
-### Security
-
-- Record pre-push security review and independent Gitleaks scan.
+- Source SHA-256: `8755e9706055def3e6eed81cf5216f79e7def80da4f68c5f2ff68458a8ef21c1`
+- Release tag: `v1.48.14.25`
 
 ## [V1.48.14.24](../../tree/v1.48.14.24)
 
