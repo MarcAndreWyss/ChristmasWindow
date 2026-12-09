@@ -1,18 +1,15 @@
-# V1.49.0 — release checklist (proposed)
+# V1.49.0 — release checklist
 
-No release authorization implied. Existing evidence is for V1.48.14.14, not the future release candidate.
+Preparation basis: V1.48.14.24 and the V1.48.14.25 consolidation candidate. See [final technical audit](FINAL_TECHNICAL_AUDIT.md) and [quality gates](QUALITY_GATES.md). Check items only with evidence for the relevant candidate.
 
-- [ ] Owner approves remediation plan and quality gates.
-- [ ] Complete residual source review and resolve or explicitly disposition findings A01–A18.
-- [ ] Harmonize embedded and external documentation; preserve archived evidence.
-- [ ] Implement and validate compiler API, localization, offline and regression test improvements.
-- [ ] Review historical V1.26 motion mapping and screenshot baselines.
-- [ ] Complete extended runtime measurements against approved thresholds.
-- [ ] Verify current dependency/security status and GitHub permissions; retain verified backup.
-- [ ] Set release version consistently in application and documentation; record source hash and changelog.
-- [ ] Run full CI on exact release candidate; inspect individual test results and artifacts.
-- [ ] Review diff against prior baseline and confirm historical refs unchanged.
+- [ ] Owner approves residual findings and quality gates, including historical motion scope and numeric runtime criteria.
+- [ ] Complete any additional historical motion and localization validation required by that decision.
+- [ ] Review extended runtime evidence against approved criteria; record native visibility separately from simulated coverage.
+- [ ] Verify dependency/security status, repository settings and backup; repeat scans as needed for candidate scope.
+- [ ] Harmonize release version, README, screenshots, changelog and exact source SHA-256.
+- [ ] Verify historical identifiers in a clone containing all release tags; confirm reference bytes unchanged.
+- [ ] Run full CI on exact candidate and inspect individual test results and artifacts.
 - [ ] Owner approves merge and creates new release tag without rewriting existing tags.
 - [ ] Publish standalone versioned HTML and release notes; verify downloaded artifact hash and offline launch.
 
-Evidence to retain: candidate commit, SHA-256, CI run identifier, test report, screenshot and motion review, performance measurements, security review and owner approval.
+Retain candidate commit, SHA-256, CI run identifier, test report, screenshot and motion review, performance measurements, security evidence and owner approval.
