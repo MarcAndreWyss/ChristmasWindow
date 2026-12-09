@@ -107,3 +107,7 @@ See the [development roadmap](docs/DEVELOPMENT.md#development-roadmap) for plann
 ## Repository layout
 
 See [development rules](docs/DEVELOPMENT.md), [architecture](docs/ARCHITECTURE.md). Active Python tests are in `tests/`; active regression and animation references remain in `reference/`. Historical evidence remains in prior Git commits.
+
+## Licensing and attribution
+
+The selected public licensing model is GNU GPL version 3 with a reasonable attribution requirement under section 7(b). See [LICENSE](LICENSE), [additional terms](ADDITIONAL_TERMS.md) and [NOTICE](NOTICE). The intended acknowledgement is **Based on Christmas Window by Marc André Wyss.** GPL-compliant commercial use is permitted without a license fee. Alternative commercial licensing may be negotiated separately, subject to rights clearance. The repository remains private pending the [publication review](docs/LICENSING.md).

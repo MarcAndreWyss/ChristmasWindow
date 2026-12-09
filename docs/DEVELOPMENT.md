@@ -43,7 +43,7 @@ Run `python tests/run_all_tests.py` from the repository root. All active Python 
 - V1.48.14.17 — Technical Consolidation.
 - V1.48.14.18 onward — Stability & Regression.
 - V1.49.0 — Stable Technical Baseline.
-- V1.50.0 onward — Visual & Content Development; add a localized AI-assisted development acknowledgement to the application and an English source-header acknowledgement.
+- V1.50.0 onward — Visual & Content Development; add a localized AI-assisted development acknowledgement to the application and an English source-header acknowledgement; implement offline licensing and attribution notices before public distribution (see [licensing policy](LICENSING.md)).
 
 See the [remediation plan](reports/REMEDIATION_PLAN.md), [proposed quality gates](reports/QUALITY_GATES.md) and [release checklist](reports/RELEASE_CHECKLIST.md). Proposed thresholds require owner approval.
 

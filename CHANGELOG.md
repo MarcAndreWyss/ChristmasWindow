@@ -16,6 +16,7 @@ Version headings use version numbers only and link to the archived Git tags. Sou
 - Document the original physical window and Full HD mask; retain the approved SVG regression mode and add startup validation.
 - Rename the animation regression test and align its references.
 - Document human-led, AI-assisted development, ChatGPT contributions and human-controlled release governance.
+- Record the intended GPL v3 licensing model, attribution terms and alternative commercial licensing policy, pending publication clearance.
 - Release acceptance remains subject to the release checklist.
 
 ### Version identifiers

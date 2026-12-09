@@ -36,3 +36,5 @@ The repository records the resulting changes and relevant decisions; it does not
 AI is used during development, not as an application runtime dependency. The standalone HTML application operates locally without AI services or a network connection.
 
 A localized in-application acknowledgement and an English source-header acknowledgement are planned for V1.50.0. They are deferred to preserve the tested V1.49.0 HTML bytes.
+
+See the [licensing and publication policy](LICENSING.md) for rights clearance and external contribution requirements. AI assistance does not establish copyright ownership or alternative licensing rights.
