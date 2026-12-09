@@ -70,3 +70,7 @@ The explicitly selected `tabs` scenario is not a mandatory quality gate and is e
 ### Post-release evidence update (2026-12-09)
 
 The owner reports successful final quality checks on `73e01ef`, successful verification of experimental classification in Runtime Diagnostics run #22 on that commit, and creation of `v1.49.0` at `7dcb54f98654b99ae0da5ebb04255f36e71f8a73`. The preceding pending statements describe the earlier evidence snapshot. Native automated visibility coverage remains inconclusive. Full mixed workflow logs, individual CI results, backup evidence and independent Git blob comparison remain outstanding for this review. See [release checklist](RELEASE_CHECKLIST.md) for closure status. No acceptance thresholds have changed.
+
+### Final evidence review (2026-12-09)
+
+Full mixed workflow logs and individual CI results have now been reviewed. Quality checks #87 tested the temporary PR merge commit `c529c968` integrating `73e01ef`; all 25 tests and ten visual scenarios passed. The owner supplied a successful Git comparison of the runtime and release HTML, approved runtime evidence reuse, confirmed independent backup storage after a successful restore test, and confirmed manual offline launch and functionality in Edge. See the final evidence review in [release checklist](RELEASE_CHECKLIST.md). No thresholds or native visibility classifications have changed.

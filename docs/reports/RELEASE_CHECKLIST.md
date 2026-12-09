@@ -6,7 +6,7 @@ Preparation basis: V1.48.14.25, the five subsequent dependency updates and the V
 - [ ] Complete any additional historical motion and localization validation required by that decision.
 - [x] Collect all four final-default A03 reports on commit `7baaba2` and record numeric measurements; all three limits met.
 - [x] Record manual native visibility evidence and owner-accepted limitations separately.
-- [ ] Review mixed workflow logs and remaining A03 evidence; confirm final application hash and owner approval of evidence reuse after non-application changes.
+- [x] Review mixed workflow logs and remaining A03 evidence; confirm final application hash and owner approval of evidence reuse after non-application changes.
 - [x] Run a short experimental tabs diagnostic and verify classification and reporting (owner-reported run #22; native coverage remains inconclusive).
 - [ ] Verify dependency/security status, repository settings and backup; repeat scans as needed for candidate scope.
 - [ ] Harmonize release version, README, screenshots, changelog and exact source SHA-256.
@@ -26,3 +26,15 @@ The supplied release export contains `christmas-window.html` with SHA-256 `eff9a
 A byte-identical private release artifact, `christmas-window-v1.49.0.html`, and draft release notes were prepared. Local offline testing using Chromium 144.0.7559.96 was blocked at file navigation by `ERR_BLOCKED_BY_ADMINISTRATOR`; no application verdict can be inferred. Verify offline launch in the owner environment and the hash after any private release upload. Publication remains subject to the licensing policy and explicit owner approval.
 
 Unchecked items above remain open evidence tasks, not a reversal of the owner's technical baseline decision. Preserve the existing release tag and historical records.
+
+## Final evidence review (2026-12-09)
+
+This update supersedes the outstanding evidence statements in the preceding record without changing the historical tag.
+
+- Extended runtime stability run #3 (48322128897): full workflow logs and measurement artifacts reviewed; commit `7baaba2`, 60 minutes, mixed heap growth 2.112 MiB/h. Native visibility coverage remains inconclusive.
+- Owner supplied a successful `git diff --exit-code 7baaba2 v1.49.0 -- christmas-window.html` result (exit code 0) and explicitly approved reuse of all four 60-minute runtime tests on 2026-12-09.
+- Quality checks #87 (48342505424): logs identify temporary PR merge commit `c529c968`, integrating `73e01ef` into `5ed646d`; 25 tests and ten visual scenarios passed. Quality checks #88 (48347947786) also passed according to supplied test artifacts; its full workflow log was not reviewed.
+- Owner supplied successful Git bundle verification and restoration evidence: complete reachable history, 344 tags, 1,852 restored objects, clean `git fsck --full`, restored HEAD `c36d52df337553ff1c1562122d5d7539b0128bd4`, release commit `7dcb54f98654b99ae0da5ebb04255f36e71f8a73`, and matching HTML SHA-256. Owner confirmed independent backup storage.
+- Owner confirmed successful manual offline testing of the standalone HTML in Microsoft Edge on 2026-12-09. The earlier assistant-side browser policy limitation remains part of the historical record.
+
+Private GitHub Release creation and verification of the downloaded asset remain pending. Security/dependency and repository-settings evidence is not newly verified by this update. Public distribution clearance remains separate.
