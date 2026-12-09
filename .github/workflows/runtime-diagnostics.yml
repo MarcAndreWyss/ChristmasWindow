@@ -1,0 +1,85 @@
+name: Memory and runtime diagnostics
+run-name: Runtime diagnostics - ${{ inputs.scenario }} - ${{ inputs.duration }} min - Performance ${{ inputs.performance }}
+on:
+  workflow_dispatch:
+    inputs:
+      scenario:
+        description: Diagnostic scenario
+        type: choice
+        required: true
+        default: all
+        options: [all, control, idle, reset, settings, tabs, cache]
+      duration:
+        description: Duration in minutes
+        type: choice
+        required: true
+        default: '60'
+        options: ['5', '15', '30', '60']
+      performance:
+        description: Application performance recording
+        type: choice
+        required: true
+        default: 'on'
+        options: ['on', 'off']
+permissions:
+  contents: read
+jobs:
+  diagnostics:
+    name: Diagnostics (${{ matrix.scenario }}, ${{ inputs.duration }} min, perf ${{ inputs.performance }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        scenario: ${{ fromJSON(inputs.scenario == 'all' && '["idle","reset","cache","settings","tabs","control"]' || format('["{0}"]', inputs.scenario)) }}
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6.3.0
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements.txt
+      - run: python -m pip install -r requirements.txt
+      - run: python -m playwright install --with-deps chromium
+      - run: sudo apt-get update && sudo apt-get install -y openbox
+      - name: Identify diagnostic artifact
+        id: identity
+        run: python tests/diagnostic_metadata.py >> "$GITHUB_OUTPUT"
+        env:
+          SCENARIO: ${{ matrix.scenario }}
+          DURATION_MINUTES: ${{ inputs.duration }}
+          PERFORMANCE_MODE: ${{ inputs.performance }}
+      - name: Run selected diagnostic
+        env:
+          SCENARIO: ${{ matrix.scenario }}
+          PERFORMANCE_MODE: ${{ inputs.performance }}
+          DURATION_MINUTES: ${{ inputs.duration }}
+        run: |
+          case "$SCENARIO" in
+            control|idle|reset|settings|tabs|cache) ;;
+            *) exit 2 ;;
+          esac
+          case "$DURATION_MINUTES" in
+            5|15|30|60) ;;
+            *) exit 2 ;;
+          esac
+          case "$PERFORMANCE_MODE" in on|off) ;; *) exit 2 ;; esac
+          xvfb-run -a bash -c 'openbox >/tmp/cw-openbox.log 2>&1 &
+            wm=$!; trap "kill $wm 2>/dev/null || true" EXIT
+            sleep 2
+            python -u tests/runtime_diagnostics.py "$1" --seconds "$2" --performance "$3" --headed' _ "$SCENARIO" "$((DURATION_MINUTES * 60))" "$PERFORMANCE_MODE"
+      - name: Summarize available endpoint snapshots
+        if: always()
+        run: |
+          directory="runtime-diagnostics-output/${{ matrix.scenario }}"
+          if [ -f "$directory/start.heapsnapshot" ] && [ -f "$directory/end.heapsnapshot" ]; then
+            python tests/heap_snapshot_summary.py "$directory"
+          fi
+      - name: Upload diagnostics
+        if: always()
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
+        with:
+          name: ${{ steps.identity.outputs.artifact || format('runtime-diagnostics-{0}-{1}-{2}', matrix.scenario, github.run_id, github.run_attempt) }}
+          path: runtime-diagnostics-output/${{ matrix.scenario }}/
+          if-no-files-found: warn
+          retention-days: 30

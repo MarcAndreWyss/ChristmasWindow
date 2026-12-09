@@ -16,9 +16,13 @@ See the [consistency audit](reports/CONSISTENCY_AUDIT.md) and [changelog](../CHA
 
 Targeted settings and browser tests cover angel, wind, lighting, interaction and diagnostics changes. Wind source tests reverse the settings-access refactor before comparing selected function bodies.
 
+## Quality workflow policy
+
+Automatic quality checks run on pull requests targeting main, including updates. Superseded PR runs are cancelled. Manual dispatch remains available. Do not push directly to main; merge only after successful checks and recheck if main changes before merging. This is a voluntary policy, not enforced branch protection. Release tags are created after validation. Runtime workflows remain manual.
+
 ## Repository history
 
-Every version increment must include a corresponding English changelog entry documenting changes, validation and limitations. Git tags and trees are authoritative; no separate version inventory is maintained. Historical commits and tags must not be rewritten. Remove redundant copies from the active tree only after retaining unique relevant findings.
+Every version increment must include a corresponding English changelog entry documenting changes, validation and limitations. Git tags and trees are authoritative; no separate version inventory is maintained. Historical commits and tags must not be rewritten. New release entries include the SHA-256 of the exact HTML bytes and the intended release tag, not a self-referential commit hash. The current digest is checked automatically. Remove redundant copies from the active tree only after retaining unique relevant findings.
 
 ## Naming conventions
 
@@ -38,3 +42,5 @@ Run `python tests/run_all_tests.py` from the repository root. All active Python 
 - V1.50.0 onward — Visual & Content Development.
 
 See the [remediation plan](reports/REMEDIATION_PLAN.md), [proposed quality gates](reports/QUALITY_GATES.md) and [release checklist](reports/RELEASE_CHECKLIST.md). Proposed thresholds require owner approval.
+
+Before releasing V1.48.14.21, run `python tests/verify_historical_identifiers.py` in a clone containing the historical tags. This checks archived-export digests against exact Git blob bytes without changing tags or history.

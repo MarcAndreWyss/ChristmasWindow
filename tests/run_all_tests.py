@@ -13,6 +13,8 @@ for test in tests:
     print(f'\n=== {test.stem} ===', flush=True)
     start = time.monotonic()
     timeout = args.timeout + (float(os.environ.get('CW_PERF_SECONDS', '10')) if test.stem == 'test_performance' else 0)
+    if test.stem == "test_runtime_stability":
+        timeout += float(os.environ.get("CW_RUNTIME_SECONDS", "60"))
     if test.stem == "test_visual_regression":
         timeout = max(timeout, 900)
     code = None
