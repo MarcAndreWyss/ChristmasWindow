@@ -8,7 +8,7 @@ import subprocess
 from pathlib import Path
 from PIL import Image, ImageChops
 from common import APP, ROOT, sync_playwright, change, click
-from test_animationslabor import CLOCK
+from test_animation_regression import CLOCK
 
 VISUAL = ROOT / 'tests/visual'
 OUTPUT = ROOT / 'visual-test-output'

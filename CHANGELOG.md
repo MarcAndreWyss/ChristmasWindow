@@ -14,11 +14,12 @@ Version headings use version numbers only and link to the archived Git tags. Sou
 - Refresh project documentation and extend historical digest verification through V1.48.14.25.
 - Disable performance recording by default; retain optional bitmap caching and SVG rendering as the default.
 - Document the original physical window and Full HD mask; retain the approved SVG regression mode and add startup validation.
+- Rename the animation regression test and align its references.
 - Release acceptance remains subject to the release checklist.
 
 ### Version identifiers
 
-- Source SHA-256: `8f873f7cafbc56183be0655991a19d1424c95513d8e3e77e6dd892f4358e1027`
+- Source SHA-256: `eff9a73f2bfb307d2b40d9d703d7e61708f83f892dbd987fb116bdec31e335eb`
 - Release tag: `v1.49.0`
 
 ## [V1.48.14.25](../../tree/v1.48.14.25)
