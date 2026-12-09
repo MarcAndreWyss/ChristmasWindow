@@ -44,7 +44,7 @@ jobs:
           CW_APP: ${{ github.workspace }}/christmas-window.html
       - name: Upload test report
         if: always()
-        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: quality-check-report
           path: |
@@ -54,7 +54,7 @@ jobs:
           retention-days: 14
       - name: Upload visual regression artifacts
         if: always()
-        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: visual-regression
           path: visual-test-output/
@@ -62,7 +62,7 @@ jobs:
           retention-days: 14
       - name: Upload runtime measurements
         if: always()
-        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: runtime-stability
           path: runtime-test-output/
