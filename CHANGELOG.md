@@ -18,7 +18,7 @@ Version headings use version numbers only and link to the archived Git tags. Sou
 - Document human-led, AI-assisted development, ChatGPT contributions and human-controlled release governance.
 - Record the intended GPL v3 licensing model, attribution terms and alternative commercial licensing policy, pending publication clearance.
 - Exclude experimental native visibility diagnostics from the default diagnostic matrix; report missing native coverage as inconclusive and retain failure checks for observed application regressions.
-- Release acceptance remains subject to the release checklist.
+- Record four final-default 60-minute runtime reports, all three numeric limits met, and accepted manual native visibility evidence; final release acceptance remains subject to the release checklist.
 
 ### Version identifiers
 

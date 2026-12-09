@@ -46,6 +46,23 @@ Review `runtime.json` and the three `diagnostics.json` reports, workflow logs an
 
 The four uploaded reports identify commit `78d8d5c12a8640feefa296c8540d25233d3ea9a1`, Chromium 159.0.8154.6 and V1.49.0. Each completed at least 3600 seconds. Diagnostic errors and warnings were empty; recording-off samples contained zero rows and idle-on ended with 3375 rows. Mixed visibility attempts did not establish native background coverage. The diagnostic heap rates meet the approved limits for that commit. Workflow logs were not included in these archives. Startup defaults subsequently changed; all four runs remain required on the final candidate under the same-commit rule.
 
+### Final-default runtime evidence (2026-12-09)
+
+All four reports identify V1.49.0, commit `7baaba2d7a2866ce8c6908b7619949db1a4a9dc2`, Chromium 159.0.8154.6 and attempt 1. Each reports completed status and 72 cycles or operations.
+
+| Scenario | GitHub run ID (number) | Exercise seconds | Heap growth (MiB/h) | Artifact |
+|---|---|---:|---:|---|
+| Mixed | 48322128897 (#3) | 3600.10 | +2.112 | `extended-runtime-stability-20261209-141837Z-v1.49.0-mixed-60min-perf-default-run3-attempt1` |
+| Idle off | 48327199977 (#19) | 3600.11 | +1.157 | `runtime-diagnostics-20261209-144333Z-v1.49.0-idle-60min-perf-off-run19-attempt1` |
+| Idle on | 48327242026 (#20) | 3600.15 | +1.767 | `runtime-diagnostics-20261209-144350Z-v1.49.0-idle-60min-perf-on-run20-attempt1` |
+| Cache off | 48327298297 (#21) | 3600.12 | +1.344 | `runtime-diagnostics-20261209-144413Z-v1.49.0-cache-60min-perf-off-run21-attempt1` |
+
+All three numeric limits are met. Diagnostic errors and warnings are empty; recording-off samples contain zero rows, idle-on peaks at 3362 rows. Diagnostic listener counts remain 43, 56 and 56 respectively. Mixed listeners rise from 29 to 55; all 72 visibility attempts are visible-to-visible. Cache operations complete with SVG restoration. Heap trends are observational, not proof of leak freedom. The mixed report lacks a complete error list and recording counts; workflow logs and final CI evidence remain required. Later documentation and diagnostic-classification commits do not change the application SHA-256; final CI and a short experimental tabs run remain pending. The owner must confirm the actual final tree and approve reuse of the same-application runtime evidence.
+
+### Manual native visibility evidence
+
+Owner-provided `background-manual-v1.49.0-2026-12-09T14-56-10-348Z.json`: Edge 158 on Windows, V1.49.0, 505.54 seconds, 418 observations, no captured errors. Two hidden intervals of approximately 109 seconds each show unchanged simulation time and performance sample counts at transition boundaries, followed by resumed progress. The report does not identify the commit or distinguish tab switching from minimization; the owner accepted this limitation. Native manual validation is accepted separately from automated visibility coverage.
+
 ### Experimental native visibility diagnostics
 
 The explicitly selected `tabs` scenario is not a mandatory quality gate and is excluded from `all`. An inconclusive result means native coverage is missing, even if the workflow is green. Actual diagnostic errors and observed application regressions remain failures. Manual native evidence and mandatory simulated background tests remain required; no approved runtime thresholds are changed.

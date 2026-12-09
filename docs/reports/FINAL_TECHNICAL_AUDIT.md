@@ -36,3 +36,5 @@ The owner accepts the existing A01 historical motion scope, approves numeric run
 A03 acceptance criteria and the four-run evidence table are now recorded in [QUALITY_GATES.md](QUALITY_GATES.md). Numeric acceptance and candidate-specific evidence remain open. The five dependency updates passed the combined quality workflow #81; manual runtime workflows still require candidate execution.
 
 The four prior-default V1.49.0 runtime reports are recorded in QUALITY_GATES.md. The startup default changes require fresh candidate evidence; native background validation and final acceptance remain open.
+
+Final-default A03 reports on `7baaba2` complete all four runs and meet all three numeric limits. Manual native evidence for V1.49.0 is accepted with the documented limitations. See QUALITY_GATES.md for run identifiers, measurements and remaining evidence requirements. A03 final acceptance remains pending workflow log review and final CI; no application changes are proposed.

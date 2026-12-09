@@ -4,7 +4,10 @@ Preparation basis: V1.48.14.25, the five subsequent dependency updates and the V
 
 - [x] Owner accepts A01 scope, approves A03 criteria and four runs, and requests A06 expansion; final release approval remains pending.
 - [ ] Complete any additional historical motion and localization validation required by that decision.
-- [ ] Repeat all four A03 runs on the final candidate with revised startup defaults (prior-default evidence is recorded in QUALITY_GATES.md) and record measurements against approved criteria; record native visibility separately from simulated coverage.
+- [x] Collect all four final-default A03 reports on commit `7baaba2` and record numeric measurements; all three limits met.
+- [x] Record manual native visibility evidence and owner-accepted limitations separately.
+- [ ] Review mixed workflow logs and remaining A03 evidence; confirm final application hash and owner approval of evidence reuse after non-application changes.
+- [ ] Run a short experimental tabs diagnostic and verify classification and reporting.
 - [ ] Verify dependency/security status, repository settings and backup; repeat scans as needed for candidate scope.
 - [ ] Harmonize release version, README, screenshots, changelog and exact source SHA-256.
 - [ ] Verify historical identifiers in a clone containing all release tags; confirm reference bytes unchanged.
