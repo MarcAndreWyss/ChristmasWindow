@@ -24,6 +24,21 @@ Repository layout and documentation consolidation.
 
 - Record pre-push security review and independent Gitleaks scan.
 
+## [V1.48.14.23](../../tree/v1.48.14.23)
+
+### Background validation
+
+- Add a manual native-browser observation and JSON export procedure with opt-in read-only simulation telemetry.
+- Retain strict experimental automated visibility checks and simulated hidden-frame regression coverage.
+- Document limitations of native visibility automation and manual evidence interpretation.
+- Extend historical digest verification through V1.48.14.22.
+- No normal application behavior changes intended.
+
+### Version identifiers
+
+- Source SHA-256: `34b8ab1a8eb11dbd6de11a9783c8f1406d4de8f33c0f163f2cb983b8b18740ee`
+- Release tag: `v1.48.14.23`
+
 ## [V1.48.14.22](../../tree/v1.48.14.22)
 
 ### Diagnostic consolidation
