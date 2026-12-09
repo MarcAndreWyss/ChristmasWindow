@@ -66,3 +66,7 @@ Owner-provided `background-manual-v1.49.0-2026-12-09T14-56-10-348Z.json`: Edge 1
 ### Experimental native visibility diagnostics
 
 The explicitly selected `tabs` scenario is not a mandatory quality gate and is excluded from `all`. An inconclusive result means native coverage is missing, even if the workflow is green. Actual diagnostic errors and observed application regressions remain failures. Manual native evidence and mandatory simulated background tests remain required; no approved runtime thresholds are changed.
+
+### Post-release evidence update (2026-12-09)
+
+The owner reports successful final quality checks on `73e01ef`, successful verification of experimental classification in Runtime Diagnostics run #22 on that commit, and creation of `v1.49.0` at `7dcb54f98654b99ae0da5ebb04255f36e71f8a73`. The preceding pending statements describe the earlier evidence snapshot. Native automated visibility coverage remains inconclusive. Full mixed workflow logs, individual CI results, backup evidence and independent Git blob comparison remain outstanding for this review. See [release checklist](RELEASE_CHECKLIST.md) for closure status. No acceptance thresholds have changed.
