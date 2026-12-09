@@ -4,9 +4,9 @@
 
 An animated Christmas nativity scene for a digital window display. The self-contained HTML application combines procedural SVG artwork, moving figures, lighting, weather and interactive simulation controls. It runs locally without a server or network connection.
 
-![Christmas Window scene, approved Full HD regression reference](tests/visual/baselines/standard-fhd.png)
+![Christmas Window with the nativity, shepherd and flock](docs/screenshots/main-scene.png)
 
-*Full HD reference capture (Swiss German); the version label and volatile diagnostics are hidden by the screenshot test.*
+*Full HD application capture with the English interface.*
 
 ## Getting started
 
@@ -26,9 +26,21 @@ No installation is required for the application. Python, Node.js and Chromium au
 V1.49.0 consolidates the technical quality work. Release acceptance is tracked in the [release checklist](docs/reports/RELEASE_CHECKLIST.md); a green workflow badge alone is not proof of stable-release acceptance. Exact screenshot comparisons use the recorded CI browser and environment.
 
 <details>
-<summary>English interface reference</summary>
+<summary>More application screenshots</summary>
 
-![English interface reference](tests/visual/baselines/controls-en.png)
+**Shepherd and flock**
+
+![Shepherd and flock](docs/screenshots/shepherd-and-flock.png)
+
+**Three Wise Men and camels**
+
+![Three Wise Men riding camels](docs/screenshots/three-wise-men.png)
+
+**Settings and controls**
+
+![English settings and playback controls](docs/screenshots/settings-and-controls.png)
+
+These documentation captures are separate from the automated visual regression baselines.
 
 </details>
 
