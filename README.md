@@ -1,4 +1,4 @@
-# Christmas Window – V1.48.14.20.4
+# Christmas Window – V1.48.14.25
 
 The HTML file runs independently and offline. Python, Node.js and Chromium are development-only dependencies.
 
@@ -29,7 +29,7 @@ The runner discovers `tests/test_*.py`, applies a default 120-second timeout per
 - Runtime stability: 60-second exercise and manual 60-minute workflow; see [runtime testing](docs/RUNTIME_STABILITY.md).
 - Performance: Chromium CDP heap, DOM nodes, task and script time; no validated thresholds or leak conclusions.
 
-See [consistency audit](docs/reports/CONSISTENCY_AUDIT.md) and GitHub Actions for fresh CI reports. Visual and extended runtime checks remain separate release requirements.
+See [consistency audit](docs/reports/CONSISTENCY_AUDIT.md) and GitHub Actions for fresh CI reports. See the [final technical audit](docs/reports/FINAL_TECHNICAL_AUDIT.md) for residual release requirements.
 
 ## Version history
 

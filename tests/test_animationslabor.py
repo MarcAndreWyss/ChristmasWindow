@@ -48,7 +48,18 @@ def compare(a,b,label):
     print('Rendered SVG states match:',label)
     return True
 
+def check_compare_dimensions():
+    valid = [['<svg/>'] * len(LAYERS) for _ in range(4)]
+    for invalid in (valid[:-1], [valid[0][:-1], *valid[1:]]):
+        for left, right in ((valid, invalid), (invalid, valid)):
+            try:
+                compare(left, right, 'invalid dimensions')
+            except AssertionError:
+                continue
+            raise AssertionError('Invalid capture dimensions accepted')
+
 if __name__=='__main__':
+    check_compare_dimensions()
     with sync_playwright() as p:
         b=p.chromium.launch(executable_path=os.environ.get('CHROMIUM_PATH') or None,args=['--no-sandbox'])
         try:
