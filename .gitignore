@@ -7,3 +7,11 @@ ci-test-report.txt
 visual-test-output/
 runtime-test-output/
 runtime-diagnostics-output/
+
+# Local credentials and secret-scan output
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+gitleaks-report*.json

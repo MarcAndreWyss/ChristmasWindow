@@ -24,6 +24,21 @@ Repository layout and documentation consolidation.
 
 - Record pre-push security review and independent Gitleaks scan.
 
+## [V1.48.14.24](../../tree/v1.48.14.24)
+
+### Security and dependency review
+
+- Record the Pillow 13.0.0 security update and owner-reviewed repository settings.
+- Configure monthly grouped patch and minor dependency updates for pip and GitHub Actions; keep major updates separate.
+- Disable checkout credential persistence in all workflows and ignore local secret files.
+- Extend historical digest verification through V1.48.14.23.
+- No application changes other than the version identifier. Local Gitleaks scans reported no leaks in the working directory or 353 historical commits; see `docs/SECURITY_REVIEW.md` for scope and limitations.
+
+### Version identifiers
+
+- Source SHA-256: `26e624bcb60c2146e67fdf7caf08d829d022c75d1dd0ea2400eb2f9d0bf8bb7e`
+- Release tag: `v1.48.14.24`
+
 ## [V1.48.14.23](../../tree/v1.48.14.23)
 
 ### Background validation
