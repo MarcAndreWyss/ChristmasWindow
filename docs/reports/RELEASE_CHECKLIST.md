@@ -38,3 +38,11 @@ This update supersedes the outstanding evidence statements in the preceding reco
 - Owner confirmed successful manual offline testing of the standalone HTML in Microsoft Edge on 2026-12-09. The earlier assistant-side browser policy limitation remains part of the historical record.
 
 The owner supplied screenshots of the private GitHub Release marked Latest and a matching SHA-256 for the downloaded HTML on 2026-12-09. The download origin is owner-reported. Security/dependency and repository-settings evidence is not newly verified by this update. Public distribution clearance remains separate.
+
+## V1.50.0 release closure (2026-12-09)
+
+- Quality checks #91 (48356701357): 26 tests passed; ten visual scenarios passed with zero pixel and repeatability differences. The historical motion test reported 23,490 comparisons and localization reported 140 keys. The earlier run #90 required deliberate header-only baseline updates.
+- The owner supplied terminal evidence of a successful fetch and zero-exit-code full repository diff between the tested CI commit and the final merge of PR #29. The annotated tag `v1.50.0` targets `dd338c121f0c7f73e981a6723f826fa4ce13163b` and was pushed successfully.
+- The owner confirmed positive manual functional feedback in Edge, without individual step records, and confirmed that the downloaded private release asset matched SHA-256 `06ae825b95bc9cc9d3a4a769d24d8a4a98096be029bac8bbcd0954f11ac76705`.
+- The standard runtime test passed. Extended 60-minute tests were not repeated for this release; no animation or simulation logic changes were intended. Native visibility automation remains inconclusive. Finite tests do not establish leak freedom.
+- The private technical release is accepted. Public distribution clearance remains pending. The V1.49.0 checklist above is historical; residual technical and publication tasks are tracked in [ROADMAP.md](../ROADMAP.md). No historical tag is moved by this record.

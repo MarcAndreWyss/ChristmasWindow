@@ -11,7 +11,7 @@ Version headings use version numbers only and link to the archived Git tags. Sou
 - Add a localized modal information dialog with project credits, AI disclosure and offline legal texts.
 - Embed the unchanged English LICENSE, NOTICE and ADDITIONAL_TERMS.md and add an English source notice.
 - Preserve scene artwork and animation logic; the administrative header intentionally changes.
-- Add information dialog tests. Initial candidate checks were reported as passed; repeat validation of the refined dialog and full CI remain pending. Public distribution clearance remains pending.
+- Add information dialog tests. Quality checks #91 passed all 26 tests and ten visual scenarios after deliberate baseline review. The owner supplied a zero-difference comparison between the tested CI commit and the release commit and confirmed the downloaded artifact digest. See the [release checklist](docs/reports/RELEASE_CHECKLIST.md#v1500-release-closure-2026-12-09) for scope and limitations. Public distribution clearance remains pending.
 
 ### Version identifiers
 

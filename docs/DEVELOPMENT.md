@@ -38,14 +38,6 @@ Run `python tests/run_all_tests.py` from the repository root. All active Python 
 
 ## Development roadmap
 
-- V1.48.14.15 — Documentation & Consistency.
-- V1.48.14.16 — Automated Quality Assurance.
-- V1.48.14.17 — Technical Consolidation.
-- V1.48.14.18 onward — Stability & Regression.
-- V1.49.0 — Stable Technical Baseline.
-- Follow-up technical task — investigate reliable native browser visibility automation; keep experimental diagnostics separate from mandatory checks.
-- V1.50.0 onward — Visual & Content Development; add a localized AI-assisted development acknowledgement to the application and an English source-header acknowledgement; implement offline licensing and attribution notices before public distribution (see [licensing policy](LICENSING.md)).
-
-See the [remediation plan](reports/REMEDIATION_PLAN.md), [proposed quality gates](reports/QUALITY_GATES.md) and [release checklist](reports/RELEASE_CHECKLIST.md). Proposed thresholds require owner approval.
+The [roadmap](ROADMAP.md) is the authoritative active planning and backlog document. Historical remediation and audit reports retain their original scope and evidence. Release evidence is tracked in the [release checklist](reports/RELEASE_CHECKLIST.md). Proposed thresholds require owner approval.
 
 Before each release, run `python tests/verify_historical_identifiers.py` in a clone containing the historical tags. This checks archived-export digests against exact Git blob bytes without changing tags or history.

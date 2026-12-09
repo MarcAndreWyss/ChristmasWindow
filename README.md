@@ -69,6 +69,8 @@ These documentation captures are separate from the automated visual regression b
 
 </details>
 
+Current development priorities and open tasks are maintained in the [roadmap](docs/ROADMAP.md).
+
 ## Tests on Windows (PowerShell)
 
 ```powershell
