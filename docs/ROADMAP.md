@@ -1,6 +1,6 @@
 # Development roadmap and backlog
 
-Planning baseline: V1.50.1, 2026-12-10. This is the active planning document, not a replacement for historical audit evidence or release acceptance records. See [development policy](DEVELOPMENT.md) and [release evidence](reports/RELEASE_CHECKLIST.md).
+Planning baseline: V1.50.2, 2026-12-10. This is the active planning document, not a replacement for historical audit evidence or release acceptance records. See [development policy](DEVELOPMENT.md) and [release evidence](reports/RELEASE_CHECKLIST.md).
 
 ## Owner-approved direction
 
@@ -10,7 +10,8 @@ Preserve the appearance and motion of existing figures and animations for now. D
 
 - V1.49.0: stable technical baseline, reviewed runtime criteria and private release.
 - V1.50.0: localized attribution, AI transparency and offline license information; prior private release.
-- V1.50.1: private technical candidate tagged at `b3930129e95c444fb37d9497f68b87685c9dfbe0`; application version and release documentation updated, with no functional or animation changes. Public distribution clearance remains pending.
+- V1.50.1: prior private technical candidate; retained as an immutable historical tag.
+- V1.50.2: current private technical candidate tagged `v1.50.2`; synchronizes the embedded NOTICE text with the repository NOTICE file and updates the application version identifier. No animation, artwork or application behavior changes. Public distribution clearance remains pending.
 
 ## Active backlog
 
@@ -32,7 +33,7 @@ The following priorities are proposals for owner review; no version allocation o
 
 ## Next milestone: first public release
 
-Prepare the existing V1.50.1 private technical candidate for a possible first public release only after all publication gates are closed. Follow the [publication checklist](PUBLICATION_CHECKLIST.md) and the [licensing policy](LICENSING.md). Keep the repository private until the owner explicitly approves publication. Retain the cleaned candidate history and separate private archive, subject to final disclosure review. Do not rewrite historical commits or tags, including `v1.50.1`. Documentation-only corrections may be made in separate commits without changing the application artifact or moving the tag. If a release blocker requires runtime changes, follow the normal version and quality policy.
+Prepare the existing V1.50.2 private technical candidate for a possible first public release only after all publication gates are closed. Follow the [publication checklist](PUBLICATION_CHECKLIST.md) and the [licensing policy](LICENSING.md). Keep the repository private until the owner explicitly approves publication. Retain the cleaned candidate history and separate private archive, subject to final disclosure review. Do not rewrite historical commits or tags, including `v1.50.1` and `v1.50.2`. Documentation-only corrections may be made in separate commits without changing the application artifact or moving the tag. If a release blocker requires runtime changes, follow the normal version and quality policy.
 
 ## Maintenance of this document
 
