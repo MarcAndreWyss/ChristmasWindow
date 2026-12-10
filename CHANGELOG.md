@@ -10,6 +10,7 @@
 
 ### Version identifiers
 
+- Release tag: `v1.50.1`
 - Source SHA-256: `13f227a09a04597bd1466c651334f7f457648d7f09518aadf412fb6b5c471eec`
 
 Source-level development history. Counts describe text changes, not verified runtime behavior. Original development dates are unknown. Git tags and trees are authoritative for historical snapshots.
