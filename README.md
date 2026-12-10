@@ -1,4 +1,4 @@
-# Christmas Window — V1.50.0
+# Christmas Window
 
 [![Quality checks](https://github.com/MarcAndreWyss/ChristmasWindow/actions/workflows/quality-checks.yml/badge.svg?branch=main)](https://github.com/MarcAndreWyss/ChristmasWindow/actions/workflows/quality-checks.yml)
 ![Development: AI-assisted](docs/images/ai-assisted.svg) ![AI assistant: ChatGPT](docs/images/ai-assistant.svg) ![Governance: Human-led](docs/images/human-led.svg)
