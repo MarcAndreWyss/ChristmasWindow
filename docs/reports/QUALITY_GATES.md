@@ -1,5 +1,7 @@
 # Quality gates
 
+Commit identifiers in historical CI and runtime evidence below are original pre-rewrite identifiers. The corresponding rewritten commits are `d9a2634bc680877ec5bb0f85c60e41c71c0707ca` (prior defaults), `8512f89299af0103b5574bfcae20344193267105` (final defaults), `66293377e7229b0b9a55e25d5aba5ab01b22ca77` (final checks) and `c290a86787ba463872b75a06a3d7f025f9c64bf6` (V1.49.0). Temporary CI merge identifiers remain unchanged. These mappings do not represent new test executions.
+
 These are acceptance criteria, not current test results. The owner approved the A03 runtime limits and four runs for V1.49.0.
 
 ## Every application change

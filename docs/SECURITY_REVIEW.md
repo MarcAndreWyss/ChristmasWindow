@@ -1,5 +1,7 @@
 # Security review
 
+The commit identifiers in this review refer to the original, pre-rewrite evidence. The corresponding rewritten baseline is `575e81426f4d86ecde96cf342dd46853672b6599`.
+
 ## Current policy
 
 Keep repository access limited to authorized collaborators. Use least-privilege credentials, read-only workflow permissions where possible, and full commit SHA pins for GitHub Actions. Review dependency updates before adoption. Never commit credentials.

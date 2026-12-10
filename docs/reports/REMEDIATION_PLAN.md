@@ -1,6 +1,6 @@
 # Remediation plan — proposed
 
-Baseline: 684419a8db62c672d2056298938d0ee21d912562 / V1.48.14.14. Preserve application behavior and historical bytes. Each stage is a separate reviewable commit or branch; version numbers are proposals, not assigned releases.
+Baseline: 7e763bfb9f1519148822d7ea6200362cad9a2f8e / V1.48.14.14 (rewritten identifier; original baseline `684419a8db62c672d2056298938d0ee21d912562`). Preserve application behavior and historical bytes. Each stage is a separate reviewable commit or branch; version numbers are proposals, not assigned releases.
 
 | Stage | Findings | Deliverable and acceptance |
 |---|---|---|

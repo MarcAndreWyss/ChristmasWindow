@@ -1,5 +1,7 @@
 # Final technical audit and consolidation
 
+Commit identifiers in this report describe the original evidence before the identity rewrite. The corresponding rewritten review basis is `9291a13f9583ed603f1e25f9cdaff5881ef634c9`; the final-default runtime commit corresponds to `8512f89299af0103b5574bfcae20344193267105`.
+
 Review basis: V1.48.14.24, tag target `a398da83f99eda725d90fafe12fda45ab4fae894` in the owner-provided tag listing. This review does not replace the original consistency audit. Source inspection and owner-provided evidence are distinguished from fresh test execution. V1.48.14.25 is the consolidation candidate, not stable-release authorization.
 
 | Finding | Disposition | Evidence and residual scope |

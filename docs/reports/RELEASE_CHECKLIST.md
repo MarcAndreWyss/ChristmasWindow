@@ -1,5 +1,7 @@
 # V1.49.0 — release checklist
 
+Historical release, CI and backup evidence below retains its original pre-rewrite commit identifiers. The corresponding rewritten release targets are `c290a86787ba463872b75a06a3d7f025f9c64bf6` (V1.49.0) and `831f8d67aeab9a969ca5dc31539a1dfcfdc1f079` (V1.50.0). The rewritten runtime baseline is `8512f89299af0103b5574bfcae20344193267105`. This does not change the original evidence or imply new test executions.
+
 Preparation basis: V1.48.14.25, the five subsequent dependency updates and the V1.49.0 release candidate. See [final technical audit](FINAL_TECHNICAL_AUDIT.md) and [quality gates](QUALITY_GATES.md). Check items only with evidence for the relevant candidate.
 
 - [x] Owner accepts A01 scope, approves A03 criteria and four runs, and requests A06 expansion; final release approval remains pending.
