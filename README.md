@@ -9,6 +9,10 @@ An animated Christmas nativity scene for a digital window display. The self-cont
 
 *V1.50.0 in fullscreen mode at 1920 × 1080, showing the original two-pane window mask.*
 
+## Download
+
+The public release download will be provided on the [GitHub Releases page](https://github.com/MarcAndreWyss/ChristmasWindow/releases) once the first public release has been authorized and published. The application is distributed as the single file `christmas-window.html`; no installer or account is required. Until then, the repository and its release assets remain private.
+
 ## Project origin and window geometry
 
 Christmas Window originated as a digital Christmas decoration for a real double-sash residential window. Each visible pane measures 68.05 × 104.5 cm, with a 13.25 cm central mullion and a total width of 149.35 cm.
@@ -21,7 +25,9 @@ The original Full HD mask maps this geometry to a continuous 1920 × 1080 SVG sc
 
 ## Getting started
 
-Download `christmas-window.html` and open it in a modern Chromium-based browser. Use the playback controls to pause, reset or change simulation speed, and the settings panels to adjust the scene. Select German (Switzerland) or English in the language control. Fullscreen is available through the playback panel.
+After a public release is available, download `christmas-window.html` from the [GitHub Releases page](https://github.com/MarcAndreWyss/ChristmasWindow/releases) and open it locally in a current Chromium-based browser (Google Chrome, Microsoft Edge or Chromium). JavaScript must be enabled. The application has no server-side component and makes no network requests at runtime.
+
+Use the playback controls to pause, reset or change simulation speed, and the settings panels to adjust the scene. Select German (Switzerland) or English in the language control. Fullscreen is available through the playback panel.
 
 Performance recording and bitmap caching are disabled by default. Enable performance recording in the Performance settings when diagnostics or CSV export are needed.
 
