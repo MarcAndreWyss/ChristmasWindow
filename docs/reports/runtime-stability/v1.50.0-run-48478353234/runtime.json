@@ -1,0 +1,1416 @@
+{
+  "requested_seconds": 3600.0,
+  "samples": [
+    {
+      "elapsed_seconds": 0.08052976999999828,
+      "heap_used_bytes_after_gc": 2040568,
+      "dom": {
+        "documents": 1,
+        "nodes": 6645,
+        "jsEventListeners": 30
+      },
+      "document_elements": 5892,
+      "task_seconds": 0.071574,
+      "script_seconds": 0.002276,
+      "raf_intervals": 0,
+      "mean_raf_interval_ms": null,
+      "max_raf_interval_ms": 0
+    },
+    {
+      "elapsed_seconds": 5.572043096000002,
+      "heap_used_bytes_after_gc": 3675708,
+      "dom": {
+        "documents": 2,
+        "nodes": 7020,
+        "jsEventListeners": 56
+      },
+      "document_elements": 5892,
+      "task_seconds": 1.199427,
+      "script_seconds": 0.146011,
+      "raf_intervals": 37,
+      "mean_raf_interval_ms": 139.63513513513513,
+      "max_raf_interval_ms": 200
+    },
+    {
+      "elapsed_seconds": 55.973689074999996,
+      "heap_used_bytes_after_gc": 3747796,
+      "dom": {
+        "documents": 2,
+        "nodes": 7024,
+        "jsEventListeners": 56
+      },
+      "document_elements": 5965,
+      "task_seconds": 10.522456,
+      "script_seconds": 1.952249,
+      "raf_intervals": 442,
+      "mean_raf_interval_ms": 113.56990950226245,
+      "max_raf_interval_ms": 399.89999999999964
+    },
+    {
+      "elapsed_seconds": 106.327854648,
+      "heap_used_bytes_after_gc": 3891556,
+      "dom": {
+        "documents": 1,
+        "nodes": 6934,
+        "jsEventListeners": 56
+      },
+      "document_elements": 5892,
+      "task_seconds": 17.687988,
+      "script_seconds": 3.477307,
+      "raf_intervals": 345,
+      "mean_raf_interval_ms": 145.40492753623187,
+      "max_raf_interval_ms": 333.3999999999942
+    },
+    {
+      "elapsed_seconds": 156.88783735,
+      "heap_used_bytes_after_gc": 4080564,
+      "dom": {
+        "documents": 1,
+        "nodes": 6934,
+        "jsEventListeners": 56
+      },
+      "document_elements": 5892,
+      "task_seconds": 24.707943,
+      "script_seconds": 4.876895,
+      "raf_intervals": 346,
+      "mean_raf_interval_ms": 145.7552023121387,
+      "max_raf_interval_ms": 283.3000000000029
+    },
+    {
+      "elapsed_seconds": 207.315680068,
+      "heap_used_bytes_after_gc": 4132352,
+      "dom": {
+        "documents": 1,
+        "nodes": 7007,
+        "jsEventListeners": 56
+      },
+      "document_elements": 5965,
+      "task_seconds": 32.042509,
+      "script_seconds": 6.389164,
+      "raf_intervals": 352,
+      "mean_raf_interval_ms": 142.84460227272731,
+      "max_raf_interval_ms": 300
+    },
+    {
+      "elapsed_seconds": 257.792024068,
+      "heap_used_bytes_after_gc": 4109704,
+      "dom": {
+        "documents": 1,
+        "nodes": 7007,
+        "jsEventListeners": 56
+      },
+      "document_elements": 5965,
+      "task_seconds": 39.201286,
+      "script_seconds": 7.878885,
+      "raf_intervals": 342,
+      "mean_raf_interval_ms": 147.16783625730992,
+      "max_raf_interval_ms": 333.29999999998836
+    },
+    {
+      "elapsed_seconds": 308.253926639,
+      "heap_used_bytes_after_gc": 3973140,
+      "dom": {
+        "documents": 1,
+        "nodes": 7011,
+        "jsEventListeners": 56
+      },
+      "document_elements": 6038,
+      "task_seconds": 46.150588,
+      "script_seconds": 9.234324,
+      "raf_intervals": 335,
+      "mean_raf_interval_ms": 149.89432835820898,
+      "max_raf_interval_ms": 350
+    },
+    {
+      "elapsed_seconds": 358.733203348,
+      "heap_used_bytes_after_gc": 4072040,
+      "dom": {
+        "documents": 1,
+        "nodes": 7003,
+        "jsEventListeners": 56
+      },
+      "document_elements": 5892,
+      "task_seconds": 55.410376,
+      "script_seconds": 11.024468,
+      "raf_intervals": 442,
+      "mean_raf_interval_ms": 113.98484162895924,
+      "max_raf_interval_ms": 316.69999999995343
+    },
+    {
+      "elapsed_seconds": 409.099304661,
+      "heap_used_bytes_after_gc": 4005632,
+      "dom": {
+        "documents": 1,
+        "nodes": 7011,
+        "jsEventListeners": 56
+      },
+      "document_elements": 6038,
+      "task_seconds": 62.548873,
+      "script_seconds": 12.462635,
+      "raf_intervals": 349,
+      "mean_raf_interval_ms": 144.0724928366762,
+      "max_raf_interval_ms": 316.5999999999767
+    },
+    {
+      "elapsed_seconds": 459.55139941500005,
+      "heap_used_bytes_after_gc": 4019860,
+      "dom": {
+        "documents": 1,
+        "nodes": 7003,
+        "jsEventListeners": 56
+      },
+      "document_elements": 5892,
+      "task_seconds": 69.729418,
+      "script_seconds": 13.973601,
+      "raf_intervals": 342,
+      "mean_raf_interval_ms": 147.0701754385965,
+      "max_raf_interval_ms": 300
+    },
+    {
+      "elapsed_seconds": 510.01447972600005,
+      "heap_used_bytes_after_gc": 4026444,
+      "dom": {
+        "documents": 1,
+        "nodes": 7011,
+        "jsEventListeners": 56
+      },
+      "document_elements": 6038,
+      "task_seconds": 77.082601,
+      "script_seconds": 15.459813,
+      "raf_intervals": 350,
+      "mean_raf_interval_ms": 143.47028571428564,
+      "max_raf_interval_ms": 300
+    },
+    {
+      "elapsed_seconds": 560.5025578560001,
+      "heap_used_bytes_after_gc": 4202548,
+      "dom": {
+        "documents": 1,
+        "nodes": 7003,
+        "jsEventListeners": 56
+      },
+      "document_elements": 5892,
+      "task_seconds": 84.559452,
+      "script_seconds": 16.991512,
+      "raf_intervals": 340,
+      "mean_raf_interval_ms": 147.98411764705875,
+      "max_raf_interval_ms": 300
+    },
+    {
+      "elapsed_seconds": 610.9191289119999,
+      "heap_used_bytes_after_gc": 4176632,
+      "dom": {
+        "documents": 1,
+        "nodes": 7011,
+        "jsEventListeners": 56
+      },
+      "document_elements": 6038,
+      "task_seconds": 91.291191,
+      "script_seconds": 18.203935,
+      "raf_intervals": 326,
+      "mean_raf_interval_ms": 154.13496932515338,
+      "max_raf_interval_ms": 300
+    },
+    {
+      "elapsed_seconds": 661.383153016,
+      "heap_used_bytes_after_gc": 4008316,
+      "dom": {
+        "documents": 2,
+        "nodes": 7338,
+        "jsEventListeners": 56
+      },
+      "document_elements": 5892,
+      "task_seconds": 99.696708,
+      "script_seconds": 19.766105,
+      "raf_intervals": 412,
+      "mean_raf_interval_ms": 121.96116504854369,
+      "max_raf_interval_ms": 283.39999999990687
+    },
+    {
+      "elapsed_seconds": 711.773253459,
+      "heap_used_bytes_after_gc": 4027788,
+      "dom": {
+        "documents": 1,
+        "nodes": 7011,
+        "jsEventListeners": 56
+      },
+      "document_elements": 6038,
+      "task_seconds": 107.841835,
+      "script_seconds": 21.253239,
+      "raf_intervals": 392,
+      "mean_raf_interval_ms": 128.18367346938774,
+      "max_raf_interval_ms": 316.79999999993015
+    },
+    {
+      "elapsed_seconds": 762.193980473,
+      "heap_used_bytes_after_gc": 4031848,
+      "dom": {
+        "documents": 1,
+        "nodes": 7011,
+        "jsEventListeners": 56
+      },
+      "document_elements": 6038,
+      "task_seconds": 115.126277,
+      "script_seconds": 22.789732,
+      "raf_intervals": 343,
+      "mean_raf_interval_ms": 146.34985422740525,
+      "max_raf_interval_ms": 300
+    },
+    {
+      "elapsed_seconds": 812.599170464,
+      "heap_used_bytes_after_gc": 4170376,
+      "dom": {
+        "documents": 2,
+        "nodes": 7166,
+        "jsEventListeners": 56
+      },
+      "document_elements": 6038,
+      "task_seconds": 122.633239,
+      "script_seconds": 24.320588,
+      "raf_intervals": 352,
+      "mean_raf_interval_ms": 142.89204545454547,
+      "max_raf_interval_ms": 300
+    },
+    {
+      "elapsed_seconds": 863.047363938,
+      "heap_used_bytes_after_gc": 4225560,
+      "dom": {
+        "documents": 1,
+        "nodes": 7076,
+        "jsEventListeners": 56
+      },
+      "document_elements": 5965,
+      "task_seconds": 129.848633,
+      "script_seconds": 25.862632,
+      "raf_intervals": 347,
+      "mean_raf_interval_ms": 144.85504322766556,
+      "max_raf_interval_ms": 366.5999999999767
+    },
+    {
+      "elapsed_seconds": 913.492605769,
+      "heap_used_bytes_after_gc": 4092400,
+      "dom": {
+        "documents": 1,
+        "nodes": 7076,
+        "jsEventListeners": 56
+      },
+      "document_elements": 5965,
+      "task_seconds": 136.80426,
+      "script_seconds": 27.281932,
+      "raf_intervals": 335,
+      "mean_raf_interval_ms": 149.79492537313448,
+      "max_raf_interval_ms": 333.30000000004657
+    },
+    {
+      "elapsed_seconds": 963.9200705799999,
+      "heap_used_bytes_after_gc": 4258576,
+      "dom": {
+        "documents": 1,
+        "nodes": 7076,
+        "jsEventListeners": 56
+      },
+      "document_elements": 5965,
+      "task_seconds": 143.916025,
+      "script_seconds": 28.623039,
+      "raf_intervals": 345,
+      "mean_raf_interval_ms": 145.93594202898558,
+      "max_raf_interval_ms": 300
+    },
+    {
+      "elapsed_seconds": 1014.347711574,
+      "heap_used_bytes_after_gc": 4113120,
+      "dom": {
+        "documents": 1,
+        "nodes": 7080,
+        "jsEventListeners": 56
+      },
+      "document_elements": 6038,
+      "task_seconds": 152.730507,
+      "script_seconds": 30.349039,
+      "raf_intervals": 425,
+      "mean_raf_interval_ms": 118.11294117647058,
+      "max_raf_interval_ms": 316.70000000006985
+    },
+    {
+      "elapsed_seconds": 1064.7387964910001,
+      "heap_used_bytes_after_gc": 4131472,
+      "dom": {
+        "documents": 1,
+        "nodes": 7076,
+        "jsEventListeners": 56
+      },
+      "document_elements": 5965,
+      "task_seconds": 159.852734,
+      "script_seconds": 31.823313,
+      "raf_intervals": 343,
+      "mean_raf_interval_ms": 146.30116618075814,
+      "max_raf_interval_ms": 299.89999999990687
+    },
+    {
+      "elapsed_seconds": 1115.116388679,
+      "heap_used_bytes_after_gc": 4107772,
+      "dom": {
+        "documents": 1,
+        "nodes": 7076,
+        "jsEventListeners": 56
+      },
+      "document_elements": 5965,
+      "task_seconds": 167.087443,
+      "script_seconds": 33.318385,
+      "raf_intervals": 355,
+      "mean_raf_interval_ms": 141.543661971831,
+      "max_raf_interval_ms": 283.30000000004657
+    },
+    {
+      "elapsed_seconds": 1165.511466553,
+      "heap_used_bytes_after_gc": 4138496,
+      "dom": {
+        "documents": 1,
+        "nodes": 7080,
+        "jsEventListeners": 56
+      },
+      "document_elements": 6038,
+      "task_seconds": 174.180113,
+      "script_seconds": 34.834233,
+      "raf_intervals": 340,
+      "mean_raf_interval_ms": 147.29823529411806,
+      "max_raf_interval_ms": 316.69999999995343
+    },
+    {
+      "elapsed_seconds": 1215.960086567,
+      "heap_used_bytes_after_gc": 4302076,
+      "dom": {
+        "documents": 1,
+        "nodes": 7080,
+        "jsEventListeners": 56
+      },
+      "document_elements": 6038,
+      "task_seconds": 181.446712,
+      "script_seconds": 36.395532,
+      "raf_intervals": 342,
+      "mean_raf_interval_ms": 147.02163742690098,
+      "max_raf_interval_ms": 283.39999999990687
+    },
+    {
+      "elapsed_seconds": 1266.443397131,
+      "heap_used_bytes_after_gc": 4146144,
+      "dom": {
+        "documents": 1,
+        "nodes": 7076,
+        "jsEventListeners": 56
+      },
+      "document_elements": 5965,
+      "task_seconds": 188.542023,
+      "script_seconds": 37.883179,
+      "raf_intervals": 332,
+      "mean_raf_interval_ms": 151.04849397590388,
+      "max_raf_interval_ms": 350
+    },
+    {
+      "elapsed_seconds": 1316.8115477210001,
+      "heap_used_bytes_after_gc": 4145140,
+      "dom": {
+        "documents": 2,
+        "nodes": 7407,
+        "jsEventListeners": 56
+      },
+      "document_elements": 5892,
+      "task_seconds": 196.910041,
+      "script_seconds": 39.409968,
+      "raf_intervals": 421,
+      "mean_raf_interval_ms": 119.11638954869359,
+      "max_raf_interval_ms": 283.39999999990687
+    },
+    {
+      "elapsed_seconds": 1367.246428692,
+      "heap_used_bytes_after_gc": 4267688,
+      "dom": {
+        "documents": 1,
+        "nodes": 7072,
+        "jsEventListeners": 56
+      },
+      "document_elements": 5892,
+      "task_seconds": 204.317578,
+      "script_seconds": 40.816406,
+      "raf_intervals": 357,
+      "mean_raf_interval_ms": 140.84397759103655,
+      "max_raf_interval_ms": 300
+    },
+    {
+      "elapsed_seconds": 1417.674730184,
+      "heap_used_bytes_after_gc": 4151460,
+      "dom": {
+        "documents": 1,
+        "nodes": 7080,
+        "jsEventListeners": 56
+      },
+      "document_elements": 6038,
+      "task_seconds": 211.61873,
+      "script_seconds": 42.312268,
+      "raf_intervals": 354,
+      "mean_raf_interval_ms": 141.80225988700565,
+      "max_raf_interval_ms": 300
+    },
+    {
+      "elapsed_seconds": 1468.147759723,
+      "heap_used_bytes_after_gc": 4322088,
+      "dom": {
+        "documents": 1,
+        "nodes": 7076,
+        "jsEventListeners": 56
+      },
+      "document_elements": 5965,
+      "task_seconds": 218.82975,
+      "script_seconds": 43.882062,
+      "raf_intervals": 346,
+      "mean_raf_interval_ms": 145.56271676300565,
+      "max_raf_interval_ms": 300
+    },
+    {
+      "elapsed_seconds": 1518.576289291,
+      "heap_used_bytes_after_gc": 4156468,
+      "dom": {
+        "documents": 1,
+        "nodes": 7072,
+        "jsEventListeners": 56
+      },
+      "document_elements": 5892,
+      "task_seconds": 226.170291,
+      "script_seconds": 45.358512,
+      "raf_intervals": 344,
+      "mean_raf_interval_ms": 146.0215116279074,
+      "max_raf_interval_ms": 300
+    },
+    {
+      "elapsed_seconds": 1568.967349344,
+      "heap_used_bytes_after_gc": 4157000,
+      "dom": {
+        "documents": 1,
+        "nodes": 7076,
+        "jsEventListeners": 56
+      },
+      "document_elements": 5965,
+      "task_seconds": 233.043756,
+      "script_seconds": 46.692626,
+      "raf_intervals": 333,
+      "mean_raf_interval_ms": 150.79459459459488,
+      "max_raf_interval_ms": 300
+    },
+    {
+      "elapsed_seconds": 1619.3940585110001,
+      "heap_used_bytes_after_gc": 4236080,
+      "dom": {
+        "documents": 1,
+        "nodes": 7076,
+        "jsEventListeners": 56
+      },
+      "document_elements": 5965,
+      "task_seconds": 240.678877,
+      "script_seconds": 48.09938,
+      "raf_intervals": 375,
+      "mean_raf_interval_ms": 134.128,
+      "max_raf_interval_ms": 283.39999999990687
+    },
+    {
+      "elapsed_seconds": 1669.832618411,
+      "heap_used_bytes_after_gc": 4154304,
+      "dom": {
+        "documents": 1,
+        "nodes": 7080,
+        "jsEventListeners": 56
+      },
+      "document_elements": 6038,
+      "task_seconds": 249.062498,
+      "script_seconds": 49.682747,
+      "raf_intervals": 410,
+      "mean_raf_interval_ms": 122.63731707317028,
+      "max_raf_interval_ms": 300
+    },
+    {
+      "elapsed_seconds": 1720.289013814,
+      "heap_used_bytes_after_gc": 4329648,
+      "dom": {
+        "documents": 2,
+        "nodes": 7411,
+        "jsEventListeners": 56
+      },
+      "document_elements": 5965,
+      "task_seconds": 256.531564,
+      "script_seconds": 51.261204,
+      "raf_intervals": 352,
+      "mean_raf_interval_ms": 143.1286931818183,
+      "max_raf_interval_ms": 300.10000000009313
+    },
+    {
+      "elapsed_seconds": 1770.721476014,
+      "heap_used_bytes_after_gc": 4159608,
+      "dom": {
+        "documents": 2,
+        "nodes": 7162,
+        "jsEventListeners": 56
+      },
+      "document_elements": 5965,
+      "task_seconds": 263.740431,
+      "script_seconds": 52.725644,
+      "raf_intervals": 340,
+      "mean_raf_interval_ms": 147.59205882352887,
+      "max_raf_interval_ms": 300
+    },
+    {
+      "elapsed_seconds": 1821.173619892,
+      "heap_used_bytes_after_gc": 4159804,
+      "dom": {
+        "documents": 1,
+        "nodes": 7072,
+        "jsEventListeners": 56
+      },
+      "document_elements": 5892,
+      "task_seconds": 270.890698,
+      "script_seconds": 54.190882,
+      "raf_intervals": 343,
+      "mean_raf_interval_ms": 146.49562682215745,
+      "max_raf_interval_ms": 333.30000000004657
+    },
+    {
+      "elapsed_seconds": 1871.683025133,
+      "heap_used_bytes_after_gc": 4315464,
+      "dom": {
+        "documents": 1,
+        "nodes": 7076,
+        "jsEventListeners": 56
+      },
+      "document_elements": 5965,
+      "task_seconds": 278.156357,
+      "script_seconds": 55.637224,
+      "raf_intervals": 350,
+      "mean_raf_interval_ms": 143.80399999999975,
+      "max_raf_interval_ms": 266.69999999995343
+    },
+    {
+      "elapsed_seconds": 1922.078752434,
+      "heap_used_bytes_after_gc": 4313484,
+      "dom": {
+        "documents": 1,
+        "nodes": 7072,
+        "jsEventListeners": 56
+      },
+      "document_elements": 5892,
+      "task_seconds": 285.245483,
+      "script_seconds": 56.956716,
+      "raf_intervals": 332,
+      "mean_raf_interval_ms": 151.44999999999973,
+      "max_raf_interval_ms": 300
+    },
+    {
+      "elapsed_seconds": 1972.560486495,
+      "heap_used_bytes_after_gc": 4170764,
+      "dom": {
+        "documents": 1,
+        "nodes": 7072,
+        "jsEventListeners": 56
+      },
+      "document_elements": 5892,
+      "task_seconds": 293.553448,
+      "script_seconds": 58.374597,
+      "raf_intervals": 431,
+      "mean_raf_interval_ms": 116.73944315545234,
+      "max_raf_interval_ms": 316.69999999995343
+    },
+    {
+      "elapsed_seconds": 2022.9573170950002,
+      "heap_used_bytes_after_gc": 4176812,
+      "dom": {
+        "documents": 1,
+        "nodes": 7076,
+        "jsEventListeners": 56
+      },
+      "document_elements": 5965,
+      "task_seconds": 300.623333,
+      "script_seconds": 59.800319,
+      "raf_intervals": 353,
+      "mean_raf_interval_ms": 141.92067988668555,
+      "max_raf_interval_ms": 283.39999999990687
+    },
+    {
+      "elapsed_seconds": 2073.422288263,
+      "heap_used_bytes_after_gc": 4342292,
+      "dom": {
+        "documents": 1,
+        "nodes": 7076,
+        "jsEventListeners": 56
+      },
+      "document_elements": 5965,
+      "task_seconds": 307.706891,
+      "script_seconds": 61.219693,
+      "raf_intervals": 347,
+      "mean_raf_interval_ms": 144.99913544668576,
+      "max_raf_interval_ms": 316.69999999995343
+    },
+    {
+      "elapsed_seconds": 2123.832619119,
+      "heap_used_bytes_after_gc": 4298600,
+      "dom": {
+        "documents": 1,
+        "nodes": 7072,
+        "jsEventListeners": 56
+      },
+      "document_elements": 5892,
+      "task_seconds": 314.813154,
+      "script_seconds": 62.68684,
+      "raf_intervals": 345,
+      "mean_raf_interval_ms": 145.7913043478261,
+      "max_raf_interval_ms": 300
+    },
+    {
+      "elapsed_seconds": 2174.344976926,
+      "heap_used_bytes_after_gc": 4313900,
+      "dom": {
+        "documents": 1,
+        "nodes": 7080,
+        "jsEventListeners": 56
+      },
+      "document_elements": 6038,
+      "task_seconds": 322.141527,
+      "script_seconds": 64.147544,
+      "raf_intervals": 356,
+      "mean_raf_interval_ms": 141.38005617977606,
+      "max_raf_interval_ms": 283.29999999981374
+    },
+    {
+      "elapsed_seconds": 2224.773751143,
+      "heap_used_bytes_after_gc": 4168224,
+      "dom": {
+        "documents": 1,
+        "nodes": 7072,
+        "jsEventListeners": 56
+      },
+      "document_elements": 5892,
+      "task_seconds": 329.135972,
+      "script_seconds": 65.608097,
+      "raf_intervals": 325,
+      "mean_raf_interval_ms": 154.4043076923074,
+      "max_raf_interval_ms": 349.89999999990687
+    },
+    {
+      "elapsed_seconds": 2275.235378905,
+      "heap_used_bytes_after_gc": 4337604,
+      "dom": {
+        "documents": 1,
+        "nodes": 7072,
+        "jsEventListeners": 56
+      },
+      "document_elements": 5892,
+      "task_seconds": 336.782963,
+      "script_seconds": 67.002701,
+      "raf_intervals": 386,
+      "mean_raf_interval_ms": 130.34896373057043,
+      "max_raf_interval_ms": 266.70000000018626
+    },
+    {
+      "elapsed_seconds": 2325.6488162650003,
+      "heap_used_bytes_after_gc": 4247180,
+      "dom": {
+        "documents": 1,
+        "nodes": 7080,
+        "jsEventListeners": 56
+      },
+      "document_elements": 6038,
+      "task_seconds": 344.68704,
+      "script_seconds": 68.505539,
+      "raf_intervals": 391,
+      "mean_raf_interval_ms": 128.08516624040993,
+      "max_raf_interval_ms": 283.39999999990687
+    },
+    {
+      "elapsed_seconds": 2376.102862362,
+      "heap_used_bytes_after_gc": 4424920,
+      "dom": {
+        "documents": 1,
+        "nodes": 7072,
+        "jsEventListeners": 56
+      },
+      "document_elements": 5892,
+      "task_seconds": 351.955264,
+      "script_seconds": 70.061711,
+      "raf_intervals": 336,
+      "mean_raf_interval_ms": 149.74613095238152,
+      "max_raf_interval_ms": 383.40000000037253
+    },
+    {
+      "elapsed_seconds": 2426.6001030800003,
+      "heap_used_bytes_after_gc": 4429560,
+      "dom": {
+        "documents": 2,
+        "nodes": 7158,
+        "jsEventListeners": 56
+      },
+      "document_elements": 5892,
+      "task_seconds": 359.250429,
+      "script_seconds": 71.511315,
+      "raf_intervals": 341,
+      "mean_raf_interval_ms": 147.64809384164224,
+      "max_raf_interval_ms": 300
+    },
+    {
+      "elapsed_seconds": 2477.015829998,
+      "heap_used_bytes_after_gc": 4263248,
+      "dom": {
+        "documents": 2,
+        "nodes": 7162,
+        "jsEventListeners": 56
+      },
+      "document_elements": 5965,
+      "task_seconds": 366.456776,
+      "script_seconds": 73.006319,
+      "raf_intervals": 352,
+      "mean_raf_interval_ms": 142.5607954545452,
+      "max_raf_interval_ms": 300.10000000009313
+    },
+    {
+      "elapsed_seconds": 2527.446601165,
+      "heap_used_bytes_after_gc": 4413292,
+      "dom": {
+        "documents": 1,
+        "nodes": 7076,
+        "jsEventListeners": 56
+      },
+      "document_elements": 5965,
+      "task_seconds": 373.389415,
+      "script_seconds": 74.479965,
+      "raf_intervals": 327,
+      "mean_raf_interval_ms": 153.96941896024464,
+      "max_raf_interval_ms": 350
+    },
+    {
+      "elapsed_seconds": 2577.913718185,
+      "heap_used_bytes_after_gc": 4271552,
+      "dom": {
+        "documents": 1,
+        "nodes": 7076,
+        "jsEventListeners": 56
+      },
+      "document_elements": 5965,
+      "task_seconds": 380.304402,
+      "script_seconds": 75.839843,
+      "raf_intervals": 343,
+      "mean_raf_interval_ms": 146.34956268221546,
+      "max_raf_interval_ms": 299.89999999990687
+    },
+    {
+      "elapsed_seconds": 2628.348219249,
+      "heap_used_bytes_after_gc": 4445024,
+      "dom": {
+        "documents": 1,
+        "nodes": 7072,
+        "jsEventListeners": 56
+      },
+      "document_elements": 5892,
+      "task_seconds": 389.197783,
+      "script_seconds": 77.559765,
+      "raf_intervals": 445,
+      "mean_raf_interval_ms": 113.02898876404578,
+      "max_raf_interval_ms": 283.39999999990687
+    },
+    {
+      "elapsed_seconds": 2678.754531124,
+      "heap_used_bytes_after_gc": 4279052,
+      "dom": {
+        "documents": 1,
+        "nodes": 7076,
+        "jsEventListeners": 56
+      },
+      "document_elements": 5965,
+      "task_seconds": 396.076378,
+      "script_seconds": 78.990182,
+      "raf_intervals": 343,
+      "mean_raf_interval_ms": 146.25247813411107,
+      "max_raf_interval_ms": 283.3000000002794
+    },
+    {
+      "elapsed_seconds": 2729.207087669,
+      "heap_used_bytes_after_gc": 4435036,
+      "dom": {
+        "documents": 1,
+        "nodes": 7072,
+        "jsEventListeners": 56
+      },
+      "document_elements": 5892,
+      "task_seconds": 403.253125,
+      "script_seconds": 80.507926,
+      "raf_intervals": 346,
+      "mean_raf_interval_ms": 145.41820809248608,
+      "max_raf_interval_ms": 283.20000000018626
+    },
+    {
+      "elapsed_seconds": 2779.638387732,
+      "heap_used_bytes_after_gc": 4270544,
+      "dom": {
+        "documents": 2,
+        "nodes": 7162,
+        "jsEventListeners": 56
+      },
+      "document_elements": 5965,
+      "task_seconds": 410.438433,
+      "script_seconds": 82.008137,
+      "raf_intervals": 355,
+      "mean_raf_interval_ms": 141.49690140845044,
+      "max_raf_interval_ms": 316.6999999997206
+    },
+    {
+      "elapsed_seconds": 2830.072164644,
+      "heap_used_bytes_after_gc": 4438588,
+      "dom": {
+        "documents": 1,
+        "nodes": 7076,
+        "jsEventListeners": 56
+      },
+      "document_elements": 5965,
+      "task_seconds": 417.505443,
+      "script_seconds": 83.504659,
+      "raf_intervals": 339,
+      "mean_raf_interval_ms": 148.51917404129793,
+      "max_raf_interval_ms": 300
+    },
+    {
+      "elapsed_seconds": 2880.4917399700003,
+      "heap_used_bytes_after_gc": 4275284,
+      "dom": {
+        "documents": 1,
+        "nodes": 7076,
+        "jsEventListeners": 56
+      },
+      "document_elements": 5965,
+      "task_seconds": 424.921664,
+      "script_seconds": 84.917448,
+      "raf_intervals": 344,
+      "mean_raf_interval_ms": 145.63372093023256,
+      "max_raf_interval_ms": 283.29999999981374
+    },
+    {
+      "elapsed_seconds": 2931.020867772,
+      "heap_used_bytes_after_gc": 4451692,
+      "dom": {
+        "documents": 1,
+        "nodes": 7072,
+        "jsEventListeners": 56
+      },
+      "document_elements": 5892,
+      "task_seconds": 433.910159,
+      "script_seconds": 86.554039,
+      "raf_intervals": 437,
+      "mean_raf_interval_ms": 115.09839816933638,
+      "max_raf_interval_ms": 300
+    },
+    {
+      "elapsed_seconds": 2981.434476514,
+      "heap_used_bytes_after_gc": 4302112,
+      "dom": {
+        "documents": 1,
+        "nodes": 7080,
+        "jsEventListeners": 56
+      },
+      "document_elements": 6038,
+      "task_seconds": 441.184269,
+      "script_seconds": 88.003354,
+      "raf_intervals": 339,
+      "mean_raf_interval_ms": 147.97846607669536,
+      "max_raf_interval_ms": 316.6999999997206
+    },
+    {
+      "elapsed_seconds": 3031.884351967,
+      "heap_used_bytes_after_gc": 4296648,
+      "dom": {
+        "documents": 1,
+        "nodes": 7076,
+        "jsEventListeners": 56
+      },
+      "document_elements": 5965,
+      "task_seconds": 448.614307,
+      "script_seconds": 89.542935,
+      "raf_intervals": 341,
+      "mean_raf_interval_ms": 147.74574780058597,
+      "max_raf_interval_ms": 300
+    },
+    {
+      "elapsed_seconds": 3082.3960811760003,
+      "heap_used_bytes_after_gc": 4541460,
+      "dom": {
+        "documents": 1,
+        "nodes": 7080,
+        "jsEventListeners": 56
+      },
+      "document_elements": 6038,
+      "task_seconds": 455.98805,
+      "script_seconds": 91.076255,
+      "raf_intervals": 349,
+      "mean_raf_interval_ms": 144.07249283667568,
+      "max_raf_interval_ms": 300
+    },
+    {
+      "elapsed_seconds": 3132.79008007,
+      "heap_used_bytes_after_gc": 4468200,
+      "dom": {
+        "documents": 1,
+        "nodes": 7076,
+        "jsEventListeners": 56
+      },
+      "document_elements": 5965,
+      "task_seconds": 463.230406,
+      "script_seconds": 92.634628,
+      "raf_intervals": 340,
+      "mean_raf_interval_ms": 147.7394117647056,
+      "max_raf_interval_ms": 283.3000000002794
+    },
+    {
+      "elapsed_seconds": 3183.210890188,
+      "heap_used_bytes_after_gc": 4426736,
+      "dom": {
+        "documents": 1,
+        "nodes": 7076,
+        "jsEventListeners": 56
+      },
+      "document_elements": 5965,
+      "task_seconds": 470.187855,
+      "script_seconds": 93.972973,
+      "raf_intervals": 322,
+      "mean_raf_interval_ms": 155.94596273291955,
+      "max_raf_interval_ms": 283.3000000002794
+    },
+    {
+      "elapsed_seconds": 3233.6541739560002,
+      "heap_used_bytes_after_gc": 4470872,
+      "dom": {
+        "documents": 1,
+        "nodes": 7072,
+        "jsEventListeners": 56
+      },
+      "document_elements": 5892,
+      "task_seconds": 478.064095,
+      "script_seconds": 95.482604,
+      "raf_intervals": 381,
+      "mean_raf_interval_ms": 131.97217847769127,
+      "max_raf_interval_ms": 283.3000000002794
+    },
+    {
+      "elapsed_seconds": 3284.107826171,
+      "heap_used_bytes_after_gc": 4304196,
+      "dom": {
+        "documents": 1,
+        "nodes": 7076,
+        "jsEventListeners": 56
+      },
+      "document_elements": 5965,
+      "task_seconds": 486.186462,
+      "script_seconds": 97.050336,
+      "raf_intervals": 394,
+      "mean_raf_interval_ms": 127.74467005076237,
+      "max_raf_interval_ms": 283.1999999997206
+    },
+    {
+      "elapsed_seconds": 3334.540063218,
+      "heap_used_bytes_after_gc": 4305180,
+      "dom": {
+        "documents": 1,
+        "nodes": 7072,
+        "jsEventListeners": 56
+      },
+      "document_elements": 5892,
+      "task_seconds": 493.396719,
+      "script_seconds": 98.532816,
+      "raf_intervals": 344,
+      "mean_raf_interval_ms": 145.97296511627962,
+      "max_raf_interval_ms": 283.40000000037253
+    },
+    {
+      "elapsed_seconds": 3385.007943045,
+      "heap_used_bytes_after_gc": 4305288,
+      "dom": {
+        "documents": 1,
+        "nodes": 7072,
+        "jsEventListeners": 56
+      },
+      "document_elements": 5892,
+      "task_seconds": 500.745864,
+      "script_seconds": 99.983994,
+      "raf_intervals": 356,
+      "mean_raf_interval_ms": 141.38033707865142,
+      "max_raf_interval_ms": 283.40000000037253
+    },
+    {
+      "elapsed_seconds": 3435.413309421,
+      "heap_used_bytes_after_gc": 4538460,
+      "dom": {
+        "documents": 1,
+        "nodes": 7072,
+        "jsEventListeners": 56
+      },
+      "document_elements": 5892,
+      "task_seconds": 507.764795,
+      "script_seconds": 101.433473,
+      "raf_intervals": 341,
+      "mean_raf_interval_ms": 147.3545454545452,
+      "max_raf_interval_ms": 300
+    },
+    {
+      "elapsed_seconds": 3485.793901768,
+      "heap_used_bytes_after_gc": 4306996,
+      "dom": {
+        "documents": 1,
+        "nodes": 7076,
+        "jsEventListeners": 56
+      },
+      "document_elements": 5965,
+      "task_seconds": 514.541825,
+      "script_seconds": 102.807777,
+      "raf_intervals": 330,
+      "mean_raf_interval_ms": 152.01424242424298,
+      "max_raf_interval_ms": 383.3000000002794
+    },
+    {
+      "elapsed_seconds": 3536.254340238,
+      "heap_used_bytes_after_gc": 4410332,
+      "dom": {
+        "documents": 2,
+        "nodes": 7166,
+        "jsEventListeners": 56
+      },
+      "document_elements": 6038,
+      "task_seconds": 521.878585,
+      "script_seconds": 104.210692,
+      "raf_intervals": 348,
+      "mean_raf_interval_ms": 144.6301724137939,
+      "max_raf_interval_ms": 350
+    },
+    {
+      "elapsed_seconds": 3586.7287275520002,
+      "heap_used_bytes_after_gc": 4303920,
+      "dom": {
+        "documents": 1,
+        "nodes": 7072,
+        "jsEventListeners": 56
+      },
+      "document_elements": 5892,
+      "task_seconds": 530.870307,
+      "script_seconds": 105.957542,
+      "raf_intervals": 426,
+      "mean_raf_interval_ms": 117.87488262910732,
+      "max_raf_interval_ms": 316.6999999997206
+    },
+    {
+      "elapsed_seconds": 3600.083455326,
+      "heap_used_bytes_after_gc": 4307164,
+      "dom": {
+        "documents": 1,
+        "nodes": 7072,
+        "jsEventListeners": 56
+      },
+      "document_elements": 5892,
+      "task_seconds": 532.696846,
+      "script_seconds": 106.323654,
+      "raf_intervals": 89,
+      "mean_raf_interval_ms": 147.74719101123594,
+      "max_raf_interval_ms": 300
+    }
+  ],
+  "cycles": 72,
+  "visibility_transitions": [
+    [
+      "visible",
+      "visible"
+    ],
+    [
+      "visible",
+      "visible"
+    ],
+    [
+      "visible",
+      "visible"
+    ],
+    [
+      "visible",
+      "visible"
+    ],
+    [
+      "visible",
+      "visible"
+    ],
+    [
+      "visible",
+      "visible"
+    ],
+    [
+      "visible",
+      "visible"
+    ],
+    [
+      "visible",
+      "visible"
+    ],
+    [
+      "visible",
+      "visible"
+    ],
+    [
+      "visible",
+      "visible"
+    ],
+    [
+      "visible",
+      "visible"
+    ],
+    [
+      "visible",
+      "visible"
+    ],
+    [
+      "visible",
+      "visible"
+    ],
+    [
+      "visible",
+      "visible"
+    ],
+    [
+      "visible",
+      "visible"
+    ],
+    [
+      "visible",
+      "visible"
+    ],
+    [
+      "visible",
+      "visible"
+    ],
+    [
+      "visible",
+      "visible"
+    ],
+    [
+      "visible",
+      "visible"
+    ],
+    [
+      "visible",
+      "visible"
+    ],
+    [
+      "visible",
+      "visible"
+    ],
+    [
+      "visible",
+      "visible"
+    ],
+    [
+      "visible",
+      "visible"
+    ],
+    [
+      "visible",
+      "visible"
+    ],
+    [
+      "visible",
+      "visible"
+    ],
+    [
+      "visible",
+      "visible"
+    ],
+    [
+      "visible",
+      "visible"
+    ],
+    [
+      "visible",
+      "visible"
+    ],
+    [
+      "visible",
+      "visible"
+    ],
+    [
+      "visible",
+      "visible"
+    ],
+    [
+      "visible",
+      "visible"
+    ],
+    [
+      "visible",
+      "visible"
+    ],
+    [
+      "visible",
+      "visible"
+    ],
+    [
+      "visible",
+      "visible"
+    ],
+    [
+      "visible",
+      "visible"
+    ],
+    [
+      "visible",
+      "visible"
+    ],
+    [
+      "visible",
+      "visible"
+    ],
+    [
+      "visible",
+      "visible"
+    ],
+    [
+      "visible",
+      "visible"
+    ],
+    [
+      "visible",
+      "visible"
+    ],
+    [
+      "visible",
+      "visible"
+    ],
+    [
+      "visible",
+      "visible"
+    ],
+    [
+      "visible",
+      "visible"
+    ],
+    [
+      "visible",
+      "visible"
+    ],
+    [
+      "visible",
+      "visible"
+    ],
+    [
+      "visible",
+      "visible"
+    ],
+    [
+      "visible",
+      "visible"
+    ],
+    [
+      "visible",
+      "visible"
+    ],
+    [
+      "visible",
+      "visible"
+    ],
+    [
+      "visible",
+      "visible"
+    ],
+    [
+      "visible",
+      "visible"
+    ],
+    [
+      "visible",
+      "visible"
+    ],
+    [
+      "visible",
+      "visible"
+    ],
+    [
+      "visible",
+      "visible"
+    ],
+    [
+      "visible",
+      "visible"
+    ],
+    [
+      "visible",
+      "visible"
+    ],
+    [
+      "visible",
+      "visible"
+    ],
+    [
+      "visible",
+      "visible"
+    ],
+    [
+      "visible",
+      "visible"
+    ],
+    [
+      "visible",
+      "visible"
+    ],
+    [
+      "visible",
+      "visible"
+    ],
+    [
+      "visible",
+      "visible"
+    ],
+    [
+      "visible",
+      "visible"
+    ],
+    [
+      "visible",
+      "visible"
+    ],
+    [
+      "visible",
+      "visible"
+    ],
+    [
+      "visible",
+      "visible"
+    ],
+    [
+      "visible",
+      "visible"
+    ],
+    [
+      "visible",
+      "visible"
+    ],
+    [
+      "visible",
+      "visible"
+    ],
+    [
+      "visible",
+      "visible"
+    ],
+    [
+      "visible",
+      "visible"
+    ],
+    [
+      "visible",
+      "visible"
+    ]
+  ],
+  "status": "completed",
+  "application_version": "1.50.0",
+  "git_commit": "8cf3dcf28abf0706365bc421f8a6761c80aa4ba7",
+  "github_run_id": "48478353234",
+  "github_run_number": "1",
+  "github_run_attempt": "1",
+  "started_utc": "2026-12-10T05:17:43+00:00",
+  "browser": "159.0.8154.6",
+  "elapsed_seconds": 3600.096789783,
+  "ended_utc": "2026-12-10T06:17:45+00:00"
+}
