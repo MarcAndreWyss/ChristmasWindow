@@ -120,7 +120,7 @@ See the [development roadmap](docs/DEVELOPMENT.md#development-roadmap) for plann
 
 ## Repository layout
 
-See [development rules](docs/DEVELOPMENT.md), [architecture](docs/ARCHITECTURE.md). Active Python tests are in `tests/`; active regression and animation references remain in `reference/`. Historical evidence remains in prior Git commits.
+See the [documentation index](docs/README.md) for development rules, architecture, testing, licensing and audit evidence. Active Python tests are in `tests/`; active regression and animation references remain in `reference/`. Historical evidence remains in prior Git commits.
 
 ## Licensing and attribution
 
