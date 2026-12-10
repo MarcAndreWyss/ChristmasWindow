@@ -20,6 +20,7 @@ Start with the [project README](../README.md) for usage and screenshots. This in
 - [AI-assisted development](AI_ASSISTED_DEVELOPMENT.md) — governance and provenance.
 - [Security policy](../SECURITY.md) and [contribution guidelines](../CONTRIBUTING.md) — reporting and participation.
 - [First public release checklist](PUBLICATION_CHECKLIST.md) — publication gates and authorization status.
+- [Preliminary trademark review](TRADEMARK_REVIEW.md) — name screening, owner decision and limitations.
 
 ## Audit and release evidence
 

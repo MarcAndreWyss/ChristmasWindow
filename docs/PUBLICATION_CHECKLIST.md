@@ -16,7 +16,7 @@ Planning baseline: V1.50.0, 2026-12-09. Private technical acceptance is not publ
 | Public documentation | Open | Review README, download instructions, supported environment, limitations and contact/contribution policy. |
 | Repository strategy | Implemented, final review pending | Separate private archive and cleaned publication candidate established; verify all intended public refs and preserve existing tags. |
 | Public repository settings | Open | Review fork/PR workflow permissions, branch protection, issue handling, security reporting and contribution policy before accepting external contributions. |
-| Project name | Open | Search relevant trademark registers for identical and similar names in relevant territories and goods/services; record results and limitations privately. |
+| Project name | Preliminary screening documented | See [trademark review](TRADEMARK_REVIEW.md); owner retained the name. Limited register screening is not legal clearance. |
 | Publication authorization | Open | Explicit owner approval after reviewing evidence and unresolved risks. |
 
 ## Evidence handling
