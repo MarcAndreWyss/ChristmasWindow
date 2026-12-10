@@ -6,7 +6,18 @@ Christmas Window is a human-led, AI-assisted software engineering project. Marc 
 
 ## Owner-reported provenance
 
-On 2026-12-10, the project owner confirmed that development used his own requirements and ChatGPT conversations, with no deliberate incorporation of source code, images, SVG artwork or animations from external projects. This is an owner declaration, not an independent originality or third-party rights verification. Development tools and their dependencies retain their respective licenses.
+On 2026-12-10, the project owner provided the following account of the visual development:
+
+- The owner did not upload external photographs, illustrations, screenshots or other visual reference material for ChatGPT to reproduce or adapt when creating the project artwork.
+- ChatGPT developed SVG drawings, geometric constructions and JavaScript drawing functions from the owner's descriptions and project requirements. The results were iteratively reviewed and revised by the owner and ChatGPT.
+- The owner did not knowingly or deliberately incorporate source code, images, SVG artwork or animations taken from external projects.
+- The owner cannot independently establish what source material may have influenced ChatGPT during model training, or whether any generated visual output may resemble material in that training data. The owner also cannot establish from the available development record whether ChatGPT consulted or retrieved external images during its own processing. No such retrieval has been evidenced in this project review.
+
+These statements record the owner's recollection and are not an independent originality, training-data, browsing-history or third-party rights verification. The absence of owner-uploaded visual references does not establish that generated output is wholly independent of third-party works. The current HTML representation and its embedded SVG/JavaScript can document the implementation, but cannot by themselves establish the provenance of every historical design decision or generated element.
+
+The historical review should therefore inspect the introduction and evolution of significant SVG artwork and drawing functions across the preserved Git history, identify any external assets or references that are actually evidenced, and record unresolved similarities or provenance questions. Git history can show when project code and artwork changed; it cannot reveal ChatGPT's training sources or prove the absence of stylistic influence.
+
+Development tools and their dependencies retain their respective licenses.
 
 ## Roles and contributions
 
