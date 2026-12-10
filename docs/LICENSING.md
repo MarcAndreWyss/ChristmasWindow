@@ -4,6 +4,10 @@
 
 The intended public license for original project material is GNU GPL version 3 only, supplemented by the reasonable attribution term in [ADDITIONAL_TERMS.md](../ADDITIONAL_TERMS.md) under section 7(b). See [LICENSE](../LICENSE) and [NOTICE](../NOTICE). Commercial use compliant with these terms is permitted without a license fee. Distribution triggers the applicable GPL obligations; private modifications do not have to be published.
 
+## Scope of the planned public grant
+
+The project owner has approved the same intended licensing model for original application code, historical versions in the public repository history, the Animation Lab, original artwork and animations, documentation, screenshots and project-owned tests. The grant is intended to apply upon authorized public distribution, including historical material without an individual license header, to the extent that applicable rights exist and the owner can grant them. Third-party terms and any existing valid grants remain unaffected. Historical files and tags are preserved unchanged. This statement records the planned scope; it is not public distribution clearance.
+
 ## Alternative commercial licensing
 
 The project owner may separately negotiate alternative terms, including proprietary distribution rights, only for material for which the necessary rights are held. No alternative license is granted by this document. Existing valid GPL grants are not revoked by later commercial agreements. Third-party rights and licenses remain unaffected.
@@ -20,5 +24,5 @@ The licensing documents record the selected model for review while the repositor
 - Verify rights and provenance of application code, artwork, documentation, screenshots, reference files and historical Git objects; identify third-party terms and any incompatible material.
 - Audit the full history for private information and credentials, including author metadata, and verify publication consent where needed.
 - Record third-party notices and distinguish runtime material from development tools (including Playwright, Pillow and TypeScript). Verify actual versions and applicable licenses; this list is not a completed inventory.
-- Include license text, attribution terms and notices with standalone HTML distributions. Add an accessible localized credit and source header in V1.50.0 before public distribution; ensure the notices remain available offline. Update the source digest and rerun relevant tests when the HTML changes.
+- Include license text, attribution terms and notices with standalone HTML distributions. V1.50.0 includes an accessible localized credit and source header; verify that notices remain available offline and update pending-clearance wording only after approval. Update the source digest and rerun relevant tests when the HTML changes.
 - Obtain explicit owner approval before making the repository public. V1.49.0 technical acceptance does not constitute legal or publication clearance.

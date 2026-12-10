@@ -66,3 +66,11 @@ Review both hidden/visible pairs, monotonic timestamps, enabled recording, playb
 ## Experimental visibility classification (V1.49.0)
 
 The historical strict failure policy above is superseded. `all` now runs control, idle, reset, settings and cache only. Select `tabs` explicitly for experimental native visibility diagnostics. No native hidden state or event, with normal foreground recovery and no other errors, produces `status: inconclusive` in JSON, a workflow warning and a job summary; the process exits successfully but does not establish coverage. Observed incomplete transitions, browser errors and failed application assertions remain failures. During a sustained observed hidden interval, the diagnostic checks simulation time and performance sample count, then checks simulation progress after restoration. These checks do not replace manual visual acceptance. The mandatory simulated hidden-frame test and separate manual native release gate remain unchanged.
+
+## Release evidence retention
+
+Extended runtime stability artifacts are configured for 90-day retention, subject to repository and platform limits. Earlier runs and other manual diagnostics retain their original retention settings. Download release-relevant artifacts before expiry; retain the original ZIP and its SHA-256 in a durable private archive. Record the tested commit, application SHA-256, run identifier, environment, measured results and limitations in a versioned release report. Reviewed, non-sensitive measurement files may accompany the report. Keep heap snapshots and potentially sensitive raw diagnostics outside the public repository. A workflow link alone is not durable evidence, and a successful run does not prove absence of memory leaks.
+
+## Archived extended runtime stability evidence
+
+- [V1.50.0 — 60-minute mixed-scenario run (10 December 2026)](reports/runtime-stability/v1.50.0-run-48478353234/README.md): reviewed report and [original JSON measurements](reports/runtime-stability/v1.50.0-run-48478353234/runtime.json). Native visibility transitions were not established.
