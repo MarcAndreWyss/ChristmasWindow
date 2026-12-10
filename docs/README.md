@@ -8,6 +8,7 @@ Start with the [project README](../README.md) for usage and screenshots. This in
 - [Architecture](ARCHITECTURE.md) — application structure and design decisions.
 - [Roadmap](ROADMAP.md) — active priorities and backlog.
 - [Historical motion](HISTORICAL_MOTION.md) — reference mapping and regression scope.
+- [Reference archive](../reference/README.md) — inventory, test usage and provenance of retained historical source snapshots.
 - [Visual regression](VISUAL_REGRESSION.md) — screenshot comparison procedure.
 - [Runtime stability](RUNTIME_STABILITY.md) — measurement methods, limitations and evidence retention.
 - [Quality gates](reports/QUALITY_GATES.md) — acceptance criteria and recorded runtime evidence.
