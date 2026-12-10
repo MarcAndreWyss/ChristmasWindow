@@ -1,4 +1,4 @@
-# Christmas Window — V1.50.0
+# Christmas Window
 
 [![Quality checks](https://github.com/MarcAndreWyss/ChristmasWindow/actions/workflows/quality-checks.yml/badge.svg?branch=main)](https://github.com/MarcAndreWyss/ChristmasWindow/actions/workflows/quality-checks.yml)
 ![Development: AI-assisted](docs/images/ai-assisted.svg) ![AI assistant: ChatGPT](docs/images/ai-assistant.svg) ![Governance: Human-led](docs/images/human-led.svg)
@@ -7,7 +7,7 @@ An animated Christmas nativity scene for a digital window display. The self-cont
 
 ![Christmas Window with the nativity, shepherd and flock](docs/screenshots/main-scene.png)
 
-*Full HD application capture with the English interface.*
+*V1.50.0 in fullscreen mode at 1920 × 1080, showing the original two-pane window mask.*
 
 ## Project origin and window geometry
 
@@ -48,7 +48,11 @@ The application itself requires neither AI services nor an internet connection a
 
 ## Technical baseline
 
-V1.50.0 adds localized project information and offline legal notices. V1.49.0 consolidates the technical quality work. Release acceptance is tracked in the [release checklist](docs/reports/RELEASE_CHECKLIST.md); a green workflow badge alone is not proof of stable-release acceptance. Exact screenshot comparisons use the recorded CI browser and environment.
+Christmas Window includes automated quality checks, visual regression testing, runtime stability checks, localized project information and offline legal notices.
+
+Release acceptance is tracked in the [release checklist](docs/reports/RELEASE_CHECKLIST.md); a green workflow badge alone is not proof of stable-release acceptance. Exact screenshot comparisons use the recorded CI browser and environment.
+
+Version-specific changes are documented in the [changelog](CHANGELOG.md).
 
 <details>
 <summary>More application screenshots</summary>
@@ -57,15 +61,19 @@ V1.50.0 adds localized project information and offline legal notices. V1.49.0 co
 
 ![Shepherd and flock](docs/screenshots/shepherd-and-flock.png)
 
-**Three Wise Men and camels**
+**Distant caravan of the Three Wise Men**
 
-![Three Wise Men riding camels](docs/screenshots/three-wise-men.png)
+![Distant caravan of the Three Wise Men riding camels](docs/screenshots/three-wise-men.png)
 
 **Settings and controls**
 
 ![English settings and playback controls](docs/screenshots/settings-and-controls.png)
 
-These documentation captures are separate from the automated visual regression baselines.
+**Project information and attribution**
+
+![English information dialog with project attribution and AI assistance](docs/screenshots/information-dialog.png)
+
+All screenshots show V1.50.0 at 1920 × 1080. The interface captures use English; the scene captures use fullscreen mode. Screenshots were captured in Chromium using a fixed random seed and controlled animation timestamps. These documentation captures are separate from the automated visual regression baselines.
 
 </details>
 
