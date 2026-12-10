@@ -1,5 +1,17 @@
 # Changelog
 
+## [V1.50.1](../../tree/v1.50.1)
+
+### Public release preparation
+
+- Bump the application version identifier in preparation for the public release.
+- No animation, figure artwork, application logic or functional changes; the release contains version-identification changes only.
+- Public distribution clearance remains pending.
+
+### Version identifiers
+
+- Source SHA-256: `13f227a09a04597bd1466c651334f7f457648d7f09518aadf412fb6b5c471eec`
+
 Source-level development history. Counts describe text changes, not verified runtime behavior. Original development dates are unknown. Git tags and trees are authoritative for historical snapshots.
 
 Version headings use version numbers only and link to the archived Git tags. Source-level changes are not necessarily user-visible features.
