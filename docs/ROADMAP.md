@@ -27,7 +27,7 @@ The following priorities are proposals for owner review; no version allocation o
 | T03 | As needed | Localization and accessibility (A06) | Expand targeted coverage for new features; existing checks are not exhaustive. |
 | T04 | Ongoing | Security and dependencies (A09/A10) | Review updates, scans, repository settings and backup evidence; retain limitations of earlier reviews. |
 | T05 | As needed | Architecture and helpers (A15/A18) | Refactor only for demonstrated benefit with regression evidence. |
-| P01 | Before public distribution | Publication clearance | Complete rights/provenance, history/privacy, third-party notices, legal review and owner approval per [licensing policy](LICENSING.md). |
+| P01 | Before public distribution | Publication clearance | Complete rights/provenance, history/privacy, third-party notices, preliminary legal assessment and owner approval per [licensing policy](LICENSING.md). |
 
 ## Next milestone: first public release
 

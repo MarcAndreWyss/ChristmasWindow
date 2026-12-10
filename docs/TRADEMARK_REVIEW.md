@@ -66,5 +66,4 @@ The remaining 2,559 class 9 results were not reviewed. No separate direct USPTO 
 phonetic or cross-language search, independent goods/services analysis, or investigation of unregistered
 rights was completed. Register coverage and status can change. The review does not establish worldwide
 availability, registrability, non-infringement or authorization to publish. Reassess if the name, branding,
-commercial scope or relevant evidence changes. Independent legal review and explicit publication approval
-remain separate gates in the [publication checklist](PUBLICATION_CHECKLIST.md).
+commercial scope or relevant evidence changes. Independent legal advice has not been obtained and is not a mandatory gate for the initial free publication. Explicit owner publication approval remains required under the [publication checklist](PUBLICATION_CHECKLIST.md).
