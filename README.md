@@ -48,7 +48,11 @@ The application itself requires neither AI services nor an internet connection a
 
 ## Technical baseline
 
-V1.50.0 adds localized project information and offline legal notices. V1.49.0 consolidates the technical quality work. Release acceptance is tracked in the [release checklist](docs/reports/RELEASE_CHECKLIST.md); a green workflow badge alone is not proof of stable-release acceptance. Exact screenshot comparisons use the recorded CI browser and environment.
+Christmas Window includes automated quality checks, visual regression testing, runtime stability checks, localized project information and offline legal notices.
+
+Release acceptance is tracked in the [release checklist](docs/reports/RELEASE_CHECKLIST.md); a green workflow badge alone is not proof of stable-release acceptance. Exact screenshot comparisons use the recorded CI browser and environment.
+
+Version-specific changes are documented in the [changelog](CHANGELOG.md).
 
 <details>
 <summary>More application screenshots</summary>
