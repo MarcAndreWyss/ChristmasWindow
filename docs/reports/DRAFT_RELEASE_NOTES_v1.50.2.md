@@ -1,6 +1,6 @@
 # Draft GitHub release notes — Christmas Window V1.50.2
 
-> **Internal preparation draft — not authorized for publication.** Publish only after the owner explicitly authorizes public distribution and reviews the remaining publication gates, including the provenance and rights status of the 18 original PNG images.
+> **Internal preparation draft — not authorized for publication.** Publish only after the owner explicitly authorizes public distribution and reviews the remaining publication gates, including the unresolved provenance and rights assessment of the original embedded artwork.
 
 ## Christmas Window V1.50.2
 
