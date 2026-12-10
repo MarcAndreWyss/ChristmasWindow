@@ -31,4 +31,4 @@ jobs:
           name: ${{ steps.identity.outputs.artifact || format('ChristmasWindow-unknown-run{0}-attempt{1}-{2}-extended-runtime-stability-mixed-60min-perf-default', github.run_number, github.run_attempt, github.sha) }}
           path: runtime-test-output/
           if-no-files-found: warn
-          retention-days: 30
+          retention-days: 90
