@@ -16,6 +16,7 @@ Start with the [project README](../README.md) for usage and screenshots. This in
 
 - [License](../LICENSE), [additional terms](../ADDITIONAL_TERMS.md) and [notice](../NOTICE) — licensing documents.
 - [Licensing policy](LICENSING.md) — intended public licensing and alternative licensing arrangements.
+- [Third-party notices](../THIRD_PARTY_NOTICES.md) — development and CI tools, scope and limitations.
 - [AI-assisted development](AI_ASSISTED_DEVELOPMENT.md) — governance and provenance.
 - [Security policy](../SECURITY.md) and [contribution guidelines](../CONTRIBUTING.md) — reporting and participation.
 - [First public release checklist](PUBLICATION_CHECKLIST.md) — publication gates and authorization status.
