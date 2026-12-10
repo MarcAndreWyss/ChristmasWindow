@@ -23,6 +23,6 @@ The licensing documents record the selected model for review while the repositor
 - Obtain legal review of the section 7(b) wording, applicable Swiss law, AI-assisted authorship and the proposed alternative licensing model.
 - Verify rights and provenance of application code, artwork, documentation, screenshots, reference files and historical Git objects; identify third-party terms and any incompatible material.
 - Audit the full history for private information and credentials, including author metadata, and verify publication consent where needed.
-- Record third-party notices and distinguish runtime material from development tools (including Playwright, Pillow and TypeScript). Verify actual versions and applicable licenses; this list is not a completed inventory.
+- Review the [third-party notices](../THIRD_PARTY_NOTICES.md), which distinguish runtime material from development tools. Verify exact pinned licenses and applicable terms before clearance.
 - Include license text, attribution terms and notices with standalone HTML distributions. V1.50.0 includes an accessible localized credit and source header; verify that notices remain available offline and update pending-clearance wording only after approval. Update the source digest and rerun relevant tests when the HTML changes.
-- Obtain explicit owner approval before making the repository public. V1.49.0 technical acceptance does not constitute legal or publication clearance.
+- Obtain explicit owner approval before making the repository public. Private technical acceptance does not constitute legal or publication clearance.
