@@ -1,5 +1,18 @@
 # Changelog
 
+## [V1.50.2](../../tree/v1.50.2)
+
+### Licensing notice synchronization
+
+- Synchronize the embedded NOTICE text with the repository NOTICE file.
+- Update the application version identifier; no animation, artwork or application behavior changes.
+- Public distribution clearance remains pending.
+
+### Version identifiers
+
+- Release tag: `v1.50.2`
+- Source SHA-256: `f008c2c293db433f47d58058e05bcb2636d8c73a1976c9485014643cf897de63`
+
 ## [V1.50.1](../../tree/v1.50.1)
 
 ### Public release preparation
