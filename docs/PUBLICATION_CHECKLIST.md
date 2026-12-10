@@ -10,9 +10,9 @@ Planning baseline: V1.50.0, 2026-12-09. Private technical acceptance is not publ
 | Technical baseline | Private release accepted | See [release checklist](reports/RELEASE_CHECKLIST.md); verify exact artifact and current documentation checks. |
 | Security | Open | Fresh secret scans of full local history and working tree; review findings privately, dependency alerts and workflow permissions. |
 | Privacy and history | Open | Review all intended public refs, historical paths, content, author metadata, screenshots, release assets and GitHub metadata; obtain consent where required. |
-| Rights and provenance | Partially documented | Owner declaration and intended historical licensing scope recorded in the [AI development policy](AI_ASSISTED_DEVELOPMENT.md) and [licensing policy](LICENSING.md); independent rights review remains open. |
-| Third-party notices | Inventory documented | See [third-party notices](../THIRD_PARTY_NOTICES.md); exact pinned license verification and rights review remain open. |
-| Legal review | Open | Review GPL-3.0-only, section 7(b), Swiss law, AI-assisted authorship and alternative licensing; see [licensing policy](LICENSING.md). |
+| Rights and provenance | Partially documented | Owner declaration and intended historical licensing scope recorded in the [AI development policy](AI_ASSISTED_DEVELOPMENT.md) and [licensing policy](LICENSING.md); owner must review remaining rights uncertainties before authorization. |
+| Third-party notices | Inventory documented | See [third-party notices](../THIRD_PARTY_NOTICES.md); review documented license verification limitations before authorization. |
+| Preliminary legal assessment | Owner decision recorded | External legal advice is not mandatory for the initial free publication (2026-12-10). No independent legal opinion obtained; review residual risks before authorization. See [licensing policy](LICENSING.md). |
 | Public documentation | Open | Review README, download instructions, supported environment, limitations and contact/contribution policy. |
 | Repository strategy | Implemented, final review pending | Separate private archive and cleaned publication candidate established; verify all intended public refs and preserve existing tags. |
 | Public repository settings | Open | Review fork/PR workflow permissions, branch protection, issue handling, security reporting and contribution policy before accepting external contributions. |

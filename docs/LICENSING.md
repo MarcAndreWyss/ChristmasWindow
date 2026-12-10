@@ -20,9 +20,9 @@ Before accepting external contributions, establish an appropriate contributor ag
 
 The licensing documents record the selected model for review while the repository remains private. Before public distribution:
 
-- Obtain legal review of the section 7(b) wording, applicable Swiss law, AI-assisted authorship and the proposed alternative licensing model.
+- Record the owner’s preliminary assessment of section 7(b), applicable Swiss law, AI-assisted authorship and alternative licensing. On 2026-12-10 the owner decided that independent legal advice is not a mandatory gate for the initial free hobby-project publication. No independent legal opinion has been obtained; uncertainty about rights, enforceability and third-party claims remains. Reassess before actively offering paid alternative licenses or materially changing the licensing model.
 - Verify rights and provenance of application code, artwork, documentation, screenshots, reference files and historical Git objects; identify third-party terms and any incompatible material.
 - Audit the full history for private information and credentials, including author metadata, and verify publication consent where needed.
-- Review the [third-party notices](../THIRD_PARTY_NOTICES.md), which distinguish runtime material from development tools. Verify exact pinned licenses and applicable terms before clearance.
+- Review the [third-party notices](../THIRD_PARTY_NOTICES.md), which distinguish runtime material from development tools. Review pinned license evidence and document any verification limitations before owner authorization.
 - Include license text, attribution terms and notices with standalone HTML distributions. V1.50.0 includes an accessible localized credit and source header; verify that notices remain available offline and update pending-clearance wording only after approval. Update the source digest and rerun relevant tests when the HTML changes.
 - Obtain explicit owner approval before making the repository public. Private technical acceptance does not constitute legal or publication clearance.
