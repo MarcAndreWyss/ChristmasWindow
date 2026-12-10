@@ -10,7 +10,7 @@ Planning baseline: V1.50.0, 2026-12-09. Private technical acceptance is not publ
 | Technical baseline | Private release accepted | See [release checklist](reports/RELEASE_CHECKLIST.md); verify exact artifact and current documentation checks. |
 | Security | Open | Fresh secret scans of full local history and working tree; review findings privately, dependency alerts and workflow permissions. |
 | Privacy and history | Open | Review all intended public refs, historical paths, content, author metadata, screenshots, release assets and GitHub metadata; obtain consent where required. |
-| Rights and provenance | Open | Inventory code, artwork, AI-assisted material, historical references, documentation and images; record provenance and unresolved rights. |
+| Rights and provenance | Partially documented | Owner declaration and intended historical licensing scope recorded in the [AI development policy](AI_ASSISTED_DEVELOPMENT.md) and [licensing policy](LICENSING.md); independent rights review remains open. |
 | Third-party notices | Open | Verify actual licenses and versions of distributed material and distinguish development-only tools. |
 | Legal review | Open | Review GPL-3.0-only, section 7(b), Swiss law, AI-assisted authorship and alternative licensing; see [licensing policy](LICENSING.md). |
 | Public documentation | Open | Review README, download instructions, supported environment, limitations and contact/contribution policy. |

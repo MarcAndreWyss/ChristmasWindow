@@ -4,6 +4,10 @@
 
 Christmas Window is a human-led, AI-assisted software engineering project. Marc André Wyss is the project owner; OpenAI's ChatGPT has provided substantial assistance throughout iterative development, rather than merely proofreading the finished application.
 
+## Owner-reported provenance
+
+On 2026-12-10, the project owner confirmed that development used his own requirements and ChatGPT conversations, with no deliberate incorporation of source code, images, SVG artwork or animations from external projects. This is an owner declaration, not an independent originality or third-party rights verification. Development tools and their dependencies retain their respective licenses.
+
 ## Roles and contributions
 
 | Area | Project owner | AI assistance |
