@@ -7,7 +7,7 @@ An animated Christmas nativity scene for a digital window display. The self-cont
 
 ![Christmas Window with the nativity, shepherd and flock](docs/screenshots/main-scene.png)
 
-*Full HD application capture with the English interface.*
+*V1.50.0 in fullscreen mode at 1920 × 1080, showing the original two-pane window mask.*
 
 ## Project origin and window geometry
 
@@ -57,15 +57,19 @@ V1.50.0 adds localized project information and offline legal notices. V1.49.0 co
 
 ![Shepherd and flock](docs/screenshots/shepherd-and-flock.png)
 
-**Three Wise Men and camels**
+**Distant caravan of the Three Wise Men**
 
-![Three Wise Men riding camels](docs/screenshots/three-wise-men.png)
+![Distant caravan of the Three Wise Men riding camels](docs/screenshots/three-wise-men.png)
 
 **Settings and controls**
 
 ![English settings and playback controls](docs/screenshots/settings-and-controls.png)
 
-These documentation captures are separate from the automated visual regression baselines.
+**Project information and attribution**
+
+![English information dialog with project attribution and AI assistance](docs/screenshots/information-dialog.png)
+
+All screenshots show V1.50.0 at 1920 × 1080. The interface captures use English; the scene captures use fullscreen mode. Screenshots were captured in Chromium using a fixed random seed and controlled animation timestamps. These documentation captures are separate from the automated visual regression baselines.
 
 </details>
 
