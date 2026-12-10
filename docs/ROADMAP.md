@@ -31,7 +31,7 @@ The following priorities are proposals for owner review; no version allocation o
 
 ## Next milestone: first public release
 
-Prepare the existing V1.50.0 application for public distribution. Follow the [publication checklist](PUBLICATION_CHECKLIST.md) and the [licensing policy](LICENSING.md). Keep the repository private until the owner explicitly approves publication. Prefer retaining the existing history if the review supports disclosure; the repository strategy remains subject to owner approval. Do not rewrite historical commits or tags. No new application version is required for documentation-only preparation. If a release blocker requires runtime changes, follow the normal version and quality policy.
+Prepare V1.50.0 as the technical basis for the proposed V1.50.1 public release, limited to legal notices and version metadata after clearance. Follow the [publication checklist](PUBLICATION_CHECKLIST.md) and the [licensing policy](LICENSING.md). Keep the repository private until the owner explicitly approves publication. Retain the cleaned candidate history and separate private archive, subject to final disclosure review. Do not rewrite historical commits or tags. No new application version is required for documentation-only preparation. If a release blocker requires runtime changes, follow the normal version and quality policy.
 
 ## Maintenance of this document
 
