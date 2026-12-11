@@ -54,7 +54,7 @@ The application itself requires neither AI services nor an internet connection a
 
 ## Technical baseline
 
-Christmas Window includes automated quality checks, visual regression testing, runtime stability checks, localized project information and offline legal notices.
+Christmas Window includes automated quality checks, visual regression testing, runtime stability checks, localized project information and built-in legal and licensing notices.
 
 Release acceptance is tracked in the [release checklist](docs/reports/RELEASE_CHECKLIST.md); a green workflow badge alone is not proof of stable-release acceptance. Exact screenshot comparisons use the recorded CI browser and environment.
 
@@ -85,7 +85,13 @@ All screenshots show V1.50.0 at 1920 × 1080. The interface captures use English
 
 Current development priorities and open tasks are maintained in the [roadmap](docs/ROADMAP.md).
 
-## Tests on Windows (PowerShell)
+## Automated testing
+
+The project's automated quality checks are executed through GitHub Actions. Test results and reports are available in the [Actions tab](https://github.com/MarcAndreWyss/ChristmasWindow/actions).
+
+### Optional local testing on Windows (PowerShell)
+
+The following instructions allow developers to reproduce the automated tests locally.
 
 ```powershell
 py -m venv .venv

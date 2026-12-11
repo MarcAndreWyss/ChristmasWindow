@@ -8,13 +8,11 @@ Use English for identifiers, comments, technical documentation, changelogs, test
 
 ## Engineering and release policy
 
-Keep standalone HTML free of runtime dependencies. Preserve JSDoc, the central palette, SVG drawing order and economical DOM access. Use TypeScript 5.8.3 with strict, noUnusedLocals and noUnusedParameters. The one-off compiler API audit is documented in the [consistency audit](reports/CONSISTENCY_AUDIT.md); the direct-identifier check is now automated with fixtures; original external release audits remain outstanding.
+Keep standalone HTML free of runtime dependencies. Preserve JSDoc, the central palette, SVG drawing order and economical DOM access. Use TypeScript 5.8.3 or a reviewed successor with strict, noUnusedLocals and noUnusedParameters. Require zero compiler diagnostics and zero directly any-typed executable identifiers; review nested types and assertions separately. Do not introduce suppression directives or explicit any.
 
-Run tests before release, document actual results and perform visual review. Update reference files only after deliberate review. The authoritative historical V1.26 reference (Animation Lab) is available at `reference/animationslabor_v1_26.html` and is partially covered by the [historical motion regression](HISTORICAL_MOTION.md); V1.48.14.5 is a technical comparison baseline, not evidence of historically correct motion.
+Run the applicable quality checks before release, document actual results and perform visual review. Update regression baselines only after deliberate owner-approved review. The authoritative historical V1.26 reference (Animation Lab) is available at `reference/animationslabor_v1_26.html` and is partially covered by the [historical motion regression](HISTORICAL_MOTION.md). Technical comparison baselines do not establish historically correct motion.
 
-See the [consistency audit](reports/CONSISTENCY_AUDIT.md) and [changelog](../CHANGELOG.md) for historical evidence; use GitHub Actions artifacts for fresh CI results. The regression test currently compares V1.48.14.13 and V1.48.14.5; both references can be overridden using `CW_PREVIOUS_REF` and `CW_REF`. Explicitly identify missing checks. Do not suppress regression failures by replacing reference values. Verify repeatability before interpreting cross-version SVG comparisons.
-
-Targeted settings and browser tests cover angel, wind, lighting, interaction and diagnostics changes. Wind source tests reverse the settings-access refactor before comparing selected function bodies.
+Use the configured animation regression references; `CW_PREVIOUS_REF` and `CW_REF` allow explicit overrides. Do not suppress regression failures by replacing reference values. Verify repeatability before interpreting cross-version SVG comparisons. See the [consistency audit](reports/CONSISTENCY_AUDIT.md), [changelog](../CHANGELOG.md) and GitHub Actions artifacts for evidence and limitations. Explicitly record missing or inconclusive checks.
 
 ## AI-assisted development policy
 
@@ -22,11 +20,15 @@ Apply the same engineering, security and release requirements to AI-assisted and
 
 ## Quality workflow policy
 
-Automatic quality checks run on pull requests targeting main, including updates. Superseded PR runs are cancelled. Manual dispatch remains available. Do not push directly to main; merge only after successful checks and recheck if main changes before merging. This is a voluntary policy, not enforced branch protection. Release tags are created after validation. Runtime workflows remain manual.
+GitHub Actions is the primary test and validation environment. Automatic quality checks run on pull requests targeting main and pushes to main. Superseded PR runs are cancelled; manual dispatch is available. Extended runtime workflows remain manual.
+
+Prefer pull requests for functional changes and merge after successful checks; recheck when main changes before merging. The project owner may integrate documentation-only changes directly into main. These are project policies, not a claim of enforced branch protection. Review the quality checks for the integrated state and validate the exact release artifact before creating a release tag or authorizing publication.
+
+Follow [CONTRIBUTING.md](../CONTRIBUTING.md) and the [licensing policy](LICENSING.md) before accepting external contributions. Development rules do not imply that external patches are currently accepted.
 
 ## Repository history
 
-Every version increment must include a corresponding English changelog entry documenting changes, validation and limitations. Git tags and trees are authoritative; no separate version inventory is maintained. Historical commits and tags must not be rewritten. New release entries include the SHA-256 of the exact HTML bytes and the intended release tag, not a self-referential commit hash. The current digest is checked automatically. Remove redundant copies from the active tree only after retaining unique relevant findings.
+Repository documentation-only changes do not require a new application version when the released HTML remains unchanged. Every version increment must include a corresponding English changelog entry documenting changes, validation and limitations. Git tags and trees are authoritative; no separate version inventory is maintained. Historical commits and tags must not be rewritten. New release entries include the SHA-256 of the exact HTML bytes and the intended release tag, not a self-referential commit hash. The current digest is checked automatically. Remove redundant copies from the active tree only after retaining unique relevant findings.
 
 ## Naming conventions
 
@@ -34,10 +36,10 @@ Use `Christmas Window` as the overarching project name and `V<version>` alone fo
 
 ## Repository layout
 
-Run `python tests/run_all_tests.py` from the repository root. All active Python tests and the runner live in `tests/`. Supporting documentation and actionable audit reports live in `docs/`. Paths in the embedded HTML guide are relative to the repository root. Keep active reference files unchanged; historical evidence is accessible through prior Git commits.
+For optional local reproduction, run `python tests/run_all_tests.py` from the repository root after installing the dependencies described in the [README](../README.md). All active Python tests and the runner live in `tests/`. Supporting documentation and actionable audit reports live in `docs/`. Paths in the embedded HTML guide are relative to the repository root. Keep active reference files unchanged; historical evidence is accessible through prior Git commits.
 
 ## Development roadmap
 
 The [roadmap](ROADMAP.md) is the authoritative active planning and backlog document. Historical remediation and audit reports retain their original scope and evidence. Release evidence is tracked in the [release checklist](reports/RELEASE_CHECKLIST.md). Proposed thresholds require owner approval.
 
-Before each release, run `python tests/verify_historical_identifiers.py` in a clone containing the historical tags. This checks archived-export digests against exact Git blob bytes without changing tags or history.
+Before each release, verify the historical identifiers using `python tests/verify_historical_identifiers.py` in a clone containing the required historical tags. This separate check covers the historical versions selected by the script and compares recorded digests against exact Git blob bytes without changing tags or history. It is not part of the standard automated test runner. Record its result separately; if executed through CI, ensure the required tags and history are available.
