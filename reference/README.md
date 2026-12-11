@@ -32,8 +32,7 @@ version `1.48.14.13`.
 
 ### Relationship to tag `v1.48.14.14`
 
-The annotated tag `v1.48.14.14` points to commit
-`4d0fd8ab8bb4d7b909751393bf08ecbf83ad32f1`. In that tag:
+The annotated tag `v1.48.14.14` identifies the following snapshot:
 
 - The application file `christmas-window.html` identifies itself as
   `1.48.14.14`.

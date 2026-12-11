@@ -9,6 +9,7 @@ Christmas Window is a human-led, AI-assisted software engineering project. Marc 
 On 2026-12-10, the project owner provided the following account of the visual development:
 
 - The owner did not upload external photographs, illustrations, screenshots or other visual reference material for ChatGPT to reproduce or adapt when creating the project artwork.
+- According to the owner’s recollection, ChatGPT initially generated images before development of the HTML application began.
 - ChatGPT developed SVG drawings, geometric constructions and JavaScript drawing functions from the owner's descriptions and project requirements. The results were iteratively reviewed and revised by the owner and ChatGPT.
 - The owner did not knowingly or deliberately incorporate source code, images, SVG artwork or animations taken from external projects.
 - The owner cannot independently establish what source material may have influenced ChatGPT during model training, or whether any generated visual output may resemble material in that training data. The owner also cannot establish from the available development record whether ChatGPT consulted or retrieved external images during its own processing. No such retrieval has been evidenced in this project review.

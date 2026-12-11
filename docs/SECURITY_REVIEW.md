@@ -1,6 +1,5 @@
 # Security review
 
-The commit identifiers in this review refer to the original, pre-rewrite evidence. The corresponding rewritten baseline is `575e81426f4d86ecde96cf342dd46853672b6599`.
 
 ## Current policy
 
@@ -17,11 +16,11 @@ Keep repository access limited to authorized collaborators. Use least-privilege 
 
 ## Dependencies and workflows
 
-Pillow was updated from 12.3.0 to 13.0.0 in PR #10; GitHub subsequently showed 0 open and 43 closed Dependabot alerts. This is not proof of absence of vulnerabilities. Python requirements pin Pillow and Playwright; CI pins TypeScript 5.8.3. Node/Python patch versions, OS packages and transitive dependencies are not fully locked. All three workflows declare contents: read and use full SHA pins for GitHub-created actions. Checkout credentials are not persisted. Monthly Dependabot version updates cover pip and GitHub Actions; routine minor/patch updates are grouped and major updates remain separate. Security updates remain enabled in repository settings. Review all updates before merging; no automatic merge is configured here.
+Pillow was updated from 12.3.0 to 13.0.0; GitHub subsequently showed 0 open and 43 closed Dependabot alerts. This is not proof of absence of vulnerabilities. Python requirements pin Pillow and Playwright; CI pins TypeScript 5.8.3. Node/Python patch versions, OS packages and transitive dependencies are not fully locked. All three workflows declare contents: read and use full SHA pins for GitHub-created actions. Checkout credentials are not persisted. Monthly Dependabot version updates cover pip and GitHub Actions; routine minor/patch updates are grouped and major updates remain separate. Security updates remain enabled in repository settings. Review all updates before merging; no automatic merge is configured here.
 
 ## Verification
 
-On 2026-12-09, the owner ran Gitleaks 8.30.1 locally against the release/v1.48.14.24 working tree, based on commit `f4656162f7c5befd8e3c6b7ee4a67b67d039d6c4`.
+On 2026-12-09, the owner ran Gitleaks 8.30.1 locally against the release/v1.48.14.24 working tree.
 
 | Check | Scope | Result |
 |---|---|---|

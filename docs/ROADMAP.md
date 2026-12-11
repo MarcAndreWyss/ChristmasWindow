@@ -10,8 +10,7 @@ Preserve the appearance and motion of existing figures and animations for now. D
 
 - V1.49.0: stable technical baseline, reviewed runtime criteria and private release.
 - V1.50.0: localized attribution, AI transparency and offline license information; prior private release.
-- V1.50.1: prior private technical candidate; retained as an immutable historical tag.
-- V1.50.2: current private technical candidate tagged `v1.50.2`; synchronizes the embedded NOTICE text with the repository NOTICE file and updates the application version identifier. No animation, artwork or application behavior changes. Public distribution clearance remains pending.
+- V1.50.2: current technical version tagged `v1.50.2`; synchronizes the embedded NOTICE text with the repository NOTICE file and updates the application version identifier. No animation, artwork or application behavior changes. Public distribution clearance remains pending.
 
 ## Active backlog
 
@@ -27,13 +26,13 @@ The following priorities are proposals for owner review; no version allocation o
 | T01 | Deferred | Historical motion coverage (A01) | Accepted partial scope; retain tests and document untested actor geometry and scene integration. |
 | T02 | Deferred | Native visibility automation (A03) | Keep experimental diagnostics separate; manual evidence and limitations remain documented. |
 | T03 | As needed | Localization and accessibility (A06) | Expand targeted coverage for new features; existing checks are not exhaustive. |
-| T04 | Ongoing | Security and dependencies (A09/A10) | Review updates, scans, repository settings and backup evidence; retain limitations of earlier reviews. |
+| T04 | Ongoing | Security and dependencies (A09/A10) | Review updates, scans, repository settings; retain limitations of earlier reviews. |
 | T05 | As needed | Architecture and helpers (A15/A18) | Refactor only for demonstrated benefit with regression evidence. |
 | P01 | Before public distribution | Publication clearance | Complete rights/provenance, history/privacy, third-party notices, preliminary legal assessment and owner approval per [licensing policy](LICENSING.md). |
 
 ## Next milestone: first public release
 
-Prepare the existing V1.50.2 private technical candidate for a possible first public release only after all publication gates are closed. Follow the [publication checklist](PUBLICATION_CHECKLIST.md) and the [licensing policy](LICENSING.md). Keep the repository private until the owner explicitly approves publication. Retain the cleaned candidate history and separate private archive, subject to final disclosure review. Do not rewrite historical commits or tags, including `v1.50.1` and `v1.50.2`. Documentation-only corrections may be made in separate commits without changing the application artifact or moving the tag. If a release blocker requires runtime changes, follow the normal version and quality policy.
+Prepare the existing V1.50.2 technical version for a possible first public release only after all publication gates are closed. Follow the [publication checklist](PUBLICATION_CHECKLIST.md) and the [licensing policy](LICENSING.md). Keep the repository private until the owner explicitly approves publication. Do not rewrite historical commits or tags, including `v1.50.1` and `v1.50.2`. Documentation-only corrections may be made in separate commits without changing the application artifact or moving the tag. If a release blocker requires runtime changes, follow the normal version and quality policy.
 
 ## Maintenance of this document
 

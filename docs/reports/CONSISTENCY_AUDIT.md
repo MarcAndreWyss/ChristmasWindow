@@ -1,9 +1,8 @@
 # Christmas Window — Consistency Audit
 
-The scope above records the original audit identifier. Its corresponding rewritten commit is `7e763bfb9f1519148822d7ea6200362cad9a2f8e`.
 
 Date: 2026-12-07
-Scope: exported working tree at commit `684419a8db62c672d2056298938d0ee21d912562`.
+Scope: historical V1.48.14.14 source review.
 Application: V1.48.14.14. Read-only review; no source changes.
 Status: extended static review and individual existing test modules completed; release validation remains incomplete.
 
