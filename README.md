@@ -11,7 +11,7 @@ An animated Christmas nativity scene for a digital window display. The self-cont
 
 ## Download
 
-The public release download will be provided on the [GitHub Releases page](https://github.com/MarcAndreWyss/ChristmasWindow/releases) once the first public release has been authorized and published. The application is distributed as the single file `christmas-window.html`; no installer or account is required. Until then, the repository and its release assets remain private.
+The [GitHub Releases page](https://github.com/MarcAndreWyss/ChristmasWindow/releases) lists published releases. The application is distributed as the single file `christmas-window.html`; no installer or account is required.
 
 ## Project origin and window geometry
 
@@ -25,7 +25,7 @@ The original Full HD mask maps this geometry to a continuous 1920 × 1080 SVG sc
 
 ## Getting started
 
-After a public release is available, download `christmas-window.html` from the [GitHub Releases page](https://github.com/MarcAndreWyss/ChristmasWindow/releases) and open it locally in a current Chromium-based browser (Google Chrome, Microsoft Edge or Chromium). JavaScript must be enabled. The application has no server-side component and makes no network requests at runtime.
+Download `christmas-window.html` from the [GitHub Releases page](https://github.com/MarcAndreWyss/ChristmasWindow/releases) and open it locally in a current Chromium-based browser (Google Chrome, Microsoft Edge or Chromium). JavaScript must be enabled. The application has no server-side component and makes no network requests at runtime.
 
 Use the playback controls to pause, reset or change simulation speed, and the settings panels to adjust the scene. Select German (Switzerland) or English in the language control. Fullscreen is available through the playback panel.
 
@@ -130,7 +130,7 @@ See the [documentation index](docs/README.md) for development rules, architectur
 
 ## Licensing and attribution
 
-The selected public licensing model is GNU GPL version 3 with a reasonable attribution requirement under section 7(b). See [LICENSE](LICENSE), [additional terms](ADDITIONAL_TERMS.md) and [NOTICE](NOTICE). The intended acknowledgement is **Based on Christmas Window by Marc André Wyss.** GPL-compliant commercial use is permitted without a license fee. The repository remains private pending the [publication review](docs/LICENSING.md).
+The selected public licensing model is GNU GPL version 3 with a reasonable attribution requirement under section 7(b). See [LICENSE](LICENSE), [additional terms](ADDITIONAL_TERMS.md) and [NOTICE](NOTICE). The intended acknowledgement is **Based on Christmas Window by Marc André Wyss.** GPL-compliant commercial use is permitted without a license fee. See the [licensing policy](docs/LICENSING.md) for details.
 
 ### Dual Licensing
 
