@@ -128,7 +128,7 @@ Native browser visibility transitions cannot currently be reproduced reliably in
 
 Open `christmas-window.html` locally. Git tags and trees provide historical snapshots; see [changelog](CHANGELOG.md) for release notes.
 
-See the [development roadmap](docs/DEVELOPMENT.md#development-roadmap) for planned quality and stability work.
+See the [development roadmap](docs/ROADMAP.md) for planned quality and stability work.
 
 ## Repository layout
 

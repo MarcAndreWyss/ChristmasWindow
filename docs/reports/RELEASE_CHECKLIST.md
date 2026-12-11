@@ -11,3 +11,7 @@ For each release, verify application identity, full CI results, visual and motio
 ## V1.50.2
 
 Confirm the tagged application and file digest, run the applicable quality checks, review results and obtain explicit publication approval. No publication authorization is implied by this checklist.
+
+## V1.50.3
+
+Validation pending. Require all 26 quality checks and ten exact visual comparisons on the prepared revision, confirm the embedded legal texts and artifact digest, and review whether prior extended runtime evidence remains applicable to the notice-only and version-label changes. Record separate historical identifier verification and owner approval before publication.

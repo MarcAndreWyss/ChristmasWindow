@@ -1,6 +1,6 @@
 # Development roadmap and backlog
 
-Planning baseline: V1.50.2, 2026-12-10. This is the active planning document, not a replacement for historical audit evidence or release acceptance records. See [development policy](DEVELOPMENT.md) and [release evidence](reports/RELEASE_CHECKLIST.md).
+Planning baseline: V1.50.3, 2026-12-11. This is the active planning document, not a replacement for historical audit evidence or release acceptance records. See [development policy](DEVELOPMENT.md) and [release evidence](reports/RELEASE_CHECKLIST.md).
 
 ## Owner-approved direction
 
@@ -10,7 +10,7 @@ Preserve the appearance and motion of existing figures and animations for now. D
 
 - V1.49.0: stable technical baseline, reviewed runtime criteria and private release.
 - V1.50.0: localized attribution, AI transparency and offline license information; prior private release.
-- V1.50.2: current technical version tagged `v1.50.2`; synchronizes the embedded NOTICE text with the repository NOTICE file and updates the application version identifier. No animation, artwork or application behavior changes. Public distribution clearance remains pending.
+- V1.50.2: prior technical version tagged `v1.50.2`; synchronizes the embedded NOTICE text with the repository NOTICE file and updates the application version identifier. No animation, artwork or application behavior changes. Public distribution clearance remains pending.
 
 ## Active backlog
 
@@ -32,7 +32,7 @@ The following priorities are proposals for owner review; no version allocation o
 
 ## Next milestone: first public release
 
-Prepare the existing V1.50.2 technical version for a possible first public release only after all publication gates are closed. Follow the [publication checklist](PUBLICATION_CHECKLIST.md) and the [licensing policy](LICENSING.md). Keep the repository private until the owner explicitly approves publication. Do not rewrite historical commits or tags, including `v1.50.1` and `v1.50.2`. Documentation-only corrections may be made in separate commits without changing the application artifact or moving the tag. If a release blocker requires runtime changes, follow the normal version and quality policy.
+Prepare V1.50.3 for the first public release. Validate the revised embedded NOTICE and version identifier, then obtain explicit owner approval after reviewing all publication gates and remaining risks. Follow the [publication checklist](PUBLICATION_CHECKLIST.md) and the [licensing policy](LICENSING.md). Keep the repository private until the owner explicitly approves publication. Do not rewrite historical commits or tags, including `v1.50.1` and `v1.50.2`. Documentation-only corrections may be made in separate commits without changing the application artifact or moving the tag. If a release blocker requires runtime changes, follow the normal version and quality policy.
 
 ## Maintenance of this document
 

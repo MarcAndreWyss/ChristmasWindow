@@ -4,6 +4,19 @@ Source-level development history. Counts describe text changes, not verified run
 
 Version headings use version numbers only and link to the archived Git tags. Source-level changes are not necessarily user-visible features.
 
+## [V1.50.3](../../tree/v1.50.3)
+
+### Licensing notice synchronization
+
+- Synchronize the revised repository NOTICE with the embedded notice and update the application version identifier.
+- No animation, artwork or application logic changes.
+- Quality checks and public distribution approval remain pending.
+
+### Version identifiers
+
+- Release tag: `v1.50.3`
+- Source SHA-256: `e1d1621190e41c7776f6d82278fb367b9bbea86a053617e5df5a02ef0d11477c`
+
 ## [V1.50.2](../../tree/v1.50.2)
 
 ### Licensing notice synchronization
