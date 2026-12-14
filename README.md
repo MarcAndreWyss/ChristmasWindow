@@ -37,6 +37,22 @@ The Graphics cache setting rasterizes selected SVG layers to reduce potential re
 
 No installation is required for the application. Python, Node.js and Chromium automation are development-only dependencies.
 
+### Performance considerations
+
+Rendering performance depends on hardware, display resolution, browser configuration and operating system power management. High-resolution displays, particularly 4K UHD, may increase the rendering workload of animated SVG elements and visual effects.
+
+If animations appear sluggish or uneven:
+
+- Reduce the display resolution to Full HD (1920 × 1080).
+- Check whether browser hardware acceleration is enabled, where supported.
+- On Windows, open Task Manager, expand the browser process group and check whether the browser or individual processes are running in Efficiency Mode. Efficiency Mode is not recommended for processes involved in animation rendering during dedicated display operation. Disable it for affected processes where possible and compare performance.
+- Consider disabling browser energy-saving features during dedicated display operation.
+- Evaluate the optional bitmap cache on the target hardware.
+
+Full HD is a recommended starting point for systems with limited rendering performance, not a minimum hardware requirement or a guarantee of smooth playback. Higher resolutions may work well on more capable hardware. Disabling energy-saving features may increase power consumption and reduce battery life; external power is recommended for dedicated notebook display operation.
+
+See [runtime stability](docs/RUNTIME_STABILITY.md) for practical observations and limitations.
+
 ## Features
 
 - Animated nativity figures, walking groups and procedural landscape artwork.

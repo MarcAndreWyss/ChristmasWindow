@@ -14,4 +14,8 @@ Confirm the tagged application and file digest, run the applicable quality check
 
 ## V1.50.3
 
-Validation pending. Require all 26 quality checks and ten exact visual comparisons on the prepared revision, confirm the embedded legal texts and artifact digest, and review whether prior extended runtime evidence remains applicable to the notice-only and version-label changes. Record separate historical identifier verification and owner approval before publication.
+Owner reported successful quality checks on 2026-12-11; the detailed CI report was not independently reviewed. All 15 historical identifiers checked by the separate script were verified. The draft asset digest matched the prepared HTML. Original acceptance requirements: require all 26 quality checks and ten exact visual comparisons on the prepared revision, confirm the embedded legal texts and artifact digest, and review whether prior extended runtime evidence remains applicable to the notice-only and version-label changes. Record separate historical identifier verification and owner approval before publication.
+
+## V1.50.4
+
+Validation pending. Require full CI, exact visual comparisons, embedded legal text and version identifier checks, historical identifier verification and draft asset digest verification. Only the HTML version identifier changes; performance guidance is qualitative, not a benchmark or optimization. Explicit publication approval remains required.

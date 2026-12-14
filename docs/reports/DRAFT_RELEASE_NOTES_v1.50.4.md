@@ -1,4 +1,4 @@
-# Draft GitHub release notes — Christmas Window V1.50.3
+# Draft GitHub release notes — Christmas Window V1.50.4
 
 Publication requires explicit owner approval and successful release validation.
 
@@ -6,10 +6,10 @@ Christmas Window is an animated Christmas nativity scene for browsers and digita
 
 Download `christmas-window.html` and open it in a current Chromium-based browser. No installation or network connection is required.
 
-V1.50.3 synchronizes the embedded NOTICE and updates the version identifier without changing animation, artwork or application logic.
+V1.50.4 adds performance guidance for high-resolution displays and browser power management and updates the version identifier without changing animation, artwork or application logic. Full HD is a recommended starting point for systems with limited rendering performance. On Windows, check Task Manager for browser processes running in Efficiency Mode if playback is sluggish. See the README for details.
 
-- Intended tag: `v1.50.3`
-- HTML SHA-256: `e1d1621190e41c7776f6d82278fb367b9bbea86a053617e5df5a02ef0d11477c`
+- Intended tag: `v1.50.4`
+- HTML SHA-256: `88b5e2395d7c7ce68bd0c4398e0103026d254268d98fe96ffc8c57c8afafd23d`
 - Quality checks: pending; update after successful CI.
 
 GNU GPL version 3 only with additional attribution terms under section 7(b). See LICENSE, ADDITIONAL_TERMS.md and NOTICE.

@@ -1,6 +1,6 @@
 # Development roadmap and backlog
 
-Planning baseline: V1.50.3, 2026-12-11. This is the active planning document, not a replacement for historical audit evidence or release acceptance records. See [development policy](DEVELOPMENT.md) and [release evidence](reports/RELEASE_CHECKLIST.md).
+Planning baseline: V1.50.4, 2026-12-14. This is the active planning document, not a replacement for historical audit evidence or release acceptance records. See [development policy](DEVELOPMENT.md) and [release evidence](reports/RELEASE_CHECKLIST.md).
 
 ## Owner-approved direction
 
@@ -30,9 +30,15 @@ The following priorities are proposals for owner review; no version allocation o
 | T05 | As needed | Architecture and helpers (A15/A18) | Refactor only for demonstrated benefit with regression evidence. |
 | P01 | Before public distribution | Publication clearance | Complete rights/provenance, history/privacy, third-party notices, preliminary legal assessment and owner approval per [licensing policy](LICENSING.md). |
 
+### Optional future rendering performance investigation
+
+Investigate rendering performance across hardware configurations and display resolutions only if practical demand justifies further work. Potential areas include Full HD, QHD and 4K UHD, CPU and GPU utilization, frame timing, hardware acceleration, SVG rendering versus optional bitmap caching, browser energy-saving features and operating system power management (including Windows Efficiency Mode).
+
+Any optimization should be based on controlled measurements and preserve visual appearance, animation behavior and functional correctness. No optimization work or performance targets are currently committed. This investigation is not a prerequisite for public release.
+
 ## Next milestone: first public release
 
-Prepare V1.50.3 for the first public release. Validate the revised embedded NOTICE and version identifier, then obtain explicit owner approval after reviewing all publication gates and remaining risks. Follow the [publication checklist](PUBLICATION_CHECKLIST.md) and the [licensing policy](LICENSING.md). Keep the repository private until the owner explicitly approves publication. Do not rewrite historical commits or tags, including `v1.50.1` and `v1.50.2`. Documentation-only corrections may be made in separate commits without changing the application artifact or moving the tag. If a release blocker requires runtime changes, follow the normal version and quality policy.
+Prepare V1.50.4 for the first public release. Validate the version identifier and unchanged embedded legal texts, then obtain explicit owner approval after reviewing all publication gates and remaining risks. Follow the [publication checklist](PUBLICATION_CHECKLIST.md) and the [licensing policy](LICENSING.md). Keep the repository private until the owner explicitly approves publication. Do not rewrite historical commits or tags, including `v1.50.1` and `v1.50.2`. Documentation-only corrections may be made in separate commits without changing the application artifact or moving the tag. If a release blocker requires runtime changes, follow the normal version and quality policy.
 
 ## Maintenance of this document
 

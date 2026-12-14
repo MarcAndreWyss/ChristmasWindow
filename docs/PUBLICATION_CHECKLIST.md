@@ -1,13 +1,13 @@
 # First public release checklist
 
-Proposed release baseline: V1.50.3. Preparation reviewed on 2026-12-11. Technical acceptance is not public distribution clearance. This checklist records release criteria and preparation evidence, not authorization to publish.
+Proposed release baseline: V1.50.4. Preparation updated on 2026-12-14. Technical acceptance is not public distribution clearance. This checklist records release criteria and preparation evidence, not authorization to publish.
 
 ## Release gates
 
 | Gate | Status | Required evidence |
 |---|---|---|
 | Application scope | Accepted for planning | Owner approved deferring new features and cosmetic animation refinements. |
-| Technical baseline | Validation pending | V1.50.2 previously passed all 26 quality checks. After the repository NOTICE changed, 25 of 26 checks passed; the embedded notice equality check failed. V1.50.3 synchronizes the notice. Require a successful full CI run before tagging. |
+| Technical baseline | Validation pending | V1.50.3 quality checks were reported successful by the owner. V1.50.4 changes only the application version identifier and repository documentation, including performance guidance. Require a successful full CI run before tagging. |
 | Security | Reviewed within scope | No open Dependabot alerts reported on 2026-12-11. This is not a comprehensive vulnerability audit. |
 | Privacy and history | Reviewed within scope | Publication refs and reachable history reviewed before release. This does not guarantee the absence of all sensitive information. |
 | Rights and provenance | Partially documented; assessment remains open | The owner recalls that no external visual references were directly uploaded for reproduction or adaptation, but confirms providing links to external online resources during development. Artwork was developed iteratively with ChatGPT in response to project descriptions. Whether and to what extent linked resources influenced the artwork has not been independently verified. The owner's recollection is that ChatGPT may initially have generated individual images before the HTML application was developed. ChatGPT's training sources, access to linked resources and any other external image retrieval during generation cannot be established from the available record. The provenance and rights assessment of the original embedded artwork remains open; record the owner's recollection as such, not as independently verified technical evidence. See [AI development policy](AI_ASSISTED_DEVELOPMENT.md). |
@@ -25,4 +25,4 @@ Record dates, scope, tool versions, results and limitations. Do not publish sens
 
 ## Artifact identity
 
-The proposed release baseline is V1.50.3, with intended tag `v1.50.3`. The prepared HTML SHA-256 is `e1d1621190e41c7776f6d82278fb367b9bbea86a053617e5df5a02ef0d11477c`. Confirm the successful CI revision, tag identity and draft release asset digest before publication. Verify the downloadable artifact after publication. Do not move or rewrite existing tags. Explicit owner approval remains required.
+The proposed release baseline is V1.50.4, with intended tag `v1.50.4`. The prepared HTML SHA-256 is `88b5e2395d7c7ce68bd0c4398e0103026d254268d98fe96ffc8c57c8afafd23d`. Confirm the successful CI revision, tag identity and draft release asset digest before publication. Verify the downloadable artifact after publication. Do not move or rewrite existing tags. Explicit owner approval remains required.

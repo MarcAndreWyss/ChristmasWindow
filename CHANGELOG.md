@@ -4,6 +4,20 @@ Source-level development history. Counts describe text changes, not verified run
 
 Version headings use version numbers only and link to the archived Git tags. Source-level changes are not necessarily user-visible features.
 
+## [V1.50.4](../../tree/v1.50.4)
+
+### Performance guidance
+
+- Document practical observations on 4K UHD, Full HD and Windows Efficiency Mode, with user-facing troubleshooting guidance and limitations.
+- Record optional future rendering performance investigation without committing to optimization work.
+- Update the application version identifier only; no animation, artwork, legal text or application logic changes.
+- Quality checks and public distribution approval remain pending.
+
+### Version identifiers
+
+- Release tag: `v1.50.4`
+- Source SHA-256: `88b5e2395d7c7ce68bd0c4398e0103026d254268d98fe96ffc8c57c8afafd23d`
+
 ## [V1.50.3](../../tree/v1.50.3)
 
 ### Licensing notice synchronization

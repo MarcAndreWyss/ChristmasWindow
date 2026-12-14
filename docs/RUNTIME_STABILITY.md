@@ -6,6 +6,18 @@ The test cycles routes, scene resets, wind strength, language, bitmap cache and 
 
 A completed run is evidence of exercised behavior, not proof of absence of leaks. GC perturbs timing; rAF cadence is not actual rendered FPS. Cache completion is not asserted. Visibility coverage requires observed hidden/visible states or a separate headed test. The test uses the shared set_content harness; the separate offline test covers file navigation. No numeric performance or memory thresholds are enforced until representative measurements have been reviewed and approved. Compare equivalent cycle phases and environments before interpreting growth. Do not mark the extended quality gate satisfied solely from a green workflow.
 
+## Practical observations on display resolution and power management
+
+During manual testing reported by the project owner on 2026-12-11, the application ran smoothly on a desktop computer, while reduced animation smoothness was observed on a notebook with a 4K UHD display.
+
+Reducing the display resolution to Full HD (1920 × 1080) improved performance. Some Chrome processes were also running in Windows Efficiency Mode. Disabling Efficiency Mode for affected processes, in combination with the reduced resolution, resulted in smooth operation on the tested notebook.
+
+On Windows, users experiencing performance issues should check Task Manager, including individual processes in the browser process group. Efficiency Mode is not recommended for processes involved in animation rendering during dedicated display operation.
+
+These observations are qualitative and hardware-specific. The individual effects of resolution, hardware capabilities and process power management have not been isolated through controlled benchmarking. Successful automated runtime and visual regression tests do not guarantee equivalent rendering performance across hardware, resolutions or power management settings.
+
+See the [README](../README.md#performance-considerations) for user-facing recommendations.
+
 ## Isolated memory diagnostics (V1.48.14.20.1)
 
 Dispatch **Memory and runtime diagnostics** on `main`. By default, six independent jobs run for 3600 seconds each, with a target 50-second sampling/operation interval, separate browser instances and headed Chromium under Xvfb. The existing mixed runtime workflow and regular quality suite are unchanged. Expect at least 360 runner minutes; wall-clock duration depends on concurrency. Each job uploads its own JSON report, endpoint V8 heap snapshots and a summary of node counts/self-size changes. Download all six artifacts for comparison.
