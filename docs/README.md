@@ -1,6 +1,6 @@
 # Documentation index
 
-Start with the [project README](../README.md) for usage and screenshots. This index distinguishes active guidance from historical evidence; it does not replace either.
+Start with the [project README](../README.md) for usage, installation information and screenshots. This index distinguishes active guidance from historical evidence; it does not replace either.
 
 ## Development and testing
 
@@ -16,11 +16,11 @@ Start with the [project README](../README.md) for usage and screenshots. This in
 ## Licensing, security and publication
 
 - [License](../LICENSE), [additional terms](../ADDITIONAL_TERMS.md) and [notice](../NOTICE) — licensing documents.
-- [Licensing policy](LICENSING.md) — intended public licensing and alternative licensing arrangements.
+- [Licensing policy](LICENSING.md) — public licensing scope and alternative licensing arrangements.
 - [Third-party notices](../THIRD_PARTY_NOTICES.md) — development and CI tools, scope and limitations.
 - [AI-assisted development](AI_ASSISTED_DEVELOPMENT.md) — governance and provenance.
 - [Security policy](../SECURITY.md) and [contribution guidelines](../CONTRIBUTING.md) — reporting and participation.
-- [First public release checklist](PUBLICATION_CHECKLIST.md) — publication gates and authorization status.
+- [Publication checklist and preparation record](PUBLICATION_CHECKLIST.md) — preparation evidence and release authorization criteria.
 - [Preliminary trademark review](TRADEMARK_REVIEW.md) — name screening, owner decision and limitations.
 
 ## Audit and release evidence
@@ -32,4 +32,5 @@ These records retain their original scope and dates. Historical findings and pro
 - [Historical remediation plan](reports/REMEDIATION_PLAN.md)
 - [Security review](SECURITY_REVIEW.md)
 - [Release checklist and closure records](reports/RELEASE_CHECKLIST.md)
+- [V1.50.5 release notes](reports/RELEASE_NOTES_v1.50.5.md)
 - [Changelog](../CHANGELOG.md)

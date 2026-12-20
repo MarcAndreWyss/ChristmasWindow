@@ -87,7 +87,7 @@ Christmas Window includes automated quality checks, visual regression testing, r
 
 Release acceptance is tracked in the [release checklist](docs/reports/RELEASE_CHECKLIST.md); a green workflow badge alone is not proof of stable-release acceptance. Exact screenshot comparisons use the recorded CI browser and environment.
 
-Version-specific changes are documented in the [changelog](CHANGELOG.md).
+Version-specific changes are documented in the [changelog](CHANGELOG.md) and the [V1.50.5 release notes](docs/reports/RELEASE_NOTES_v1.50.5.md).
 
 <details>
 <summary>Application screenshots</summary>
@@ -171,7 +171,7 @@ See the [documentation index](docs/README.md) for development rules, architectur
 
 ## Licensing and attribution
 
-The selected public licensing model is GNU GPL version 3 with a reasonable attribution requirement under section 7(b). See [LICENSE](LICENSE), [additional terms](ADDITIONAL_TERMS.md) and [NOTICE](NOTICE). The intended acknowledgement is **Based on Christmas Window by Marc André Wyss.** GPL-compliant commercial use is permitted without a license fee. See the [licensing policy](docs/LICENSING.md) for details.
+For authorized public distributions, the licensing model for original project material is GNU GPL version 3 only, with a reasonable attribution requirement under section 7(b), to the extent that the project owner holds the necessary rights. See [LICENSE](LICENSE), [additional terms](ADDITIONAL_TERMS.md) and [NOTICE](NOTICE). The acknowledgement is **Based on Christmas Window by Marc André Wyss.** GPL-compliant commercial use is permitted without a license fee. See the [licensing policy](docs/LICENSING.md) for scope, third-party terms and details.
 
 ### Dual Licensing
 

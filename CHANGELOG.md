@@ -10,13 +10,14 @@ Version headings use version numbers only and link to the archived Git tags. Sou
 
 - Add an exterior photograph of the actual window installation and document the projector, translucent tracing paper and rear-projection arrangement.
 - Expand the roadmap with projection alignment, calibration, alternative hardware, automated operation and performance evaluation ideas.
-- Update the application version identifier only; no animation, artwork, legal text or application logic changes.
-- Quality checks and public distribution approval remain pending.
+- Finalize the release documentation and localized licensing explanations for authorized public distributions; the embedded license, additional terms and notice are unchanged.
+- Update the application version identifier; no animation, artwork, styling or application logic changes.
+- Release validation is tracked in the [release checklist](docs/reports/RELEASE_CHECKLIST.md) and GitHub Actions.
 
 ### Version identifiers
 
 - Release tag: `v1.50.5`
-- Source SHA-256: `334115ae5bcff371722a2f7d22211067ffa2038bd0e1ae088b5333859f4aa1bf`
+- Source SHA-256: `74c19f9105a7e69dd389f0ba58a952a18e34bd8d0bd0475f749a5901f6436fff`
 
 ## [V1.50.4](../../tree/v1.50.4)
 

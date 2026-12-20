@@ -10,16 +10,18 @@ For each release, verify application identity, full CI results, visual and motio
 
 ## V1.50.2
 
-Confirm the tagged application and file digest, run the applicable quality checks, review results and obtain explicit publication approval. No publication authorization is implied by this checklist.
+Historical version identifier and exact source digest are recorded in the [changelog](../../CHANGELOG.md). The release validation requirements above apply; this record does not establish the full release-specific CI result.
 
 ## V1.50.3
 
-Owner reported successful quality checks on 2026-12-11; the detailed CI report was not independently reviewed. All 15 historical identifiers checked by the separate script were verified. The draft asset digest matched the prepared HTML. Original acceptance requirements: require all 26 quality checks and ten exact visual comparisons on the prepared revision, confirm the embedded legal texts and artifact digest, and review whether prior extended runtime evidence remains applicable to the notice-only and version-label changes. Record separate historical identifier verification and owner approval before publication.
+Owner reported successful quality checks on 2026-12-11; the detailed CI report was not independently reviewed. All 15 historical identifiers checked by the separate script were verified. The draft asset digest matched the prepared HTML. Original acceptance requirements: require all 26 quality checks and ten exact visual comparisons on the prepared revision, confirm the embedded legal texts and artifact digest, and review whether prior extended runtime evidence remains applicable to the notice-only and version-label changes. Separate historical identifier verification and owner approval are part of the standard release criteria.
 
 ## V1.50.4
 
-Owner reported successful quality checks on 2026-12-14; the detailed CI report was not independently reviewed. All 15 historical identifiers checked by the separate script were verified. The draft asset digest matched the prepared HTML. Only the HTML version identifier changed; performance guidance is qualitative, not a benchmark or optimization. Explicit publication approval remains required.
+Owner reported successful quality checks on 2026-12-14; the detailed CI report was not independently reviewed. All 15 historical identifiers checked by the separate script were verified. The draft asset digest matched the prepared HTML. Only the HTML version identifier changed; performance guidance is qualitative, not a benchmark or optimization.
 
 ## V1.50.5
 
-Validation pending. Require full CI, exact visual comparisons, embedded legal text and version identifier checks, historical identifier verification and draft asset digest verification. Only the HTML version identifier changes; the exterior photograph, equipment documentation and roadmap are repository documentation. Review reuse of prior extended runtime evidence on the basis of unchanged runtime behaviour. Verify that the source archive at the release tag includes the updated README, roadmap and exterior photograph. Explicit publication approval remains required.
+The version updates the application identifier and localized licensing explanations, and documents the exterior photograph, equipment and future roadmap. The embedded license, additional terms and notice, artwork, styling and application logic remain unchanged.
+
+For this and subsequent releases, review the full CI result, exact visual comparisons, embedded legal text and version identifier checks, separate historical identifier verification and downloadable asset digest for the release revision. Assess reuse of prior extended runtime evidence against the actual change scope. Verify that the tag's source archive includes the updated README, roadmap, release notes and exterior photograph. Record the final workflow result and artifact verification separately in GitHub release evidence, and obtain explicit owner authorization under the [publication checklist](../PUBLICATION_CHECKLIST.md). This document does not claim those steps have already been completed.
