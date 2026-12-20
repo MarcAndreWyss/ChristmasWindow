@@ -18,4 +18,8 @@ Owner reported successful quality checks on 2026-12-11; the detailed CI report w
 
 ## V1.50.4
 
-Validation pending. Require full CI, exact visual comparisons, embedded legal text and version identifier checks, historical identifier verification and draft asset digest verification. Only the HTML version identifier changes; performance guidance is qualitative, not a benchmark or optimization. Explicit publication approval remains required.
+Owner reported successful quality checks on 2026-12-14; the detailed CI report was not independently reviewed. All 15 historical identifiers checked by the separate script were verified. The draft asset digest matched the prepared HTML. Only the HTML version identifier changed; performance guidance is qualitative, not a benchmark or optimization. Explicit publication approval remains required.
+
+## V1.50.5
+
+Validation pending. Require full CI, exact visual comparisons, embedded legal text and version identifier checks, historical identifier verification and draft asset digest verification. Only the HTML version identifier changes; the exterior photograph, equipment documentation and roadmap are repository documentation. Review reuse of prior extended runtime evidence on the basis of unchanged runtime behaviour. Verify that the source archive at the release tag includes the updated README, roadmap and exterior photograph. Explicit publication approval remains required.

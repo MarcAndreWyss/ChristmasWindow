@@ -4,6 +4,20 @@ Source-level development history. Counts describe text changes, not verified run
 
 Version headings use version numbers only and link to the archived Git tags. Source-level changes are not necessarily user-visible features.
 
+## [V1.50.5](../../tree/v1.50.5)
+
+### Installation documentation and future development
+
+- Add an exterior photograph of the actual window installation and document the projector, translucent tracing paper and rear-projection arrangement.
+- Expand the roadmap with projection alignment, calibration, alternative hardware, automated operation and performance evaluation ideas.
+- Update the application version identifier only; no animation, artwork, legal text or application logic changes.
+- Quality checks and public distribution approval remain pending.
+
+### Version identifiers
+
+- Release tag: `v1.50.5`
+- Source SHA-256: `334115ae5bcff371722a2f7d22211067ffa2038bd0e1ae088b5333859f4aa1bf`
+
 ## [V1.50.4](../../tree/v1.50.4)
 
 ### Performance guidance

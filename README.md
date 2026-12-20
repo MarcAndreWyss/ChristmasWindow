@@ -5,13 +5,13 @@
 
 An animated Christmas nativity scene for a digital window display. The self-contained HTML application combines procedural SVG artwork, moving figures, lighting, weather and interactive simulation controls. It runs locally without a server or network connection.
 
-![Christmas Window with the nativity, shepherd and flock](docs/screenshots/main-scene.png)
+![Christmas Window rear-projected onto a real two-pane window, photographed from outside at night](docs/images/christmas-window-installation-exterior.jpg)
 
-*V1.50.0 in fullscreen mode at 1920 × 1080, showing the original two-pane window mask.*
+*The actual Christmas Window installation in December 2026, photographed from outside. The owner's photograph was cropped and perspective-corrected for documentation.*
 
 ## Download
 
-The [GitHub Releases page](https://github.com/MarcAndreWyss/ChristmasWindow/releases) lists published releases. The application is distributed as the single file `christmas-window.html`; no installer or account is required.
+The [GitHub Releases page](https://github.com/MarcAndreWyss/ChristmasWindow/releases) lists published releases. The application is distributed as the single file `christmas-window.html`; no installer or account is required. Download the GitHub-generated source archive for the README, installation photograph, full documentation and repository sources as of the release tag.
 
 ## Project origin and window geometry
 
@@ -22,6 +22,19 @@ Christmas Window originated as a digital Christmas decoration for a real double-
 The original Full HD mask maps this geometry to a continuous 1920 × 1080 SVG scene: two 704 × 1080 visible areas, a 136-unit central mask and two 188-unit outer margins. These dimensions remain in the application. They are SVG user units, equivalent to pixels at Full HD, and scale with the display. The mask represents the original installation rather than a universal window layout.
 
 ![Full HD window mask](docs/images/window-mask.svg)
+
+### Actual projection installation
+
+The scene is rear-projected from inside onto translucent tracing paper fitted to the window panes and viewed from outside. The application runs on a notebook in fullscreen mode at Full HD. The paper is attached around the pane edges with tape; the projector provides the image orientation needed for rear projection. Physical alignment and the projector's own adjustment controls are used to fit the image to the window.
+
+| Component | Equipment used |
+|---|---|
+| Projector | BenQ SH753+ — native Full HD (1920 × 1080), DLP, 5,000 ANSI lumens (manufacturer specification). [Manufacturer datasheet](https://www.benq.com/2b/product/projector/SH753plus/datasheet/SH753plus_datasheet_2107_ENG.pdf) |
+| Projection surface | Canson Smooth Tracing Paper (satin finish), highly transparent, 90–95 g/m², roll 1,100 mm × 20 m; manufacturer reference C200012129, EAN 3148950121295. [Manufacturer product family](https://en.canson.com/satin-tracing-paper). |
+
+The paper is used here as a practical projection surface, not as a purpose-built projection screen. These are the materials used in this installation, not mandatory equipment or certified recommendations. The exact paper roll is identified by its reference and EAN; the manufacturer link describes the product family.
+
+The fixed digital mask is based on measured window dimensions, but actual projection geometry can differ from the mathematical layout. Fine alignment, adjustable masks and an optional calibration mode are future ideas in the [roadmap](docs/ROADMAP.md), not current application features.
 
 ## Getting started
 
@@ -77,7 +90,13 @@ Release acceptance is tracked in the [release checklist](docs/reports/RELEASE_CH
 Version-specific changes are documented in the [changelog](CHANGELOG.md).
 
 <details>
-<summary>More application screenshots</summary>
+<summary>Application screenshots</summary>
+
+**Main scene**
+
+![Christmas Window with the nativity, shepherd and flock](docs/screenshots/main-scene.png)
+
+*V1.50.0 in fullscreen mode at 1920 × 1080, showing the original two-pane window mask.*
 
 **Shepherd and flock**
 
@@ -99,7 +118,7 @@ All screenshots show V1.50.0 at 1920 × 1080. The interface captures use English
 
 </details>
 
-Current development priorities and open tasks are maintained in the [roadmap](docs/ROADMAP.md).
+Current development priorities and future ideas for projection calibration, compact playback hardware and automated installation operation are maintained in the [roadmap](docs/ROADMAP.md). These ideas are not implemented features or release commitments.
 
 ## Automated testing
 

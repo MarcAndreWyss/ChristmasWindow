@@ -1,6 +1,6 @@
 # Architecture overview
 
-This document describes the runtime architecture of V1.50.4. Christmas Window is a standalone HTML document containing CSS, localized controls, static SVG and one JavaScript application. SVG is both the artwork and the primary render target. No build step, server or external runtime library is required.
+This document describes the runtime architecture of V1.50.5. Christmas Window is a standalone HTML document containing CSS, localized controls, static SVG and one JavaScript application. SVG is both the artwork and the primary render target. No build step, server or external runtime library is required.
 
 The immediately invoked `initializeChristmasWindow` function encapsulates application state. The embedded **DEVELOPER GUIDE** and `SECTION:` markers provide detailed source navigation.
 
